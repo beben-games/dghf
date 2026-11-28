@@ -27,6 +27,7 @@ func _initialize() -> void:
 	_test_moving_the_lanes()
 	_test_lane_depth()
 	_test_skin_from_a_folder_outside_the_project()
+	_test_skin_named_on_the_command_line()
 	_projectiles.free()
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
@@ -185,6 +186,12 @@ func _test_skin_from_a_folder_outside_the_project() -> void:
 	DirAccess.remove_absolute(folder.path_join("sheet.png"))
 	DirAccess.remove_absolute(folder.path_join("skin.json"))
 	DirAccess.remove_absolute(folder)
+
+
+func _test_skin_named_on_the_command_line() -> void:
+	_check(PocStage.skin_folder(PackedStringArray(["--benchmark"])) == "", "no --skin argument names no folder")
+	_check(PocStage.skin_folder(PackedStringArray(["--skin=art/work/skins/jeanne/black_lys"])) == "res://art/work/skins/jeanne/black_lys", "a --skin path is inside the project")
+	_check(PocStage.skin_folder(PackedStringArray(["--skin=/tmp/a_skin"])) == "/tmp/a_skin", "an absolute --skin path is kept")
 
 
 func _test_moving_the_lanes() -> void:

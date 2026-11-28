@@ -428,12 +428,33 @@ func _anyone_alive() -> bool:
 
 
 ## The player's skin, or null for the plain figure. Run from the project it is
-## the local folder. A built game looks beside its executable instead, so art
-## can be tried in a build without being packed into it.
+## the local folder, or the folder named on the command line (issue #104):
+## `scripts/run.sh -- --skin=art/work/skins/jeanne/black_lys` tries a baked skin
+## without touching the local one. A built game looks beside its executable
+## instead, so art can be tried in a build without being packed into it.
 func _find_skin() -> FighterSkin:
 	if OS.has_feature("template"):
 		return FighterSkin.load_from(OS.get_executable_path().get_base_dir().path_join(BUILD_SKIN))
+	var asked: String = skin_folder(OS.get_cmdline_user_args())
+	if asked != "":
+		var skin: FighterSkin = FighterSkin.load_from(asked)
+		if skin == null:
+			push_warning("No skin in %s: the local one is used." % asked)
+		else:
+			return skin
 	return FighterSkin.load_from(LOCAL_SKIN)
+
+
+## The folder a `--skin=<folder>` argument names, or "" for none. A path that
+## is not absolute is inside the project.
+static func skin_folder(args: PackedStringArray) -> String:
+	for arg in args:
+		if arg.begins_with("--skin="):
+			var folder: String = arg.trim_prefix("--skin=")
+			if folder == "":
+				return ""
+			return folder if folder.is_absolute_path() else "res://".path_join(folder)
+	return ""
 
 
 ## The boss fight: one screen, the dummy fights back and the lanes are closest (the camera "closer").

@@ -1,0 +1,1527 @@
+{
+    "concept": "skin_jeanne",
+    "note": "Written by tools/art/skin.py from art/skins/jeanne.json: one call per animation and version; an id carries the hash of its inputs.",
+    "calls": [
+        {
+            "id": "black_lys__idle_2573bc",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/idle_first.png",
+                    "kind": "subject"
+                },
+                "description": "holding her fighting stance: slow breathing, the shoulders and shield rising and settling slightly, the spear steady, feet planted",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/idle_last.png",
+                    "kind": "subject"
+                },
+                "drift_threshold": 0
+            }
+        },
+        {
+            "id": "black_lys__walk_8c8631",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/walk_first.png",
+                    "kind": "subject"
+                },
+                "description": "walking forward in place with steady steps, a two-step walk cycle, shield up and spear held forward, the upper body steady",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "black_lys__crouch_9096a4",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/crouch_first.png",
+                    "kind": "subject"
+                },
+                "description": "drops into a low crouch behind her shield, knees bent deep, the spear still pointing forward, and holds still",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "black_lys__block_1ca06a",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/block_first.png",
+                    "kind": "subject"
+                },
+                "description": "raises her shield high in front of her face and chest and braces behind it, spear drawn back at her side, holding the guard",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "black_lys__jump_3500aa",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/jump_first.png",
+                    "kind": "subject"
+                },
+                "description": "jumps straight up in place: bends her knees, springs off the ground, tucks her legs under her at the top, then stretches her legs down again, keeping the shield and spear forward",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "black_lys__land_ab259b",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/land_first.png",
+                    "kind": "subject"
+                },
+                "description": "lands from a jump: her knees bend deep to absorb the landing, then she straightens back into her fighting stance",
+                "frame_count": 4,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/land_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_lys__dodge_5a0be5",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/dodge_first.png",
+                    "kind": "subject"
+                },
+                "description": "a fast evasive dash in place: she ducks low and leans far forward behind her shield, legs driving, then rises back into her stance",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/dodge_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_lys__hurt_28dc37",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/hurt_first.png",
+                    "kind": "subject"
+                },
+                "description": "struck hard in the chest: her head and torso jerk backward, she staggers half a step back, then recovers her fighting stance",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/hurt_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_lys___knock_a1ac88",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/_knock_first.png",
+                    "kind": "subject"
+                },
+                "description": "knocked off her feet by a heavy blow: she is thrown backward into the air, lands flat on her back on the ground with her shield beside her, and lies still",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "black_lys__light_e3f5d5",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/light_first.png",
+                    "kind": "subject"
+                },
+                "description": "a fast jab: she snaps the spear straight forward at chest height until her arm is fully extended, the point reaching far in front of her shield, then pulls it straight back to her stance",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/light_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_lys__light_2_a6b923",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/light_2_first.png",
+                    "kind": "subject"
+                },
+                "description": "a second quick thrust at belly height: she steps in and the spear shoots straight forward to full arm extension, then snaps back to her stance",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/light_2_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_lys__heavy_b54384",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/heavy_first.png",
+                    "kind": "subject"
+                },
+                "description": "a powerful lunging thrust: she draws the spear back, takes a long step forward with her front foot, and drives the spear straight forward at chest height to full extension, the point reaching far in front of her; then she steps back into her stance",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/heavy_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_lys__fireball_9cf9d8",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/fireball_first.png",
+                    "kind": "subject"
+                },
+                "description": "casts a spell: she raises her spear high above her head, then sweeps it down and points it straight forward at arm's length, holds that pose a moment, and returns to her stance",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/fireball_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_lys__getup_249fd8",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/getup_first.png",
+                    "kind": "subject"
+                },
+                "description": "gets up from lying on her back: rolls onto one knee, pushes up with her shield arm, and rises into her fighting stance",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "lying flat on her back on the ground",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/getup_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_lys__air_light_cb5701",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/air_light_first.png",
+                    "kind": "subject"
+                },
+                "description": "in mid-air, legs tucked: she stabs the spear diagonally down and forward to full arm extension, then pulls it back",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "in mid-air at the top of a jump, legs tucked, shield and spear forward"
+            }
+        },
+        {
+            "id": "black_lys__air_heavy_5508f2",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/air_heavy_first.png",
+                    "kind": "subject"
+                },
+                "description": "in mid-air: she raises the spear overhead and drives it straight down in front of her in a plunging strike, both legs tucked",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "in mid-air at the top of a jump, legs tucked, shield and spear forward"
+            }
+        },
+        {
+            "id": "black_lys__dodge_da0c71",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/dodge_first.png",
+                    "kind": "subject"
+                },
+                "description": "a quick sidestep in place: she pulls her front foot back and sinks low behind her shield, the spear kept level and pointing forward, then steps back out into her fighting stance; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/dodge_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_lys__hurt_f6ab79",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/hurt_first.png",
+                    "kind": "subject"
+                },
+                "description": "she flinches in pain: her head snaps back and her torso recoils backward, her weight thrown onto her back foot, then she steadies and returns to her fighting stance; only her body moves",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/hurt_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_lys___knock_23c113",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/_knock_first.png",
+                    "kind": "subject"
+                },
+                "description": "she is thrown backward off her feet: her body leaves the ground and flies backward on her back with her legs trailing, then she lands flat on her back on the ground and lies still; only her body moves",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "black_lys__light_18d26e",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/light_first.png",
+                    "kind": "subject"
+                },
+                "description": "a fast jab: she snaps the spear straight forward at chest height until her arm is fully extended, the point reaching far in front of her shield, then pulls it straight back to her stance",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/light_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_lys__light_2_69c52f",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/light_2_first.png",
+                    "kind": "subject"
+                },
+                "description": "a second quick thrust at belly height: she steps in and the spear shoots straight forward to full arm extension, then snaps back to her stance",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/light_2_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_lys__fireball_1fe3ed",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/fireball_first.png",
+                    "kind": "subject"
+                },
+                "description": "casts a spell: she raises her spear high above her head, then sweeps it down and points it straight forward at arm's length, holds that pose a moment, and returns to her stance",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_lys/fireball_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_radiant__idle_37ce44",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/idle_first.png",
+                    "kind": "subject"
+                },
+                "description": "holding her fighting stance: slow breathing, the shoulders and shield rising and settling slightly, the spear steady, feet planted",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a glowing spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/idle_last.png",
+                    "kind": "subject"
+                },
+                "drift_threshold": 0
+            }
+        },
+        {
+            "id": "black_radiant__walk_8a30dd",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/walk_first.png",
+                    "kind": "subject"
+                },
+                "description": "walking forward in place with steady steps, a two-step walk cycle, shield up and spear held forward, the upper body steady",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a glowing spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "black_radiant__crouch_6c55c7",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/crouch_first.png",
+                    "kind": "subject"
+                },
+                "description": "drops into a low crouch behind her shield, knees bent deep, the spear still pointing forward, and holds still",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a glowing spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "black_radiant__block_4f1da6",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/block_first.png",
+                    "kind": "subject"
+                },
+                "description": "raises her shield high in front of her face and chest and braces behind it, spear drawn back at her side, holding the guard",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a glowing spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "black_radiant__jump_db1d9b",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/jump_first.png",
+                    "kind": "subject"
+                },
+                "description": "jumps straight up in place: bends her knees, springs off the ground, tucks her legs under her at the top, then stretches her legs down again, keeping the shield and spear forward",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a glowing spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "black_radiant__land_34c22b",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/land_first.png",
+                    "kind": "subject"
+                },
+                "description": "lands from a jump: her knees bend deep to absorb the landing, then she straightens back into her fighting stance",
+                "frame_count": 4,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a glowing spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/land_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_radiant__dodge_cb1c5a",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/dodge_first.png",
+                    "kind": "subject"
+                },
+                "description": "a quick sidestep in place: she pulls her front foot back and sinks low behind her shield, the spear kept level and pointing forward, then steps back out into her fighting stance; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a glowing spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/dodge_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_radiant__hurt_edcc35",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/hurt_first.png",
+                    "kind": "subject"
+                },
+                "description": "she flinches in pain: her head snaps back and her torso recoils backward, her weight thrown onto her back foot, then she steadies and returns to her fighting stance; only her body moves",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a glowing spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/hurt_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_radiant___knock_ec7444",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/_knock_first.png",
+                    "kind": "subject"
+                },
+                "description": "she is thrown backward off her feet: her body leaves the ground and flies backward on her back with her legs trailing, then she lands flat on her back on the ground and lies still; only her body moves",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a glowing spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "black_radiant__light_74c257",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/light_first.png",
+                    "kind": "subject"
+                },
+                "description": "a fast jab: she snaps the spear straight forward at chest height until her arm is fully extended, the point reaching far in front of her shield, then pulls it straight back to her stance",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a glowing spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/light_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_radiant__light_2_137ce7",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/light_2_first.png",
+                    "kind": "subject"
+                },
+                "description": "a second quick thrust at belly height: she steps in and the spear shoots straight forward to full arm extension, then snaps back to her stance",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a glowing spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/light_2_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_radiant__heavy_61acc8",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/heavy_first.png",
+                    "kind": "subject"
+                },
+                "description": "a powerful lunging thrust: she draws the spear back, takes a long step forward with her front foot, and drives the spear straight forward at chest height to full extension, the point reaching far in front of her; then she steps back into her stance",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a glowing spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/heavy_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_radiant__fireball_b4bea9",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/fireball_first.png",
+                    "kind": "subject"
+                },
+                "description": "casts a spell: she raises her spear high above her head, then sweeps it down and points it straight forward at arm's length, holds that pose a moment, and returns to her stance",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a glowing spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_radiant/fireball_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_sword__idle_5bcbb3",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/idle_first.png",
+                    "kind": "subject"
+                },
+                "description": "holding her fighting stance: slow breathing, the shoulders and shield rising and settling slightly, the sword steady, feet planted",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a sword in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the sword held forward in the right hand",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/idle_last.png",
+                    "kind": "subject"
+                },
+                "drift_threshold": 0
+            }
+        },
+        {
+            "id": "black_sword__walk_428b80",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/walk_first.png",
+                    "kind": "subject"
+                },
+                "description": "walking forward in place with steady steps, a two-step walk cycle, shield up and sword held forward, the upper body steady",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a sword in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the sword held forward in the right hand"
+            }
+        },
+        {
+            "id": "black_sword__crouch_7db20e",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/crouch_first.png",
+                    "kind": "subject"
+                },
+                "description": "drops into a low crouch behind her shield, knees bent deep, the sword still pointing forward, and holds still",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a sword in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the sword held forward in the right hand"
+            }
+        },
+        {
+            "id": "black_sword__block_d8e0f2",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/block_first.png",
+                    "kind": "subject"
+                },
+                "description": "raises her shield high in front of her face and chest and braces behind it, sword drawn back at her side, holding the guard",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a sword in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the sword held forward in the right hand"
+            }
+        },
+        {
+            "id": "black_sword__jump_509540",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/jump_first.png",
+                    "kind": "subject"
+                },
+                "description": "jumps straight up in place: bends her knees, springs off the ground, tucks her legs under her at the top, then stretches her legs down again, keeping the shield and sword forward",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a sword in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the sword held forward in the right hand"
+            }
+        },
+        {
+            "id": "black_sword__land_28200f",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/land_first.png",
+                    "kind": "subject"
+                },
+                "description": "lands from a jump: her knees bend deep to absorb the landing, then she straightens back into her fighting stance",
+                "frame_count": 4,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a sword in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the sword held forward in the right hand",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/land_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_sword__dodge_88b5b6",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/dodge_first.png",
+                    "kind": "subject"
+                },
+                "description": "a quick sidestep in place: she pulls her front foot back and sinks low behind her shield, the sword kept level and pointing forward, then steps back out into her fighting stance; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a sword in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the sword held forward in the right hand",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/dodge_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_sword__hurt_29aa27",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/hurt_first.png",
+                    "kind": "subject"
+                },
+                "description": "she flinches in pain: her head snaps back and her torso recoils backward, her weight thrown onto her back foot, then she steadies and returns to her fighting stance; only her body moves",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a sword in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the sword held forward in the right hand",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/hurt_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_sword___knock_2367d0",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/_knock_first.png",
+                    "kind": "subject"
+                },
+                "description": "she is thrown backward off her feet: her body leaves the ground and flies backward on her back with her legs trailing, then she lands flat on her back on the ground and lies still; only her body moves",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a sword in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the sword held forward in the right hand"
+            }
+        },
+        {
+            "id": "black_sword__light_7006b2",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/light_first.png",
+                    "kind": "subject"
+                },
+                "description": "a fast horizontal cut at chest height: the sword sweeps across in front of her with her arm extended, then returns to her stance",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a sword in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the sword held forward in the right hand",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/light_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_sword__light_2_fe7b8a",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/light_2_first.png",
+                    "kind": "subject"
+                },
+                "description": "a backhand cut at chest height returning the other way, her arm extended, then back to her stance",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a sword in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the sword held forward in the right hand",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/light_2_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_sword__heavy_43ec4b",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/heavy_first.png",
+                    "kind": "subject"
+                },
+                "description": "a powerful overhead cut: she raises the sword above her head, steps forward and cleaves straight down in front of her to chest height, then recovers her stance",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a sword in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the sword held forward in the right hand",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/heavy_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "black_sword__fireball_e81470",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/fireball_first.png",
+                    "kind": "subject"
+                },
+                "description": "casts a spell: she raises her sword high above her head, then sweeps it down and points it straight forward at arm's length, holds that pose a moment, and returns to her stance",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight in plate armour with a sword in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the sword held forward in the right hand",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/black_sword/fireball_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "platinum_lys__idle_2120cf",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/idle_first.png",
+                    "kind": "subject"
+                },
+                "description": "holding her fighting stance: slow breathing, the shoulders and shield rising and settling slightly, the spear steady, feet planted",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with long platinum hair in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/idle_last.png",
+                    "kind": "subject"
+                },
+                "drift_threshold": 0
+            }
+        },
+        {
+            "id": "platinum_lys__walk_08e3f3",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/walk_first.png",
+                    "kind": "subject"
+                },
+                "description": "walking forward in place with steady steps, a two-step walk cycle, shield up and spear held forward, the upper body steady",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with long platinum hair in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "platinum_lys__crouch_6535bc",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/crouch_first.png",
+                    "kind": "subject"
+                },
+                "description": "drops into a low crouch behind her shield, knees bent deep, the spear still pointing forward, and holds still",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with long platinum hair in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "platinum_lys__block_407d82",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/block_first.png",
+                    "kind": "subject"
+                },
+                "description": "raises her shield high in front of her face and chest and braces behind it, spear drawn back at her side, holding the guard",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with long platinum hair in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "platinum_lys__jump_b6f158",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/jump_first.png",
+                    "kind": "subject"
+                },
+                "description": "jumps straight up in place: bends her knees, springs off the ground, tucks her legs under her at the top, then stretches her legs down again, keeping the shield and spear forward",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with long platinum hair in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "platinum_lys__land_d7329a",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/land_first.png",
+                    "kind": "subject"
+                },
+                "description": "lands from a jump: her knees bend deep to absorb the landing, then she straightens back into her fighting stance",
+                "frame_count": 4,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with long platinum hair in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/land_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "platinum_lys__dodge_e3a2fe",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/dodge_first.png",
+                    "kind": "subject"
+                },
+                "description": "a quick sidestep in place: she pulls her front foot back and sinks low behind her shield, the spear kept level and pointing forward, then steps back out into her fighting stance; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with long platinum hair in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/dodge_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "platinum_lys__hurt_f7eec3",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/hurt_first.png",
+                    "kind": "subject"
+                },
+                "description": "she flinches in pain: her head snaps back and her torso recoils backward, her weight thrown onto her back foot, then she steadies and returns to her fighting stance; only her body moves",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with long platinum hair in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/hurt_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "platinum_lys___knock_24a166",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/_knock_first.png",
+                    "kind": "subject"
+                },
+                "description": "she is thrown backward off her feet: her body leaves the ground and flies backward on her back with her legs trailing, then she lands flat on her back on the ground and lies still; only her body moves",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with long platinum hair in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "platinum_lys__light_c996ee",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/light_first.png",
+                    "kind": "subject"
+                },
+                "description": "a fast jab: she snaps the spear straight forward at chest height until her arm is fully extended, the point reaching far in front of her shield, then pulls it straight back to her stance",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with long platinum hair in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/light_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "platinum_lys__light_2_6a9d2b",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/light_2_first.png",
+                    "kind": "subject"
+                },
+                "description": "a second quick thrust at belly height: she steps in and the spear shoots straight forward to full arm extension, then snaps back to her stance",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with long platinum hair in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/light_2_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "platinum_lys__heavy_a8f414",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/heavy_first.png",
+                    "kind": "subject"
+                },
+                "description": "a powerful lunging thrust: she draws the spear back, takes a long step forward with her front foot, and drives the spear straight forward at chest height to full extension, the point reaching far in front of her; then she steps back into her stance",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with long platinum hair in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/heavy_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "platinum_lys__fireball_408120",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/fireball_first.png",
+                    "kind": "subject"
+                },
+                "description": "casts a spell: she raises her spear high above her head, then sweeps it down and points it straight forward at arm's length, holds that pose a moment, and returns to her stance",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with long platinum hair in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/platinum_lys/fireball_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "auburn_lys__idle_b1cfca",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/idle_first.png",
+                    "kind": "subject"
+                },
+                "description": "holding her fighting stance: slow breathing, the shoulders and shield rising and settling slightly, the spear steady, feet planted",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/idle_last.png",
+                    "kind": "subject"
+                },
+                "drift_threshold": 0
+            }
+        },
+        {
+            "id": "auburn_lys__walk_ceb985",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/walk_first.png",
+                    "kind": "subject"
+                },
+                "description": "walking forward in place with steady steps, a two-step walk cycle, shield up and spear held forward, the upper body steady",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "auburn_lys__crouch_d560d8",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/crouch_first.png",
+                    "kind": "subject"
+                },
+                "description": "drops into a low crouch behind her shield, knees bent deep, the spear still pointing forward, and holds still",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "auburn_lys__block_2b3e37",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/block_first.png",
+                    "kind": "subject"
+                },
+                "description": "raises her shield high in front of her face and chest and braces behind it, spear drawn back at her side, holding the guard",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "auburn_lys__jump_689d4d",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/jump_first.png",
+                    "kind": "subject"
+                },
+                "description": "jumps straight up in place: bends her knees, springs off the ground, tucks her legs under her at the top, then stretches her legs down again, keeping the shield and spear forward",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "auburn_lys__land_177c3e",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/land_first.png",
+                    "kind": "subject"
+                },
+                "description": "lands from a jump: her knees bend deep to absorb the landing, then she straightens back into her fighting stance",
+                "frame_count": 4,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/land_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "auburn_lys__dodge_a5f928",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/dodge_first.png",
+                    "kind": "subject"
+                },
+                "description": "a quick sidestep in place: she pulls her front foot back and sinks low behind her shield, the spear kept level and pointing forward, then steps back out into her fighting stance; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/dodge_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "auburn_lys__hurt_cc9f6f",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/hurt_first.png",
+                    "kind": "subject"
+                },
+                "description": "she flinches in pain: her head snaps back and her torso recoils backward, her weight thrown onto her back foot, then she steadies and returns to her fighting stance; only her body moves",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/hurt_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "auburn_lys___knock_8cc018",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_knock_first.png",
+                    "kind": "subject"
+                },
+                "description": "she is thrown backward off her feet: her body leaves the ground and flies backward on her back with her legs trailing, then she lands flat on her back on the ground and lies still; only her body moves",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward"
+            }
+        },
+        {
+            "id": "auburn_lys__light_49ddab",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/light_first.png",
+                    "kind": "subject"
+                },
+                "description": "a fast jab: she snaps the spear straight forward at chest height until her arm is fully extended, the point reaching far in front of her shield, then pulls it straight back to her stance",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/light_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "auburn_lys__light_2_8b1145",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/light_2_first.png",
+                    "kind": "subject"
+                },
+                "description": "a second quick thrust at belly height: she steps in and the spear shoots straight forward to full arm extension, then snaps back to her stance",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/light_2_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "auburn_lys__heavy_011bde",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/heavy_first.png",
+                    "kind": "subject"
+                },
+                "description": "a powerful lunging thrust: she draws the spear back, takes a long step forward with her front foot, and drives the spear straight forward at chest height to full extension, the point reaching far in front of her; then she steps back into her stance",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/heavy_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "auburn_lys__fireball_d5d373",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/fireball_first.png",
+                    "kind": "subject"
+                },
+                "description": "casts a spell: she raises her spear high above her head, then sweeps it down and points it straight forward at arm's length, holds that pose a moment, and returns to her stance",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/fireball_last.png",
+                    "kind": "subject"
+                }
+            }
+        }
+    ]
+}

@@ -74,7 +74,35 @@ What this is not: a weapon drawn as its own layer at run time. That would give a
 
 One fault to name in the second round: the v3 character for the platinum look ignored the prompt (a blonde bun, a blue dress under the armour) and reads like an existing anime knight. It is not a candidate.
 
-Ben's pick: pending.
+## Ben's review of round two, the rules, and the first full sheets (2026-11-27)
+
+Ben's feedback on round two is quoted on issue #104, and he asked for it to be kept as rules for future generations: **`docs/art-rules.md`** (sixteen rules for characters, generated weapons and animations, each with the review it came from). He also asked for a fresh read of PixelLab (the additions are listed in `docs/art.md`: sound effects, music, custom skeletons that can carry a weapon; the unused generations rolled over, 9,656 for the period), for more spending, and then for **a full character sheet for several versions of Jeanne**.
+
+**The versions** (Claude's choice from the ranking, for Ben to cut or extend): all five are edits of his top still, so the armour, the stance and the feet are identical and only the head or the weapon differs.
+
+| Version | Head | Weapon | From |
+|---|---|---|---|
+| `black_lys` | short black hair, grey eyes (his top-ranked look) | the fleur-de-lys spear ("looks good") | round two's edit |
+| `black_radiant` | the same | the radiant spear, its tassel removed ("too hard to animate") | a new edit |
+| `black_sword` | the same | the arming sword ("looks good") | round two's edit |
+| `platinum_lys` | long loose platinum hair, golden eyes ("good character look") | the fleur-de-lys spear | a new edit of the head |
+| `auburn_lys` | auburn ponytail, green eyes, freckles ("very good" in round one) | the fleur-de-lys spear | a new edit of the head |
+
+The blonde braid is left out: a blonde-braided Jeanne in plate sits close to an existing anime character, and rule 2 says to steer away.
+
+**The pipeline as built:** `tools/art/skin.py` with the recipe `art/skins/jeanne.json`. `plan` reads the move files and reports an animation the game asks for and the recipe lacks; `build` generates what is missing or changed and bakes; `review` writes a page of every animation at game speed with the feet line. What proving it on `black_lys` settled:
+
+- **Seventeen animations cost 19 generations** a version (8 frames 1, 12 or 16 frames 2).
+- **An end frame closes the loop:** `end: "still"` makes a move return to the stance and the idle loop exactly.
+- **`room`:** a levelled spear spans the 256 canvas, which is why the thrusts were "too short". The still is shifted 48 pixels back on the canvas before the call and the frames shifted forward again on a 304-pixel cell; the heavy thrust then reached the cell's far edge.
+- **Chained starts:** the get-up starts from the knockdown's last frame, the air attacks from the jump's apex frame; the knock-back is one 16-frame generation that `launched` and `knockdown` both take frames from.
+- **Air frames** keep the body in place and let the legs tuck (the top of the figure held where the still's is), as `docs/skins.md` asks.
+- **An edit can move the figure:** the sword still came back 46 pixels to the left and the auburn one 5 pixels lower; `shift` in the recipe puts the feet back, measured, so every version shares one feet point.
+- **First-pass faults, fixed by rewording the motion:** "fast dash" smeared a frame and reversed the spear; "struck hard" and "a heavy blow" painted a red streak and a white crescent into the frames. Motions now describe the body only, which is rule 12 and the effects rule of `docs/skins.md`.
+
+**Trying a skin in the game:** `scripts/run.sh -- --skin=<folder>` loads the player's skin from that folder instead of the local one (`PocStage.skin_folder`, tested in `tests/poc_player_test.gd`). The baked sheets stay out of the repository (`art/work/skins/jeanne/<version>/`, git-ignored) until Ben approves a version; then that version moves to `assets/sprites/jeanne/`.
+
+Ben's pick among the versions: pending.
 
 ## Goals, non-goals, anti-goals
 

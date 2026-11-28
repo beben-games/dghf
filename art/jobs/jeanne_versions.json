@@ -1,0 +1,72 @@
+{
+    "concept": "jeanne_versions",
+    "note": "Issue #104: the base stills of Jeanne's versions, each an edit of Ben's top still so the armour, the pose and the feet stay identical: two more heads on the fleur-de-lys spear (platinum, auburn) and the radiant spear without its tassel (Ben: too hard to animate). The black-haired lys spear and sword stills are round two's edits.",
+    "calls": [
+        {
+            "id": "platinum_lys",
+            "endpoint": "/edit-images-v2",
+            "estimate": 10,
+            "no_refs_reason": "the image being edited is the concept itself (Ben's top-ranked still with the spear he approved), not a style reference",
+            "body": {
+                "method": "edit_with_text",
+                "edit_images": [
+                    {
+                        "file": "art/raw/jeanne_round2/edit_b_spear_lys/00.png",
+                        "kind": "subject",
+                        "as": "flat"
+                    }
+                ],
+                "image_size": {
+                    "width": 256,
+                    "height": 256
+                },
+                "description": "Change only her head: long loose platinum blonde hair falling past her shoulders and golden eyes, the composed, battle-hardened face of a grown woman warrior. Keep her pose, her armour, her shield and her weapon exactly as they are.",
+                "no_background": true
+            }
+        },
+        {
+            "id": "auburn_lys",
+            "endpoint": "/edit-images-v2",
+            "estimate": 10,
+            "no_refs_reason": "the image being edited is the concept itself (Ben's top-ranked still with the spear he approved), not a style reference",
+            "body": {
+                "method": "edit_with_text",
+                "edit_images": [
+                    {
+                        "file": "art/raw/jeanne_round2/edit_b_spear_lys/00.png",
+                        "kind": "subject",
+                        "as": "flat"
+                    }
+                ],
+                "image_size": {
+                    "width": 256,
+                    "height": 256
+                },
+                "description": "Change only her head: auburn hair tied in a short high ponytail, green eyes and light freckles, the fierce face of a grown woman warrior. Keep her pose, her armour, her shield and her weapon exactly as they are.",
+                "no_background": true
+            }
+        },
+        {
+            "id": "black_radiant",
+            "endpoint": "/edit-images-v2",
+            "estimate": 10,
+            "no_refs_reason": "the image being edited is the concept itself (Ben's top-ranked still with the spear he approved), not a style reference",
+            "body": {
+                "method": "edit_with_text",
+                "edit_images": [
+                    {
+                        "file": "art/raw/jeanne_round2/edit_b_spear_radiant/00.png",
+                        "kind": "subject",
+                        "as": "flat"
+                    }
+                ],
+                "image_size": {
+                    "width": 256,
+                    "height": 256
+                },
+                "description": "Remove the red and gold tassel from the spear so the shaft is plain below the blade. Keep the glowing white-gold blade, the knight, her pose, armour and shield exactly as they are.",
+                "no_background": true
+            }
+        }
+    ]
+}

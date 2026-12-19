@@ -1,10 +1,20 @@
 # Status
 
-**Updated 2026-10-25.** Where the project stands, for a person or a Claude starting a new session. Read it after `CLAUDE.md`. To show someone what there is to play, go to "Showing someone around". Update it at the end of a working session: it is a snapshot, and the issues, the game bible and the design specs stay the sources of truth.
+**Updated 2026-12-19.** Where the project stands, for a person or a Claude starting a new session. Read it after `CLAUDE.md`. To show someone what there is to play, go to "Showing someone around". Update it at the end of a working session: it is a snapshot, and the issues, the game bible and the design specs stay the sources of truth.
 
 ## In one paragraph
 
 Both vertical slices of `docs/plans/2026-10-17-vertical-slices.md` exist. **The melee** is a level: the knight (the player's character, a tank) fights two arenas of mixed small fry along a stage three screens wide, with a camera that follows, mana that hits pay and heavy spells cost, a guard bar that breaks, a guard that taunts the crowd into the knight's lane, a crowd that can't walk through a player and flanks through the lanes, four kinds of small fry including a shield bearer with a telegraphed guard-breaking bash and a thrower, barrels that drop potions, placeholder sound, and a results screen. **The boss fight** is a 1v1 against the Captain, a placeholder boss with strings, telegraphed heavies, an unblockable grab and a second phase, under a fighting-game camera. **Local co-op** for three pads runs in the melee. **The combat feel** changed on 2026-10-17 after Ben played: a landed hit frees you into anything, a dash with a running attack, lights that step. All of it is built on the plain figure and the private placeholder skin; visuals wait until the feel is right (Ben, 2026-10-13). Every design choice since Milestone 1 is **proposed** and waits for the weekly meeting; nobody but Ben has played any of it. Ben played both slices for the review of 2026-10-18 (#92): the shapes are right, the core loop of crowd into spells did not pay off yet, and the work since is the core-loop feel pass of `docs/plans/2026-10-18-core-loop-feel-pass.md`. Its first two steps are merged (the same day): the light blast is the free, instant get-off-me move (#94), and the heavy spells launch and clear a pile, the super sweeps every lane, a three-hit combo pays one heavy spell, and a launched small fry bowls over the ones it flies into (#95). Ben: "pretty nice", and the blasts "feel right".
+
+## Since 2026-11-09: a combat slice with generated art (#104)
+
+Ben's direction changed on 2026-11-09: dghf is his main project, and the goal is a working vertical slice of combat with art built from the game's data by the pipeline (`docs/design/2026-11-09-jeanne-paladin-and-generated-skins.md`, proposed). The knight is **Jeanne d'Arc, the paladin** (a witch version comes later): bare head, stylised French plate, a fleur-de-lys, a one-handed spear and shield, in a subtle anime look. Where it stands, on the branch `art/104-jeanne-paladin` (stacked on the unmerged `art/63-jeanne-effects` of pull request #103, no pull request of its own yet):
+
+- **The rules** every generation is checked against are in `docs/art-rules.md`, from Ben's reviews.
+- **The pipeline:** `tools/art/skin.py plan`, `build`, `check`, `review` with the recipe `art/skins/jeanne.json`. One command generates the animations that are missing or changed and bakes `sheet.png` and `skin.json`.
+- **Five versions of Jeanne have full sheets** (17 animations each): `black_lys`, `black_radiant`, `black_sword`, `platinum_lys`, `auburn_lys`, baked in `art/work/skins/jeanne/` (git-ignored until Ben approves one). Play one with `scripts/run.sh -- --skin=art/work/skins/jeanne/black_lys`.
+- **Waiting on Ben:** which version (or versions) to keep, his notes per animation, and pull request #103. Then the small fry (they are rectangles in code and need a sheet renderer), the effects of #63 wired in, the Captain and the stage.
+- The feel pass below (#96, #97) is still open and no longer blocks the art.
 
 ## The next session's first job: step 3 of the core-loop feel pass, spells on buttons (#96)
 

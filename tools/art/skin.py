@@ -5,6 +5,7 @@
     tools/art/skin.py build  art/skins/jeanne.json [version ...]   generates what is missing, then bakes
     tools/art/skin.py bake   art/skins/jeanne.json [version ...]   sheet.png + skin.json from what exists
     tools/art/skin.py review art/skins/jeanne.json [version ...]   reports/skin_<name>.html, a GIF per animation
+    tools/art/skin.py check  art/skins/jeanne.json [version ...]   measures every used frame against docs/art-rules.md
 
 A recipe (docs/design/2026-11-09-jeanne-paladin-and-generated-skins.md) names the character's
 versions, each a still in the in-game stance with its weapon, and its animations: the motion in
@@ -20,6 +21,12 @@ last frame), end on the still (`end: "still"`, so a move returns to the stance a
 take its frames from another generation (`from`), or ask for `room`: the still is shifted that many
 pixels back on the canvas so an attack has empty canvas to reach into, and the bake shifts the
 frames forward again on a wider cell.
+
+`check` measures what can be measured of docs/art-rules.md, frame by frame: colours the still does not
+have (a hit effect painted into the frame: a red streak, a flash), a frame much larger than the
+still (a motion smear, a slash crescent), and on ground animations feet that leave the feet line.
+It catches the gross faults; small ones (a bent shaft, an eye, sparkles in the figure's own colours)
+still need eyes on the review page.
 
 The bake lays every used frame on one cell (the canvas plus the largest room) with the feet on the
 recipe's feet point, as docs/skins.md asks, and writes the skin.json FighterSkin loads.
@@ -57,7 +64,21 @@ def frames_of(call_dir: Path) -> list[Path]:
 
 
 def pick(frames: list, use: str) -> list:
-    """`use` is a Python slice over the returned frames, whose first is the input frame: "1:", "-1:", "2:8"."""
+    """`use` is a Python slice over the returned frames, whose first is the input frame: "1:", "-1:", "2:8".
+    Two words pick by what the frames show, since a knock-back leaves the ground on a different frame
+    in every take: "air" is the frames from the body leaving its stance until it lies flat, "down" the
+    last two lying frames."""
+    if use in ("air", "down"):
+        boxes = [Image.open(p).getbbox() or (0, 0, 0, 0) for p in frames]
+        # The body has come to rest from the first frame of the trailing run that sits where the last one does.
+        rest = len(frames) - 1
+        while rest > 1 and max(abs(a - b) for a, b in zip(boxes[rest - 1], boxes[-1])) <= 8:
+            rest -= 1
+        if use == "down":
+            return frames[max(rest, len(frames) - 2):]
+        height = boxes[0][3] - boxes[0][1]
+        left = next((i for i, b in enumerate(boxes) if i and b[3] - b[1] < 0.88 * height), max(rest - 1, 1))
+        return frames[left:rest] or frames[rest - 1:rest]
     parts = [int(p) if p else None for p in use.split(":")]
     return frames[slice(*parts)] if len(parts) > 1 else [frames[parts[0]]]
 
@@ -142,6 +163,9 @@ class Skin:
         for key in ("seed", "drift_threshold"):
             if key in entry:
                 body[key] = entry[key]
+        reroll = self.recipe.get("rerolls", {}).get(version, {}).get(anim)
+        if reroll:  # another take of this one animation: the seed changes its hash, so only it is regenerated
+            body["seed"] = int(reroll)
         shape = json.dumps({k: v for k, v in body.items() if k not in ("first_frame", "last_frame")}, sort_keys=True).encode()
         digest = hashlib.sha256(shape + b"".join(inputs)).hexdigest()[:6]
         return {"id": f"{version}__{anim}_{digest}", "endpoint": "/animate-pixminimax",
@@ -253,7 +277,7 @@ def plan(skin: Skin, versions: list[str]) -> None:
 
 
 def build(skin: Skin, versions: list[str]) -> int:
-    job = JOBS / f"{skin.concept}.json"
+    job, code, calls = JOBS / f"{skin.concept}.json", 0, []
     for _ in range(4):  # an animation may start from a frame the pass before made
         calls, waiting = skin.pending(versions)
         if not calls:
@@ -264,11 +288,61 @@ def build(skin: Skin, versions: list[str]) -> int:
                                    "note": f"Written by tools/art/skin.py from art/skins/{skin.name}.json: one call per animation and version; an id carries the hash of its inputs.",
                                    "calls": [c for c in previous if c["id"] not in known] + calls}, indent=4))
         code = gen.main(["run", str(job)])
-        if code:
-            return code
+        if code:  # what failed is posted again on the next build; what exists is still baked
+            print("  some calls failed; run build again for those", file=sys.stderr)
+            break
     for version in versions:
         skin.bake(version)
-    return 0
+    return code if calls else 0
+
+
+def bucket(pixel: tuple) -> tuple:
+    return (pixel[0] >> 4, pixel[1] >> 4, pixel[2] >> 4)
+
+
+def opaque(image: Image.Image) -> list[tuple]:
+    data = image.tobytes()
+    return [(data[i], data[i + 1], data[i + 2]) for i in range(0, len(data), 4) if data[i + 3] > 0]
+
+
+OFF_PALETTE = 0.015  # the share of a frame's pixels in colours the still has nothing near
+GROWN = 1.2  # a frame this many times the still's area
+FEET_DRIFT = 3  # pixels the lowest row may leave the feet line on a ground animation
+GROUNDED = ("idle", "crouch", "block", "hurt", "light", "light_2", "heavy", "fireball")
+
+
+def check(skin: Skin, versions: list[str]) -> int:
+    faults = 0
+    for version in versions:
+        still = opaque(skin.still(version))
+        palette, area = {bucket(p) for p in still}, len(still)
+        known: dict[tuple, bool] = {}
+        for anim in skin.names():
+            cells = skin.used(version, anim)
+            if not cells:
+                print(f"  {version:<14} {anim:<10} NOT GENERATED")
+                faults += 1
+                continue
+            notes = []
+            for n, cell in enumerate(cells):
+                pixels = opaque(cell)
+                off = 0
+                for p in pixels:
+                    b = bucket(p)
+                    if b not in known:
+                        known[b] = any((b[0] + x, b[1] + y, b[2] + z) in palette for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1))
+                    off += not known[b]
+                if pixels and off / len(pixels) >= OFF_PALETTE:
+                    notes.append(f"frame {n}: {off / len(pixels):.1%} in colours the still lacks (an effect drawn in?)")
+                if len(pixels) >= GROWN * area:
+                    notes.append(f"frame {n}: {len(pixels) / area:.2f}x the still's area (a smear or an arc?)")
+                if anim in GROUNDED and cell.getbbox() and abs(cell.getbbox()[3] - int(skin.recipe["feet"][1])) > FEET_DRIFT:
+                    notes.append(f"frame {n}: lowest row {cell.getbbox()[3]}, the feet line is {skin.recipe['feet'][1]}")
+            for note in notes:
+                print(f"  {version:<14} {anim:<10} {note}")
+            faults += len(notes)
+    print(f"{faults} fault(s) measured" if faults else "nothing measured against the rules; the review page is for the rest")
+    return 1 if faults else 0
 
 
 def gif_of(cells: list[Image.Image], ms: int, feet: list[int]) -> str:
@@ -306,7 +380,9 @@ def review(skin: Skin, versions: list[str]) -> None:
         motion = " / ".join(f"{k}: {v}" for k, v in motion.items()) if isinstance(motion, dict) else motion
         rows.append(f"<tr><th>{html.escape(anim)}<details><summary>motion</summary>{html.escape(motion)}</details></th>{''.join(cards)}</tr>")
     head = "".join(f"<th>{html.escape(v)}</th>" for v in versions)
-    page = f"""<!doctype html><html><head><meta charset="utf-8"><title>{html.escape(skin.name)} skins</title><style>
+    page = f"""<!doctype html><html><head><meta charset="utf-8"><title>{html.escape(skin.name)} skins</title>
+<meta name="claude:search" content="A review page of a game character's generated sprite animations. Each row is one animation (idle, walk, attacks, hit reactions) and each column one version of the character, shown as a looping pixel-art GIF at the game's speed. A contact sheet for picking which animations to keep or regenerate.">
+<meta name="viewport" content="width=device-width, initial-scale=1"><style>
 body {{ margin: 0; padding: 24px; background: #2a242c; color: #ebe1cd; font: 15px/1.4 system-ui, sans-serif; }}
 h1 {{ font-size: 22px; margin: 0 0 4px; }} table {{ border-collapse: collapse; }}
 th, td {{ padding: 8px; vertical-align: top; text-align: left; border-bottom: 1px solid #4a424c; }}
@@ -323,7 +399,7 @@ img {{ display: block; image-rendering: pixelated; }} .meta, details {{ font-siz
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) < 2 or argv[0] not in ("plan", "build", "bake", "review"):
+    if len(argv) < 2 or argv[0] not in ("plan", "build", "bake", "review", "check"):
         print(__doc__.strip())
         return 2
     skin = Skin(Path(argv[1]))
@@ -335,6 +411,8 @@ def main(argv: list[str]) -> int:
     elif argv[0] == "bake":
         for version in versions:
             skin.bake(version)
+    elif argv[0] == "check":
+        return check(skin, versions)
     else:
         review(skin, versions)
     return 0

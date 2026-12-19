@@ -102,6 +102,17 @@ The blonde braid is left out: a blonde-braided Jeanne in plate sits close to an 
 
 **Trying a skin in the game:** `scripts/run.sh -- --skin=<folder>` loads the player's skin from that folder instead of the local one (`PocStage.skin_folder`, tested in `tests/poc_player_test.gd`). The baked sheets stay out of the repository (`art/work/skins/jeanne/<version>/`, git-ignored) until Ben approves a version; then that version moves to `assets/sprites/jeanne/`.
 
+**The five sheets, built on 2026-12-19** (the build of 2026-11-27 was cut short by a shutdown and resumed from the ledger; one job left uncollected for three weeks had expired on the server and was generated again). Seventeen animations a version, about 130 frames on a 304 by 256 cell, baked to `art/work/skins/jeanne/<version>/` and loaded through `FighterSkin` with every animation the game asks for. About 160 generations in all, rerolls included.
+
+What four passes of checking taught, now in the recipe's notes and in `skin.py check`:
+
+- **Words that describe force or magic get drawn.** "Fast", "snaps" and "dash" smear a frame; "struck", "a heavy blow" and "in pain" paint a red streak, a crescent or blood; "casts a spell" and "glowing" add sparkles and trails. Motions describe the body ("she is pushed back", "pushes the spear straight forward") and ask for crisp frames.
+- **`check` measures the gross faults**: colours the still does not have (1.5% of a frame or more), a frame 1.2 times the still's area, feet off the feet line. It caught the red streaks, the blood and the crescents. It does not see a fault in the figure's own colours (gold sparkles, a grey smear, a reversed spear), which still need eyes.
+- **A knock-back leaves the ground on a different frame in every take**, so `launched` and `knockdown` pick their frames by what they show (`"use": "air"` and `"down"`).
+- **`rerolls`** gives one animation of one version another seed; nothing else is regenerated.
+
+**Faults left for Ben to judge or for another reroll:** the swings draw slash arcs on the sword's attacks and on the air attacks (a fighting-game smear, or an effect that `docs/skins.md` wants as its own sprite: his call); the sword's light has one full-width blur frame; `black_radiant`'s air heavy shows a red cloth at the hip that the still does not have, twice in two takes; `auburn_lys`'s second light has a dark streak on the shaft in one frame; the dodge on `platinum_lys` barely moves. The frames have not been watched in the running game yet.
+
 Ben's pick among the versions: pending.
 
 ## Goals, non-goals, anti-goals

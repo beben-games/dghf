@@ -206,7 +206,13 @@ def patiently(action, what: str, network: bool = True):
 def poll(job_id: str) -> dict:
     waited = 0
     while waited < POLL_LIMIT_SECONDS:
-        job = patiently(lambda: pixellab.request("GET", f"/background-jobs/{job_id}"), f"job {job_id}")
+        try:
+            job = patiently(lambda: pixellab.request("GET", f"/background-jobs/{job_id}"), f"job {job_id}")
+        except pixellab.ApiError as error:
+            if error.code != 404:
+                raise
+            # A job left uncollected for weeks is gone from the server: failed, so a rerun posts it again.
+            return {"id": job_id, "status": "failed", "last_response": {"detail": "the job is no longer on the server"}}
         if job.get("status") in ("completed", "failed"):
             return job
         time.sleep(POLL_SECONDS)

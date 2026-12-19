@@ -29,6 +29,9 @@ How to use them: write them into the prompt (as what to draw, not as a list of "
 15. **Check the small things frame by frame:** eyes, hands and thin straight parts (a shaft) flicker and bend. A frame with such a defect is fixed or the animation is rerolled.
 16. **Feet on the ground.** Ground animations keep the planted foot on the same pixels (`docs/skins.md`); measured, not judged by eye.
 
+17. **Describe the body, never the force.** A prompt word for speed, impact, pain or magic ("fast", "snaps", "struck", "a heavy blow", "in pain", "casts a spell", "glowing") comes back drawn: a smeared frame, a red streak, blood, a crescent, sparkles. Say what the body and the weapon do, and ask for crisp frames (found building Jeanne's sheets, 2026-11-27 and 2026-12-19).
+18. **Measure before showing.** `tools/art/skin.py check` reports colours the still lacks, oversized frames and feet off the line; a version is shown with the faults that remain named beside it.
+
 ## What the reviews said works
 
 - Stills from the Pro image model for the side stance; edits of an approved still for weapon swaps and variants (the figure stays identical).

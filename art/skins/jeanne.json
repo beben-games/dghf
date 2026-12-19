@@ -1,6 +1,6 @@
 {
     "name": "jeanne",
-    "note": "Jeanne the paladin (issue #104). Versions are edits of one still, so the armour, the stance and the feet point are shared; `shift` undoes an edit that moved the figure. Motions follow docs/art-rules.md: thrusts travel straight and far, slashes land at chest height, the weapon is held point forward in every frame. First pass on black_lys (2026-11-27): the dodge smeared a frame and reversed the spear, the hurt and the knock-back drew hit effects into the frames, and the lights had no canvas to reach into; those motions were rewritten and the attacks given room.",
+    "note": "Jeanne the paladin (issue #104). Versions are edits of one still, so the armour, the stance and the feet point are shared; `shift` undoes an edit that moved the figure. Motions follow docs/art-rules.md: thrusts travel straight and far, slashes land at chest height, the weapon is held point forward in every frame. First pass on black_lys (2026-11-27): the dodge smeared a frame and reversed the spear, the hurt and the knock-back drew hit effects into the frames, and the lights had no canvas to reach into; those motions were rewritten and the attacks given room. Second pass: 'fast' and 'snaps' smeared the light jab and 'casts a spell' drew sparkles, so attacks now ask for crisp frames and the cast describes the body only; the knock-back's airborne frames are 6 to 14. Third pass: calling the radiant spear 'glowing' made the model draw sparks and trails around it (and blood on the hurt), so its subject now says gold-bladed; the sword's heavy cut ended on the ground and now stops at chest height. Fourth pass: 'flinches in pain' drew blood on two versions, so the hurt is now a push back; two single animations were rerolled by seed (`rerolls`).",
     "moves": [
         "data/moves/poc"
     ],
@@ -25,7 +25,7 @@
         "black_radiant": {
             "still": "art/raw/jeanne_versions/black_radiant/00.png",
             "weapon": "spear",
-            "subject": "a young woman knight in plate armour with a glowing spear in her right hand and a shield on her left arm"
+            "subject": "a young woman knight in plate armour with a gold-bladed spear in her right hand and a shield on her left arm"
         },
         "black_sword": {
             "still": "art/raw/jeanne_round2/edit_b_sword_swap/00.png",
@@ -112,7 +112,7 @@
             "loop": false,
             "ticks": 3,
             "end": "still",
-            "motion": "she flinches in pain: her head snaps back and her torso recoils backward, her weight thrown onto her back foot, then she steadies and returns to her fighting stance; only her body moves"
+            "motion": "she is pushed back: her head tips back and her torso leans backward, her weight shifting onto her back foot, then she steadies and returns to her fighting stance; only her body moves"
         },
         "_knock": {
             "frames": 16,
@@ -121,7 +121,7 @@
         "launched": {
             "from": {
                 "anim": "_knock",
-                "use": "3:9"
+                "use": "air"
             },
             "loop": false,
             "ticks": 4
@@ -129,7 +129,7 @@
         "knockdown": {
             "from": {
                 "anim": "_knock",
-                "use": "-2:"
+                "use": "down"
             },
             "loop": false,
             "ticks": 8
@@ -152,8 +152,8 @@
             "loop": false,
             "end": "still",
             "motion": {
-                "spear": "a fast jab: she snaps the spear straight forward at chest height until her arm is fully extended, the point reaching far in front of her shield, then pulls it straight back to her stance",
-                "sword": "a fast horizontal cut at chest height: the sword sweeps across in front of her with her arm extended, then returns to her stance"
+                "spear": "a jab: she pushes the spear straight forward at chest height until her arm is fully extended, the point reaching far in front of her shield, then pulls it straight back to her stance; every frame drawn crisp and sharp",
+                "sword": "a fast horizontal cut at chest height: the sword sweeps across in front of her with her arm extended, then returns to her stance; every frame drawn crisp and sharp"
             },
             "room": 48
         },
@@ -174,14 +174,14 @@
             "room": 48,
             "motion": {
                 "spear": "a powerful lunging thrust: she draws the spear back, takes a long step forward with her front foot, and drives the spear straight forward at chest height to full extension, the point reaching far in front of her; then she steps back into her stance",
-                "sword": "a powerful overhead cut: she raises the sword above her head, steps forward and cleaves straight down in front of her to chest height, then recovers her stance"
+                "sword": "a powerful overhead cut: she raises the sword above her head, steps forward and cuts down in front of her, stopping the blade level at chest height with its point forward, then recovers her stance"
             }
         },
         "fireball": {
             "frames": 12,
             "loop": false,
             "end": "still",
-            "motion": "casts a spell: she raises her {weapon} high above her head, then sweeps it down and points it straight forward at arm's length, holds that pose a moment, and returns to her stance",
+            "motion": "she raises her {weapon} high above her head, then sweeps it down and points it straight forward at arm's length, holds that pose a moment, and returns to her stance; only her body and her {weapon} move, every frame drawn crisp and sharp",
             "room": 48
         },
         "air_light": {
@@ -215,5 +215,13 @@
             }
         }
     },
-    "out": "art/work/skins/jeanne"
+    "out": "art/work/skins/jeanne",
+    "rerolls": {
+        "black_radiant": {
+            "air_heavy": 2
+        },
+        "auburn_lys": {
+            "light_2": 2
+        }
+    }
 }

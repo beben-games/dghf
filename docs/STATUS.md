@@ -13,6 +13,7 @@ Ben's direction changed on 2026-11-09: dghf is his main project, and the goal is
 - **The rules** every generation is checked against are in `docs/art-rules.md`, from Ben's reviews.
 - **The pipeline:** `tools/art/skin.py plan`, `build`, `check`, `review` with the recipe `art/skins/jeanne.json`. One command generates the animations that are missing or changed and bakes `sheet.png` and `skin.json`.
 - **Five versions of Jeanne have full sheets** (17 animations each): `black_lys`, `black_radiant`, `black_sword`, `platinum_lys`, `auburn_lys`, baked in `art/work/skins/jeanne/` (git-ignored until Ben approves one). Play one with `scripts/run.sh -- --skin=art/work/skins/jeanne/black_lys`.
+- **A debug skin select screen** (`scenes/tools/skin_select/`) comes after the menu whenever this machine has skins to choose from: it lists every folder with a `skin.json` under `assets/sprites/`, `art/work/skins/` and `local/skins/`, plays the chosen one's animations, and starts the fight with it. One skin for every player; it is a tool for comparing skins, not the game's character select.
 - **Waiting on Ben:** which version (or versions) to keep, his notes per animation, and pull request #103. Then the small fry (they are rectangles in code and need a sheet renderer), the effects of #63 wired in, the Captain and the stage.
 - The feel pass below (#96, #97) is still open and no longer blocks the art.
 

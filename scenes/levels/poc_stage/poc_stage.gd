@@ -17,6 +17,10 @@ enum Mode { BOSS_FIGHT, MELEE, SANDBOX }
 
 ## Which fight the menu picked. The menu sets it before changing scene.
 static var mode: Mode = Mode.BOSS_FIGHT
+## The skin the debug select screen picked (issue #104): a folder, NO_SKIN for
+## the plain figure, or "" when nothing was picked and the usual skin is used.
+static var skin_choice: String = ""
+const NO_SKIN: String = "none"
 
 const SCREEN := Vector2(1920.0, 1080.0)
 ## The melee and the sandbox are this wide; the boss fight stays one screen
@@ -430,12 +434,15 @@ func _anyone_alive() -> bool:
 ## The player's skin, or null for the plain figure. Run from the project it is
 ## the local folder, or the folder named on the command line (issue #104):
 ## `scripts/run.sh -- --skin=art/work/skins/jeanne/black_lys` tries a baked skin
-## without touching the local one. A built game looks beside its executable
+## without touching the local one, and the debug select screen's pick comes
+## before both. A built game looks beside its executable
 ## instead, so art can be tried in a build without being packed into it.
 func _find_skin() -> FighterSkin:
 	if OS.has_feature("template"):
 		return FighterSkin.load_from(OS.get_executable_path().get_base_dir().path_join(BUILD_SKIN))
-	var asked: String = skin_folder(OS.get_cmdline_user_args())
+	if skin_choice == NO_SKIN:
+		return null
+	var asked: String = skin_choice if skin_choice != "" else skin_folder(OS.get_cmdline_user_args())
 	if asked != "":
 		var skin: FighterSkin = FighterSkin.load_from(asked)
 		if skin == null:

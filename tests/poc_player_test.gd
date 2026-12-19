@@ -28,6 +28,7 @@ func _initialize() -> void:
 	_test_lane_depth()
 	_test_skin_from_a_folder_outside_the_project()
 	_test_skin_named_on_the_command_line()
+	_test_skin_select()
 	_projectiles.free()
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
@@ -192,6 +193,39 @@ func _test_skin_named_on_the_command_line() -> void:
 	_check(PocStage.skin_folder(PackedStringArray(["--benchmark"])) == "", "no --skin argument names no folder")
 	_check(PocStage.skin_folder(PackedStringArray(["--skin=art/work/skins/jeanne/black_lys"])) == "res://art/work/skins/jeanne/black_lys", "a --skin path is inside the project")
 	_check(PocStage.skin_folder(PackedStringArray(["--skin=/tmp/a_skin"])) == "/tmp/a_skin", "an absolute --skin path is kept")
+
+
+
+## The debug select screen (issue #104) finds skin folders, and its pick is the skin the stage loads.
+func _test_skin_select() -> void:
+	var root: String = OS.get_user_data_dir().path_join("test_skins")
+	var folder: String = root.path_join("jeanne").path_join("b_version")
+	for made in [folder, root.path_join("jeanne").path_join("a_version"), root.path_join("empty")]:
+		DirAccess.make_dir_recursive_absolute(made)
+	for made in [folder, root.path_join("jeanne").path_join("a_version")]:
+		Image.create_empty(8, 4, false, Image.FORMAT_RGBA8).save_png(made.path_join("sheet.png"))
+		var json := FileAccess.open(made.path_join("skin.json"), FileAccess.WRITE)
+		json.store_string('{"sheet": "sheet.png", "cell": [4, 4], "feet": [2, 4], "columns": 2, "animations": {"idle": {"frames": [0, 1], "ticks": 6, "loop": true}}}')
+		json.close()
+	var found: PackedStringArray = SkinSelect.folders_in(root)
+	_check(found.size() == 2 and found[0].ends_with("a_version") and found[1] == folder, "the select screen lists the folders that hold a skin, sorted")
+	_check(SkinSelect.folders_in(root, 1).is_empty(), "the search stops at its depth")
+	_check(SkinSelect.title("res://art/work/skins/jeanne/black_lys") == "jeanne/black_lys", "a skin is named by its path below the root")
+	var stage := PocStage.new()
+	PocStage.skin_choice = folder
+	var picked: FighterSkin = stage._find_skin()
+	_check(picked != null and picked.texture.get_width() == 8, "the stage loads the skin picked on the select screen")
+	PocStage.skin_choice = PocStage.NO_SKIN
+	_check(stage._find_skin() == null, "picking the plain figure gives no skin")
+	PocStage.skin_choice = ""
+	stage.free()
+	for made in [folder, root.path_join("jeanne").path_join("a_version")]:
+		DirAccess.remove_absolute(made.path_join("sheet.png"))
+		DirAccess.remove_absolute(made.path_join("skin.json"))
+		DirAccess.remove_absolute(made)
+	DirAccess.remove_absolute(root.path_join("jeanne"))
+	DirAccess.remove_absolute(root.path_join("empty"))
+	DirAccess.remove_absolute(root)
 
 
 func _test_moving_the_lanes() -> void:

@@ -1,0 +1,166 @@
+{
+    "concept": "footsoldier_concepts",
+    "note": "Issue #4: the first enemy, from the brainstorm with Ben on 2026-12-20 (docs/design/2026-12-20-footsoldier-warrior.md). The warrior: an anonymous English footsoldier with basic weapons and armour and a shield, the same size as Jeanne, standing in for the shielded kind; a placeholder for the first demo. Four designs varying what Ben left open (the weapon, the shield's shape, the helmet), each as a still in the in-game stance with the Pro image model, once from words alone and once with Jeanne's top-ranked still lending its rendering (approved as a reference by Ben on 2026-12-20). The prompts carry docs/art-rules.md as what to draw: a short jack belted at the waist, one weapon and one shield, the weapon held toward the enemy, every surface plain (said as what to draw, not as a list of no). generate-image-v2 at 256 measured 10 generations an image in November.",
+    "calls": [
+        {
+            "id": "words_a_falchion_heater",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "no_refs_reason": "the comparison half of the round: the same design from words alone, to see what Jeanne's still as a style image changes",
+            "body": {
+                "description": "An anonymous English footsoldier of 1430, a grown man of average build, a common rank-and-file infantryman in plain worn kit, his face in shadow under the wide brim of a plain steel kettle hat, wearing a quilted padded jack in undyed linen, belted at the waist and ending at the hip, with a mail collar, plain wool hose and worn leather ankle boots, a plain falchion with a single-edged cleaver blade in his right hand and a plain wooden heater shield with an iron rim, painted dull red on his left arm, every surface plain and unmarked, his belt bare, side view facing right, in a ready fighting stance with his feet wide apart, the shield forward and the falchion held forward with its point toward the enemy. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+                "image_size": {
+                    "width": 256,
+                    "height": 256
+                },
+                "seed": 1430,
+                "no_background": true
+            }
+        },
+        {
+            "id": "styled_a_falchion_heater",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "body": {
+                "description": "An anonymous English footsoldier of 1430, a grown man of average build, a common rank-and-file infantryman in plain worn kit, his face in shadow under the wide brim of a plain steel kettle hat, wearing a quilted padded jack in undyed linen, belted at the waist and ending at the hip, with a mail collar, plain wool hose and worn leather ankle boots, a plain falchion with a single-edged cleaver blade in his right hand and a plain wooden heater shield with an iron rim, painted dull red on his left arm, every surface plain and unmarked, his belt bare, side view facing right, in a ready fighting stance with his feet wide apart, the shield forward and the falchion held forward with its point toward the enemy. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+                "image_size": {
+                    "width": 256,
+                    "height": 256
+                },
+                "seed": 1430,
+                "no_background": true,
+                "style_image": {
+                    "ref": "jeanne_black_lys",
+                    "as": "reference",
+                    "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+                },
+                "style_options": {
+                    "color_palette": false,
+                    "outline": true,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "words_b_mace_round",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "no_refs_reason": "the comparison half of the round: the same design from words alone, to see what Jeanne's still as a style image changes",
+            "body": {
+                "description": "An anonymous English footsoldier of 1430, a grown man of average build, a common rank-and-file infantryman in plain worn kit, his face in shadow under the wide brim of a plain steel kettle hat worn over a mail coif that covers his chin, wearing a short rust-brown padded gambeson belted at the waist, with a plain steel breastplate over it, plain wool hose and worn leather ankle boots, a plain flanged iron mace on a short wooden haft in his right hand and a round wooden shield with a domed iron boss, unpainted planks on his left arm, every surface plain and unmarked, his belt bare, side view facing right, in a ready fighting stance with his feet wide apart, the shield forward and the mace held forward with its head toward the enemy. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+                "image_size": {
+                    "width": 256,
+                    "height": 256
+                },
+                "seed": 1431,
+                "no_background": true
+            }
+        },
+        {
+            "id": "styled_b_mace_round",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "body": {
+                "description": "An anonymous English footsoldier of 1430, a grown man of average build, a common rank-and-file infantryman in plain worn kit, his face in shadow under the wide brim of a plain steel kettle hat worn over a mail coif that covers his chin, wearing a short rust-brown padded gambeson belted at the waist, with a plain steel breastplate over it, plain wool hose and worn leather ankle boots, a plain flanged iron mace on a short wooden haft in his right hand and a round wooden shield with a domed iron boss, unpainted planks on his left arm, every surface plain and unmarked, his belt bare, side view facing right, in a ready fighting stance with his feet wide apart, the shield forward and the mace held forward with its head toward the enemy. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+                "image_size": {
+                    "width": 256,
+                    "height": 256
+                },
+                "seed": 1431,
+                "no_background": true,
+                "style_image": {
+                    "ref": "jeanne_black_lys",
+                    "as": "reference",
+                    "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+                },
+                "style_options": {
+                    "color_palette": false,
+                    "outline": true,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "words_c_sword_tall",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "no_refs_reason": "the comparison half of the round: the same design from words alone, to see what Jeanne's still as a style image changes",
+            "body": {
+                "description": "An anonymous English footsoldier of 1430, a grown man of average build, a common rank-and-file infantryman in plain worn kit, wearing a plain open-faced steel sallet and a mail aventail that hides his mouth and jaw, his eyes in shadow, wearing a hip-length mail shirt over a dark grey padded jack, belted at the waist, plain wool hose and worn leather ankle boots, a plain short arming sword with a simple cross guard in his right hand and a tall rectangular wooden shield with a rounded top, bare boards with iron bands on his left arm, every surface plain and unmarked, his belt bare, side view facing right, in a ready fighting stance with his feet wide apart, the shield forward and the sword held forward with its point toward the enemy. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+                "image_size": {
+                    "width": 256,
+                    "height": 256
+                },
+                "seed": 1432,
+                "no_background": true
+            }
+        },
+        {
+            "id": "styled_c_sword_tall",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "body": {
+                "description": "An anonymous English footsoldier of 1430, a grown man of average build, a common rank-and-file infantryman in plain worn kit, wearing a plain open-faced steel sallet and a mail aventail that hides his mouth and jaw, his eyes in shadow, wearing a hip-length mail shirt over a dark grey padded jack, belted at the waist, plain wool hose and worn leather ankle boots, a plain short arming sword with a simple cross guard in his right hand and a tall rectangular wooden shield with a rounded top, bare boards with iron bands on his left arm, every surface plain and unmarked, his belt bare, side view facing right, in a ready fighting stance with his feet wide apart, the shield forward and the sword held forward with its point toward the enemy. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+                "image_size": {
+                    "width": 256,
+                    "height": 256
+                },
+                "seed": 1432,
+                "no_background": true,
+                "style_image": {
+                    "ref": "jeanne_black_lys",
+                    "as": "reference",
+                    "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+                },
+                "style_options": {
+                    "color_palette": false,
+                    "outline": true,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "words_d_axe_heater",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "no_refs_reason": "the comparison half of the round: the same design from words alone, to see what Jeanne's still as a style image changes",
+            "body": {
+                "description": "An anonymous English footsoldier of 1430, a grown man of average build, a common rank-and-file infantryman in plain worn kit, his face in shadow under a plain steel kettle hat with a narrow brim, a rough linen coif under it, wearing a thick quilted padded jack in faded dull green, belted at the waist and ending at the hip, with plain steel knee cops, plain wool hose and worn leather ankle boots, a plain hand axe with a bearded iron head on a short wooden haft in his right hand and a plain wooden heater shield, bare weathered boards with iron studs on his left arm, every surface plain and unmarked, his belt bare, side view facing right, in a ready fighting stance with his feet wide apart, the shield forward and the axe held forward with its blade toward the enemy. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+                "image_size": {
+                    "width": 256,
+                    "height": 256
+                },
+                "seed": 1433,
+                "no_background": true
+            }
+        },
+        {
+            "id": "styled_d_axe_heater",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "body": {
+                "description": "An anonymous English footsoldier of 1430, a grown man of average build, a common rank-and-file infantryman in plain worn kit, his face in shadow under a plain steel kettle hat with a narrow brim, a rough linen coif under it, wearing a thick quilted padded jack in faded dull green, belted at the waist and ending at the hip, with plain steel knee cops, plain wool hose and worn leather ankle boots, a plain hand axe with a bearded iron head on a short wooden haft in his right hand and a plain wooden heater shield, bare weathered boards with iron studs on his left arm, every surface plain and unmarked, his belt bare, side view facing right, in a ready fighting stance with his feet wide apart, the shield forward and the axe held forward with its blade toward the enemy. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+                "image_size": {
+                    "width": 256,
+                    "height": 256
+                },
+                "seed": 1433,
+                "no_background": true,
+                "style_image": {
+                    "ref": "jeanne_black_lys",
+                    "as": "reference",
+                    "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+                },
+                "style_options": {
+                    "color_palette": false,
+                    "outline": true,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        }
+    ]
+}

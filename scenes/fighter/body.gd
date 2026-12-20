@@ -309,8 +309,11 @@ func take_hit(hit: HitBox, direction: int) -> void:
 		_enter(State.HITSTUN)
 		_place()
 		return
-	if is_dying() and launch <= 0.0 and not in_hit_reaction() and not is_jumping():
-		launch = death_launch  # the killing blow sends the body flying
+	if is_dying() and launch <= 0.0 and state != State.LAUNCHED and not is_jumping():
+		# The killing blow sends the body flying, whatever it was doing on the ground: one
+		# still reeling from the hit before used to stay on its feet at 0 health, and to be
+		# hit for as long as the chain went on (issue #113). In the air it takes the pop below.
+		launch = death_launch
 	if launch > 0.0 or is_jumping() or state == State.LAUNCHED:
 		if state == State.LAUNCHED:
 			juggle_hits += 1

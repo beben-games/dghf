@@ -1,0 +1,84 @@
+{
+    "name": "footsoldier",
+    "note": "The first enemy (issue #4, docs/design/2026-12-20-footsoldier-warrior.md): the warrior, an anonymous English footsoldier with a shield, standing in for the shielded kind. One version, `axe`, from the still Ben picked on 2026-12-20 (the axe man, generated with Jeanne's still as the style image: he came out at her height with his feet on her line, so he shares her canvas and feet line). The moves folder is the whole crowd's: `rock` and `carry` belong to other kinds and are not his. Motions follow docs/art-rules.md: they describe the body and the weapon, never the force, and ask for crisp frames. First step, 2026-12-20: idle, walk and the jab as proof before the rest of the sheet. The proof's first takes: the idle is steady; the walk turns his chest to the camera and three frames stand 5 pixels above the feet line; the jab lifts the axe and is at full reach one frame later, with no frame of the swing between. `walk_b`, `walk_c`, `jab_b` and `jab_c` are further takes for Ben to choose from (another seed, or a reworded motion, the jabs at 12 frames); the ones not chosen leave the recipe.",
+    "moves": [
+        "data/moves/crowd"
+    ],
+    "canvas": 256,
+    "feet": [
+        124,
+        245
+    ],
+    "faces": "right",
+    "direction": "east",
+    "view": "side",
+    "out": "art/work/skins/footsoldier",
+    "stance": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand",
+    "versions": {
+        "axe": {
+            "still": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+            "weapon": "axe",
+            "subject": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm"
+        }
+    },
+    "animations": {
+        "idle": {
+            "frames": 8,
+            "use": "1:",
+            "loop": true,
+            "ticks": 7,
+            "end": "still",
+            "drift_threshold": 0,
+            "motion": "holding his fighting stance: slow breathing, the shoulders and shield rising and settling slightly, the {weapon} steady, feet planted"
+        },
+        "walk": {
+            "frames": 8,
+            "use": "1:",
+            "loop": true,
+            "ticks": 5,
+            "motion": "walking forward in place with steady steps, a two-step walk cycle, shield up in front and {weapon} held ready at his side, the upper body steady"
+        },
+        "jab": {
+            "frames": 8,
+            "loop": false,
+            "end": "still",
+            "hit": "reach",
+            "motion": "a short chop: he lifts the axe to shoulder height, then chops it forward past the edge of his shield until his arm is fully extended, the axe head stopping at chest height far in front of him, then draws it back to his stance; the shield stays forward and his feet stay planted; every frame drawn crisp and sharp"
+        },
+        "walk_b": {
+            "frames": 8,
+            "use": "1:",
+            "loop": true,
+            "ticks": 5,
+            "motion": "walking forward in place with steady steps, a two-step walk cycle, shield up in front and {weapon} held ready at his side, the upper body steady",
+            "seed": 2
+        },
+        "walk_c": {
+            "frames": 8,
+            "use": "1:",
+            "loop": true,
+            "ticks": 5,
+            "motion": "walking forward in place with steady steps, a two-step walk cycle: his body stays turned side-on to the right with the shield leading in front of him and the {weapon} held ready at his side, knees bent, each boot coming back down onto the same ground line, the upper body steady"
+        },
+        "jab_b": {
+            "frames": 12,
+            "loop": false,
+            "end": "still",
+            "hit": "reach",
+            "motion": "a short chop: he lifts the axe to shoulder height, then chops it forward past the edge of his shield until his arm is fully extended, the axe head stopping at chest height far in front of him, then draws it back to his stance; the shield stays forward and his feet stay planted; every frame drawn crisp and sharp",
+            "seed": 2
+        },
+        "jab_c": {
+            "frames": 12,
+            "loop": false,
+            "end": "still",
+            "hit": "reach",
+            "motion": "a short chop: he lifts the axe beside his head, then brings it forward over the top edge of his shield, his arm straightening, the axe head coming down to chest height far in front of him; he holds it there, then draws it back to his stance; the shield stays forward and his feet stay planted; every frame drawn crisp and sharp"
+        }
+    },
+    "specks": {
+        "axe": {
+            "jab": 12
+        }
+    }
+}

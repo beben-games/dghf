@@ -448,7 +448,8 @@ func _try_moves(in_air: bool, free: bool = false, dashing: bool = false) -> bool
 	for candidate in moves:
 		if candidate.air != in_air or candidate.from_dash != dashing or not _can_start(candidate, free):
 			continue
-		if input.pressed(candidate.button) and CommandReader.matches(input, candidate.motion, facing, candidate.motion_window):
+		# The motion is read as of the tick the button went down, however long the press waited (issue #106).
+		if input.pressed(candidate.button) and CommandReader.matches(input, candidate.motion, facing, candidate.motion_window, input.press_age(candidate.button)):
 			var chosen: Move = _affordable(candidate, free)
 			if chosen == null:
 				continue  # can't pay and nothing to fall back on: a move further down the list may answer the same press

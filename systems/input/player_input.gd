@@ -3,7 +3,9 @@ extends RefCounted
 ## One player's inputs: this tick's buttons, and a short history for buffering
 ## and motion commands. Everything is counted in ticks.
 
-const HISTORY: int = 30  # ticks of input kept
+## Ticks of input kept: the longest motion (CommandReader.LONGEST_WINDOW) and the
+## longest a press waits to be used, in the buffer and through a freeze.
+const HISTORY: int = 64
 const PRESS_BUFFER: int = 8  # a press this old still counts
 
 var player: int
@@ -11,7 +13,8 @@ var source: InputSource
 
 var _history: PackedInt32Array = PackedInt32Array()  # newest last
 var _tick: int = 0
-var _last_press: Dictionary[int, int] = {}  # bit -> tick of its last unused press
+var _last_press: Dictionary[int, int] = {}  # bit -> tick of its last unused press, moved along by a freeze
+var _pressed_on: Dictionary[int, int] = {}  # bit -> the tick that press really went down
 
 
 func _init(player_index: int, input_source: InputSource) -> void:
@@ -32,6 +35,7 @@ func tick() -> void:
 	for bit: int in Buttons.NAMES:
 		if pressed_now & bit:
 			_last_press[bit] = _tick
+			_pressed_on[bit] = _tick
 
 
 func held(bit: int) -> bool:
@@ -51,9 +55,17 @@ func hold_presses() -> void:
 		_last_press[bit] += 1
 
 
+## How many ticks back the buffered press went down, frozen ticks included (0 is
+## this tick, and when there is none). A motion is read up to there, so a press
+## that waited gives the move it would have given at once (issue #106).
+func press_age(bit: int) -> int:
+	return _tick - _pressed_on.get(bit, _tick)
+
+
 ## Marks the buffered press as used, so one press starts one thing.
 func consume(bit: int) -> void:
 	_last_press.erase(bit)
+	_pressed_on.erase(bit)
 
 
 ## The buttons held `ago` ticks back (0 is this tick).

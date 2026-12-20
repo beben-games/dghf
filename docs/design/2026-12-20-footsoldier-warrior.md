@@ -42,3 +42,39 @@ Issue #4 was written in October for CC0 packs of small sprites. With the 1080p d
 
 - **The plain kind** (`data/enemies/small_fry.tres`, no shield) has no look of its own in this round. Which sprite it draws is for Ben, in the wiring.
 - **Which way the picked still's kit goes for later enemies**: whether the fast one and the thrower are edits of this still (as Jeanne's versions were) or their own stills. Decided when the warrior is right.
+
+## What was made (2026-12-20)
+
+**The stills** (80 generations). The four steered by Jeanne's still stood 226 to 228 pixels tall with their feet at y 245, hers to the pixel, in her stance. The words-only four drifted (221 to 243 pixels), and two showed the shield from the inside. All eight read more realistic than Jeanne. Ben:
+
+> A B C and D with Jeanne as style image look OK, except the mace on holds his mace weirdly. Let's pick the axe guy for now, but keep the others around for later.
+
+So the warrior is the axe man: a kettle hat, a green padded jack, knee cops, a hand axe and a plain heater shield. The other stills stay on Ben's Mac (`art/raw/footsoldier_concepts/`) for the later enemies.
+
+**The proof** (9 generations): one idle, three takes of the walk and three of the jab. Ben: "Build the rest", without naming a take.
+
+**The sheet** (14 generations): nine animations, 77 frames on a 288 by 256 cell, feet at (124, 245) as Jeanne's, in `assets/sprites/footsoldier/axe/`. Ben approved it as it stands ("Yes, open the PR").
+
+| Animation | Frames | From | Faults Claude can name |
+|---|---|---|---|
+| `idle` | 8, loops | its own call | none measured: the feet hold their pixels |
+| `walk` | 8, loops | take a of three | every take stands 4 to 5 pixels above the feet line for three frames and turns his chest to the camera |
+| `jab` (34 ticks, hits on 16) | 13, retimed so the full reach is on the hit tick | take c of three | one frame with the axe head smeared mid-swing |
+| `shield_bash` (62 ticks, hits on 36) | 17, retimed | take d of four | at full reach the shield is seen from its dark inner side |
+| `block` | 1 | the last frame of its call | he turns toward the camera behind the shield |
+| `hurt` | 8 | its own call | none measured |
+| `launched`, `knockdown` | 8 and 2 | one knock-back call | lying flat he spans the canvas width |
+| `getup` | 12 | starts from the knock-back's last frame | the last four frames are the stance |
+
+**Claude's calls, to change:** the take of the walk (a), of the jab (c, because it lands at the height the move hits) and of the bash (d, because its wind-up raises the shield high, which is the telegraph `crowd_body.gd` shows). Each is one word in the recipe (`from`) and costs nothing to change; the takes are hidden entries (`_walk_a`, `_jab_c`, `_bash_d`).
+
+**The burning death** (32 generations, `art/jobs/footsoldier_burning.json`): four candidates, all starting from his still. Two are animations of the still (his jack catches fire and he crumbles; he chars to a black shape and falls apart into an ash heap), on his canvas and feet line. Two are from the effects artist around the still (he turns white-hot and bursts; he chars from the feet up and scatters), on their own canvases. All four show the sprite itself burning, which is what Ben asked for on #63. Ben has not picked one; none is in the repository.
+
+**Spent:** 135 generations of the 150 to 300 range.
+
+## What is left
+
+- **The wiring** (code, Ben's): a sheet renderer for the pooled crowd bodies, one shared texture per kind, checked with a large crowd.
+- **Ben's pick of a burning death**, then its sheet under `assets/vfx/` with #63.
+- **The fast one and the thrower**, once T and E have reacted to the warrior.
+- **The walk's 4 to 5 pixels** above the feet line: a reroll, or the bake snapping a ground animation's lowest pixel to the line.

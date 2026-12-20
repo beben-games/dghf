@@ -1,0 +1,289 @@
+extends SceneTree
+## Checks the Special button (issue #96): alone it casts the light form of a
+## spell, picked by where the stick is as it goes down; after a spell's motion it
+## casts the heavy form. The motions with light and heavy still work.
+## Run: godot --headless --path . -s tests/spells_on_special_test.gd
+## Exits with 1 if any check fails.
+
+const LANES: PackedFloat32Array = [760.0, 880.0, 1000.0]
+const R: int = Buttons.RIGHT
+const L: int = Buttons.LEFT
+const U: int = Buttons.UP
+const D: int = Buttons.DOWN
+const A: int = Buttons.LIGHT
+const H: int = Buttons.HEAVY
+const S: int = Buttons.SPECIAL
+
+var _failures: int = 0
+var _combat: Combat
+var _projectiles: Projectiles
+var _made: Array[Fighter] = []
+
+
+func _initialize() -> void:
+	_test_special_alone_is_the_fireball()
+	_test_the_stick_picks_the_spell()
+	_test_a_motion_then_special_is_the_heavy_form()
+	_test_the_heavy_form_is_paid_for()
+	_test_a_heavy_you_cannot_pay_for()
+	_test_walking_then_down_is_the_blast()
+	_test_crouching_then_walking_is_the_missiles()
+	_test_the_old_ways_still_work()
+	_test_special_is_not_an_attack()
+	_test_a_special_that_waits()
+	_test_special_out_of_a_landed_hit()
+	_test_facing_left()
+	_test_the_device_has_the_button()
+	_free_all()
+	print("%d failed" % _failures if _failures else "all passed")
+	quit(1 if _failures else 0)
+
+
+func _free_all() -> void:
+	for fighter in _made:
+		fighter.free()
+	_made.clear()
+	if _projectiles != null:
+		_projectiles.free()
+	_projectiles = null
+	_combat = null
+
+
+## Starts a new fight with nobody in it.
+func _clear() -> void:
+	_free_all()
+	_projectiles = Projectiles.new()
+	_combat = Combat.new()
+	_combat.projectiles = _projectiles
+
+
+## A fighter with every move, in the order the stage gives them, and a full mana
+## bar. It receives `samples`, one per tick, then nothing.
+func _fighter(x: float, team: int, samples: Array = [], player: int = 1) -> Fighter:
+	var fighter := Fighter.new()
+	fighter.team = team
+	fighter.bounds = Vector2(120.0, 1800.0)
+	fighter.max_mana = 100
+	fighter.moves = [
+		load("res://data/moves/poc/super_fireball.tres"),
+		load("res://data/moves/poc/fireball_heavy.tres"),
+		load("res://data/moves/poc/fireball.tres"),
+		load("res://data/moves/poc/missiles_heavy.tres"),
+		load("res://data/moves/poc/missiles_light.tres"),
+		load("res://data/moves/poc/blast_heavy.tres"),
+		load("res://data/moves/poc/blast_light.tres"),
+		load("res://data/moves/poc/light_2.tres"), load("res://data/moves/poc/light.tres"),
+		load("res://data/moves/poc/heavy.tres"),
+		load("res://data/moves/poc/air_light.tres"),
+		load("res://data/moves/poc/air_heavy.tres"),
+		load("res://data/moves/poc/dash_light.tres"),
+		load("res://data/moves/poc/dash_heavy.tres"),
+	]
+	fighter.projectiles = _projectiles
+	fighter.setup(PlayerInput.new(player, InputSource.Scripted.new(PackedInt32Array(samples))), LANES, 1, x)
+	fighter.mana = fighter.max_mana
+	_combat.fighters.append(fighter)
+	_made.append(fighter)
+	return fighter
+
+
+## One tick of the stage: everything moves, then hits are resolved.
+func _run(ticks: int) -> void:
+	for i in ticks:
+		for fighter in _combat.fighters:
+			fighter.tick()
+		_projectiles.tick(_combat.fighters)
+		_combat.resolve()
+
+
+func _check(condition: bool, what: String) -> void:
+	if not condition:
+		_failures += 1
+		printerr("FAILED: " + what)
+
+
+## `ticks` samples of `held`.
+func _hold(held: int, ticks: int) -> Array[int]:
+	var out: Array[int] = []
+	out.resize(ticks)
+	out.fill(held)
+	return out
+
+
+## What `fighter` is doing, or "nothing".
+func _doing(fighter: Fighter) -> StringName:
+	return fighter.move.id if fighter.move != null else &"nothing"
+
+
+## A lone fighter given `samples`: what it is doing on the tick after the last one.
+func _cast(samples: Array, mana: int = 100) -> StringName:
+	_clear()
+	var caster := _fighter(400.0, 1, samples)
+	caster.mana = mana
+	_run(samples.size())
+	return _doing(caster)
+
+
+func _test_special_alone_is_the_fireball() -> void:
+	var got: StringName = _cast([0, 0, S])
+	_check(got == &"fireball", "Special alone casts the light fireball (got %s)" % got)
+	_clear()
+	var caster := _fighter(400.0, 1, [0, 0, S])
+	_run(3)
+	_check(caster.mana == 100, "and it is free (mana %d)" % caster.mana)
+
+
+func _test_the_stick_picks_the_spell() -> void:
+	var got: StringName = _cast([0, 0, D, D | S])
+	_check(got == &"blast_light", "down with Special casts the light blast (got %s)" % got)
+	got = _cast([0, 0, D | S])
+	_check(got == &"blast_light", "down and Special on the same tick too (got %s)" % got)
+	got = _cast([0, 0, R | S])
+	_check(got == &"missiles_light", "forward with Special casts the light missiles (got %s)" % got)
+	got = _cast([0, 0, L | S])
+	_check(got == &"missiles_light", "and back with Special, before the fighter has turned (got %s)" % got)
+	got = _cast(_hold(R, 30) + [R | S])
+	_check(got == &"missiles_light", "walking forward and pressing Special is the missiles (got %s)" % got)
+	got = _cast([0, 0, D | R | S])
+	_check(got == &"blast_light", "down-forward with Special is the blast: down wins (got %s)" % got)
+	got = _cast([0, 0, D | L | S])
+	_check(got == &"blast_light", "and down-back (got %s)" % got)
+	got = _cast([0, 0, U | S])
+	_check(got == &"fireball", "up with Special on the same tick is the fireball, not a jump (got %s)" % got)
+
+
+func _test_a_motion_then_special_is_the_heavy_form() -> void:
+	var got: StringName = _cast([0, D, D | R, R, R | S])
+	_check(got == &"fireball_heavy", "down, down-forward, forward, Special casts the heavy fireball (got %s)" % got)
+	got = _cast([0, R, R, D | R, D | R | S])
+	_check(got == &"missiles_heavy", "forward, down-forward, Special casts the heavy missiles (got %s)" % got)
+	got = _cast([0, D, D, 0, 0, D, D | S])
+	_check(got == &"blast_heavy", "down twice, Special casts the heavy blast (got %s)" % got)
+	got = _cast([0, D, D | R, R, D, D | R, R, R | S])
+	_check(got == &"super_fireball", "the fireball motion twice, Special casts the super (got %s)" % got)
+	got = _cast(_hold(D, 20) + [D | S])
+	_check(got == &"blast_light", "holding down is not down twice: the light blast (got %s)" % got)
+	got = _cast(_hold(D, 30) + [0, 0, D, D | S])
+	_check(got == &"blast_light", "a crouch from before, let go, then one tap of down: still the light blast (got %s)" % got)
+	got = _cast(_hold(D, 30) + [0, 0, D, 0, D, D | S])
+	_check(got == &"blast_heavy", "and two taps after it the heavy one (got %s)" % got)
+
+
+func _test_the_heavy_form_is_paid_for() -> void:
+	_clear()
+	var caster := _fighter(400.0, 1, [0, D, D | R, R, R | S])
+	caster.mana = 50
+	_run(5)
+	_check(_doing(caster) == &"fireball_heavy" and caster.mana == 20, "the heavy fireball by Special costs what it costs by heavy (mana %d)" % caster.mana)
+
+
+func _test_a_heavy_you_cannot_pay_for() -> void:
+	_clear()
+	var caster := _fighter(400.0, 1, [0, D, D | R, R, R | S])
+	caster.mana = 10
+	_run(5)
+	_check(_doing(caster) == &"fireball", "short of mana, the motion with Special falls back to the light form (got %s)" % _doing(caster))
+	_check(caster.mana == 10 and caster.mana_short_ticks > 0, "which is free, and the bar flashes")
+
+
+## The get-off-me move has to come out of a walk: forward is still held as down
+## goes in, which is also the heavy missiles' motion (forward, then down-forward).
+func _test_walking_then_down_is_the_blast() -> void:
+	var got: StringName = _cast(_hold(R, 30) + [D | R, D | R | S])
+	_check(got == &"blast_light", "walking forward, then down with forward still held, Special: the light blast (got %s)" % got)
+	got = _cast(_hold(R, 30) + [D | R | S])
+	_check(got == &"blast_light", "and with down and Special on the same tick (got %s)" % got)
+	got = _cast(_hold(R, 30) + [D | R, D, D | S])
+	_check(got == &"blast_light", "and rolling on to plain down (got %s)" % got)
+	_clear()
+	var caster := _fighter(400.0, 1, _hold(R, 30) + [D | R, D | R | S])
+	_run(32)
+	_check(caster.mana == 100, "and nothing was spent (mana %d)" % caster.mana)
+
+
+func _test_crouching_then_walking_is_the_missiles() -> void:
+	var got: StringName = _cast(_hold(D, 30) + [D | R, R, R | S])
+	_check(got == &"missiles_light", "a long crouch, then walking off and Special: the light missiles, not a heavy fireball (got %s)" % got)
+
+
+func _test_the_old_ways_still_work() -> void:
+	var got: StringName = _cast([0, D, D | R, R, R | A])
+	_check(got == &"fireball", "the fireball motion with light is still the light fireball (got %s)" % got)
+	got = _cast([0, D, D | R, R, R | H])
+	_check(got == &"fireball_heavy", "and with heavy the heavy one (got %s)" % got)
+	got = _cast([0, D, D, 0, 0, D, D | A])
+	_check(got == &"blast_light", "down twice with light is still the light blast (got %s)" % got)
+	got = _cast([0, 0, A])
+	_check(got == &"light", "light alone is still a light (got %s)" % got)
+	got = _cast([0, 0, H])
+	_check(got == &"heavy", "and heavy alone a heavy (got %s)" % got)
+
+
+func _test_special_is_not_an_attack() -> void:
+	# In the air there are no spells: the press does nothing, and is gone by the landing.
+	_clear()
+	var jumper := _fighter(400.0, 1, [Buttons.JUMP, 0, 0, 0, S])
+	_run(5)
+	_check(jumper.is_jumping() and jumper.move == null, "Special in a jump starts nothing (got %s)" % _doing(jumper))
+	# Light and Special on the same tick: the spell, since spells come first in the list.
+	var got: StringName = _cast([0, 0, A | S])
+	_check(got == &"fireball", "light and Special together is the spell (got %s)" % got)
+
+
+## A press that waits gives what it would have given at once (issue #106): the
+## stick is read as of the tick Special went down.
+func _test_a_special_that_waits() -> void:
+	_clear()
+	var light: Move = load("res://data/moves/poc/light.tres")
+	# A light that hits nothing; down and Special in its last ticks, then the stick let go.
+	var samples: Array[int] = [A]
+	samples += _hold(0, light.total_frames - 5)
+	samples += [D | S, 0, 0, 0, 0, 0, 0]
+	var caster := _fighter(400.0, 1, samples)
+	_run(samples.size())
+	_check(_doing(caster) == &"blast_light", "down with Special pressed before a light ends is the blast when it ends, though down was let go (got %s)" % _doing(caster))
+
+
+func _test_special_out_of_a_landed_hit() -> void:
+	_clear()
+	var light: Move = load("res://data/moves/poc/light.tres")
+	var lands: int = light.hit_boxes[0].first_frame + 1
+	var samples: Array[int] = [A]
+	samples += _hold(0, lands)
+	samples += [D | S]
+	samples += _hold(0, 20)
+	var attacker := _fighter(620.0, 1, samples)
+	var target := _fighter(800.0, 2)
+	_run(lands + light.hit_boxes[0].hitstop + 3)
+	_check(target.combo_hits >= 1, "the light landed")
+	_check(_doing(attacker) == &"blast_light", "a landed hit frees you into a spell on Special (got %s)" % _doing(attacker))
+
+
+func _test_facing_left() -> void:
+	_clear()
+	var caster := _fighter(900.0, 1, _hold(L, 12) + [0, 0, D, D | L, L, L | S], 2)
+	_run(18)
+	_check(caster.facing == -1, "player 2 has turned to face left")
+	_check(_doing(caster) == &"fireball_heavy", "and the fireball motion mirrored, with Special, casts the heavy fireball (got %s)" % _doing(caster))
+
+
+func _test_the_device_has_the_button() -> void:
+	InputSource.Device.new(1)
+	_check(InputMap.has_action("p1_special"), "player 1 has a Special action")
+	if not InputMap.has_action("p1_special"):
+		return
+	var has_key: bool = false
+	var has_trigger: bool = false
+	for event in InputMap.action_get_events("p1_special"):
+		if event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_I:
+			has_key = true
+		if event is InputEventJoypadMotion and (event as InputEventJoypadMotion).axis == JOY_AXIS_TRIGGER_LEFT:
+			has_trigger = true
+	_check(has_key, "on the I key")
+	_check(has_trigger, "and the left trigger")
+	InputSource.Device.new(2)
+	var pad_only: bool = true
+	for event in InputMap.action_get_events("p2_special"):
+		if event is InputEventKey:
+			pad_only = false
+	_check(InputMap.has_action("p2_special") and pad_only, "player 2 has it on their own pad only")

@@ -22,6 +22,7 @@ total_frames = 46
 button = 256
 motion = PackedInt32Array(2, 3, 6)
 motion_window = 16
+special = 1
 projectile_frame = 22
 projectile_offset = Vector2(170, -150)
 projectile_speed = 13.0

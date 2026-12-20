@@ -18,6 +18,7 @@ id = &"fireball"
 animation = &"fireball"
 total_frames = 36
 motion = PackedInt32Array(2, 3, 6)
+special = 2
 projectile_frame = 14
 projectile_offset = Vector2(150, -130)
 projectile_speed = 16.0

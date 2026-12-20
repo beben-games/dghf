@@ -78,9 +78,10 @@ Light attack: J or (X)          Heavy attack, a launcher: L or (Y)          Both
 Guard: hold K or (B)            Dash: Shift or the right trigger with a direction, held to keep running; alone, a step back
 A landed hit frees you: after a swing connects, anything can follow at once. A miss commits you to the swing.
 J or L while dashing is a running attack. Lights step you forward.
-Specials, with J for the light version or L for the heavy one, bigger, harder, launching and clearing, but asking a cleaner motion:
+Spells, light and free, on Special, I or the left trigger: alone the fireball, with forward or back the missiles, with down the blast around you
+The heavy version, bigger, harder, launching and clearing, 30 mana: the spell's motion, then Special or L. With J the motion gives the light one
 Fireball: down, down-forward, forward        Missiles, homing across lanes: forward, then down-forward        Blast around you, every lane: tap down twice
-Super fireball: the fireball motion twice, then L: huge, sweeps every lane in front of you, goes through everyone
+Super fireball: the fireball motion twice, then Special or L: huge, sweeps every lane in front of you, goes through everyone
 Mana: hits fill the blue bar; a three-hit combo pays one heavy spell. Light specials are free; heavy ones cost 30 and the super all of it.
 A heavy you can't pay for comes out as its light version, and the bar flashes red. The melee starts empty.
 Guard: blocking drains the white bar by the hit's damage; hits you land refill it, and a quiet moment too, slowly.
@@ -289,19 +290,21 @@ func _ready() -> void:
 	_boss_name.visible = false
 	layer.add_child(_boss_name)
 	_pause_back = ColorRect.new()
-	_pause_back.position = Vector2(80.0, 260.0)
-	_pause_back.size = Vector2(SCREEN.x - 160.0, 440.0)
+	_pause_back.position = Vector2(80.0, 150.0)
 	_pause_back.color = Color(0.05, 0.05, 0.07, 0.88)
 	_pause_back.visible = false
 	layer.add_child(_pause_back)
 	_pause_label = Label.new()
-	_pause_label.position = Vector2(120.0, 300.0)
-	_pause_label.add_theme_font_size_override("font_size", 30)
+	_pause_label.position = Vector2(120.0, 170.0)
+	# Small enough for every line of the help to fit the screen (it had outgrown it), and the
+	# backdrop takes the text's size, so a line added to the help is a line added to both.
+	_pause_label.add_theme_font_size_override("font_size", 22)
 	_pause_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_pause_label.add_theme_constant_override("outline_size", 10)
+	_pause_label.add_theme_constant_override("outline_size", 8)
 	_pause_label.text = PAUSE_HELP
 	_pause_label.visible = false
 	layer.add_child(_pause_label)
+	_pause_back.size = Vector2(SCREEN.x - 160.0, _pause_label.get_minimum_size().y + 40.0)
 
 
 ## A fighter for player `index`, driven by `input`, on `start_lane` at `start_x`:

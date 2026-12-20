@@ -74,6 +74,45 @@ The director now costs about 3.5 microseconds a body at 48 and 4.3 at 500. It st
 
 **What is left, not built.**
 
-- **Carried launches in `Combat`.** Combat is 1.65 ms of the 3.83 at 500 and 6.2 of the 11.9 at 1,000, and most of it is `_resolve_carries` (#95): 1.4 ms at 500, 5.7 at 1,000. Every body flying fast enough is checked against every body, and in this pile a dozen are flying at any moment at 500, twenty-eight at 1,000, so it grows with the square too. Swings and projectiles are fine: one or two attackers a tick against the crowd (0.23 ms at 500). It needs its own neighbour search, by lane and by where each body's box is, and its own issue; `Combat` is untouched here.
+- **Carried launches in `Combat`.** Combat is 1.65 ms of the 3.83 at 500 and 6.2 of the 11.9 at 1,000, and most of it is `_resolve_carries` (#95): 1.4 ms at 500, 5.7 at 1,000. Every body flying fast enough is checked against every body, and in this pile a dozen are flying at any moment at 500, twenty-eight at 1,000, so it grows with the square too. Swings and projectiles are fine: one or two attackers a tick against the crowd (0.23 ms at 500). It needs its own neighbour search, by lane and by where each body's box is, and its own issue; `Combat` is untouched here. Built since, as #116: the next section.
 - **The drawing.** None of this is measured here. A body is still a node that draws itself every frame.
 - **Per player.** With three players the walls and the counts cost about half as much again (1.8 ms for 300 bodies and three players, against 1.1 for one). In line with the crowd, so left alone.
+
+## What the carried launches cost (#116)
+
+**Proposed, 2026-12-20 (#116).** Nothing about the carries changes (`docs/design/2026-10-18-spells-that-clear.md`): the same fliers bowl the same bodies on the same ticks, in the same order, with the same credit, sparks and sounds. What changes is how `Combat` finds the bodies in a flier's way, so that a tick costs in line with the crowd and no longer with the fliers times the crowd.
+
+**What was measured.** With the benchmark above, seed 0: `Combat._resolve_carries` checked every body flying fast enough against every body. At 500 bodies 13 were flying at any moment, 6,300 checks a tick and 1.40 ms of combat's 1.64; at 1,000, 28 were flying, 27,000 checks and 5.74 ms of 6.22, as much as the whole director. Only a `CrowdBody` can be carried, but every body in the fight was checked, and anything that fights can be the flier (a launched boss or big dummy bowls small fry; a prop never flies). What a flier overlaps is the other body's hurt box where that body is *drawn*, and nearly every body is drawn somewhere else than it stands: the spacing and the walls move its `x` after its tick, and it is drawn there only when it next moves, or when a hit lands on it. In these runs bodies were drawn up to 400 pixels from their `x`.
+
+**How a flier finds the bodies in its way now.**
+
+- **Listed once a tick.** At the tick's first flier, before anything has been carried, every body is listed by lane in cells 128 pixels wide: in each cell its hurt box touches, where it is drawn. The cells are taken from the very edges `Rect2.intersects` compares, so two boxes that overlap always share a cell, with no margin for rounding; a wide box (a boss, a wide enemy) is in every cell it covers. A tick with no flier lists nothing.
+- **Offered in order.** A flier is offered the bodies listed in the cells its own box touches, lowest-numbered first, which is the order of `Combat.fighters`, and each is put to the plain rule's checks as it is at that moment. So the search only decides who is looked at; who is carried is decided by the same checks as before.
+- **Listed again when carried.** The only thing that changes a body during the carries is the carry it takes, which turns it round and draws it at its `x`. A carried body is therefore listed again where the hit left it. Today a carried small fry is always launched and can't be carried twice in a tick; a body the carry does not lift (a `launch_resist` of 16 or more) can, by the next flier, where the first one left it.
+- **Past the lists.** Lists are kept for 256 cells along a lane and 8 lanes; past that, cells and lanes share lists (a stage wider than 32,768 pixels, a ninth lane), which only offers a flier bodies that then fail the checks. A box at no number at all (not finite) has no cell: found before anything is carried, the plain way runs for that tick; left so by a carry, the body is offered to every flier; and a flier with such a box is offered everybody, as the plain way does.
+- The plain rule stays in the code as `_resolve_carries_pairwise`, untouched: it is what the quick one must equal. No new tuning value, and nothing changes for what calls `Combat`.
+
+**How it is checked.**
+
+- `tests/carries_linear_test.gd` runs fights built to make carries: heavy blasts, the super and heavy fireballs cast into dense piles in every lane, a boss and big dummies that fly too, barrels in the way, hurt boxes of several widths, bodies a carry does not lift, piles against the stage's walls, ten lanes, a stage left of zero and one where the cells start again, a carry that does not freeze. Each time somebody is flying, the carries are resolved the quick way, everything is put back, and they are resolved the plain way: the same fliers must have carried the same bodies in the same order, with the same sparks and sounds, and every value every body keeps, and the combo counts, must be equal to the last bit. About 2,600 carries in 2,100 resolves, 500 of them with several carries at once. Set pieces cover what a fight does not: a body drawn 400 pixels from where it stands and carried by two fliers in one tick, a box wider than all the cells, and boxes at no number.
+- Broken on purpose in a scratch copy, 28 ways (a flier looking a cell short, a body listed in one cell only, the wrong lane, the lane check dropped, no sorting, a carried body not listed again, bodies listed where they stand and not where they are drawn, the index of the tick before kept, the cells not starting again left of zero, and each line of the rule itself), the test fails every time; once by never finishing, for lists that are not emptied.
+- The benchmark's hash is equal before and after for seed 0 at 48, 100, 200, 300, 500 and 1,000 bodies, seeds 1 to 12 at two sizes each, and seven longer or larger runs: 37 runs. The benchmark's fights have no spells, so their carries come from killing blows and broken guards: 395 in seed 0 at 500 bodies and 842 at 1,000, but two of the seeded runs have none at all (seed 1 at 300, seed 3 at 100). The hash guards the crowded runs; the test is what covers the spells.
+
+**The cost.** Seed 0, 600 ticks, Godot 4.7.2 headless, Apple M4, milliseconds a tick on average, before and after on the branch of #107.
+
+| Bodies | Carries, before | Carries, after | Combat, before | Combat, after | Whole tick, before | Whole tick, after | Worst tick, before | Worst tick, after | Share of a tick, before | after |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 48 | 0.01 | 0.01 | 0.04 | 0.04 | 0.20 | 0.21 | 0.31 | 0.31 | 1% | 1% |
+| 100 | 0.04 | 0.03 | 0.09 | 0.08 | 0.43 | 0.43 | 0.87 | 0.57 | 3% | 3% |
+| 200 | 0.22 | 0.11 | 0.31 | 0.21 | 1.02 | 0.93 | 1.80 | 1.10 | 6% | 6% |
+| 300 | 0.50 | 0.19 | 0.64 | 0.33 | 1.73 | 1.44 | 3.09 | 1.77 | 10% | 9% |
+| 500 | 1.40 | 0.34 | 1.64 | 0.58 | 3.77 | 2.74 | 7.32 | 4.65 | 23% | 16% |
+| 1,000 | 5.74 | 0.81 | 6.22 | 1.26 | 11.87 | 6.92 | 24.93 | 22.81 | 71% | 42% |
+
+The carries now cost about 0.3 microseconds a body at 48 and 0.8 at 1,000. Most of it is the listing, half a microsecond a body on a tick with a flier (0.49 ms at 1,000), which is asking each body for its hurt box. The rest still rises a little with the crowd, for the director's reason: on this stage 1,000 bodies stand closer together, so more are flying (28 against 13) and each flier really is offered more neighbours (35 listings against 20). At 48 bodies there is nothing to gain: the listing costs what the checks did.
+
+**What is left, not built.**
+
+- **The director is the tick again:** 2.1 ms of the 2.7 at 500 and 5.7 of the 6.9 at 1,000, half of it the spacing. Its first tick is the worst tick of a run (22 ms at 1,000, 4.4 at 500, against a mean of 5.7 and 2.1), which is why the worst tick at 1,000 hardly moved.
+- **Inside `Combat`:** after the listing, the swings (`_resolve_moves`, 0.44 ms at 1,000): each attacker is still checked against every body. One or two attackers a tick here, so in line with the crowd; it would not be with many players or many bodies swinging at once. The listing could serve it.
+- **The drawing**, as above: not measured here.

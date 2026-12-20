@@ -22,9 +22,32 @@ var carry_min_speed: float = 6.0
 ## The share of the flier's speed the carried body flies off with. 1 means they fly together.
 var carry_share: float = 1.0
 
+## The carries' neighbour search (issue #116). Each lane is cut into cells this wide, in
+## pixels, and a body is listed in every cell its hurt box touches.
+const CARRY_CELL: float = 128.0
+const CARRY_PER_PX: float = 1.0 / CARRY_CELL
+## Lists are kept for this many cells along a lane and this many lanes. Cells and lanes
+## past that share the lists of the first ones (cell 256 with cell 0, lane 8 with lane 0),
+## which can only offer a flier a body it then fails to reach. Both are powers of two.
+const CARRY_CELLS: int = 256
+const CARRY_ROWS: int = 8
+## A hurt box whose edges are further out than this, or are no number at all, has no cell.
+const CARRY_FAR: float = 1.0e12
+
 var _tick: int = 0
 var _combo: Dictionary[Body, int] = {}
 var _last_hit: Dictionary[Body, int] = {}
+## Per lane and cell, the bodies listed there, as a linked list: the last entry made in
+## the cell, then for each entry the one made before it in that cell (-1 ends a list) and
+## the body it is for, as its number in `fighters`.
+var _carry_head: PackedInt32Array = PackedInt32Array()
+var _carry_next: PackedInt32Array = PackedInt32Array()
+var _carry_who: PackedInt32Array = PackedInt32Array()
+var _carry_entries: int = 0
+## Bodies a carry left with a hurt box that has no cell: offered to every flier.
+var _carry_loose: PackedInt32Array = PackedInt32Array()
+## The bodies offered to the flier being looked at, lowest-numbered first.
+var _carry_found: PackedInt32Array = PackedInt32Array()
 
 
 func resolve() -> void:
@@ -47,7 +70,159 @@ func _projectile_direction(i: int, target: Body) -> int:
 ## of its own team it flies into (issue #95): each takes the carry hit with the
 ## flier's speed as its push, so they fly on together and the next one is carried
 ## in turn. Credited to whoever launched the flier. Each body once per flight.
+##
+## The rule is the one of `_resolve_carries_pairwise` below: the fliers in the order of
+## `fighters`, each against every body in that order. This lands the same carries in the
+## same order without checking every flier against the whole crowd (issue #116). At the
+## tick's first flier, before anything has been carried, every body is listed by lane in
+## the cells its hurt box touches, where it is drawn (its `position`, which can be far
+## from its `x`). A flier is then offered only the bodies listed in the cells its own box
+## touches, lowest-numbered first: two boxes that overlap share a cell, so nobody it could
+## carry is left out, and each body offered is put to the same checks as in the plain
+## way, as the body is at that moment. The only thing that changes a body in here is the
+## carry it takes, which turns it round and draws it at its `x`: so a carried body is
+## listed again where the hit left it, for the fliers that come after.
 func _resolve_carries() -> void:
+	var indexed: bool = false
+	for flier in fighters:
+		if flier.state != Body.State.LAUNCHED or flier.hitstop > 0 or not flier.fights():
+			continue
+		var speed: float = flier.flight_speed()
+		if absf(speed) < carry_min_speed:
+			continue
+		if not indexed:
+			if not _index_carries():
+				# A body with no cell: the plain way, which needs none. Nothing has been carried yet.
+				_resolve_carries_pairwise()
+				return
+			indexed = true
+		var direction: int = 1 if speed > 0.0 else -1
+		var box: Rect2 = flier.hurt_rect()
+		var launcher: Body = flier.hit_by if flier.hit_by != null and is_instance_valid(flier.hit_by) else null
+		var last: int = -1
+		for at in _find_carries(box, flier.lane):
+			var number: int = _carry_found[at]
+			if number == last:
+				continue  # listed in two of the cells
+			last = number
+			var target: Body = fighters[number]
+			if target == flier or target.team != flier.team or target.lane != flier.lane or not target.can_be_carried():
+				continue
+			if target.state == Body.State.LAUNCHED or not target.can_be_hit() or flier.carried.has(target):
+				continue
+			if (target.x - flier.x) * direction <= 0.0:
+				continue  # behind the flier: it is the ones ahead that get bowled
+			var hurt: Rect2 = target.hurt_rect()
+			if not box.intersects(hurt):
+				continue
+			flier.carried.append(target)
+			var hit: HitBox = CARRY.duplicate()
+			hit.knockback = absf(speed) * carry_share
+			target.hit_by = launcher
+			target.take_hit(hit, direction)
+			flier.hitstop = maxi(flier.hitstop, hit.hitstop)
+			shake = maxf(shake, hit.shake)
+			if sparks != null:
+				sparks.spawn(box.intersection(hurt).get_center(), 24.0)
+			Sounds.play(&"hit")
+			if launcher != null and launcher.team != target.team:
+				_count(launcher)
+			# Where the hit left it, for the next fliers. With no cell there, they all get it.
+			if not _list_carry(number, target):
+				_carry_loose.append(number)
+
+
+## Lists every body in the cells its hurt box touches (those that can't be carried too:
+## asking each costs more than listing the few). False when one of them has no cell.
+func _index_carries() -> bool:
+	if _carry_head.size() != CARRY_ROWS * CARRY_CELLS:
+		_carry_head.resize(CARRY_ROWS * CARRY_CELLS)
+	_carry_head.fill(-1)
+	_carry_entries = 0
+	if not _carry_loose.is_empty():
+		_carry_loose.clear()
+	for number in fighters.size():
+		if not _list_carry(number, fighters[number]):
+			return false
+	return true
+
+
+## Lists `body`, number `number` of `fighters`, in the cells of its lane that its hurt box
+## touches as it is drawn now. An earlier listing stays: a body offered where it no longer
+## is fails the checks. False when the box has no cell.
+func _list_carry(number: int, body: Body) -> bool:
+	var hurt: Rect2 = body.hurt_rect()
+	# The very edges `Rect2.intersects` compares, so the cells need no margin for rounding.
+	var left: float = hurt.position.x
+	var right: float = hurt.end.x
+	if right < left:
+		left = right
+		right = hurt.position.x
+	if not (left > -CARRY_FAR and right < CARRY_FAR):
+		return false
+	var first: int = floori(left * CARRY_PER_PX)
+	var cells: int = mini(floori(right * CARRY_PER_PX) - first + 1, CARRY_CELLS)
+	if _carry_entries + cells > _carry_next.size():
+		_carry_next.resize((_carry_entries + cells) * 2)
+		_carry_who.resize(_carry_next.size())
+	var row: int = (body.lane & (CARRY_ROWS - 1)) * CARRY_CELLS
+	for c in cells:
+		var cell: int = row + ((first + c) & (CARRY_CELLS - 1))
+		_carry_next[_carry_entries] = _carry_head[cell]
+		_carry_who[_carry_entries] = number
+		_carry_head[cell] = _carry_entries
+		_carry_entries += 1
+	return true
+
+
+## Puts in `_carry_found` the bodies listed in the cells of `lane` that `box` touches, and
+## the loose ones, lowest-numbered first; a body listed twice is there twice. Returns how
+## many. A box with no cell is offered everybody, as in the plain way.
+func _find_carries(box: Rect2, lane: int) -> int:
+	var left: float = box.position.x
+	var right: float = box.end.x
+	if right < left:
+		left = right
+		right = box.position.x
+	var found: int = 0
+	if not (left > -CARRY_FAR and right < CARRY_FAR):
+		found = fighters.size()
+		if _carry_found.size() != found:
+			_carry_found.resize(found)
+		for number in found:
+			_carry_found[number] = number
+		return found
+	var room: int = _carry_found.size()
+	var first: int = floori(left * CARRY_PER_PX)
+	var cells: int = mini(floori(right * CARRY_PER_PX) - first + 1, CARRY_CELLS)
+	var row: int = (lane & (CARRY_ROWS - 1)) * CARRY_CELLS
+	for c in cells:
+		var entry: int = _carry_head[row + ((first + c) & (CARRY_CELLS - 1))]
+		while entry >= 0:
+			if found == room:
+				room = room * 2 + 16
+				_carry_found.resize(room)
+			_carry_found[found] = _carry_who[entry]
+			found += 1
+			entry = _carry_next[entry]
+	for number in _carry_loose:
+		if found == room:
+			room = room * 2 + 16
+			_carry_found.resize(room)
+		_carry_found[found] = number
+		found += 1
+	if found > 0:
+		# Cut to what was found, so the sort puts exactly those in order.
+		_carry_found.resize(found)
+		_carry_found.sort()
+	return found
+
+
+## The carries, plainly: every flier against every body, in the order of `fighters`. What
+## `_resolve_carries` must do, exactly. It costs the fliers times the crowd, so it only
+## runs when a body's hurt box has no cell, and in the test that compares the two
+## (tests/carries_linear_test.gd).
+func _resolve_carries_pairwise() -> void:
 	for flier in fighters:
 		if flier.state != Body.State.LAUNCHED or flier.hitstop > 0 or not flier.fights():
 			continue

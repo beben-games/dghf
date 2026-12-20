@@ -76,7 +76,14 @@ So the warrior is the axe man: a kettle hat, a green padded jack, knee cops, a h
 
 So none is committed yet; the two animations of the still (1 and 2) are kept as the direction, and the effects artist's two are set aside. **The flying-off burning death** (10 generations, the `fly_` calls of the same job file): the same two deaths with the body thrown backward while it burns, as animations of his still, at 16 frames and again at 24. All four leave the ground, fly on their back burning and end as ash or embers on the ground. Faults Claude can name: in the 16-frame "catches" take and the 24-frame "chars" take the lying body turns back to its unburnt colours for one frame before the ash; the 24-frame "catches" take tints his whole body orange from the third frame; the 24-frame "chars" take leaves its ash heap at the feet end of where the body lay. Waiting on Ben's pick. In the game the launch moves the body, so the pick is baked as frames in the air and frames on the ground, the way `launched` and `knockdown` take theirs from one knock-back.
 
-**Spent:** 145 generations of the 150 to 300 range.
+**Ben's review of the flying-off takes (2026-12-20):**
+
+> 5 is good but the flames could look better
+> 6 is very good
+
+Take 6 (thrown, he chars to a black shape and falls apart into ash, 16 frames) is in the sheet: `burn_launched` is its seven frames in the air, `burn_down` its six on the ground from the landing to the ash heap. The sheet is now eleven animations and 90 frames. The game asks for neither name yet. Take 5 (thrown, his jack catches fire and he crumbles) got three more takes with the flames reworked (6 generations): another seed, which gave a comet tail of fire behind him; small flames all over that grow tall once he lies; and fire hugging his whole shape, which makes him a figure of flame. Waiting on Ben's pick among those.
+
+**Spent:** 151 generations of the 150 to 300 range.
 
 ## What is left
 

@@ -207,6 +207,31 @@
       ],
       "ticks": 4,
       "loop": false
+    },
+    "burn_launched": {
+      "frames": [
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83
+      ],
+      "ticks": 4,
+      "loop": false
+    },
+    "burn_down": {
+      "frames": [
+        84,
+        85,
+        86,
+        87,
+        88,
+        89
+      ],
+      "ticks": 5,
+      "loop": false
     }
   }
 }

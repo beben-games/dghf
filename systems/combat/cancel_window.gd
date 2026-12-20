@@ -9,7 +9,8 @@ extends Resource
 ## The ids of the moves that can start during the window. The id "jump" allows
 ## a jump, which is not a move.
 @export var into: Array[StringName] = []
-## If on, the cancel is only allowed once this move has hit something.
+## If on, the cancel is only allowed once this move has touched something: a hit that
+## landed or one that was blocked (issue #105). A whiff does not open it.
 @export var on_hit_only: bool = true
 
 

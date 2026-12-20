@@ -78,12 +78,17 @@ var combo_damage: int = 0
 var juggle_hits: int = 0
 ## True on the tick a guard broke (issue #72), for the shake. Cleared on the next tick.
 var just_broke: bool = false
-## Who the current move has already hit, per hitbox group, and whether it has
+## Who the current move has already touched, per hitbox group, and whether it has
 ## frozen its user: a move hits each target once per group and freezes its user
-## once. Kept by Combat.
+## once. A blocked hit touches too: it uses the swing's one hit on that target and
+## opens the move's own cancel windows. Kept by Combat.
 var swing_targets: Array[Body] = []
 var swing_groups: PackedInt32Array = PackedInt32Array()
 var swing_froze: bool = false
+## Whether the current move has landed: a hit of it got through, on anyone, rather than
+## being blocked (issue #105). This, not a touch, is what frees a fighter (issue #80).
+## Kept by Combat.
+var swing_landed: bool = false
 ## Whose hit landed on this body last, set by Combat: a body it carries while flying is
 ## credited to them (issue #95). Null until hit, or when that body is gone.
 var hit_by: Body
@@ -192,7 +197,7 @@ func is_dying() -> bool:
 	return max_health > 0 and health <= 0
 
 
-## Whether the current move has hit `target` with a box of `group` already.
+## Whether the current move has touched `target` with a box of `group` already, blocked or not.
 func has_hit(target: Body, group: int) -> bool:
 	for i in swing_targets.size():
 		if swing_targets[i] == target and swing_groups[i] == group:
@@ -210,6 +215,7 @@ func start_swing() -> void:
 	swing_targets.clear()
 	swing_groups.clear()
 	swing_froze = false
+	swing_landed = false
 
 
 ## A box of the current move in screen space.

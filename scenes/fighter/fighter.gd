@@ -282,12 +282,13 @@ func _fall() -> bool:
 
 
 func _tick_attack() -> void:
-	# A landed hit frees you (issue #80, spike): once the swing has connected, anything can
-	# follow. A whiff keeps to the move's own cancel windows.
-	var free: bool = not swing_targets.is_empty()
+	# A landed hit frees you (issue #80, spike): once the swing has landed, anything can
+	# follow. A whiff keeps to the move's own cancel windows, and so does a blocked swing
+	# (issue #105): it has touched, which opens the windows that ask for a hit, not landed.
+	var free: bool = swing_landed
 	if _try_moves(false, free):
 		return
-	if _wants_jump() and (free or move.can_cancel_into_id(Move.JUMP, move_frame, not swing_targets.is_empty())):
+	if _wants_jump() and (free or move.can_cancel_into_id(Move.JUMP, move_frame, _swing_touched())):
 		move = null
 		_start_jump(int(input.held(Buttons.RIGHT)) - int(input.held(Buttons.LEFT)))
 		return
@@ -387,14 +388,14 @@ func _tick_dodge() -> void:
 
 
 ## Starts `candidate` by name rather than by a press (a boss's brain, a test),
-## under the same rules: the cancel windows unless a landed hit frees the
-## fighter, the mana bar, the fall-backs. False when it can't start now.
+## under the same rules: the cancel windows unless a landed hit (not a blocked
+## one) frees the fighter, the mana bar, the fall-backs. False when it can't start now.
 func start_move(candidate: Move) -> bool:
 	if candidate == null or candidate.air or is_jumping():
 		return false
 	if state != State.IDLE and state != State.WALK and state != State.ATTACK and state != State.CROUCH:
 		return false
-	var free: bool = state == State.ATTACK and not swing_targets.is_empty()
+	var free: bool = state == State.ATTACK and swing_landed
 	if not _can_start(candidate, free):
 		return false
 	var chosen: Move = _affordable(candidate, free)
@@ -443,7 +444,8 @@ func _move_by_id(id: StringName) -> Move:
 
 ## Starts the first move whose input is there, among air moves or ground moves,
 ## or running attacks during a dash. During a move, only the moves its cancel
-## windows allow right now can start, unless `free` (a landed hit, issue #80).
+## windows allow right now can start, unless `free` (a landed hit, issue #80; a
+## blocked one does not free, issue #105).
 func _try_moves(in_air: bool, free: bool = false, dashing: bool = false) -> bool:
 	for candidate in moves:
 		if candidate.air != in_air or candidate.from_dash != dashing or not _can_start(candidate, free):
@@ -482,4 +484,10 @@ func _can_start(candidate: Move, free: bool = false) -> bool:
 		return not candidate.follow_up
 	if free:
 		return true
-	return move.can_cancel_into(candidate, move_frame, not swing_targets.is_empty())
+	return move.can_cancel_into(candidate, move_frame, _swing_touched())
+
+
+## Whether the current move has touched anyone, landed or blocked: what a cancel
+## window that asks for a hit goes by.
+func _swing_touched() -> bool:
+	return not swing_targets.is_empty()

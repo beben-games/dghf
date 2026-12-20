@@ -1,0 +1,96 @@
+name: Tests
+
+# Runs scripts/test.sh, the same script we run on our own machines, on every pull request
+# and on every push to main. It needs no secret, and it does not build the game: there are
+# no export templates here.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the run of the push before it. Runs on main finish.
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The one place this workflow gets the Godot version from. It is the version everyone
+  # uses (CLAUDE.md, README.md); project.godot itself only records "4.7", and the first
+  # step below checks the two agree. Write it as in the release's name on
+  # https://github.com/godotengine/godot/releases, without "-stable": 4.7.2, or 4.8 for 4.8.0.
+  GODOT_VERSION: "4.7.2"
+  # The SHA-256 of Godot_v<version>-stable_linux.x86_64.zip, shown beside the file on that
+  # release's page. Change it together with the version.
+  GODOT_SHA256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  tests:
+    name: Headless tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check the Godot version against project.godot
+        run: |
+          minor="$(echo "$GODOT_VERSION" | cut -d. -f1,2)"
+          if ! grep -q "^config/features=.*\"$minor\"" project.godot; then
+            echo "::error file=.github/workflows/tests.yml::GODOT_VERSION is $GODOT_VERSION, but project.godot is not a Godot $minor project. Update GODOT_VERSION and GODOT_SHA256 in this workflow."
+            exit 1
+          fi
+
+      # The editor is 78 MB to download. A cache saved by a run on main serves every pull request.
+      - name: Restore Godot from the cache
+        id: godot-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/godot-editor
+          key: godot-editor-${{ env.GODOT_VERSION }}-linux-x86_64-${{ env.GODOT_SHA256 }}
+
+      - name: Download Godot
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          url="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/godot.zip" "$url"
+          echo "$GODOT_SHA256  $RUNNER_TEMP/godot.zip" | sha256sum --check
+          rm -rf "$HOME/godot-editor"
+          mkdir -p "$HOME/godot-editor"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$HOME/godot-editor"
+
+      # Saved here, before the tests, so that a failing test doesn't cost the next run the download.
+      - name: Save Godot to the cache
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/godot-editor
+          key: ${{ steps.godot-cache.outputs.cache-primary-key }}
+
+      # scripts/godot.sh, which every script sources, uses GODOT_BIN when it is set.
+      - name: Point the scripts at that Godot
+        run: |
+          bin="$HOME/godot-editor/Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          chmod +x "$bin"
+          version="$("$bin" --headless --version)"
+          echo "Godot $version"
+          case "$version" in
+            "$GODOT_VERSION.stable"*) ;;
+            *)
+              echo "::error::Expected Godot $GODOT_VERSION, got $version"
+              exit 1
+              ;;
+          esac
+          echo "GODOT_BIN=$bin" >> "$GITHUB_ENV"
+
+      - name: Run the tests
+        run: scripts/test.sh

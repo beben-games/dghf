@@ -41,11 +41,16 @@ Your changes stay on your machine until you commit them. To throw them away, run
 ## Running and building
 
 - `scripts/run.sh` runs the game from the project, without opening the editor.
+- `scripts/test.sh` runs the tests (see "Running the tests" below).
 - `scripts/build.sh` builds Windows x64 and Linux x64 zips into `builds/`. It needs the Godot 4.7.2 export templates. With `--skin <folder>` it adds a character skin beside the executable, for playtesting art that is not in the repository: those zips are named `-private` and are not for publishing.
 
 To tune a move without code, run `scripts/run.sh res://scenes/tools/move_preview/move_preview.tscn`: it shows a move frame by frame with its hitboxes, and reloads it when you save the move file in the editor.
 
-Both are Bash scripts (on Windows, use Git Bash) and need Godot 4.7.2 on the `PATH` as `godot`, or its path in `GODOT_BIN`.
+All three are Bash scripts (on Windows, use Git Bash) and need Godot 4.7.2 on the `PATH` as `godot`, or its path in `GODOT_BIN`.
+
+### Running the tests
+
+`scripts/test.sh` runs every test in `tests/` without a window and prints one line for each, pass or fail, with the lines that failed it; `scripts/test.sh mana way_out` runs only those two. It ends with an error if any test fails. Every pull request runs the same script on GitHub (`.github/workflows/tests.yml`), so run it before you push.
 
 ## Controls
 

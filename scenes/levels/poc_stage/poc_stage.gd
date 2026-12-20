@@ -113,6 +113,8 @@ var _dummies: Array[Fighter] = []
 var _dummy_views: Array[FighterView] = []
 var _projectiles: Projectiles
 var _sparks: HitSparks
+## The skins' one-shot effects (issue #104), drawn over every fighter.
+var _effects: Effects
 var _combat: Combat = Combat.new()
 var camera: StageCamera
 var _arenas: Arenas = Arenas.new()
@@ -196,6 +198,10 @@ func _ready() -> void:
 	_sparks = HitSparks.new()
 	_sparks.z_index = 3
 	add_child(_sparks)
+
+	_effects = Effects.new()
+	_effects.z_index = 3
+	add_child(_effects)
 
 	_layer = CanvasLayer.new()
 	add_child(_layer)
@@ -329,6 +335,7 @@ func _add_player(input: PlayerInput, fighter: Fighter, index: int, start_x: floa
 	fighter.set_lanes(lanes(), scales())
 	var view := FighterView.new()
 	view.skin = _skin
+	view.effects = _effects
 	view.body_color = color
 	view.tint = Color.WHITE if index == 1 else Color.WHITE.lerp(color, SKIN_TINT)
 	view.show_boxes = views[0].show_boxes if not views.is_empty() else false
@@ -591,6 +598,7 @@ func tick() -> void:
 	_combat.fighters = bodies
 	_projectiles.tick(bodies)
 	_sparks.tick()
+	_effects.tick()
 	_combat.resolve()
 	# The camera follows the players, the arenas lock it or let it go, and the bounds follow the view.
 	# In the boss fight it frames the two fighters instead (issue #66).

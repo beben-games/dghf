@@ -9,6 +9,7 @@ script = ExtResource("1_hbox")
 first_frame = 6
 last_frame = 12
 rect = Rect2(40, -210, 225, 210)
+impact = Vector2(180, -138)
 damage = 12
 mana = 8
 hitstun = 18

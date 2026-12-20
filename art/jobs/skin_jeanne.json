@@ -2495,6 +2495,52 @@
                 },
                 "seed": 2
             }
+        },
+        {
+            "id": "auburn_lys__light_2_a9ffca",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/light_2_first.png",
+                    "kind": "subject"
+                },
+                "description": "a second quick thrust at belly height: she steps in and the spear shoots straight forward to full arm extension, then snaps back to her stance",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/light_2_last.png",
+                    "kind": "subject"
+                },
+                "seed": 3
+            }
+        },
+        {
+            "id": "auburn_lys__light_2_6909d2",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/light_2_first.png",
+                    "kind": "subject"
+                },
+                "description": "a second quick thrust at belly height: she steps in and the spear shoots straight forward to full arm extension, then snaps back to her stance",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/light_2_last.png",
+                    "kind": "subject"
+                },
+                "seed": 4
+            }
         }
     ]
 }

@@ -26,6 +26,12 @@ var shade: float = 1.0
 var tint: Color = Color.WHITE
 ## A short text floating over the head, such as P2. Empty for none.
 var tag: String = ""
+## Where the skin's one-shot effects are played (issue #104). Null plays none.
+var effects: Effects
+
+var _effect_move: Move  # the swing whose effect was last looked at, and the frame it was on
+var _effect_frame: int = -1
+var _effect_started: bool = false
 
 @onready var _fighter: Fighter = get_parent()
 
@@ -44,7 +50,34 @@ func _physics_process(_delta: float) -> void:
 	# Half transparent while a dodge can't be hit, so the player sees the window.
 	var t: Color = tint if skin != null else Color.WHITE
 	modulate = Color(t.r * shade, t.g * shade, t.b * shade, 0.45 if _fighter.is_invincible() else 1.0)
+	_start_effect()
 	queue_redraw()
+
+
+## Starts the effect the skin names for the attack being played, once a swing, on the tick its
+## animation reaches the effect's frame. The effect then lives in `effects`, so cancelling the
+## attack or a hit's freeze doesn't cut it, and the stage draws it over the enemies it crosses.
+func _start_effect() -> void:
+	if skin == null or effects == null or not _fighter.is_attacking():
+		_effect_move = null
+		return
+	if _fighter.move != _effect_move or _fighter.move_frame < _effect_frame:
+		_effect_started = false  # a new swing
+	_effect_move = _fighter.move
+	_effect_frame = _fighter.move_frame
+	var animation: StringName = _fighter.move.animation
+	if _effect_started or not skin.has(animation):
+		return
+	var spec: Dictionary = skin.animations[String(animation)].get("effect", {})
+	if spec.is_empty() or not skin.effects.has(spec["name"]):
+		return
+	if skin.index_at(animation, float(_fighter.move_frame) / _fighter.move.total_frames) < int(spec["from"]):
+		return
+	_effect_started = true
+	var way: int = _fighter.facing
+	var forward: float = float(spec["at"][0]) * (-1.0 if skin.faces_left else 1.0)
+	# The fighter's own position: effects share the stage's space with the hit boxes and the sparks.
+	effects.spawn(skin.effects[spec["name"]], _fighter.position + Vector2(forward * way, float(spec["at"][1])) * _fighter.depth_scale, way, _fighter.depth_scale)
 
 
 func _draw() -> void:

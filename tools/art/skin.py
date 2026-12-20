@@ -28,6 +28,29 @@ still (a motion smear, a slash crescent), and on ground animations feet that lea
 It catches the gross faults; small ones (a bent shaft, an eye, sparkles in the figure's own colours)
 still need eyes on the review page.
 
+`specks` names, per version and animation, the largest group of stray pixels to drop from its frames
+(a few pixels a generation left beside the figure); anything that touches the figure is kept.
+
+An attack whose entry says `hit: "reach"` is retimed against its move file: the bake writes one frame
+per tick of the move, so the first frame at full reach is on screen on the first tick the hit box is
+out. The game spreads an attack's frames evenly over its move, which no generation is timed for.
+
+The bake lays every used frame on one cell (the canvas plus the largest room) with the feet on the
+recipe's feet point, as docs/skins.md asks, and writes the skin.json FighterSkin loads.
+
+A version with a `base` is another version's generations baked differently: it costs nothing to
+generate. A version's `effects` (a table, or the name of one in the recipe's `effect_sets`) name a /vfx
+strip (by its path without extension) for an animation. The bake
+copies the chosen `frames` of the strip into the skin's folder and writes, in skin.json, the frame of
+the animation the effect starts on (the first at full reach) and where its left centre goes: on the
+weapon's tip, `overlap` pixels back. The game plays it as an effect of its own (systems/combat/
+effects.gd), over the enemies and past the edge of the 256 pixel canvas PixelLab animates on, and
+neither a cancel nor a hit's freeze cuts it. An effect drawn into the frames could do none of that.
+
+An attack whose entry says `hit: "reach"` is retimed against its move file: the bake writes one frame
+per tick of the move, so the first frame at full reach is on screen on the first tick the hit box is
+out. The game spreads an attack's frames evenly over its move, which no generation is timed for.
+
 The bake lays every used frame on one cell (the canvas plus the largest room) with the feet on the
 recipe's feet point, as docs/skins.md asks, and writes the skin.json FighterSkin loads.
 """
@@ -52,6 +75,7 @@ RAW = ROOT / "art" / "raw"
 WORK = ROOT / "art" / "work"
 JOBS = ROOT / "art" / "jobs"
 COLUMNS = 8
+REACHED = 3  # a frame within this many pixels of the furthest reach counts as extended
 GROUND = (78, 70, 62, 255)
 
 
@@ -83,6 +107,60 @@ def pick(frames: list, use: str) -> list:
     return frames[slice(*parts)] if len(parts) > 1 else [frames[parts[0]]]
 
 
+def effect_frames(stem: str) -> list[Image.Image]:
+    """The frames of a /vfx effect, from its strip and the JSON beside it."""
+    strip = Image.open(ROOT / f"{stem}.png").convert("RGBA")
+    frames = json.loads((ROOT / f"{stem}.json").read_text())["frames"]
+    frames = frames if isinstance(frames, list) else list(frames.values())
+    return [strip.crop((f["frame"]["x"], f["frame"]["y"], f["frame"]["x"] + f["frame"]["w"], f["frame"]["y"] + f["frame"]["h"]))
+            for f in frames]
+
+
+def without_specks(frame: Image.Image, largest: int) -> Image.Image:
+    """The frame without its specks: groups of at most `largest` touching pixels that stand more than
+    3 pixels clear of anything bigger. A generation sometimes leaves a few stray pixels beside the figure."""
+    width, height = frame.size
+    solid = [a > 40 for a in frame.getchannel("A").tobytes()]
+    group = [0] * len(solid)
+    groups: list[list[int]] = [[]]
+    for start in range(len(solid)):
+        if not solid[start] or group[start]:
+            continue
+        members, stack = [], [start]
+        group[start] = len(groups)
+        while stack:
+            at = stack.pop()
+            members.append(at)
+            x, y = at % width, at // width
+            for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1), (x + 1, y + 1), (x - 1, y - 1), (x + 1, y - 1), (x - 1, y + 1)):
+                if 0 <= nx < width and 0 <= ny < height and solid[ny * width + nx] and not group[ny * width + nx]:
+                    group[ny * width + nx] = len(groups)
+                    stack.append(ny * width + nx)
+        groups.append(members)
+    out = frame.copy()
+    for number, members in enumerate(groups):
+        if not members or len(members) > largest:
+            continue
+        near = any(group[ny * width + nx] and len(groups[group[ny * width + nx]]) > largest
+                   for at in members for ny in range(max(at // width - 3, 0), min(at // width + 4, height))
+                   for nx in range(max(at % width - 3, 0), min(at % width + 4, width)))
+        if not near:
+            for at in members:
+                out.putpixel((at % width, at // width), (0, 0, 0, 0))
+    return out
+
+
+def tip_of(cell: Image.Image) -> tuple[int, int]:
+    """The furthest point drawn in front, on a cell that faces right: its x, and the middle height of
+    the last few columns, where a levelled weapon's tip is."""
+    solid = cell.getchannel("A").point(lambda a: 255 if a > 40 else 0)
+    box = solid.getbbox()
+    if not box:
+        return 0, 0
+    tip = solid.crop((box[2] - 6, 0, box[2], cell.height)).getbbox()
+    return box[2], (tip[1] + tip[3]) // 2
+
+
 class Skin:
     def __init__(self, recipe_path: Path):
         self.recipe = json.loads(recipe_path.read_text())
@@ -97,10 +175,19 @@ class Skin:
             raise SystemExit(f"unknown version(s): {', '.join(unknown)}")
         return wanted or list(self.recipe["versions"])
 
+    def spec(self, version: str) -> dict:
+        """A version's entry, with what it leaves out taken from its `base`."""
+        raw = self.recipe["versions"][version]
+        return {**self.recipe["versions"][raw["base"]], **raw} if "base" in raw else raw
+
+    def source(self, version: str) -> str:
+        """The version whose generations this one uses: itself, or its `base`."""
+        return self.recipe["versions"][version].get("base", version)
+
     def still(self, version: str) -> Image.Image:
         """A version's still on the canvas. An edit can come back with the figure moved; `shift` in the
         recipe puts its feet back on the feet point, so every version shares one."""
-        spec = self.recipe["versions"][version]
+        spec = self.spec(version)
         image = Image.open(ROOT / spec["still"]).convert("RGBA")
         dx, dy = spec.get("shift", [0, 0])
         if dx or dy:
@@ -125,7 +212,8 @@ class Skin:
     def call(self, version: str, anim: str) -> dict | None:
         """The gen.py call for one animation of one version, or None while the frame it starts from
         does not exist yet. Prepared input frames are written under art/work."""
-        spec, entry = self.recipe["versions"][version], self.animations[anim]
+        spec, entry = self.spec(version), self.animations[anim]
+        version = self.source(version)  # a based version uses its base's generations, under its base's ids
         weapon = spec["weapon"]
         still = self.still(version)
         work = WORK / self.concept / version
@@ -203,6 +291,9 @@ class Skin:
         cells = []
         for path in pick(frames_of(folder), use):
             frame = Image.open(path).convert("RGBA")
+            specks = self.recipe.get("specks", {}).get(self.source(version), {}).get(source)
+            if specks:
+                frame = without_specks(frame, int(specks))
             dy = 0
             if entry.get("align") == "air" and frame.getbbox():
                 # In the air the body keeps its place and the legs tuck under it (docs/skins.md): the
@@ -213,6 +304,54 @@ class Skin:
             cell.paste(frame, (room, dy))
             cells.append(cell)
         return cells
+
+    def effects(self, version: str, out: Path) -> tuple[dict, dict]:
+        """The version's effects for skin.json: the sheets, written into `out` as one row of the chosen
+        frames each, and for each animation the effect it starts, on which frame and where."""
+        sheets, starts = {}, {}
+        feet = self.recipe["feet"]
+        chosen_set = self.spec(version).get("effects", {})
+        if isinstance(chosen_set, str):  # a set by name, shared by the versions that carry that kind of weapon
+            chosen_set = self.recipe["effect_sets"][chosen_set]
+        for anim, spec in chosen_set.items():
+            cells = self.used(version, anim)
+            if not cells:
+                continue
+            frames = effect_frames(spec["effect"])
+            chosen = [frames[n] for n in spec.get("frames", range(len(frames)))]
+            name = Path(spec["effect"]).parent.name + "".join(f"_{n}" for n in spec.get("frames", []))
+            if name not in sheets:
+                row = Image.new("RGBA", (chosen[0].width * len(chosen), chosen[0].height), (0, 0, 0, 0))
+                for n, frame in enumerate(chosen):
+                    row.paste(frame, (n * frame.width, 0))
+                row.save(out / f"fx_{name}.png")
+                sheets[name] = {"sheet": f"fx_{name}.png", "cell": list(chosen[0].size), "frames": len(chosen),
+                                "ticks": int(spec.get("ticks", 3)), "anchor": [0, chosen[0].height // 2]}
+            tips = [tip_of(cell) for cell in cells]
+            reached = next(n for n, t in enumerate(tips) if t[0] >= max(t[0] for t in tips) - REACHED)
+            timeline = self.timeline(version, anim)
+            starts[anim] = {"name": name, "from": timeline.index(reached) if timeline else reached,
+                            "at": [tips[reached][0] - int(spec.get("overlap", 0)) - feet[0],
+                                   tips[reached][1] + int(spec.get("dy", 0)) - feet[1]]}
+        return sheets, starts
+
+    def timeline(self, version: str, anim: str) -> list[int] | None:
+        """For an attack whose entry says `hit: "reach"`: the used frame to show on each tick of its move,
+        so the first frame at full reach is the one on screen when the hit box first comes out. Spread
+        evenly, as the game does without this, a thrust can still be drawn pulled back when it lands.
+        None for the even spread."""
+        timing = self.move_timing().get(anim)
+        cells = self.used(version, anim)
+        if self.animations[anim].get("hit") != "reach" or not timing or not cells:
+            return None
+        total, hit = timing
+        reaches = [tip_of(cell)[0] for cell in cells]
+        out = next(n for n, r in enumerate(reaches) if r >= max(reaches) - REACHED)
+        if out == 0 or hit <= 0 or hit >= total:
+            return None
+        before = [t * out // hit for t in range(hit)]
+        after = [out + t * (len(cells) - out) // (total - hit) for t in range(total - hit)]
+        return before + after
 
     def names(self) -> list[str]:
         return [n for n in self.animations if not n.startswith("_")]
@@ -227,6 +366,9 @@ class Skin:
             entry = self.animations[anim]
             entries[anim] = {"frames": list(range(number, number + len(cells))), "ticks": int(entry.get("ticks", 4)),
                              "loop": bool(entry.get("loop", False))}
+            timeline = self.timeline(version, anim)
+            if timeline:  # one entry a tick of the move: the game spreads them over the move, so each lands on its tick
+                entries[anim].update(frames=[number + n for n in timeline], ticks=1)
             sheets += cells
             number += len(cells)
         if not sheets:
@@ -240,9 +382,16 @@ class Skin:
         out = ROOT / self.recipe.get("out", f"assets/sprites/{self.name}") / version
         out.mkdir(parents=True, exist_ok=True)
         sheet.save(out / "sheet.png")
-        (out / "skin.json").write_text(json.dumps({
-            "sheet": "sheet.png", "cell": [width, height], "feet": self.recipe["feet"], "columns": COLUMNS,
-            "faces": self.recipe.get("faces", "right"), "animations": entries}, indent=2) + "\n")
+        for stale in out.glob("fx_*.png"):
+            stale.unlink()
+        effect_sheets, starts = self.effects(version, out)
+        for anim, start in starts.items():
+            entries[anim]["effect"] = start
+        data = {"sheet": "sheet.png", "cell": [width, height], "feet": self.recipe["feet"], "columns": COLUMNS,
+                "faces": self.recipe.get("faces", "right"), "animations": entries}
+        if effect_sheets:
+            data["effects"] = effect_sheets
+        (out / "skin.json").write_text(json.dumps(data, indent=2) + "\n")
         note = f", missing: {', '.join(missing)}" if missing else ""
         print(f"  {version}: {len(sheets)} frames in {len(entries)} animations, cell {width}x{height}{note}")
         return out
@@ -257,6 +406,21 @@ class Skin:
                 total = re.search(r"^total_frames = (\d+)", text, re.M)
                 if anim:
                     found.setdefault(anim.group(1), []).append((path.stem, int(total.group(1)) if total else 0))
+        return found
+
+    def move_timing(self) -> dict[str, tuple[int, int]]:
+        """animation name -> its move's length and the first tick a hit box is out. When several moves
+        play one animation, the move named like the animation counts."""
+        found: dict[str, tuple[int, int]] = {}
+        for folder in self.recipe.get("moves", []):
+            for path in sorted((ROOT / folder).glob("*.tres")):
+                text = path.read_text()
+                anim = re.search(r'^animation = &"([^"]+)"', text, re.M)
+                total = re.search(r"^total_frames = (\d+)", text, re.M)
+                boxes = [int(re.search(r"^first_frame = (\d+)", block, re.M).group(1))
+                         for block in text.split("[sub_resource")[1:] if "rect = Rect2" in block and "first_frame" in block]
+                if anim and total and boxes and (anim.group(1) not in found or path.stem == anim.group(1)):
+                    found[anim.group(1)] = (int(total.group(1)), min(boxes))
         return found
 
 
@@ -345,7 +509,7 @@ def check(skin: Skin, versions: list[str]) -> int:
     return 1 if faults else 0
 
 
-def gif_of(cells: list[Image.Image], ms: int, feet: list[int]) -> str:
+def gif_of(cells: list[Image.Image], ms: int | list[int], feet: list[int]) -> str:
     frames = []
     for cell in cells:
         base = Image.new("RGBA", cell.size, GROUND)
@@ -354,7 +518,7 @@ def gif_of(cells: list[Image.Image], ms: int, feet: list[int]) -> str:
         base.alpha_composite(cell)
         frames.append(base.convert("P", palette=Image.Palette.ADAPTIVE, colors=255))
     data = io.BytesIO()
-    frames[0].save(data, format="GIF", save_all=True, append_images=frames[1:], duration=max(ms, 20), loop=0, disposal=1)
+    frames[0].save(data, format="GIF", save_all=True, append_images=frames[1:], duration=[max(m, 20) for m in ms] if isinstance(ms, list) else max(ms, 20), loop=0, disposal=1)
     return "data:image/gif;base64," + base64.b64encode(data.getvalue()).decode()
 
 
@@ -369,7 +533,13 @@ def review(skin: Skin, versions: list[str]) -> None:
             if not cells:
                 cards.append("<td class='none'>not generated</td>")
                 continue
-            if anim in moves:  # an attack's frames are spread over the move's length
+            timeline = skin.timeline(version, anim)
+            if timeline:  # a retimed attack: each run of ticks on one frame, at the game's speed
+                runs = [[n, 0] for i, n in enumerate(timeline) if i == 0 or n != timeline[i - 1]]
+                for n in timeline:
+                    next(r for r in runs if r[0] == n)[1] += 1
+                cells, ms = [cells[n] for n, _ in runs], [round(t * 1000 / 60) for _, t in runs]
+            elif anim in moves:  # an attack's frames are spread over the move's length
                 ms = round(moves[anim][0][1] * 1000 / 60 / len(cells))
             else:
                 ms = round(int(entry.get("ticks", 4)) * 1000 / 60)

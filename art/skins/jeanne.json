@@ -20,12 +20,14 @@
         "black_lys": {
             "still": "art/raw/jeanne_round2/edit_b_spear_lys/00.png",
             "weapon": "spear",
-            "subject": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm"
+            "subject": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+            "effects": "steel"
         },
         "black_radiant": {
             "still": "art/raw/jeanne_versions/black_radiant/00.png",
             "weapon": "spear",
-            "subject": "a young woman knight in plate armour with a gold-bladed spear in her right hand and a shield on her left arm"
+            "subject": "a young woman knight in plate armour with a gold-bladed spear in her right hand and a shield on her left arm",
+            "effects": "steel"
         },
         "black_sword": {
             "still": "art/raw/jeanne_round2/edit_b_sword_swap/00.png",
@@ -39,7 +41,8 @@
         "platinum_lys": {
             "still": "art/raw/jeanne_versions/platinum_lys/00.png",
             "weapon": "spear",
-            "subject": "a young woman knight with long platinum hair in plate armour, a spear in her right hand and a shield on her left arm"
+            "subject": "a young woman knight with long platinum hair in plate armour, a spear in her right hand and a shield on her left arm",
+            "effects": "steel"
         },
         "auburn_lys": {
             "still": "art/raw/jeanne_versions/auburn_lys/00.png",
@@ -48,7 +51,86 @@
                 0,
                 -5
             ],
-            "subject": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm"
+            "subject": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+            "effects": "steel"
+        },
+        "auburn_lys_streak_fire": {
+            "base": "auburn_lys",
+            "effects": "fire"
+        }
+    },
+    "effect_sets": {
+        "note": "A weapon's one-shot effects by its kind (Ben, 2026-12-20: Jeanne's weapons can be plain steel, fire or light, and equipping one is for later). A version names a set with `effects`. Steel is the spears' default; fire is saved for later; light has no set yet.",
+        "steel": {
+            "light": {
+                "effect": "art/raw/skin_fx/thrust_plain_b/jeanne-thrust-streak-plain",
+                "overlap": 24,
+                "frames": [
+                    2,
+                    2,
+                    3,
+                    4
+                ],
+                "ticks": 2
+            },
+            "light_2": {
+                "effect": "art/raw/skin_fx/thrust_plain_b/jeanne-thrust-streak-plain",
+                "overlap": 24,
+                "frames": [
+                    2,
+                    2,
+                    3,
+                    4
+                ],
+                "ticks": 2
+            },
+            "heavy": {
+                "effect": "art/raw/skin_fx/thrust_plain_b/jeanne-thrust-streak-plain",
+                "overlap": 24,
+                "frames": [
+                    2,
+                    2,
+                    3,
+                    4
+                ],
+                "ticks": 2
+            }
+        },
+        "fire": {
+            "light": {
+                "effect": "art/raw/skin_fx/thrust_fire_c/jeanne-thrust-streak-fire",
+                "overlap": 24,
+                "frames": [
+                    1,
+                    2,
+                    3,
+                    4
+                ],
+                "ticks": 2
+            },
+            "light_2": {
+                "effect": "art/raw/skin_fx/thrust_fire_c/jeanne-thrust-streak-fire",
+                "overlap": 24,
+                "frames": [
+                    1,
+                    2,
+                    3,
+                    4
+                ],
+                "ticks": 2
+            },
+            "heavy": {
+                "effect": "art/raw/skin_fx/thrust_heavy_d/jeanne-thrust-streak-heavy",
+                "overlap": 50,
+                "frames": [
+                    1,
+                    2,
+                    3,
+                    5,
+                    6
+                ],
+                "ticks": 2
+            }
         }
     },
     "animations": {
@@ -155,7 +237,8 @@
                 "spear": "a jab: she pushes the spear straight forward at chest height until her arm is fully extended, the point reaching far in front of her shield, then pulls it straight back to her stance; every frame drawn crisp and sharp",
                 "sword": "a fast horizontal cut at chest height: the sword sweeps across in front of her with her arm extended, then returns to her stance; every frame drawn crisp and sharp"
             },
-            "room": 48
+            "room": 48,
+            "hit": "reach"
         },
         "light_2": {
             "frames": 8,
@@ -165,7 +248,8 @@
                 "spear": "a second quick thrust at belly height: she steps in and the spear shoots straight forward to full arm extension, then snaps back to her stance",
                 "sword": "a backhand cut at chest height returning the other way, her arm extended, then back to her stance"
             },
-            "room": 48
+            "room": 48,
+            "hit": "reach"
         },
         "heavy": {
             "frames": 12,
@@ -175,7 +259,8 @@
             "motion": {
                 "spear": "a powerful lunging thrust: she draws the spear back, takes a long step forward with her front foot, and drives the spear straight forward at chest height to full extension, the point reaching far in front of her; then she steps back into her stance",
                 "sword": "a powerful overhead cut: she raises the sword above her head, steps forward and cuts down in front of her, stopping the blade level at chest height with its point forward, then recovers her stance"
-            }
+            },
+            "hit": "reach"
         },
         "fireball": {
             "frames": 12,
@@ -221,7 +306,12 @@
             "air_heavy": 2
         },
         "auburn_lys": {
-            "light_2": 2
+            "light_2": 3
+        }
+    },
+    "specks": {
+        "auburn_lys": {
+            "light_2": 16
         }
     }
 }

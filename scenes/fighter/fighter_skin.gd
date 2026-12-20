@@ -11,7 +11,11 @@ var feet: Vector2 = Vector2.ZERO
 var columns: int = 1
 var faces_left: bool = false
 ## name -> {"frames": Array of cell numbers, "ticks": ticks per frame, "loop": bool}
+## An attack may add "effect": {"name": one of `effects`, "from": the index in "frames" it starts
+## on, "at": where its anchor goes, relative to the feet, for the way the sheet faces} (issue #104).
 var animations: Dictionary = {}
+## name -> the sheet of a one-shot effect this skin plays over an animation.
+var effects: Dictionary[String, EffectSheet] = {}
 
 
 ## Returns null if the folder has no skin, or the skin can't be read.
@@ -36,11 +40,22 @@ static func load_from(folder: String) -> FighterSkin:
 	skin.columns = int(data["columns"])
 	skin.faces_left = data.get("faces", "right") == "left"
 	skin.animations = data["animations"]
+	var sheets: Dictionary = data.get("effects", {})
+	for effect_name: String in sheets:
+		var sheet: EffectSheet = EffectSheet.load_from(folder, sheets[effect_name])
+		if sheet != null:
+			skin.effects[effect_name] = sheet
 	return skin
 
 
 func has(animation: StringName) -> bool:
 	return animations.has(String(animation))
+
+
+## The frame of `animation` shown when it is `progress` (0 to 1) through: an index into its "frames".
+func index_at(animation: StringName, progress: float) -> int:
+	var frames: Array = animations[String(animation)]["frames"]
+	return mini(int(progress * frames.size()), frames.size() - 1)
 
 
 ## How long an animation plays once through, in ticks.
@@ -57,7 +72,7 @@ func region(animation: StringName, ticks: int, progress: float = -1.0) -> Rect2:
 	var frames: Array = entry["frames"]
 	var index: int
 	if progress >= 0.0:
-		index = mini(int(progress * frames.size()), frames.size() - 1)
+		index = index_at(animation, progress)
 	else:
 		@warning_ignore("integer_division")
 		index = ticks / int(entry.get("ticks", 6))

@@ -8,6 +8,7 @@ script = ExtResource("1_hbox")
 first_frame = 8
 last_frame = 16
 rect = Rect2(40, -240, 250, 240)
+impact = Vector2(180, -150)
 damage = 20
 hitstun = 24
 hitstop = 8

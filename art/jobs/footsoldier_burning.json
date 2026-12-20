@@ -1,0 +1,72 @@
+{
+    "concept": "footsoldier_burning",
+    "note": "Issues #4 and #63: the burning death, generated around the warrior's own sprite now that he has one. Ben's review of 2026-10-25 said the two fire auras missed: 'the goal is the enemy sprite itself catching fire, not flames around it'. Two ways to compare, two takes of each: the death as an animation of his still (animate-pixminimax, 16 frames; here the fire words are meant to be drawn into the frames, the opposite of rule 17), and the effects artist working around his still (/vfx, pro, about 14 generations around a 256 sprite). Candidates for Ben; nothing here is in his sheet.",
+    "calls": [
+        {
+            "id": "anim_catches_and_crumbles",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+                    "kind": "subject"
+                },
+                "description": "his padded jack catches fire at the hem; the flames climb over his chest, arms and helmet until his whole body is burning; he drops his axe and shield, sinks to his knees and crumbles into a low heap of ash and embers on the ground",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "anim_chars_and_falls_apart",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+                    "kind": "subject"
+                },
+                "description": "he stands burning: bright orange flames cover his body from his boots to his helmet, his figure darkens to a charred black shape inside the fire, then the charred shape breaks apart from the top down into ash that falls to the ground, leaving a small smoking heap",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "vfx_burns_on_him",
+            "endpoint": "/vfx",
+            "estimate": 14,
+            "body": {
+                "name": "dghf footsoldier burning death A",
+                "artist": "pro",
+                "game_pack": true,
+                "description": "This soldier catches fire and burns to death: flames catch on his clothes and spread over his whole body, clinging to his own silhouette so that he is the thing burning, then the fire dies down into embers and drifting ash where he stood. 16 frames at 12 fps, plays once. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background.",
+                "sprite": {
+                    "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "vfx_chars_to_ash",
+            "endpoint": "/vfx",
+            "estimate": 14,
+            "body": {
+                "name": "dghf footsoldier burning death B",
+                "artist": "pro",
+                "game_pack": true,
+                "description": "This soldier is burned away: his body chars black from the feet up while flames lick over it, then the charred figure crumbles into ash and sparks that fall to the ground. The fire is on him, following his shape. 16 frames at 12 fps, plays once. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background.",
+                "sprite": {
+                    "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+                    "kind": "subject"
+                }
+            }
+        }
+    ]
+}

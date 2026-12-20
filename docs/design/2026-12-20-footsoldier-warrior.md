@@ -70,11 +70,17 @@ So the warrior is the axe man: a kettle hat, a green padded jack, knee cops, a h
 
 **The burning death** (32 generations, `art/jobs/footsoldier_burning.json`): four candidates, all starting from his still. Two are animations of the still (his jack catches fire and he crumbles; he chars to a black shape and falls apart into an ash heap), on his canvas and feet line. Two are from the effects artist around the still (he turns white-hot and bursts; he chars from the feet up and scatters), on their own canvases. All four show the sprite itself burning, which is what Ben asked for on #63. Ben has not picked one; none is in the repository.
 
-**Spent:** 135 generations of the 150 to 300 range.
+**Ben's review of the burning deaths (2026-12-20):**
+
+> None for now, but good effort, especially 1 and 2, let's keep them. Let's assume we also need flying off burning death animation (pushing out enemies and making them fly off is a big part of the fun).
+
+So none is committed yet; the two animations of the still (1 and 2) are kept as the direction, and the effects artist's two are set aside. **The flying-off burning death** (10 generations, the `fly_` calls of the same job file): the same two deaths with the body thrown backward while it burns, as animations of his still, at 16 frames and again at 24. All four leave the ground, fly on their back burning and end as ash or embers on the ground. Faults Claude can name: in the 16-frame "catches" take and the 24-frame "chars" take the lying body turns back to its unburnt colours for one frame before the ash; the 24-frame "catches" take tints his whole body orange from the third frame; the 24-frame "chars" take leaves its ash heap at the feet end of where the body lay. Waiting on Ben's pick. In the game the launch moves the body, so the pick is baked as frames in the air and frames on the ground, the way `launched` and `knockdown` take theirs from one knock-back.
+
+**Spent:** 145 generations of the 150 to 300 range.
 
 ## What is left
 
 - **The wiring** (code, Ben's): a sheet renderer for the pooled crowd bodies, one shared texture per kind, checked with a large crowd.
-- **Ben's pick of a burning death**, then its sheet under `assets/vfx/` with #63.
+- **Ben's pick of a burning death**, standing and flying off, then its frames in his sheet or under `assets/vfx/` with #63, and how the game chooses between them (what killed the body, and whether it was launched): code, Ben's.
 - **The fast one and the thrower**, once T and E have reacted to the warrior.
 - **The walk's 4 to 5 pixels** above the feet line: a reroll, or the bake snapping a ground animation's lowest pixel to the line.

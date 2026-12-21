@@ -36,11 +36,8 @@ const MENU: String = "res://scenes/main/main.tscn"
 const KIND_FAST: CrowdKind = preload("res://data/enemies/fast.tres")
 const KIND_SHIELDED: CrowdKind = preload("res://data/enemies/shielded.tres")
 const KIND_THROWER: CrowdKind = preload("res://data/enemies/thrower.tres")
-## The lane lines: pale on the plain ground, and dark on the road's art, which is paler than
-## they were. Measured on captures, the dark line stands out from the mud a little more (1.8 to
-## 1) than the pale one did from the flat ground (1.3 to 1), to make up for the mud's texture.
+## The lane lines of the plain ground. Over the road's art the ruts mark the lanes instead.
 const LANE_LINE := Color(0.42, 0.385, 0.34)
-const LANE_LINE_ON_ROAD := Color(0.3, 0.26, 0.22)
 ## The front lane's screen y. The other two sit above it, `spacing` apart.
 const FRONT_LANE_Y: float = 1000.0
 ## Ways of showing depth to try, cycled with F2 (issue #17: T and E asked for a lower camera and
@@ -937,8 +934,15 @@ func scales() -> PackedFloat32Array:
 	return PackedFloat32Array(PRESETS[_preset]["scales"])
 
 
-## The lane lines and the arenas' posts, over the camp's art (`art`, which draws the road, the
-## tents and the sky). The plain ground, the whole stage long, only if the road's art is missing.
+## Whether the stage draws a line on each lane. Not over the road's art, where the ruts mark the
+## lanes (Ben, 2026-12-20: "Ruts only"); only on the plain ground.
+func draws_lane_lines() -> bool:
+	return not art.has_floor()
+
+
+## The arenas' posts, over the camp's art (`art`, which draws the road with its ruts, the tents
+## and the sky). The plain ground, the whole stage long, and its lane lines only if the road's
+## art is missing.
 func _draw() -> void:
 	# Drawn past the stage's ends, so a shake never shows an edge.
 	var bleed: float = 64.0
@@ -948,8 +952,9 @@ func _draw() -> void:
 	var horizon: float = lanes()[0] - 120.0
 	if not art.has_floor():
 		draw_rect(Rect2(-bleed, horizon, width + bleed * 2.0, SCREEN.y - horizon + bleed), Color(0.305, 0.275, 0.243))
-	for y in lanes():
-		draw_line(Vector2(-bleed, y), Vector2(width + bleed, y), LANE_LINE_ON_ROAD if art.has_floor() else LANE_LINE, 3.0)
+	if draws_lane_lines():
+		for y in lanes():
+			draw_line(Vector2(-bleed, y), Vector2(width + bleed, y), LANE_LINE, 3.0)
 	# A post just inside each arena wall, so the player sees where the camera holds.
 	for arena in _arenas.arenas:
 		for wall in [[arena["left"], 1.0], [arena["right"], -1.0]]:

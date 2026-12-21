@@ -185,6 +185,7 @@ This is not decided, and it pulls against two things the game bible has as decid
 
 - macOS ships Bash 3.2: a heredoc inside `"$(...)"` breaks on apostrophes. BSD `sed` has no `\b`.
 - Godot exits with code 0 even when a scene fails to load. Check its output for `ERROR` lines.
+- An export packs every resource Godot finds in the project folder, minus the presets' `exclude_filter`: a folder nobody listed there ships, git-ignored or not. Until #134 a build made on a machine with the art pipeline's working folders carried about 3,600 files from `art/` and `reports/`, unreviewed images among them (a pack of 44.9 MB, 2.1 MB without them). A new folder at the top of the project is either one of the game's or added to the filter in both presets, and `tests/export_filter_test.gd` fails until it is. To see what a build holds without touching `builds/`: `godot --headless --path . --export-pack "Linux x64" /tmp/dghf.pck | grep "Storing File"`.
 - A script run with `godot -s` that hits an error never quits. Add `--quit-after <frames>` as a safety.
 - In a `Node` script, don't name a variable `_input`: it shadows the engine's callback.
 - `draw_texture_rect_region` with a negative width mirrors the image in place. Don't also move the rectangle.

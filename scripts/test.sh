@@ -11,20 +11,23 @@
 #   - none of its lines matches $bad_lines below, apart from the ones in $ignored,
 #   - Godot exited with code 0, by itself, before the time limit.
 #
-# TEST_TIMEOUT is the time limit for one test, in whole seconds (40 by default). It runs
-# out before --quit-after does, on purpose: headless Godot sleeps 6.9 ms a frame, so the
-# 8000 frames given to a test last about 55 seconds. A test that printed "all passed" but
-# never called quit() would otherwise leave through --quit-after with code 0 and look fine.
+# TEST_TIMEOUT is the time limit for one test, in whole seconds (120 by default). It is
+# there to stop a test that hangs, not to time a slow one: the slowest test takes about
+# 20 seconds on an Apple M4 and has taken more than 40 on GitHub's runner, whose speed
+# changes from run to run (issue #130). It runs out before --quit-after does, on purpose:
+# headless Godot sleeps 6.9 ms a frame, so the 24000 frames given to a test last about
+# 165 seconds. A test that printed "all passed" but never called quit() would otherwise
+# leave through --quit-after with code 0 and look fine.
 set -u
 cd "$(dirname "$0")/.." || exit 1
 source scripts/godot.sh || exit 1
 
-timeout_s="${TEST_TIMEOUT:-40}"
+timeout_s="${TEST_TIMEOUT:-120}"
 import_timeout_s="${TEST_IMPORT_TIMEOUT:-300}"
 case "$timeout_s$import_timeout_s" in
   *[!0-9]*) echo "test: TEST_TIMEOUT and TEST_IMPORT_TIMEOUT are whole seconds"; exit 1 ;;
 esac
-# 200 frames for each second allowed (8000 by default): about 1.4 times the time limit.
+# 200 frames for each second allowed (24000 by default): about 1.4 times the time limit.
 quit_after=$((timeout_s * 200))
 
 # A line that matches this fails the test: the tests' own "FAILED: ..." and "3 failed",

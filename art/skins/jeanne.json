@@ -96,6 +96,17 @@
                     4
                 ],
                 "ticks": 2
+            },
+            "light_3": {
+                "effect": "art/raw/skin_fx/thrust_plain_b/jeanne-thrust-streak-plain",
+                "overlap": 24,
+                "frames": [
+                    2,
+                    2,
+                    3,
+                    4
+                ],
+                "ticks": 2
             }
         },
         "fire": {
@@ -253,6 +264,20 @@
             "room": 48,
             "hit": "reach"
         },
+        "light_3": {
+            "frames": 12,
+            "loop": false,
+            "end": "still",
+            "room": 32,
+            "motion": {
+                "spear": "a strike in two parts with her feet planted and the spear held level at hip height the whole time: first she slides the level spear straight backward through her hand until the rear end of the shaft sticks out far behind her back, the point still in front of her shield; then she pushes the level spear straight forward to full arm extension, the point reaching far in front of her shield; then she returns to her stance; the spear never tilts upward and its point stays toward the front in every frame; every frame drawn crisp and sharp",
+                "sword": "a strike in two parts with her feet planted: first she drives the pommel of the sword straight back past her hip, her head turned to look over her shoulder; then she cuts level across in front of her at chest height with her arm extended; then she returns to her stance; every frame drawn crisp and sharp"
+            },
+            "use": "0,1,2,3,4,5,7,8,9,10,11,12",
+            "hit": "reach",
+            "hit_tick": 12,
+            "note": "The third light (issue #142): the spear drawn back so its butt strikes behind, then thrust forward. Take 1 (the butt 'pokes out behind her hip', the blade 'swings across') raised the spear, reversed it and smeared a frame; take 2 keeps it level. Frame 6 is left out: a white arc drawn at the point."
+        },
         "heavy": {
             "frames": 12,
             "loop": false,
@@ -313,7 +338,8 @@
     },
     "specks": {
         "auburn_lys": {
-            "light_2": 16
+            "light_2": 16,
+            "light_3": 16
         }
     }
 }

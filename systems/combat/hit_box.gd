@@ -33,6 +33,9 @@ extends Resource
 ## A shove (issue #94): no guard or shield stops it, and none breaks. The target takes the
 ## hit as it stands and keeps its guard bar or its shield.
 @export var unblockable: bool = false
+## The push goes away from the attacker, whichever way the attacker faces (issue #142): a
+## swing that reaches behind sends a body there backward. Without it, the way the attacker faces.
+@export var away: bool = false
 ## A move hits each target once per group: boxes in different groups are separate hits
 ## (a spinning kick that hits twice has two boxes in groups 0 and 1).
 @export var group: int = 0

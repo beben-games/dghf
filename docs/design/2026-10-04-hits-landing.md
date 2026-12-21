@@ -59,6 +59,7 @@ Asked for by Ben. A move can now be cut short by starting another one, which is 
 - **A follow-up** is a move that never starts on its own, only as a cancel. The second light (`light_2.tres`) is one: pressing light again during a light that hit.
 - **A press made during hitstop is kept** until the freeze ends, so the natural rhythm works: hit, press, and the next move comes out as the freeze lifts.
 - **Since #80** (`docs/design/2026-10-17-combat-feel.md`, proposed) the windows only bind a whiff: a swing that has landed can be cut into anything.
+- **Since #142** (`docs/design/2026-12-20-combo-strings.md`, proposed) a follow-up is the exception: it starts only through a window of the move before it, landed hit or not, so the second light never follows itself. The third light (`light_3.tres`) follows the second and ends the string: once it has landed, movement is free and moves keep to its window.
 
 The cancels in the proof of concept, all only on hit:
 

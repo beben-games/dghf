@@ -270,7 +270,7 @@ func _test_juggle() -> void:
 	while target.combo_hits < 2 and target.state == Fighter.State.LAUNCHED:
 		_run(1)
 	_check(target.combo_hits == 2, "a light after the launcher juggles: 2 hits (got %d)" % target.combo_hits)
-	_check(target.combo_damage == 34, "the combo adds up its damage: the light after a landed heavy is the second light, 12 (got %d)" % target.combo_damage)
+	_check(target.combo_damage == 32, "the combo adds up its damage: the light after a landed heavy is the first light, 10, since a follow-up only starts from its own string (issue #142) (got %d)" % target.combo_damage)
 	_check(target.juggle_hits == 1 and target.state == Fighter.State.LAUNCHED, "a hit in the air keeps the target in the air")
 	var before: float = target.vertical_speed
 	_run(target.hitstop + 1)

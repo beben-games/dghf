@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="Move" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/hit_box.gd" id="1_hbox"]
+[ext_resource type="Script" path="res://systems/combat/move.gd" id="2_move"]
+[ext_resource type="Script" path="res://systems/combat/cancel_window.gd" id="3_cancel"]
+
+[sub_resource type="Resource" id="Resource_back"]
+script = ExtResource("1_hbox")
+first_frame = 6
+last_frame = 10
+rect = Rect2(-140, -210, 100, 210)
+impact = Vector2(-120, -135)
+damage = 14
+hitstun = 20
+hitstop = 8
+blockstun = 12
+knockback = 5.0
+launch = 12.0
+shake = 6.0
+away = true
+
+[sub_resource type="Resource" id="Resource_front"]
+script = ExtResource("1_hbox")
+first_frame = 12
+last_frame = 18
+rect = Rect2(40, -210, 225, 210)
+impact = Vector2(180, -135)
+damage = 14
+hitstun = 20
+hitstop = 8
+blockstun = 12
+knockback = 5.0
+launch = 12.0
+shake = 6.0
+away = true
+
+[sub_resource type="Resource" id="Resource_cancel"]
+script = ExtResource("3_cancel")
+first_frame = 12
+last_frame = 26
+into = Array[StringName]([&"jump", &"fireball", &"fireball_heavy", &"missiles_light", &"missiles_heavy", &"blast_light", &"blast_heavy", &"super_fireball"])
+
+[resource]
+script = ExtResource("2_move")
+id = &"light_3"
+animation = &"light_3"
+total_frames = 36
+button = 16
+motion = PackedInt32Array()
+follow_up = true
+ends_string = true
+hit_boxes = Array[ExtResource("1_hbox")]([SubResource("Resource_back"), SubResource("Resource_front")])
+cancels = Array[ExtResource("3_cancel")]([SubResource("Resource_cancel")])

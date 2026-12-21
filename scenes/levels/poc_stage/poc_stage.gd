@@ -85,6 +85,7 @@ Light attack: J or (X)          Heavy attack, a launcher: L or (Y)          Both
 Guard: hold K or (B)            Dash: Shift or the right trigger with a direction, held to keep running; alone, a step back
 A landed hit frees you: after a swing connects, anything can follow at once. A miss commits you to the swing.
 J or L while dashing is a running attack. Lights step you forward.
+Strings: J, J, J ends in a strike behind you and in front that floors both sides, and nothing but a dash, a hop, a jump or a spell follows it. J, J, L launches.
 Spells, light and free, on Special, I or the left trigger: alone the fireball, with forward or back the missiles, with down the blast around you
 The heavy version, bigger, harder, launching and clearing, 30 mana: the spell's motion, then Special or L. With J the motion gives the light one
 Fireball: down, down-forward, forward        Missiles, homing across lanes: forward, then down-forward        Blast around you, every lane: tap down twice

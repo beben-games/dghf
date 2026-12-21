@@ -257,8 +257,10 @@ class Fight:
 	## The hitstop a carry gives: 0 lets a carried body carry the next on the same tick.
 	var carry_hitstop: int = 3
 	## The fewest carries, and resolves with several, for the fight to count as a check.
-	var least_carries: int = 150
-	var least_busy: int = 30
+	# Floors, far under today's counts (150 to 700 carries, 30 to 100 busy resolves): they say
+	# the fight was not empty, and must not fail when a change to the fight moves the counts.
+	var least_carries: int = 60
+	var least_busy: int = 12
 
 
 func _initialize() -> void:

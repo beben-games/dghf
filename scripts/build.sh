@@ -4,9 +4,12 @@
 # Needs the Godot 4.7.2 export templates (in the editor: Editor > Manage Export Templates).
 # Output goes to builds/, which git ignores. Exits 1 if an export fails.
 #
-# The game itself contains only what is in the repository's game folders. The presets in
-# export_presets.cfg leave out builds/, local/, tests/, docs/ and scripts/, so nothing in
-# local/ is ever packed into the executable.
+# The game itself contains only what is in the repository's game folders (assets/, data/,
+# scenes/, systems/). The presets in export_presets.cfg leave out every other folder:
+# builds/, local/, tests/, docs/, scripts/, tools/ and the art pipeline's art/ and reports/
+# among them, so nothing in local/ and no unreviewed image is ever packed into the
+# executable. A new top-level folder must be added there: tests/export_filter_test.gd
+# fails until it is (issue #134).
 #
 # --skin <folder> copies a skin (skin.json and its sheet, see docs/skins.md) into a
 # skins/player folder beside each executable, where the built game looks for one. This is

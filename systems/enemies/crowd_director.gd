@@ -7,6 +7,22 @@ extends Node2D
 ## With several players (issue #59) each body fights the nearest living one and
 ## the tokens are counted per player. Players are walls in their lane (issue
 ## #75): bodies go round through the other lanes, never through a player.
+## A tick costs in line with the number of bodies, not its square (issue #107):
+## the counts a think asks for are kept as the bodies move instead of recounted,
+## and the spacing looks only at the bodies standing next to each one. Measure
+## it with scenes/stress_test/crowd_director_bench.gd.
+
+## The spacing's cells never number more than this along a lane, however wide the stage.
+const MAX_CELLS: int = 1024
+## What a body is counted as for one target while the crowd thinks (issue #107), packed in
+## one number: which side of the target it stands on in the target's lane, whether it holds
+## a token on it, whether it is going round behind a player, and from COUNT_LANE up the
+## lane it crowds plus one (0 when it is not within crowd_width of the target).
+const COUNT_RIGHT: int = 1
+const COUNT_LEFT: int = 2
+const COUNT_TOKEN: int = 4
+const COUNT_ROUND: int = 8
+const COUNT_LANE: int = 16
 
 ## How many bodies the pool holds. Never more than this on stage.
 @export var capacity: int = 48
@@ -69,6 +85,38 @@ var _tick: int = 0
 ## The last tick each player was taunting, for the linger.
 var _last_taunt: Dictionary[Body, int] = {}
 var _rng := RandomNumberGenerator.new()
+
+## The counts a think asks for, per target in the order of `targets`. They are right for the
+## body that is thinking: the bodies ticked before it as they are now, the others as they
+## were when the tick began, and the thinker itself left out (it is added as it is now).
+var _near: PackedInt32Array = PackedInt32Array()  # per target and lane: bodies within crowd_width
+var _right: PackedInt32Array = PackedInt32Array()  # per target: of those in its lane, on its right
+var _left: PackedInt32Array = PackedInt32Array()  # and on its left
+var _tokens: PackedInt32Array = PackedInt32Array()  # per target: tokens held on it, and swings at it
+var _going_round: int = 0
+var _counted_as: PackedInt32Array = PackedInt32Array()  # per body and target: what it is counted as
+var _counted_to: int = 0  # the bodies before this one are counted as they are now
+var _count_lanes: int = 0
+var _target_x: PackedFloat64Array = PackedFloat64Array()  # where each target is this tick
+var _target_lane: PackedInt32Array = PackedInt32Array()
+## Who is thinking: its place in `_alive` (-1 outside a think), the target it picked, that
+## target's place in `targets`, and whether the counts have been brought up to it yet.
+var _thinker: int = -1
+var _asked: Body
+var _asked_slot: int = -1
+var _thinker_counted: bool = false
+
+## The spacing's neighbour search: per lane and cell of the stage, the bodies standing in
+## it as a linked list, lowest-numbered first.
+var _cell_head: PackedInt32Array = PackedInt32Array()
+var _cell_next: PackedInt32Array = PackedInt32Array()
+var _cell_of: PackedInt32Array = PackedInt32Array()  # the cell each body is in, -1 when it takes no part
+var _spaced_x: PackedFloat64Array = PackedFloat64Array()  # each body's x while the spacing runs
+## The walls as the spacing needs them: where each is, and per body and wall the side the
+## body is held on, 0 when the wall does not hold it.
+var _wall_x: PackedFloat64Array = PackedFloat64Array()
+var _held_side: PackedInt32Array = PackedInt32Array()
+var _sides: PackedInt32Array = PackedInt32Array()
 
 
 func _init() -> void:
@@ -143,7 +191,11 @@ func tick() -> void:
 	for wall in walls:
 		if wall.taunting():
 			_last_taunt[wall] = _tick
-	for body in _alive:
+	var thinking: bool = not targets.is_empty() and not passive
+	if thinking:
+		_count_crowd()
+	for i in _alive.size():
+		var body: CrowdBody = _alive[i]
 		if body.state == Body.State.ATTACK and body.move_frame >= body.move.total_frames - 1 and body.has_token:
 			# The swing is over: the token goes back, and the body rests.
 			body.has_token = false
@@ -152,8 +204,12 @@ func tick() -> void:
 			body.off_lane_ticks = body.off_lane_ticks + 1 if body.lane != body.target.lane else 0
 		if body.taunt_wait > 0:
 			body.taunt_wait -= 1
-		if _tick % think_every == body.think_slot and not targets.is_empty() and not passive:
+		if thinking and _tick % think_every == body.think_slot:
+			_thinker = i
+			_thinker_counted = false
 			_think(body)
+			_thinker = -1
+			_asked = null
 		body.tick()
 	_keep_apart(walls, sides)
 	_hold_at_walls(walls, sides)
@@ -185,6 +241,8 @@ func _think(body: CrowdBody) -> void:
 		body.side = 0
 		body.off_lane_ticks = 0
 		body.flank_lane = -1
+	_asked = target
+	_asked_slot = targets.find(target)
 	var gap: float = target.x - body.x
 	if body.lane != target.lane:
 		# Taunted: into the target's lane, one hop at a time, cap or no cap, each body after its
@@ -279,6 +337,14 @@ func _flank(body: CrowdBody, target: Body) -> void:
 ## How many bodies are going round behind a player right now.
 func _flanking_round() -> int:
 	var n: int = 0
+	if _thinker >= 0:
+		if not _thinker_counted:
+			_count_up_to_thinker()
+		var me: CrowdBody = _alive[_thinker]
+		n = _going_round
+		if me.flank_lane >= 0 and me.flank_dist == flank_past:
+			n += 1
+		return n
 	for body in _alive:
 		if body.flank_lane >= 0 and body.flank_dist == flank_past:
 			n += 1
@@ -319,8 +385,9 @@ func _walls() -> Array[Body]:
 ## Which side of each wall every body is on, before it moves: 1 right, -1 left, 0 when the
 ## wall is not in its lane or the body is in the air. One entry per body and wall.
 func _sides_of(walls: Array[Body]) -> PackedInt32Array:
-	var sides: PackedInt32Array = PackedInt32Array()
-	sides.resize(_alive.size() * walls.size())
+	var sides: PackedInt32Array = _sides
+	if sides.size() != _alive.size() * walls.size():
+		sides.resize(_alive.size() * walls.size())
 	for i in _alive.size():
 		var body: CrowdBody = _alive[i]
 		for j in walls.size():
@@ -387,6 +454,12 @@ func _pick_target(body: CrowdBody) -> Body:
 ## How many bodies hold an attack token on `target`, or are swinging at it.
 func _tokens_on(target: Body) -> int:
 	var n: int = 0
+	if _counts_serve(target):
+		var me: CrowdBody = _alive[_thinker]
+		n = _tokens[_asked_slot]
+		if me.target == target and (me.has_token or me.state == Body.State.ATTACK):
+			n += 1
+		return n
 	for body in _alive:
 		if body.target == target and (body.has_token or body.state == Body.State.ATTACK):
 			n += 1
@@ -396,6 +469,15 @@ func _tokens_on(target: Body) -> int:
 ## How many bodies stand on `side` of the target in its lane, near it.
 func _on_side(target: Body, side: int) -> int:
 	var n: int = 0
+	if _counts_serve(target):
+		var me: CrowdBody = _alive[_thinker]
+		if side > 0:
+			n = _right[_asked_slot]
+		elif side < 0:
+			n = _left[_asked_slot]
+		if me.lane == target.lane and (me.x - target.x) * side > 0.0 and absf(me.x - target.x) < crowd_width:
+			n += 1
+		return n
 	for body in _alive:
 		if body.lane == target.lane and (body.x - target.x) * side > 0.0 and absf(body.x - target.x) < crowd_width:
 			n += 1
@@ -416,15 +498,291 @@ func _in_target_lane(target: Body) -> int:
 ## How many bodies are in `which_lane` within crowd_width of the target.
 func _in_lane_near(which_lane: int, target: Body) -> int:
 	var n: int = 0
+	if which_lane >= 0 and which_lane < _count_lanes and _counts_serve(target):
+		var me: CrowdBody = _alive[_thinker]
+		n = _near[_asked_slot * _count_lanes + which_lane]
+		if me.lane == which_lane and absf(me.x - target.x) < crowd_width:
+			n += 1
+		return n
 	for body in _alive:
 		if body.lane == which_lane and absf(body.x - target.x) < crowd_width:
 			n += 1
 	return n
 
 
+## The counts above, kept instead of recounted (issue #107). A think asks them several
+## times, and counting the whole crowd each time made a tick cost the square of the crowd.
+## Only the body being ticked changes while the bodies take their turns, and the targets
+## have moved already, so: count everybody once as the tick begins, and before a body
+## that asks, bring the count up to date for the bodies ticked since the last one who
+## asked. The body that asks is taken out and added as it stands when it asks, so the
+## answer is the one a full recount would give at that moment.
+func _count_crowd() -> void:
+	var slots: int = targets.size()
+	_count_lanes = lane_y.size()
+	if _near.size() != slots * _count_lanes:
+		_near.resize(slots * _count_lanes)
+	if _right.size() != slots:
+		_right.resize(slots)
+		_left.resize(slots)
+		_tokens.resize(slots)
+		_target_x.resize(slots)
+		_target_lane.resize(slots)
+	_near.fill(0)
+	_right.fill(0)
+	_left.fill(0)
+	_tokens.fill(0)
+	_going_round = 0
+	for slot in slots:
+		_target_x[slot] = targets[slot].x
+		_target_lane[slot] = targets[slot].lane
+	if _counted_as.size() < _alive.size() * slots:
+		_counted_as.resize(_alive.size() * slots)
+	_counted_as.fill(0)
+	_counted_to = 0
+	_recount(_alive.size())
+	_counted_to = 0
+
+
+## Counts the bodies from the last one counted up to number `up_to` as they are now.
+func _recount(up_to: int) -> void:
+	var slots: int = targets.size()
+	for i in range(_counted_to, up_to):
+		var body: CrowdBody = _alive[i]
+		var x: float = body.x
+		var lane: int = body.lane
+		var token: bool = body.has_token or body.state == Body.State.ATTACK
+		var going_round: bool = body.flank_lane >= 0 and body.flank_dist == flank_past
+		for slot in slots:
+			var now: int = 0
+			var from_target: float = x - _target_x[slot]
+			if absf(from_target) < crowd_width:
+				if lane >= 0 and lane < _count_lanes:
+					now = (lane + 1) * COUNT_LANE
+				if lane == _target_lane[slot]:
+					if from_target > 0.0:
+						now |= COUNT_RIGHT
+					elif from_target < 0.0:
+						now |= COUNT_LEFT
+			if token and body.target == targets[slot]:
+				now |= COUNT_TOKEN
+			if going_round and slot == 0:
+				now |= COUNT_ROUND
+			var before: int = _counted_as[i * slots + slot]
+			if now != before:
+				if before != 0:
+					_count(slot, before, -1)
+				if now != 0:
+					_count(slot, now, 1)
+				_counted_as[i * slots + slot] = now
+	_counted_to = maxi(_counted_to, up_to)
+
+
+## Adds `by` to every count that `counted` stands for, for the target in `slot`.
+func _count(slot: int, counted: int, by: int) -> void:
+	if counted >= COUNT_LANE:
+		@warning_ignore("integer_division")
+		_near[slot * _count_lanes + counted / COUNT_LANE - 1] += by
+	if counted & COUNT_RIGHT != 0:
+		_right[slot] += by
+	elif counted & COUNT_LEFT != 0:
+		_left[slot] += by
+	if counted & COUNT_TOKEN != 0:
+		_tokens[slot] += by
+	if counted & COUNT_ROUND != 0:
+		_going_round += by
+
+
+## Brings the counts up to the body that is thinking, and takes that body out of them.
+func _count_up_to_thinker() -> void:
+	_recount(_thinker)
+	var slots: int = targets.size()
+	for slot in slots:
+		var before: int = _counted_as[_thinker * slots + slot]
+		if before != 0:
+			_count(slot, before, -1)
+			_counted_as[_thinker * slots + slot] = 0
+	_thinker_counted = true
+
+
+## Whether the kept counts answer a question about `target`: a body is thinking, and
+## `target` is the one it picked among the director's targets. Brings them up to date.
+func _counts_serve(target: Body) -> bool:
+	if _thinker < 0 or _asked_slot < 0 or target != _asked:
+		return false
+	if not _thinker_counted:
+		_count_up_to_thinker()
+	return true
+
+
 ## Bodies in the same lane that stand too close push each other apart a little,
 ## so a crowd spreads along the lane instead of stacking in one spot.
+##
+## The rule is the one of `_keep_apart_pairwise` below, body by body in the order they
+## are ticked, each against every later one. This finds the same pairs in the same order
+## without looking at the whole crowd (issue #107): the bodies are sorted into cells a
+## little wider than `spacing` along each lane, lowest-numbered first in each cell, and a
+## body only looks in its own cell and the two beside it, since nobody further off can be
+## within `spacing`. A pushed body is moved to its new cell at once, and a body that is
+## pushed into another cell while it looks carries on from there, so however far a pass
+## moves a body, each pair meets exactly as it would have. A body's turn done, it leaves
+## its cell: no later body looks back at it.
 func _keep_apart(walls: Array[Body], sides: PackedInt32Array) -> void:
+	var n: int = _alive.size()
+	if n < 2 or not spacing > 0.0:
+		return
+	var lanes: int = lane_y.size()
+	var wall_count: int = walls.size()
+	var low: float = bounds.x
+	var high: float = bounds.y
+	# The cells: wider than the spacing by a pixel, so rounding never puts two bodies that
+	# are within it more than one cell apart; clamped at both ends, so a body outside the
+	# bounds is in the end cell. With no stage to speak of, one cell a lane.
+	var width: float = high - low
+	var cells: int = 1
+	var per_px: float = 0.0
+	if width > 0.0 and width < 1.0e7:
+		var cell_width: float = maxf(spacing + 1.0, width / MAX_CELLS)
+		cells = int(width / cell_width) + 2
+		per_px = 1.0 / cell_width
+	var top: float = float(cells - 1)
+	if _cell_head.size() != lanes * cells:
+		_cell_head.resize(lanes * cells)
+	_cell_head.fill(n)  # `n` ends a list: higher than any body's number
+	if _cell_next.size() < n:
+		_cell_next.resize(n)
+		_cell_of.resize(n)
+		_spaced_x.resize(n)
+	if wall_count > 0:
+		if _held_side.size() < n * wall_count:
+			_held_side.resize(n * wall_count)
+		if _wall_x.size() != wall_count:
+			_wall_x.resize(wall_count)
+		for w in wall_count:
+			_wall_x[w] = walls[w].x
+	# Into the cells, highest-numbered first, so each list runs from the lowest up.
+	var i: int = n - 1
+	while i >= 0:
+		var body: CrowdBody = _alive[i]
+		var state: Body.State = body.state
+		if state == Body.State.LAUNCHED or state == Body.State.DEAD:
+			_cell_of[i] = -1
+		else:
+			var lane: int = body.lane
+			if lane < 0 or lane >= lanes:
+				# A body outside the lanes has no cell: the plain way, which needs none.
+				_keep_apart_pairwise(walls, sides)
+				return
+			var x: float = body.x
+			var cell: int = lane * cells + int(clampf((x - low) * per_px, 0.0, top))
+			_spaced_x[i] = x
+			_cell_of[i] = cell
+			_cell_next[i] = _cell_head[cell]
+			_cell_head[cell] = i
+			# Which walls hold it, once: neither its lane nor its target changes in here.
+			for w in wall_count:
+				var side: int = sides[i * wall_count + w]
+				_held_side[i * wall_count + w] = side if side != 0 and _wall_holds(walls[w], body) else 0
+		i -= 1
+
+	for a in n:
+		var cell_a: int = _cell_of[a]
+		if cell_a < 0:
+			continue
+		# `a` is the lowest-numbered body left in its cell. Out it goes.
+		_cell_head[cell_a] = _cell_next[a]
+		var row: int = cell_a - cell_a % cells
+		# The next body to look at in the cell before, its own and the cell after.
+		var before: int = _cell_head[cell_a - 1] if cell_a > row else n
+		var here: int = _cell_head[cell_a]
+		var after: int = _cell_head[cell_a + 1] if cell_a < row + cells - 1 else n
+		if before == n and here == n and after == n:
+			continue
+		var ax: float = _spaced_x[a]
+		var moved: bool = false
+		while true:
+			# The lowest-numbered of the three, as the plain way would meet them.
+			var b: int = before
+			if here < b:
+				b = here
+			if after < b:
+				b = after
+			if b == n:
+				break
+			if b == before:
+				before = _cell_next[b]
+			elif b == here:
+				here = _cell_next[b]
+			else:
+				after = _cell_next[b]
+			var bx: float = _spaced_x[b]
+			var gap: float = bx - ax
+			if absf(gap) < spacing:
+				var push: float = (spacing - absf(gap)) * 0.25
+				var sign_gap: float = 1.0 if gap >= 0.0 else -1.0
+				# A push never carries a body past a wall: the one at the wall stays, and the
+				# crowd behind it spreads back over the next ticks.
+				ax = clampf(ax - sign_gap * push, low, high)
+				bx = clampf(bx + sign_gap * push, low, high)
+				for w in wall_count:
+					var side: int = _held_side[a * wall_count + w]
+					if side != 0 and (ax - _wall_x[w]) * side < wall_gap:
+						ax = clampf(_wall_x[w] + side * wall_gap, low, high)
+					side = _held_side[b * wall_count + w]
+					if side != 0 and (bx - _wall_x[w]) * side < wall_gap:
+						bx = clampf(_wall_x[w] + side * wall_gap, low, high)
+				moved = true
+				_spaced_x[b] = bx
+				_alive[b].x = bx
+				# Both are inside the bounds now, so their cells need no clamping.
+				var cell_b: int = row + int((bx - low) * per_px)
+				if cell_b != _cell_of[b]:
+					_change_cell(b, cell_b)
+				var cell_now: int = row + int((ax - low) * per_px)
+				if cell_now != cell_a:
+					# Pushed into another cell: look around that one, from `b` on.
+					cell_a = cell_now
+					before = _first_after(cell_a - 1, b) if cell_a > row else n
+					here = _first_after(cell_a, b)
+					after = _first_after(cell_a + 1, b) if cell_a < row + cells - 1 else n
+		if moved:
+			_alive[a].x = ax
+
+
+## The lowest-numbered body in `cell` numbered above `b`, or the number that ends a list.
+func _first_after(cell: int, b: int) -> int:
+	var at: int = _cell_head[cell]
+	while at <= b:
+		at = _cell_next[at]
+	return at
+
+
+## Moves body `b` to another cell's list, keeping the list lowest-numbered first.
+func _change_cell(b: int, to: int) -> void:
+	var from: int = _cell_of[b]
+	var at: int = _cell_head[from]
+	if at == b:
+		_cell_head[from] = _cell_next[b]
+	else:
+		while _cell_next[at] != b:
+			at = _cell_next[at]
+		_cell_next[at] = _cell_next[b]
+	at = _cell_head[to]
+	if at > b:
+		_cell_next[b] = at
+		_cell_head[to] = b
+	else:
+		while _cell_next[at] < b:
+			at = _cell_next[at]
+		_cell_next[b] = _cell_next[at]
+		_cell_next[at] = b
+	_cell_of[b] = to
+
+
+## The spacing rule, plainly: every pair of living bodies, in the order they are ticked.
+## What `_keep_apart` must do to the crowd, exactly. It costs the square of the crowd, so
+## it only runs when a body is in no lane, and in the test that compares the two.
+func _keep_apart_pairwise(walls: Array[Body], sides: PackedInt32Array) -> void:
 	for i in _alive.size():
 		var a: CrowdBody = _alive[i]
 		if a.state == Body.State.LAUNCHED or a.state == Body.State.DEAD:

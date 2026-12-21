@@ -1,5 +1,6 @@
 extends Node2D
 ## Crowd stress test (issue #3). Throwaway code: nothing gets built on top of it.
+## Its crowd is a stand-in; the game's own director is timed by crowd_director_bench.gd, beside this file (issue #107).
 ##
 ## Draws the same crowd two ways, to choose how enemies are built
 ## (docs/architecture.md, section 6):

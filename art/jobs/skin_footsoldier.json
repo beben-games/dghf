@@ -1,0 +1,320 @@
+{
+    "concept": "skin_footsoldier",
+    "note": "Written by tools/art/skin.py from art/skins/footsoldier.json: one call per animation and version; an id carries the hash of its inputs.",
+    "calls": [
+        {
+            "id": "axe__idle_2136ed",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier/axe/idle_first.png",
+                    "kind": "subject"
+                },
+                "description": "holding his fighting stance: slow breathing, the shoulders and shield rising and settling slightly, the axe steady, feet planted",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier/axe/idle_last.png",
+                    "kind": "subject"
+                },
+                "drift_threshold": 0
+            }
+        },
+        {
+            "id": "axe__walk_d158b7",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier/axe/walk_first.png",
+                    "kind": "subject"
+                },
+                "description": "walking forward in place with steady steps, a two-step walk cycle, shield up in front and axe held ready at his side, the upper body steady",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "axe__jab_5528d9",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier/axe/jab_first.png",
+                    "kind": "subject"
+                },
+                "description": "a short chop: he lifts the axe to shoulder height, then chops it forward past the edge of his shield until his arm is fully extended, the axe head stopping at chest height far in front of him, then draws it back to his stance; the shield stays forward and his feet stay planted; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier/axe/jab_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "axe__walk_b_803900",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier/axe/walk_b_first.png",
+                    "kind": "subject"
+                },
+                "description": "walking forward in place with steady steps, a two-step walk cycle, shield up in front and axe held ready at his side, the upper body steady",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand",
+                "seed": 2
+            }
+        },
+        {
+            "id": "axe__walk_c_fbd871",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier/axe/walk_c_first.png",
+                    "kind": "subject"
+                },
+                "description": "walking forward in place with steady steps, a two-step walk cycle: his body stays turned side-on to the right with the shield leading in front of him and the axe held ready at his side, knees bent, each boot coming back down onto the same ground line, the upper body steady",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "axe__jab_b_824daa",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier/axe/jab_b_first.png",
+                    "kind": "subject"
+                },
+                "description": "a short chop: he lifts the axe to shoulder height, then chops it forward past the edge of his shield until his arm is fully extended, the axe head stopping at chest height far in front of him, then draws it back to his stance; the shield stays forward and his feet stay planted; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier/axe/jab_b_last.png",
+                    "kind": "subject"
+                },
+                "seed": 2
+            }
+        },
+        {
+            "id": "axe__jab_c_eae241",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier/axe/jab_c_first.png",
+                    "kind": "subject"
+                },
+                "description": "a short chop: he lifts the axe beside his head, then brings it forward over the top edge of his shield, his arm straightening, the axe head coming down to chest height far in front of him; he holds it there, then draws it back to his stance; the shield stays forward and his feet stay planted; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier/axe/jab_c_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "axe__shield_bash_8e7220",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier/axe/shield_bash_first.png",
+                    "kind": "subject"
+                },
+                "description": "a shield bash with a long wind-up: he leans back onto his rear foot and draws the shield up and back beside his shoulder, holds it there, then takes a step forward with his front foot and pushes the shield straight forward at chest height until his arm is fully extended, the face of the shield leading far in front of him; then he steps back into his stance; the axe stays low at his side; every frame drawn crisp and sharp",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier/axe/shield_bash_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "axe__block_d2f2a1",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier/axe/block_first.png",
+                    "kind": "subject"
+                },
+                "description": "raises his shield high in front of his face and chest and braces behind it, knees bent, the axe drawn back at his side, holding the guard",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "axe__hurt_d2e948",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier/axe/hurt_first.png",
+                    "kind": "subject"
+                },
+                "description": "he is pushed back: his head tips back and his torso leans backward, his weight shifting onto his back foot, then he steadies and returns to his fighting stance; only his body moves",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier/axe/hurt_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "axe___knock_6a4485",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier/axe/_knock_first.png",
+                    "kind": "subject"
+                },
+                "description": "he is thrown backward off his feet: his body leaves the ground and flies backward on his back with his legs trailing, then he lands flat on his back on the ground and lies still, still holding his shield and axe; only his body moves",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "axe__getup_33bad8",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier/axe/getup_first.png",
+                    "kind": "subject"
+                },
+                "description": "gets up from lying on his back: rolls onto one knee, pushes up with his shield arm, and rises into his fighting stance",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "lying flat on his back on the ground",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier/axe/getup_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "axe___bash_b_d9f1d2",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier/axe/_bash_b_first.png",
+                    "kind": "subject"
+                },
+                "description": "a shield bash with a long wind-up: he leans back onto his rear foot and draws the shield up and back beside his shoulder, holds it there, then takes a step forward with his front foot and pushes the shield straight forward at chest height until his arm is fully extended, the face of the shield leading far in front of him; then he steps back into his stance; the axe stays low at his side; every frame drawn crisp and sharp",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier/axe/_bash_b_last.png",
+                    "kind": "subject"
+                },
+                "seed": 2
+            }
+        },
+        {
+            "id": "axe___bash_c_00d89b",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier/axe/_bash_c_first.png",
+                    "kind": "subject"
+                },
+                "description": "a shield bash with a long wind-up: he leans back onto his rear foot and pulls the shield in against his chest, crouching behind it, and holds there; then he takes a long step forward with his front foot and drives the shield forward with his shoulder behind it, his arm half bent, the flat wooden face of the shield staying turned toward the enemy at its full size, ending far in front of where he stood; then he steps back into his stance; the axe stays low at his side; every frame drawn crisp and sharp",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier/axe/_bash_c_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "axe___bash_d_2ce099",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier/axe/_bash_d_first.png",
+                    "kind": "subject"
+                },
+                "description": "a shield bash with a long wind-up: he raises the shield high beside his head with the flat wooden face toward the enemy, leaning back, and holds it there; then he steps forward and punches the shield straight ahead at chest height, the flat face of the shield leading at its full size, his arm extended behind it; then he steps back into his stance; the axe stays low at his side; every frame drawn crisp and sharp",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier/axe/_bash_d_last.png",
+                    "kind": "subject"
+                }
+            }
+        }
+    ]
+}

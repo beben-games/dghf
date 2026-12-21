@@ -18,6 +18,15 @@
             "steers": "the same, as the 9-frame idle sheet it came from",
             "approved": true,
             "approved_on": "2026-10-11"
+        },
+        {
+            "id": "jeanne_black_lys",
+            "file": "art/refs/jeanne_black_lys.png",
+            "sha256": "952b05d7ab30f736cac2fd42d0e0672b4becfa47f23de9084aef5caf14416113",
+            "source": "Ben's own PixelLab output through the pipeline (art/jobs/jeanne_round2.json, call edit_b_spear_lys, 2026-11-13): his top-ranked still of Jeanne with the fleur-de-lys spear, the still her black_lys skin is built from",
+            "steers": "the rendering of the enemies beside her: pixel size, outline, detail and shading, and her height on the 256 canvas (227 px, feet at y 245); not her character, armour or emblems",
+            "approved": true,
+            "approved_on": "2026-12-20"
         }
     ]
 }

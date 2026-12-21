@@ -1,0 +1,197 @@
+{
+    "name": "footsoldier",
+    "note": "The first enemy (issue #4, docs/design/2026-12-20-footsoldier-warrior.md): the warrior, an anonymous English footsoldier with a shield, standing in for the shielded kind. One version, `axe`, from the still Ben picked on 2026-12-20 (the axe man, generated with Jeanne's still as the style image: he came out at her height with his feet on her line, so he shares her canvas and feet line). The moves folder is the whole crowd's: `rock` and `carry` belong to other kinds and are not his. Motions follow docs/art-rules.md: they describe the body and the weapon, never the force, and ask for crisp frames. First step, 2026-12-20: idle, walk and the jab as proof before the rest of the sheet. The proof (2026-12-20): the idle is steady; three takes each of the walk and the jab are kept as hidden entries (`_walk_a` to `_c`, `_jab_a` to `_c`), and `walk` and `jab` take their frames `from` one of them, so changing the take is one word here and costs nothing. Every walk take turns his chest to the camera and stands 4 to 5 pixels above the feet line for three frames; `_jab_a` (8 frames) is at full reach one frame after the lift, at hip height; `_jab_b` and `_jab_c` (12 frames) show the swing and land at chest height, each with one frame where the axe head is smeared. Ben said to build the rest without naming a take, so Claude's call, to change: the first walk, and `_jab_c` because it lands at the height the move hits (rule 12). The takes were generated under their first names (walk, walk_b, jab, ...) and their folders in art/raw renamed to the hidden names; the ledger has the first names. The rest of the sheet is what scenes/enemies/crowd_body.gd has for the shielded kind: the shield bash with its long wind-up (the telegraph), a block, the hurt, the knock-back (`launched` and `knockdown` take its frames) and the get-up. The shield bash's first take (`_bash_a`) winds up by turning the shield edge-on and then holds it out at arm's length drawn small and dark, edge-on, for six near-identical frames: the shield changes shape. `_bash_b` to `_d` are further takes (another seed, and two rewordings that keep the shield's face toward the enemy). Of the four, `_bash_b` and `_bash_d` hold the shield out at arm's length seen from its inner side, `_bash_c` lunges the whole body forward a third of the canvas in one frame (the game already moves him during the hit), and `_bash_d` is the one whose wind-up raises the shield high, which is what the telegraph in crowd_body.gd shows; Claude's call for the sheet is `_bash_d`, to change. Ben approved the sheet as it stands on 2026-12-20 (\"Yes, open the PR\"), so it bakes to assets/sprites/footsoldier/axe/. The stills and the generated frames are in art/raw on Ben's Mac; on another machine `build` generates them again, since art/raw is not in the repository. The flying-off burning death (issue #63): Ben asked for one on 2026-12-20 (\"pushing out enemies and making them fly off is a big part of the fun\") and said of the take where he chars to a black shape and falls apart into ash, \"6 is very good\". It is `_burn_fly` here (generated as `fly_chars_and_falls_apart` in art/jobs/footsoldier_burning.json, its folder copied under this recipe's id); `burn_launched` is its seven frames in the air and `burn_down` its six on the ground, from the landing to the ash heap. The game does not ask for these names yet: choosing a death by what killed the body is wiring. Its first frames, where the fire outlines him standing, are left out. `skin.py check` reports every `burn_` frame as colours the still lacks: there the fire is the point, and the `burn_` frames are its only findings (33 with `burn_stand`: its colours, and seven frames where the line of fire makes him up to 1.31 times the still's area; that line also reaches up to 7 px under the feet line). The standing burning death (issue #63, Ben on 2026-12-20: \"I like 14 except that the transition to ash isn't as smooth. Can we do 14's animation but smoothly transitioning to ash like 15 does?\", then \"Bake 16\"): `_burn_stand` is two generations joined by hand, because this tool takes an animation from one folder. Its folder holds frames 0 to 14 of `stand_kneels_and_topples`, whose words are this entry's motion, followed by frames 1 to 8 of `kneel_end_ash_8_seed2`, which was generated from that frame 14 with its own subject words (both calls are in art/jobs/footsoldier_burning.json, and the folder's joined.json names them). `burn_stand` leaves out the first two frames, which repeat the still.",
+    "moves": [
+        "data/moves/crowd"
+    ],
+    "canvas": 256,
+    "feet": [
+        124,
+        245
+    ],
+    "faces": "right",
+    "direction": "east",
+    "view": "side",
+    "stance": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand",
+    "versions": {
+        "axe": {
+            "still": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+            "weapon": "axe",
+            "subject": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm"
+        }
+    },
+    "animations": {
+        "idle": {
+            "frames": 8,
+            "use": "1:",
+            "loop": true,
+            "ticks": 7,
+            "end": "still",
+            "drift_threshold": 0,
+            "motion": "holding his fighting stance: slow breathing, the shoulders and shield rising and settling slightly, the {weapon} steady, feet planted"
+        },
+        "_walk_a": {
+            "frames": 8,
+            "motion": "walking forward in place with steady steps, a two-step walk cycle, shield up in front and {weapon} held ready at his side, the upper body steady"
+        },
+        "_walk_b": {
+            "frames": 8,
+            "motion": "walking forward in place with steady steps, a two-step walk cycle, shield up in front and {weapon} held ready at his side, the upper body steady",
+            "seed": 2
+        },
+        "_walk_c": {
+            "frames": 8,
+            "motion": "walking forward in place with steady steps, a two-step walk cycle: his body stays turned side-on to the right with the shield leading in front of him and the {weapon} held ready at his side, knees bent, each boot coming back down onto the same ground line, the upper body steady"
+        },
+        "_jab_a": {
+            "frames": 8,
+            "end": "still",
+            "motion": "a short chop: he lifts the axe to shoulder height, then chops it forward past the edge of his shield until his arm is fully extended, the axe head stopping at chest height far in front of him, then draws it back to his stance; the shield stays forward and his feet stay planted; every frame drawn crisp and sharp"
+        },
+        "_jab_b": {
+            "frames": 12,
+            "end": "still",
+            "motion": "a short chop: he lifts the axe to shoulder height, then chops it forward past the edge of his shield until his arm is fully extended, the axe head stopping at chest height far in front of him, then draws it back to his stance; the shield stays forward and his feet stay planted; every frame drawn crisp and sharp",
+            "seed": 2
+        },
+        "_jab_c": {
+            "frames": 12,
+            "end": "still",
+            "motion": "a short chop: he lifts the axe beside his head, then brings it forward over the top edge of his shield, his arm straightening, the axe head coming down to chest height far in front of him; he holds it there, then draws it back to his stance; the shield stays forward and his feet stay planted; every frame drawn crisp and sharp"
+        },
+        "walk": {
+            "from": {
+                "anim": "_walk_a",
+                "use": "1:"
+            },
+            "loop": true,
+            "ticks": 5
+        },
+        "jab": {
+            "from": {
+                "anim": "_jab_c",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit": "reach"
+        },
+        "_bash_a": {
+            "frames": 16,
+            "end": "still",
+            "room": 32,
+            "motion": "a shield bash with a long wind-up: he leans back onto his rear foot and draws the shield up and back beside his shoulder, holds it there, then takes a step forward with his front foot and pushes the shield straight forward at chest height until his arm is fully extended, the face of the shield leading far in front of him; then he steps back into his stance; the {weapon} stays low at his side; every frame drawn crisp and sharp"
+        },
+        "_bash_b": {
+            "frames": 16,
+            "end": "still",
+            "room": 32,
+            "motion": "a shield bash with a long wind-up: he leans back onto his rear foot and draws the shield up and back beside his shoulder, holds it there, then takes a step forward with his front foot and pushes the shield straight forward at chest height until his arm is fully extended, the face of the shield leading far in front of him; then he steps back into his stance; the {weapon} stays low at his side; every frame drawn crisp and sharp",
+            "seed": 2
+        },
+        "_bash_c": {
+            "frames": 16,
+            "end": "still",
+            "room": 32,
+            "motion": "a shield bash with a long wind-up: he leans back onto his rear foot and pulls the shield in against his chest, crouching behind it, and holds there; then he takes a long step forward with his front foot and drives the shield forward with his shoulder behind it, his arm half bent, the flat wooden face of the shield staying turned toward the enemy at its full size, ending far in front of where he stood; then he steps back into his stance; the {weapon} stays low at his side; every frame drawn crisp and sharp"
+        },
+        "_bash_d": {
+            "frames": 16,
+            "end": "still",
+            "room": 32,
+            "motion": "a shield bash with a long wind-up: he raises the shield high beside his head with the flat wooden face toward the enemy, leaning back, and holds it there; then he steps forward and punches the shield straight ahead at chest height, the flat face of the shield leading at its full size, his arm extended behind it; then he steps back into his stance; the {weapon} stays low at his side; every frame drawn crisp and sharp"
+        },
+        "shield_bash": {
+            "from": {
+                "anim": "_bash_d",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit": "reach"
+        },
+        "block": {
+            "frames": 8,
+            "use": "-1:",
+            "loop": false,
+            "ticks": 8,
+            "motion": "raises his shield high in front of his face and chest and braces behind it, knees bent, the {weapon} drawn back at his side, holding the guard"
+        },
+        "hurt": {
+            "frames": 8,
+            "use": "1:",
+            "loop": false,
+            "ticks": 3,
+            "end": "still",
+            "motion": "he is pushed back: his head tips back and his torso leans backward, his weight shifting onto his back foot, then he steadies and returns to his fighting stance; only his body moves"
+        },
+        "_knock": {
+            "frames": 16,
+            "motion": "he is thrown backward off his feet: his body leaves the ground and flies backward on his back with his legs trailing, then he lands flat on his back on the ground and lies still, still holding his shield and {weapon}; only his body moves"
+        },
+        "launched": {
+            "from": {
+                "anim": "_knock",
+                "use": "air"
+            },
+            "loop": false,
+            "ticks": 4
+        },
+        "knockdown": {
+            "from": {
+                "anim": "_knock",
+                "use": "down"
+            },
+            "loop": false,
+            "ticks": 8
+        },
+        "getup": {
+            "frames": 12,
+            "use": "1:",
+            "loop": false,
+            "ticks": 4,
+            "end": "still",
+            "start": {
+                "anim": "_knock",
+                "frame": -1
+            },
+            "pose": "lying flat on his back on the ground",
+            "motion": "gets up from lying on his back: rolls onto one knee, pushes up with his shield arm, and rises into his fighting stance"
+        },
+        "_burn_fly": {
+            "frames": 16,
+            "motion": "a bright outline of fire wraps his whole body and he is thrown backward off his feet: his burning body leaves the ground and flies backward on his back with his legs trailing, his figure darkening to a charred black shape inside the fire as he flies; then he lands flat on his back on the ground, where the charred shape breaks apart into a small smoking heap of ash"
+        },
+        "burn_launched": {
+            "from": {
+                "anim": "_burn_fly",
+                "use": "4:11"
+            },
+            "loop": false,
+            "ticks": 4
+        },
+        "burn_down": {
+            "from": {
+                "anim": "_burn_fly",
+                "use": "11:"
+            },
+            "loop": false,
+            "ticks": 5
+        },
+        "_burn_stand": {
+            "frames": 16,
+            "motion": "a bright outline of fire wraps his whole body and he stiffens upright with his head thrown back; his figure darkens to a charred black shape inside the fire; he drops his axe and shield, sinks to his knees and topples forward onto the ground, where the charred shape breaks apart into a small smoking heap of ash"
+        },
+        "burn_stand": {
+            "from": {
+                "anim": "_burn_stand",
+                "use": "2:"
+            },
+            "loop": false,
+            "ticks": 5
+        }
+    },
+    "specks": {
+        "axe": {
+            "_jab_a": 12
+        }
+    }
+}

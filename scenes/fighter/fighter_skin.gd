@@ -33,17 +33,19 @@ static func shared(folder: String) -> FighterSkin:
 	return _shared[folder]
 
 
-## A sheet as a texture. Art in the project that Godot has imported comes through the
-## importer, which is the only form a built game carries. Anything else is read as a PNG's
-## bytes: a folder hidden from the importer, or one beside a built game. Null if neither works.
+## A sheet as a texture. A PNG that is there as a file is read as it is now: a sheet baked
+## again shows at the next run without waiting for Godot to import it, and a folder hidden
+## from the importer, or beside a built game, works the same way. A built game has no PNG
+## for the project's own art, only what the importer made of it, so that is loaded when
+## there is no file. Null if neither works.
 static func load_texture(path: String) -> Texture2D:
+	if FileAccess.file_exists(path):
+		var image := Image.new()
+		if image.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) == OK:
+			return ImageTexture.create_from_image(image)
 	if path.begins_with("res://") and ResourceLoader.exists(path, "Texture2D"):
 		return load(path) as Texture2D
-	var image := Image.new()
-	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
-	if bytes.is_empty() or image.load_png_from_buffer(bytes) != OK:
-		return null
-	return ImageTexture.create_from_image(image)
+	return null
 
 
 ## Returns null if the folder has no skin, or the skin can't be read.

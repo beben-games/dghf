@@ -11,6 +11,7 @@ const SCALES: PackedFloat32Array = [0.8, 1.0, 1.2]
 const CELL := Vector2(288.0, 256.0)
 
 var _failures: int = 0
+var _draws: int = 0
 
 
 func _initialize() -> void:
@@ -22,6 +23,14 @@ func _initialize() -> void:
 	_test_the_fade()
 	_test_the_shadows_share_one_texture()
 	_test_the_fight_is_the_same_without_skins()
+	_test_a_sheet_on_disk_is_read_from_its_file()
+	_drawn_tests()
+
+
+## Drawing needs the tree running, so this waits for the first frame.
+func _drawn_tests() -> void:
+	await process_frame
+	await _test_every_state_draws()
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
 
@@ -243,3 +252,72 @@ func _test_the_shadows_share_one_texture() -> void:
 			if a > 0.0 and a < 1.0:
 				soft += 1
 	_check(soft == 0, "with a hard edge, like the rest of the art")
+
+
+## Run from the project, the PNG is there and is what is read: a sheet baked again shows at
+## the next run, without waiting for Godot to import it, and a pull that brings a new sheet
+## shows it before the import has run. Only a built game, which has no PNG, loads the import.
+func _test_a_sheet_on_disk_is_read_from_its_file() -> void:
+	var sheet: Texture2D = FighterSkin.load_texture(AXE + "/sheet.png")
+	_check(sheet is ImageTexture, "a sheet whose file is on disk is read from the file, not from its import")
+	_check(sheet != null and sheet.get_size() == Vector2(2304.0, 3584.0), "and is the whole sheet")
+	_check(FighterSkin.load_texture("res://no/such/sheet.png") == null, "no file and no import gives no texture")
+
+
+func _count_draw() -> void:
+	_draws += 1
+
+
+## The renderers' own drawing, run for real: every kind, facing both ways, in every state a
+## body can be given, with the flash and the freeze, at a tick far past any animation. A
+## script error in a draw stops that lane's whole draw, and the test run reads the output
+## for one, so this fails on it.
+func _test_every_state_draws() -> void:
+	var crowd := CrowdDirector.new()
+	crowd.setup(LANES, SCALES, Vector2(0.0, 1920.0))
+	root.add_child(crowd)
+	for renderer in crowd.renderers:
+		renderer.draw.connect(_count_draw)
+		(renderer.get_child(0) as CanvasItem).draw.connect(_count_draw)
+	var bodies: Array[CrowdBody] = []
+	for id: String in ["small_fry", "shielded", "fast", "thrower"]:
+		for face: int in [1, -1]:
+			bodies.append(crowd.spawn(bodies.size() % 3, 200.0 + 180.0 * bodies.size(), face, _kind(id)))
+	var ticks: Array[int] = [0, 7, 40, 100000]
+	for state: Body.State in Body.State.values():
+		for variant in ticks.size():
+			for body in bodies:
+				body.state = state
+				body.state_ticks = ticks[variant]
+				body.height = 120.0 if variant == 1 else 0.0
+				body.hitstop = 5 if variant == 2 else 0
+				body.flash_ticks = 3 if variant >= 2 else 0
+				# An attack with no move, then its first, a middle and its last tick, and one past it.
+				body.move = null
+				body.move_frame = 0
+				if state == Body.State.ATTACK and variant > 0:
+					body.move = body.kind.special if body.kind.special != null and variant == 2 else body.attack
+					body.move_frame = [0, 0, 16, body.move.total_frames][variant]
+			await physics_frame
+			await process_frame
+	_check(_draws >= Body.State.size() * ticks.size(), "the renderers drew on every frame (%d draws)" % _draws)
+	# Lanes changed under living bodies: each is still drawn by exactly one renderer.
+	for body in bodies:
+		body.state = Body.State.IDLE
+		body.move = null
+		body.lane = mini(body.lane, 1)
+	crowd.set_lanes(PackedFloat32Array([900.0, 1000.0]), PackedFloat32Array([0.9, 1.1]))
+	var before: int = _draws
+	for renderer in crowd.renderers:
+		renderer.draw.connect(_count_draw)
+	await physics_frame
+	await process_frame
+	for body in bodies:
+		var drawing: int = 0
+		for renderer in crowd.renderers:
+			if renderer.lane == body.lane:
+				drawing += 1
+		_check(drawing == 1, "after the lanes change, a body in lane %d is drawn by one renderer" % body.lane)
+	_check(_draws > before, "and the new renderers draw")
+	crowd.queue_free()
+	await process_frame

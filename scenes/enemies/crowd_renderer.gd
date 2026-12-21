@@ -98,9 +98,10 @@ static func region_of(body: CrowdBody, skin: FighterSkin) -> Rect2:
 		return Rect2()
 	match body.state:
 		Body.State.ATTACK:
-			# The middle of the tick, so a rounding error can't show the frame before: a sheet
-			# baked on its move's ticks has its full reach on the hit tick.
-			return skin.region(animation, 0, (body.move_frame + 0.5) / body.move.total_frames)
+			if body.move != null:
+				# The middle of the tick, so a rounding error can't show the frame before: a
+				# sheet baked on its move's ticks has its full reach on the hit tick.
+				return skin.region(animation, 0, (body.move_frame + 0.5) / body.move.total_frames)
 		Body.State.GETUP:
 			return skin.region(animation, 0, float(body.state_ticks) / maxi(body.getup_ticks, 1))
 		Body.State.DEAD:

@@ -116,6 +116,8 @@ A rule on top of the windows, proposed in `docs/design/2026-10-17-combat-feel.md
 
 Kinds of small fry are data on the crowd body (issue #61, `docs/design/2026-10-17-enemy-kinds.md`, proposed): a `CrowdKind` resource per kind, with a telegraphed guard breaker as a flag on hit data.
 
+The crowd bodies stay nodes for the fight and no longer draw themselves (issue #132, `docs/design/2026-12-20-crowd-sheet-renderer.md`, proposed): one renderer per lane draws them from the sheet their kind shares, in a handful of draw calls at any crowd size.
+
 ## 7. Hits and feel
 
 **Decided (2026-10-03, Ben as build owner):** how hits are resolved. See `docs/design/2026-10-03-combat-core.md`.

@@ -40,13 +40,14 @@ Ben approved the second on 2026-12-20. It stays node-based for the fight (his ch
 ## The design
 
 - **`CrowdRenderer`** (`scenes/enemies/crowd_renderer.gd`), one per lane, children of the director, each with its lane's `z_index`. On every tick it asks to be redrawn; in its draw it goes through the director's living bodies in its lane, in the order they are ticked: all the shadows first, then the bodies, then the red marks. A body changing lanes is drawn by the lane it is counted in, as today.
+- **The shadows** are drawn from one shared disc texture, not as circles: a circle is a draw call per body, which the benchmark showed (505 draw calls and 23 ms a frame at 500 bodies, against 8 and 10 ms).
 - **A body with a skin** is one `draw_texture_rect_region` from its kind's sheet, scaled by its depth, mirrored by its facing, with the feet pixel on its position. Its colour carries the lane's shade and the dead body's fade.
 - **A body without a skin**, or whose skin lacks the animation asked for, is the rectangle figure of today, moved into the renderer as it is.
 - **The flash** is a second node under each renderer, with the white-flash shader always on, that draws again only the bodies whose flash is running. So the main pass needs no shader and no value set per body.
 - **Which animation:** idle and walk by state; an attack by its move's `animation`, by progress through the move, so the sheet's retimed frames land on the hit tick; `hurt` in hitstun; `launched` in the air; `knockdown` on the ground and dead; `getup` by progress through the get-up. `block` shows while a blocked hit freezes the body (Claude's call).
 - **A kind names its skin:** `CrowdKind.skin`, a folder with a `skin.json`, empty for none. Skins are loaded once and shared by every body of the kind (`FighterSkin`, the player's format, unchanged).
 - **Who wears him (Claude's call, approved by Ben, one line of data each):** `shielded` and `small_fry` name `res://assets/sprites/footsoldier/axe`. The plain one then shows a shield that does not block. `fast` and `thrower` name nothing and stay rectangles until they have their own art.
-- **Built games:** `FighterSkin.load_from` loads a sheet through Godot's importer when it has been imported, and reads the PNG's bytes as today when it has not (private skins in folders hidden from the importer). The export presets include `skin.json` files under `assets/`.
+- **Built games:** `FighterSkin.load_from` loads a sheet through Godot's importer when it has been imported, and reads the PNG's bytes as today when it has not (private skins in folders hidden from the importer). The export presets need no change: Godot packs `skin.json` as it is, since it counts JSON files as resources (checked by loading the skin from an exported pack).
 
 ## Checked how
 
@@ -54,6 +55,16 @@ Ben approved the second on 2026-12-20. It stays node-based for the fight (his ch
 - `scripts/test.sh`, and the hashes of `crowd_director_bench.gd` unchanged.
 - A windowed benchmark of the real director with drawn sheets at 48, 100, 200 and 500 bodies, its table posted on the issue.
 - Ben plays it on the branch.
+
+## What was built (2026-12-20)
+
+As designed, with three calls by Claude to change if they look wrong:
+
+- An attack's frame is read at the middle of its tick, so a rounding error can't show the frame before the hit tick's. The player's view (`FighterView`) still divides the tick by the move's length, which is one frame early on some move lengths (tick 15 of a 44-tick move, for one).
+- A dead body holds the last frame of `knockdown`: its ticks start again when it dies, and the fall would play twice.
+- The shadow no longer turns white with the body when a hit flashes, and the plain figure's red mark is not darkened in the back lanes.
+
+Measured on an Apple M4 (the tables are on issue #132): a tick played and drawn takes 3 ms at 48 bodies and 10 ms at 500, in 8 draw calls at any size; `main`, with each body drawing its own rectangles, takes 21 ms and 1,001 draw calls at 500. The fight's state hashes are unchanged.
 
 ## Left to the builder
 

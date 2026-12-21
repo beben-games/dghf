@@ -44,6 +44,16 @@ Your changes stay on your machine until you commit them. To throw them away, run
 - `scripts/test.sh` runs the tests (see "Running the tests" below).
 - `scripts/build.sh` builds Windows x64 and Linux x64 zips into `builds/`. It needs the Godot 4.7.2 export templates. With `--skin <folder>` it adds a character skin beside the executable, for playtesting art that is not in the repository: those zips are named `-private` and are not for publishing.
 
+### Replays
+
+The fight records itself as it goes (issue #120, being tried). **F10** in a fight saves the session so far as a small text file, in the game's own data folder, outside the repository; the screen and the log say where. The session goes on, so F10 can be pressed again.
+
+- `scripts/replay.sh <file>` plays it back in a window. The players are driven by the file; the keyboard's debug keys that change the fight do nothing while it plays.
+- `scripts/replay.sh --check <file> ...` plays it without a window, as fast as it goes, and says whether the fight still matches the recording: the file holds what the fight looked like every second, and the first second that differs is named. Attach the file to a bug report and anyone can see the bug happen.
+- A replay copied into `tests/replays/` is played by `tests/replay_test.gd` from then on: a play session becomes a test. When the fight is changed on purpose, such a replay differs by design; `scripts/replay.sh --bless <file>` rewrites its checks from the new game, once you have watched it and it still shows what it was kept for.
+
+A replay holds each player's buttons tick by tick, the debug keys that change the fight, and the mode. It is only exact on the same version of the game.
+
 To tune a move without code, run `scripts/run.sh res://scenes/tools/move_preview/move_preview.tscn`: it shows a move frame by frame with its hitboxes, and reloads it when you save the move file in the editor.
 
 All three are Bash scripts (on Windows, use Git Bash) and need Godot 4.7.2 on the `PATH` as `godot`, or its path in `GODOT_BIN`.
@@ -91,6 +101,7 @@ The game is a sandbox for now: one character against the big dummy on one screen
 | Refill everyone's mana | F7 | |
 | A tank's guard bar for player 1, three times bigger | F8 | |
 | Mute the placeholder sound and music | F9 | |
+| Save a replay of the session so far (see "Replays" below) | F10 | |
 | A small fry in front of you in a random lane; a big dummy in front of you | 1; 2 | |
 | A fast, a shielded or a throwing small fry in front of you | 3; 4; 5 | |
 | A barrel in front of you | 6 | |

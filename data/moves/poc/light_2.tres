@@ -23,6 +23,12 @@ first_frame = 6
 last_frame = 18
 into = Array[StringName]([&"heavy", &"fireball"])
 
+[sub_resource type="Resource" id="Resource_string"]
+script = ExtResource("3_cancel")
+first_frame = 6
+last_frame = 23
+into = Array[StringName]([&"light_3"])
+
 [resource]
 script = ExtResource("2_move")
 id = &"light_2"
@@ -32,6 +38,6 @@ button = 16
 motion = PackedInt32Array()
 follow_up = true
 hit_boxes = Array[ExtResource("1_hbox")]([SubResource("Resource_hit")])
-cancels = Array[ExtResource("3_cancel")]([SubResource("Resource_cancel")])
+cancels = Array[ExtResource("3_cancel")]([SubResource("Resource_cancel"), SubResource("Resource_string")])
 travel = 5.0
 travel_settle = 6

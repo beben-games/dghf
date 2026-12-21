@@ -198,7 +198,7 @@ var _player_moves: Array[Move] = [
 	preload("res://data/moves/poc/missiles_light.tres"),
 	preload("res://data/moves/poc/blast_heavy.tres"),
 	preload("res://data/moves/poc/blast_light.tres"),
-	preload("res://data/moves/poc/light_2.tres"), preload("res://data/moves/poc/light.tres"),
+	preload("res://data/moves/poc/light_3.tres"), preload("res://data/moves/poc/light_2.tres"), preload("res://data/moves/poc/light.tres"),
 	preload("res://data/moves/poc/heavy.tres"),
 	preload("res://data/moves/poc/air_light.tres"),
 	preload("res://data/moves/poc/air_heavy.tres"),

@@ -36,6 +36,14 @@ func _initialize() -> void:
 	_test_an_ender_allows_a_listed_spell()
 	_test_a_spell_she_cannot_pay_for_falls_back_through_the_window()
 	_test_a_landed_light_still_frees_into_a_heavy()
+	_test_light_light_light()
+	_test_light_light_heavy()
+	_test_the_third_light_hits_behind()
+	_test_one_hit_a_body()
+	_test_the_third_light_pays_no_mana()
+	_test_a_missed_third_light_commits()
+	_test_a_blocked_third_light_commits()
+	_test_mashing_light_at_a_wall_ends()
 	_free_all()
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
@@ -100,11 +108,16 @@ func _tick() -> void:
 ## Runs `ticks` with `fighter` pressing `button` on every tick `wants` says so (a press is
 ## one tick down, then up), and returns the ids of the moves it started, in order.
 func _drive(fighter: Fighter, button: int, ticks: int, wants: Callable) -> Array[StringName]:
+	return _drive_buttons(fighter, ticks, func(tick: int) -> int: return button if wants.call(tick) else 0)
+
+
+## The same, `press` giving the buttons to press on a tick, or 0.
+func _drive_buttons(fighter: Fighter, ticks: int, press: Callable) -> Array[StringName]:
 	var started: Array[StringName] = []
 	var last: Move = fighter.move
 	var last_frame: int = fighter.move_frame
 	for tick in ticks:
-		_hands[fighter].mask = button if _hands[fighter].mask == 0 and wants.call(tick) else 0
+		_hands[fighter].mask = press.call(tick) if _hands[fighter].mask == 0 else 0
 		_tick()
 		if fighter.move != null and (fighter.move != last or fighter.move_frame < last_frame):
 			started.append(fighter.move.id)
@@ -135,6 +148,34 @@ func _move_id(fighter: Fighter) -> StringName:
 
 func _state(body: Body) -> String:
 	return Body.STATE_NAMES[body.state]
+
+
+## A `press` for _drive_buttons: the first of `buttons` on tick 0, then the next for each swing that has landed.
+func _a_string(fighter: Fighter, buttons: Array[int]) -> Callable:
+	var landed: Callable = _once_a_landed_swing(fighter, buttons.size())
+	var next: Array[int] = [0]
+	return func(tick: int) -> int:
+		if not landed.call(tick):
+			return 0
+		next[0] += 1
+		return buttons[next[0] - 1]
+
+
+## The moves every player has in the stage, in the stage's order.
+func _player_moves() -> Array[Move]:
+	var stage := PocStage.new()
+	var moves: Array[Move] = stage._player_moves.duplicate()
+	stage.free()
+	return moves
+
+
+## Runs until `body` is in `state`, for `most` ticks at the longest. True when it got there.
+func _until(body: Body, state: Body.State, most: int = 200) -> bool:
+	for tick in most:
+		if body.state == state:
+			return true
+		_tick()
+	return body.state == state
 
 
 ## A `wants` for _drive: a press on tick 0, then one for each swing that has landed, `presses` in all.
@@ -328,3 +369,109 @@ func _test_a_landed_light_still_frees_into_a_heavy() -> void:
 	_dummy(800.0)
 	_feed(attacker, [A] + _repeat(0, 26) + [H] + [0])
 	_check(_move_id(attacker) == &"heavy", "a landed light still frees a heavy outside its window (%s)" % _move_id(attacker))
+
+
+## The strings, with the moves every player has. The attacker stands at 620, a body at 800.
+func _test_light_light_light() -> void:
+	_clear()
+	var attacker := _fighter(620.0, 1, _player_moves())
+	var target := _dummy(800.0)
+	var started := _drive_buttons(attacker, 70, _a_string(attacker, [A, A, A]))
+	_check(started == [&"light", &"light_2", &"light_3"], "light, light, light is the two lights and the third (%s)" % [started])
+	_check(target.combo_hits == 3 and target.combo_damage == 36, "three hits, 10, 12 and 14 (%d hits, %d damage)" % [target.combo_hits, target.combo_damage])
+	_check(_until(target, Body.State.KNOCKDOWN), "and the body ends on the floor (%s)" % _state(target))
+
+
+func _test_light_light_heavy() -> void:
+	_clear()
+	var attacker := _fighter(620.0, 1, _player_moves())
+	var target := _dummy(800.0)
+	var started := _drive_buttons(attacker, 60, _a_string(attacker, [A, A, H]))
+	_check(started == [&"light", &"light_2", &"heavy"], "light, light, heavy is the two lights and the launcher (%s)" % [started])
+	_check(target.state == Body.State.LAUNCHED and target.height > 60.0, "and the body is in the air (%s, height %.0f)" % [_state(target), target.height])
+
+
+## A second body stands behind the attacker when the third light comes out.
+func _test_the_third_light_hits_behind() -> void:
+	_clear()
+	var attacker := _fighter(620.0, 1, _player_moves())
+	_dummy(800.0)
+	var behind := _fighter(530.0, 2, [])
+	behind.max_health = 2000
+	behind.health = 2000
+	_drive_buttons(attacker, 70, _a_string(attacker, [A, A, A]))
+	_check(behind.combo_hits == 1 and behind.combo_damage == 14, "the third light hits a body behind her, once (%d hits, %d damage, she is at %.0f)" % [behind.combo_hits, behind.combo_damage, attacker.x])
+	_check(behind.x < 530.0, "and pushes it backward (x %.0f)" % behind.x)
+	_check(_until(behind, Body.State.KNOCKDOWN), "onto the floor (%s)" % _state(behind))
+
+
+## A body pinned where both boxes of the third light reach it takes it once.
+func _test_one_hit_a_body() -> void:
+	_clear()
+	var attacker := _fighter(620.0, 1, _player_moves())
+	var pinned := _dummy(620.0)
+	pinned.bounds = Vector2(620.0, 620.0)
+	_drive_buttons(attacker, 70, _a_string(attacker, [A, A, A]))
+	var third: Move = load("res://data/moves/poc/light_3.tres")
+	var hurt: Rect2 = pinned.hurt_rect()
+	var both: bool = attacker.hit_rect(third.hit_boxes[0]).intersects(hurt) and attacker.hit_rect(third.hit_boxes[1]).intersects(hurt)
+	_check(both, "the body stands where both boxes reach (she is at %.0f)" % attacker.x)
+	_check(pinned.combo_damage == 36, "and is hit once by the third light: 10, 12, 14 (got %d)" % pinned.combo_damage)
+
+
+func _test_the_third_light_pays_no_mana() -> void:
+	_clear()
+	var attacker := _fighter(620.0, 1, _player_moves())
+	attacker.max_mana = 100
+	attacker.mana = 0
+	_dummy(800.0)
+	_drive_buttons(attacker, 70, _a_string(attacker, [A, A, A]))
+	_check(attacker.mana == 16, "the string pays for its two lights and nothing for the third (%d)" % attacker.mana)
+
+
+## The body is gone when the third light comes out, so it swings at nobody: a whiff commits.
+func _test_a_missed_third_light_commits() -> void:
+	_clear()
+	var attacker := _fighter(620.0, 1, _player_moves())
+	var target := _dummy(800.0)
+	var string: Callable = _a_string(attacker, [A, A, A])
+	var started := _drive_buttons(attacker, 44, func(tick: int) -> int:
+		if _move_id(attacker) == &"light_3":
+			_combat.fighters.erase(target)
+		return string.call(tick))
+	_check(started == [&"light", &"light_2", &"light_3"] and not attacker.swing_landed, "the third light comes out at nobody (%s)" % [started])
+	var frame: int = attacker.move_frame
+	_feed(attacker, [X | R, 0, A, 0, H, 0])
+	_check(_move_id(attacker) == &"light_3" and attacker.move_frame > frame, "and neither a dash, a light nor a heavy cuts it short (%s, %s)" % [_move_id(attacker), _state(attacker)])
+	_feed(attacker, _repeat(0, 36))
+	_check(attacker.state == Fighter.State.IDLE, "it plays out (%s)" % _state(attacker))
+
+
+func _test_a_blocked_third_light_commits() -> void:
+	_clear()
+	var attacker := _fighter(620.0, 1, _player_moves())
+	var blocker := _dummy(800.0)
+	_hands[blocker].mask = G
+	_tick()
+	var started: Array[StringName] = []
+	for press in 3:
+		_feed(attacker, [A] + _repeat(0, 13))
+		started.append(_move_id(attacker))
+	_check(started == [&"light", &"light_2", &"light_3"], "blocked lights still chain through their windows (%s)" % [started])
+	_check(blocker.combo_hits == 0, "the guard holds")
+	_feed(attacker, _repeat(0, 12) + [X | R, 0, A, 0])
+	_check(_move_id(attacker) == &"light_3" and not attacker.swing_landed, "a blocked third light frees nothing (%s, %s)" % [_move_id(attacker), _state(attacker)])
+
+
+## Issue #112: light pressed on a rhythm against a body with its back to a wall. Whatever
+## the rhythm, the lights never hold it for more than the string's three hits.
+func _test_mashing_light_at_a_wall_ends() -> void:
+	for every in range(1, 16):
+		_clear()
+		var attacker := _fighter(620.0, 1, _player_moves())
+		var target := _dummy(800.0)
+		var longest: Array[int] = [0]
+		_drive(attacker, A, 600, func(tick: int) -> bool:
+			longest[0] = maxi(longest[0], target.combo_hits)
+			return tick % every == 0)
+		_check(longest[0] <= 3 and target.hits_taken > 6, "light every %d ticks: no chain longer than the string (longest %d, %d hits in all)" % [every, longest[0], target.hits_taken])

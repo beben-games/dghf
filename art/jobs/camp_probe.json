@@ -1,0 +1,267 @@
+{
+    "concept": "camp_probe",
+    "note": "Issue #5: the camp stage of the melee level, from the brainstorm with Ben on 2026-12-20. An English siege camp outside Domremy in the summer of 1428, late afternoon, plain and historical; a mud road with grass behind it. A probe of how PixelLab makes a floor and a backdrop at 1080p, before any candidates: the floor as a strip painted at the game's angle (the Pro image model at its widest, 792 by 336, from words and with Jeanne's still lending its pixel size; the fast pixen model at 768 by 300, three camera views) and as top-down tiles (four independent 128 px tiles; a grass-to-mud corner set at 96 px, the largest a set goes); the far layer as one image (Pro at 688 by 384, pixen at 680 by 384), to be shown scaled up; the tents as one panel at the fighters' pixel size (Pro with a cut-out background, from words and styled; pixen on a flat sky). Published prices: 25 generations for a Pro image above 341 px, 10 to 25 for Pro tiles, 1 for pixen. Ben approved the probe up to 250 generations and Jeanne's still as a style image for it on 2026-12-20.",
+    "calls": [
+        {
+            "id": "floor_strip_pro_words",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "no_refs_reason": "the comparison half of the probe: the same piece from words alone, to see what Jeanne's still as a style image changes at this size",
+            "body": {
+                "description": "A long strip of ground for the stage of a side-scrolling beat 'em up, seen from a low side angle looking slightly down, filling the whole image from edge to edge: across the top a narrow band of short trampled grass, dry and yellowed; below it, filling most of the image, a wide camp road of dry packed mud with fine cracks, scattered small stones, hoof prints and wisps of straw; along the bottom a slightly darker band of the same earth. The ground runs evenly from the left edge to the right edge with the same texture throughout, flat and empty: only ground. Late afternoon, warm low sunlight from the top left, warm dusty ochre and brown colours, mid-toned, low contrast. Detailed pixel art, soft shading, lineless",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 1428,
+                "no_background": false
+            }
+        },
+        {
+            "id": "floor_strip_pro_styled",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A long strip of ground for the stage of a side-scrolling beat 'em up, seen from a low side angle looking slightly down, filling the whole image from edge to edge: across the top a narrow band of short trampled grass, dry and yellowed; below it, filling most of the image, a wide camp road of dry packed mud with fine cracks, scattered small stones, hoof prints and wisps of straw; along the bottom a slightly darker band of the same earth. The ground runs evenly from the left edge to the right edge with the same texture throughout, flat and empty: only ground. Late afternoon, warm low sunlight from the top left, warm dusty ochre and brown colours, mid-toned, low contrast. Detailed pixel art, soft shading, lineless",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 1428,
+                "no_background": false,
+                "style_image": {
+                    "ref": "jeanne_black_lys",
+                    "as": "reference",
+                    "usage": "the pixel size and the amount of detail and shading to match, so the ground and the scenery sit at the same pixel size as the fighters; not the character: nothing of her is drawn"
+                },
+                "style_options": {
+                    "color_palette": false,
+                    "outline": false,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "floor_strip_pixen_a",
+            "endpoint": "/create-image-pixen",
+            "estimate": 1,
+            "body": {
+                "description": "A long strip of ground for the stage of a side-scrolling beat 'em up, seen from a low side angle looking slightly down, filling the whole image from edge to edge: across the top a narrow band of short trampled grass, dry and yellowed; below it, filling most of the image, a wide camp road of dry packed mud with fine cracks, scattered small stones, hoof prints and wisps of straw; along the bottom a slightly darker band of the same earth. The ground runs evenly from the left edge to the right edge with the same texture throughout, flat and empty: only ground. Late afternoon, warm low sunlight from the top left, warm dusty ochre and brown colours, mid-toned, low contrast. Detailed pixel art, soft shading, lineless",
+                "image_size": {
+                    "width": 768,
+                    "height": 300
+                },
+                "outline": "lineless",
+                "detail": "highly detailed",
+                "view": "low top-down",
+                "seed": 1428,
+                "no_background": false
+            }
+        },
+        {
+            "id": "floor_strip_pixen_b",
+            "endpoint": "/create-image-pixen",
+            "estimate": 1,
+            "body": {
+                "description": "A long strip of ground for the stage of a side-scrolling beat 'em up, seen from a low side angle looking slightly down, filling the whole image from edge to edge: across the top a narrow band of short trampled grass, dry and yellowed; below it, filling most of the image, a wide camp road of dry packed mud with fine cracks, scattered small stones, hoof prints and wisps of straw; along the bottom a slightly darker band of the same earth. The ground runs evenly from the left edge to the right edge with the same texture throughout, flat and empty: only ground. Late afternoon, warm low sunlight from the top left, warm dusty ochre and brown colours, mid-toned, low contrast. Detailed pixel art, soft shading, lineless",
+                "image_size": {
+                    "width": 768,
+                    "height": 300
+                },
+                "outline": "lineless",
+                "detail": "highly detailed",
+                "view": "high top-down",
+                "seed": 1429,
+                "no_background": false
+            }
+        },
+        {
+            "id": "floor_strip_pixen_c",
+            "endpoint": "/create-image-pixen",
+            "estimate": 1,
+            "body": {
+                "description": "A long strip of ground for the stage of a side-scrolling beat 'em up, seen from a low side angle looking slightly down, filling the whole image from edge to edge: across the top a narrow band of short trampled grass, dry and yellowed; below it, filling most of the image, a wide camp road of dry packed mud with fine cracks, scattered small stones, hoof prints and wisps of straw; along the bottom a slightly darker band of the same earth. The ground runs evenly from the left edge to the right edge with the same texture throughout, flat and empty: only ground. Late afternoon, warm low sunlight from the top left, warm dusty ochre and brown colours, mid-toned, low contrast. Detailed pixel art, soft shading, lineless",
+                "image_size": {
+                    "width": 768,
+                    "height": 300
+                },
+                "outline": "lineless",
+                "detail": "highly detailed",
+                "view": "side",
+                "seed": 1430,
+                "no_background": false
+            }
+        },
+        {
+            "id": "floor_tiles_128",
+            "endpoint": "/create-tiles-pro",
+            "estimate": 15,
+            "no_refs_reason": "the first tiles of the project: there is no approved tile to steer by yet",
+            "body": {
+                "description": "1). dry packed mud of a camp road with fine cracks and small stones 2). dry packed mud with one wheel rut running from the left edge to the right edge 3). short trampled dry grass, yellowed 4). trampled dry grass thinning into bare earth. Late afternoon, warm dusty ochre and brown colours, mid-toned, low contrast, soft shading",
+                "tile_type": "square_topdown",
+                "tile_size": 128,
+                "tile_view": "top-down",
+                "outline_mode": "segmentation",
+                "seed": 1428
+            }
+        },
+        {
+            "id": "floor_tileset_96",
+            "endpoint": "/create-tiles-pro",
+            "estimate": 25,
+            "no_refs_reason": "the first tiles of the project: there is no approved tile to steer by yet",
+            "body": {
+                "description": "short trampled dry yellowed grass to the dry packed mud of a camp road, warm dusty ochre and brown colours, mid-toned, low contrast, soft shading",
+                "tile_type": "square_topdown",
+                "tile_size": 96,
+                "tile_view": "top-down",
+                "outline_mode": "segmentation",
+                "tile_feature": "tileset",
+                "boundary_amplitude": 0.15,
+                "seed": 1428
+            }
+        },
+        {
+            "id": "far_pro_words",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "no_refs_reason": "the comparison half of the probe: the same piece from words alone, to see what Jeanne's still as a style image changes at this size; the far layer is shown scaled up, so the fighters' pixel size is not what it must match",
+            "body": {
+                "description": "A wide landscape for the far background of a side-scrolling beat 'em up, seen from eye level: the Meuse valley in Lorraine in the summer of 1428. Low rolling wooded hills along the horizon in the lower third of the image; on a rise in the middle distance a small medieval village, a dozen thatched and tiled houses around a small stone church with a square tower; three tall columns of grey smoke rise from the village and drift to the right across a hazy warm sky, pale gold near the horizon and dusty blue-grey above, with a few thin clouds. The sun is out of frame to the upper left. Everything is distant, pale and hazy. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless",
+                "image_size": {
+                    "width": 688,
+                    "height": 384
+                },
+                "seed": 1428,
+                "no_background": false
+            }
+        },
+        {
+            "id": "far_pixen_a",
+            "endpoint": "/create-image-pixen",
+            "estimate": 1,
+            "body": {
+                "description": "A wide landscape for the far background of a side-scrolling beat 'em up, seen from eye level: the Meuse valley in Lorraine in the summer of 1428. Low rolling wooded hills along the horizon in the lower third of the image; on a rise in the middle distance a small medieval village, a dozen thatched and tiled houses around a small stone church with a square tower; three tall columns of grey smoke rise from the village and drift to the right across a hazy warm sky, pale gold near the horizon and dusty blue-grey above, with a few thin clouds. The sun is out of frame to the upper left. Everything is distant, pale and hazy. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless",
+                "image_size": {
+                    "width": 680,
+                    "height": 384
+                },
+                "outline": "lineless",
+                "detail": "highly detailed",
+                "view": "side",
+                "seed": 1428,
+                "no_background": false
+            }
+        },
+        {
+            "id": "far_pixen_b",
+            "endpoint": "/create-image-pixen",
+            "estimate": 1,
+            "body": {
+                "description": "A wide landscape for the far background of a side-scrolling beat 'em up, seen from eye level: the Meuse valley in Lorraine in the summer of 1428. Low rolling wooded hills along the horizon in the lower third of the image; on a rise in the middle distance a small medieval village, a dozen thatched and tiled houses around a small stone church with a square tower; three tall columns of grey smoke rise from the village and drift to the right across a hazy warm sky, pale gold near the horizon and dusty blue-grey above, with a few thin clouds. The sun is out of frame to the upper left. Everything is distant, pale and hazy. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless",
+                "image_size": {
+                    "width": 680,
+                    "height": 384
+                },
+                "outline": "lineless",
+                "detail": "highly detailed",
+                "view": "side",
+                "seed": 1429,
+                "no_background": false
+            }
+        },
+        {
+            "id": "far_pixen_c",
+            "endpoint": "/create-image-pixen",
+            "estimate": 1,
+            "body": {
+                "description": "A wide landscape for the far background of a side-scrolling beat 'em up, seen from eye level: the Meuse valley in Lorraine in the summer of 1428. Low rolling wooded hills along the horizon in the lower third of the image; on a rise in the middle distance a small medieval village, a dozen thatched and tiled houses around a small stone church with a square tower; three tall columns of grey smoke rise from the village and drift to the right across a hazy warm sky, pale gold near the horizon and dusty blue-grey above, with a few thin clouds. The sun is out of frame to the upper left. Everything is distant, pale and hazy. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless",
+                "image_size": {
+                    "width": 680,
+                    "height": 384
+                },
+                "outline": "lineless",
+                "detail": "highly detailed",
+                "view": "side",
+                "seed": 1430,
+                "no_background": false
+            }
+        },
+        {
+            "id": "mid_tents_pro_words",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "no_refs_reason": "the comparison half of the probe: the same piece from words alone, to see what Jeanne's still as a style image changes at this size",
+            "body": {
+                "description": "A row of English army tents of 1428, the middle layer of a side-scrolling beat 'em up background, seen from the side at eye level, standing in one long row on the bottom edge of the image from the left edge to the right edge, the tents about three quarters of the image's height: plain pale canvas ridge tents and two round bell tents with conical tops, weathered and patched, guy ropes pegged to the ground, a low palisade of sharpened wooden stakes in front of them, a two-wheeled cart, stacked barrels, one white banner with a plain red cross on a pole above a tent, thin grey smoke rising from a cooking fire behind. The lower half of every tent is a plain canvas wall; the detail is in the tent tops, the poles and the banner. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless, transparent background",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 1428,
+                "no_background": true
+            }
+        },
+        {
+            "id": "mid_tents_pro_styled",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A row of English army tents of 1428, the middle layer of a side-scrolling beat 'em up background, seen from the side at eye level, standing in one long row on the bottom edge of the image from the left edge to the right edge, the tents about three quarters of the image's height: plain pale canvas ridge tents and two round bell tents with conical tops, weathered and patched, guy ropes pegged to the ground, a low palisade of sharpened wooden stakes in front of them, a two-wheeled cart, stacked barrels, one white banner with a plain red cross on a pole above a tent, thin grey smoke rising from a cooking fire behind. The lower half of every tent is a plain canvas wall; the detail is in the tent tops, the poles and the banner. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless, transparent background",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 1428,
+                "no_background": true,
+                "style_image": {
+                    "ref": "jeanne_black_lys",
+                    "as": "reference",
+                    "usage": "the pixel size and the amount of detail and shading to match, so the ground and the scenery sit at the same pixel size as the fighters; not the character: nothing of her is drawn"
+                },
+                "style_options": {
+                    "color_palette": false,
+                    "outline": false,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "mid_tents_pixen_a",
+            "endpoint": "/create-image-pixen",
+            "estimate": 1,
+            "body": {
+                "description": "A row of English army tents of 1428, the middle layer of a side-scrolling beat 'em up background, seen from the side at eye level, standing in one long row on the bottom edge of the image from the left edge to the right edge, the tents about three quarters of the image's height: plain pale canvas ridge tents and two round bell tents with conical tops, weathered and patched, guy ropes pegged to the ground, a low palisade of sharpened wooden stakes in front of them, a two-wheeled cart, stacked barrels, one white banner with a plain red cross on a pole above a tent, thin grey smoke rising from a cooking fire behind. The lower half of every tent is a plain canvas wall; the detail is in the tent tops, the poles and the banner. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless, against a flat plain pale sky",
+                "image_size": {
+                    "width": 768,
+                    "height": 340
+                },
+                "outline": "lineless",
+                "detail": "highly detailed",
+                "view": "side",
+                "seed": 1428,
+                "no_background": false
+            }
+        },
+        {
+            "id": "mid_tents_pixen_b",
+            "endpoint": "/create-image-pixen",
+            "estimate": 1,
+            "body": {
+                "description": "A row of English army tents of 1428, the middle layer of a side-scrolling beat 'em up background, seen from the side at eye level, standing in one long row on the bottom edge of the image from the left edge to the right edge, the tents about three quarters of the image's height: plain pale canvas ridge tents and two round bell tents with conical tops, weathered and patched, guy ropes pegged to the ground, a low palisade of sharpened wooden stakes in front of them, a two-wheeled cart, stacked barrels, one white banner with a plain red cross on a pole above a tent, thin grey smoke rising from a cooking fire behind. The lower half of every tent is a plain canvas wall; the detail is in the tent tops, the poles and the banner. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless, against a flat plain pale sky",
+                "image_size": {
+                    "width": 768,
+                    "height": 340
+                },
+                "outline": "lineless",
+                "detail": "highly detailed",
+                "view": "side",
+                "seed": 1429,
+                "no_background": false
+            }
+        }
+    ]
+}

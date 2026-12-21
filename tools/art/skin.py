@@ -34,6 +34,8 @@ still need eyes on the review page.
 An attack whose entry says `hit: "reach"` is retimed against its move file: the bake writes one frame
 per tick of the move, so the first frame at full reach is on screen on the first tick the hit box is
 out. The game spreads an attack's frames evenly over its move, which no generation is timed for.
+`hit_tick` names that tick for a move whose first hit box is not the one the reach belongs to (a
+strike behind before the thrust).
 
 The bake lays every used frame on one cell (the canvas plus the largest room) with the feet on the
 recipe's feet point, as docs/skins.md asks, and writes the skin.json FighterSkin loads. It writes
@@ -91,10 +93,13 @@ def frames_of(call_dir: Path) -> list[Path]:
 
 
 def pick(frames: list, use: str) -> list:
-    """`use` is a Python slice over the returned frames, whose first is the input frame: "1:", "-1:", "2:8".
+    """`use` is a Python slice over the returned frames, whose first is the input frame: "1:", "-1:", "2:8",
+    or the frames by number with commas, to leave one out: "0,1,2,4".
     Two words pick by what the frames show, since a knock-back leaves the ground on a different frame
     in every take: "air" is the frames from the body leaving its stance until it lies flat, "down" the
     last two lying frames."""
+    if "," in use:  # the frames by number, to leave one out: "0,1,2,4"
+        return [frames[int(n)] for n in use.split(",")]
     if use in ("air", "down"):
         boxes = [Image.open(p).getbbox() or (0, 0, 0, 0) for p in frames]
         # The body has come to rest from the first frame of the trailing run that sits where the last one does.
@@ -348,6 +353,7 @@ class Skin:
         if self.animations[anim].get("hit") != "reach" or not timing or not cells:
             return None
         total, hit = timing
+        hit = int(self.animations[anim].get("hit_tick", hit))  # a move whose first box is not the reach's
         reaches = [tip_of(cell)[0] for cell in cells]
         out = next(n for n, r in enumerate(reaches) if r >= max(reaches) - REACHED)
         if out == 0 or hit <= 0 or hit >= total:

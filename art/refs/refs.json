@@ -27,6 +27,33 @@
             "steers": "the rendering of the enemies beside her: pixel size, outline, detail and shading, and her height on the 256 canvas (227 px, feet at y 245); not her character, armour or emblems",
             "approved": true,
             "approved_on": "2026-12-20"
+        },
+        {
+            "id": "camp_tents_a",
+            "file": "art/refs/camp_tents_a.png",
+            "sha256": "64b52f3ed2ddbc3e7a954aa22031dfd8b132bbd4fa31113cd88d5545266866c4",
+            "source": "Ben's own PixelLab output through the pipeline (art/jobs/camp_candidates.json, call tents_a_bare, 2026-12-20): Ben's pick of the four tents panels on 2026-12-20 (\"tent A but slightly less dense if possible\")",
+            "steers": "the look of the other tents panels of the camp: the canvas, its colours and shading, the tents' size on the panel and the strip of ground they stand on; not its layout, which each panel varies",
+            "approved": true,
+            "approved_on": "2026-12-20"
+        },
+        {
+            "id": "camp_road_b",
+            "file": "art/refs/camp_road_b.png",
+            "sha256": "fad751a2cd9765b6f790057bb86b1a6dd4f9f221088c0b58752d0799407a8886",
+            "source": "Ben's own PixelLab output through the pipeline (art/jobs/camp_candidates.json, call road_b_styled, 2026-12-20): one of Ben's two picks of the four road strips on 2026-12-20 (\"road B or D\")",
+            "steers": "the other strips of its own loop: the earth's colour, the grass band, the grain and the brightness, so three strips join into one road",
+            "approved": true,
+            "approved_on": "2026-12-20"
+        },
+        {
+            "id": "camp_road_d",
+            "file": "art/refs/camp_road_d.png",
+            "sha256": "cd4663ce24c9ea3fe472374922cfe6401294290255820eac6acf143a1183b603",
+            "source": "Ben's own PixelLab output through the pipeline (art/jobs/camp_candidates.json, call road_d_dark, 2026-12-20): one of Ben's two picks of the four road strips on 2026-12-20 (\"road B or D\")",
+            "steers": "the other strips of its own loop: the earth's colour, the grass band, the grain and the brightness, so three strips join into one road",
+            "approved": true,
+            "approved_on": "2026-12-20"
         }
     ]
 }

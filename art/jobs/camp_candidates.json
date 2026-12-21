@@ -1,0 +1,269 @@
+{
+    "concept": "camp_candidates",
+    "note": "Issue #5: candidates for the camp stage, after the probe and Ben's approval of docs/design/2026-12-20-camp-stage.md on 2026-12-20. Every still with the Pro image model, which the probe found is the one that follows the brief. Four road strips at the game's angle (792 by 336, the top 300 rows are the floor), less saturated than the probe's, three tones, one steered by Jeanne's still; three wheel ruts cut out on a transparent ground, for the strip the game lays on each lane; three far images asked for at ground level with the horizon a third of the way up and no smoke (the smoke is its own effect); four tents panels with the tents two thirds of the panel's height (about 206 pixels, Ben's pick of 1.25 times the probe's), the ground in front of them empty and the clutter in the gaps, two on nothing and two on a strip of grass (Ben liked both mock-ups); three looping smoke columns from the effects artist, to be shown at three times on the far layer. Prices as measured: 25 a large Pro image, 10 at 396 by 168, 1 and about 6 to 8 for an effect.",
+    "calls": [
+        {
+            "id": "road_a_words",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A long strip of ground for the stage of a side-scrolling beat 'em up, seen from a low side angle looking slightly down, filling the whole image from edge to edge: across the top a narrow band of short trampled grass, dry and yellowed; below it, filling most of the image, a wide camp road of dry packed mud with fine cracks, scattered small stones, hoof prints and wisps of straw; along the bottom a slightly darker band of the same earth. The earth is an even greyish brown. The ground runs evenly from the left edge to the right edge with the same texture and the same brightness throughout, so the strip can repeat side by side; flat and empty: only ground. Late afternoon, soft warm sunlight from the top left. Muted earthy colours, greyish brown and dull ochre, darker and less saturated than a foreground character, low contrast. Detailed pixel art, soft shading, lineless",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2101,
+                "no_background": false
+            },
+            "no_refs_reason": "from words alone: the probe (art/jobs/camp_probe.json) found Jeanne's still as a style image changes little on scenery, and there is no approved piece of this stage to steer by yet"
+        },
+        {
+            "id": "road_b_styled",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A long strip of ground for the stage of a side-scrolling beat 'em up, seen from a low side angle looking slightly down, filling the whole image from edge to edge: across the top a narrow band of short trampled grass, dry and yellowed; below it, filling most of the image, a wide camp road of dry packed mud with fine cracks, scattered small stones, hoof prints and wisps of straw; along the bottom a slightly darker band of the same earth. The earth is an even greyish brown. The ground runs evenly from the left edge to the right edge with the same texture and the same brightness throughout, so the strip can repeat side by side; flat and empty: only ground. Late afternoon, soft warm sunlight from the top left. Muted earthy colours, greyish brown and dull ochre, darker and less saturated than a foreground character, low contrast. Detailed pixel art, soft shading, lineless",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2102,
+                "no_background": false,
+                "style_image": {
+                    "ref": "jeanne_black_lys",
+                    "as": "reference",
+                    "usage": "the pixel size and the amount of detail and shading to match, so the ground and the scenery sit at the same pixel size as the fighters; not the character: nothing of her is drawn"
+                },
+                "style_options": {
+                    "color_palette": false,
+                    "outline": false,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "road_c_dry",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A long strip of ground for the stage of a side-scrolling beat 'em up, seen from a low side angle looking slightly down, filling the whole image from edge to edge: across the top a narrow band of short trampled grass, dry and yellowed; below it, filling most of the image, a wide camp road of dry packed mud with fine cracks, scattered small stones, hoof prints and wisps of straw; along the bottom a slightly darker band of the same earth. The earth is pale and dusty, bleached by the sun, with more straw and tufts of dry grass creeping in from the top. The ground runs evenly from the left edge to the right edge with the same texture and the same brightness throughout, so the strip can repeat side by side; flat and empty: only ground. Late afternoon, soft warm sunlight from the top left. Muted earthy colours, greyish brown and dull ochre, darker and less saturated than a foreground character, low contrast. Detailed pixel art, soft shading, lineless",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2103,
+                "no_background": false
+            },
+            "no_refs_reason": "from words alone: the probe (art/jobs/camp_probe.json) found Jeanne's still as a style image changes little on scenery, and there is no approved piece of this stage to steer by yet"
+        },
+        {
+            "id": "road_d_dark",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A long strip of ground for the stage of a side-scrolling beat 'em up, seen from a low side angle looking slightly down, filling the whole image from edge to edge: across the top a narrow band of short trampled grass, dry and yellowed; below it, filling most of the image, a wide camp road of dry packed mud with fine cracks, scattered small stones, hoof prints and wisps of straw; along the bottom a slightly darker band of the same earth. The earth is a darker, cooler brown, churned by many feet and hooves, a little damp in the hollows. The ground runs evenly from the left edge to the right edge with the same texture and the same brightness throughout, so the strip can repeat side by side; flat and empty: only ground. Late afternoon, soft warm sunlight from the top left. Muted earthy colours, greyish brown and dull ochre, darker and less saturated than a foreground character, low contrast. Detailed pixel art, soft shading, lineless",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2104,
+                "no_background": false
+            },
+            "no_refs_reason": "from words alone: the probe (art/jobs/camp_probe.json) found Jeanne's still as a style image changes little on scenery, and there is no approved piece of this stage to steer by yet"
+        },
+        {
+            "id": "rut_a",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "body": {
+                "description": "One long wheel rut pressed into dry mud by cart wheels, running straight and level from the left edge of the image to the right edge across the middle of the image: a shallow groove about twenty pixels wide, a little darker inside, with a thin lit lip along its lower rim and crumbled earth along both sides, seen from a low side angle looking slightly down. Only the rut, isolated. Muted greyish brown, low contrast, soft shading, lineless, detailed pixel art, transparent background",
+                "image_size": {
+                    "width": 396,
+                    "height": 168
+                },
+                "seed": 2111,
+                "no_background": true
+            },
+            "no_refs_reason": "from words alone: the probe (art/jobs/camp_probe.json) found Jeanne's still as a style image changes little on scenery, and there is no approved piece of this stage to steer by yet"
+        },
+        {
+            "id": "rut_b",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "body": {
+                "description": "One long wheel rut pressed into dry mud by cart wheels, running straight and level from the left edge of the image to the right edge across the middle of the image: a shallow groove about twenty pixels wide, a little darker inside, with a thin lit lip along its lower rim and crumbled earth along both sides, seen from a low side angle looking slightly down. Only the rut, isolated. Muted greyish brown, low contrast, soft shading, lineless, detailed pixel art, transparent background",
+                "image_size": {
+                    "width": 396,
+                    "height": 168
+                },
+                "seed": 2112,
+                "no_background": true
+            },
+            "no_refs_reason": "from words alone: the probe (art/jobs/camp_probe.json) found Jeanne's still as a style image changes little on scenery, and there is no approved piece of this stage to steer by yet"
+        },
+        {
+            "id": "rut_c_pair",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "body": {
+                "description": "One long shallow wheel rut with a second fainter rut just above it, pressed into dry mud by cart wheels, running straight and level from the left edge of the image to the right edge across the middle of the image: a shallow groove about twenty pixels wide, a little darker inside, with a thin lit lip along its lower rim and crumbled earth along both sides, seen from a low side angle looking slightly down. Only the rut, isolated. Muted greyish brown, low contrast, soft shading, lineless, detailed pixel art, transparent background",
+                "image_size": {
+                    "width": 396,
+                    "height": 168
+                },
+                "seed": 2113,
+                "no_background": true
+            },
+            "no_refs_reason": "from words alone: the probe (art/jobs/camp_probe.json) found Jeanne's still as a style image changes little on scenery, and there is no approved piece of this stage to steer by yet"
+        },
+        {
+            "id": "far_a",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "The far background of a side-scrolling beat 'em up, seen from ground level looking straight across flat meadows: the Meuse valley in Lorraine in the summer of 1428. The horizon is a level line one third of the way up the image. Below it, plain flat meadows in pale dry greens and straw yellows, with a few hedgerows. Along the horizon, low rounded wooded hills, pale with distance. On a low rise on the horizon, right of the centre, a small medieval village seen from the side: a dozen thatched and tiled houses in a row around a small stone church with a square tower. Above, a tall hazy sky fills two thirds of the image, pale gold near the horizon and dusty blue-grey above, with a few thin streaks of cloud. The sun is out of frame to the upper left. Everything is distant, pale and hazy. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2121,
+                "no_background": false
+            },
+            "no_refs_reason": "from words alone: the probe (art/jobs/camp_probe.json) found Jeanne's still as a style image changes little on scenery, and there is no approved piece of this stage to steer by yet"
+        },
+        {
+            "id": "far_b",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "The far background of a side-scrolling beat 'em up, seen from ground level looking straight across flat meadows: the Meuse valley in Lorraine in the summer of 1428. The horizon is a level line one third of the way up the image. Below it, plain flat meadows in pale dry greens and straw yellows, with a few hedgerows. Along the horizon, low rounded wooded hills, pale with distance. On the horizon, right of the centre, a small medieval village seen from the side among orchards: a cluster of thatched houses and barns around a stone church with a square tower, the tower the tallest thing on the skyline. Above, a tall hazy sky fills two thirds of the image, pale gold near the horizon and dusty blue-grey above, with a few thin streaks of cloud. The sun is out of frame to the upper left. Everything is distant, pale and hazy. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2122,
+                "no_background": false
+            },
+            "no_refs_reason": "from words alone: the probe (art/jobs/camp_probe.json) found Jeanne's still as a style image changes little on scenery, and there is no approved piece of this stage to steer by yet"
+        },
+        {
+            "id": "far_c",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "The far background of a side-scrolling beat 'em up, seen from ground level looking straight across flat meadows: the Meuse valley in Lorraine in the summer of 1428. The horizon is a level line one third of the way up the image. Below it, plain flat meadows in pale dry greens and straw yellows, with a few hedgerows. Along the horizon, low rounded wooded hills, pale with distance. On a low rise on the horizon, right of the centre, a small medieval village seen from the side: a dozen thatched and tiled houses in a row around a small stone church with a square tower. Above, a tall sky fills two thirds of the image, warm pale gold near the horizon rising to soft grey-blue, with long thin bands of cloud lit from below on their left side. The sun is out of frame to the upper left. Everything is distant, pale and hazy. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2123,
+                "no_background": false
+            },
+            "no_refs_reason": "from words alone: the probe (art/jobs/camp_probe.json) found Jeanne's still as a style image changes little on scenery, and there is no approved piece of this stage to steer by yet"
+        },
+        {
+            "id": "tents_a_bare",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A row of English army tents of 1428, the middle layer of a side-scrolling beat 'em up background, seen from the side at eye level, standing in one long row from the left edge of the image to the right edge, their bases on the bottom edge of the image. The tents are large, about two thirds of the image's height: plain pale canvas ridge tents and two round bell tents with conical tops, weathered and patched, with guy ropes pegged down. The lower half of every tent is a plain canvas wall and the ground in front of the tents is empty. In two of the gaps between tents, set back: a two-wheeled cart, and a few stacked barrels. One white banner with a plain red cross flies from a tall pole above one tent. The detail is in the tent tops, the poles and the banner. A gap of empty air at the left edge and at the right edge. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless, transparent background",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2131,
+                "no_background": true
+            },
+            "no_refs_reason": "from words alone: the probe (art/jobs/camp_probe.json) found Jeanne's still as a style image changes little on scenery, and there is no approved piece of this stage to steer by yet"
+        },
+        {
+            "id": "tents_b_bare",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A row of English army tents of 1428, the middle layer of a side-scrolling beat 'em up background, seen from the side at eye level, standing in one long row from the left edge of the image to the right edge, their bases on the bottom edge of the image. The tents are large, about two thirds of the image's height: plain pale canvas ridge tents and two round bell tents with conical tops, weathered and patched, with guy ropes pegged down. The lower half of every tent is a plain canvas wall and the ground in front of the tents is empty. In two of the gaps between tents, set back: a two-wheeled cart, and a few stacked barrels. One white banner with a plain red cross flies from a tall pole above one tent. The detail is in the tent tops, the poles and the banner. A gap of empty air at the left edge and at the right edge. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless, transparent background",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2132,
+                "no_background": true
+            },
+            "no_refs_reason": "from words alone: the probe (art/jobs/camp_probe.json) found Jeanne's still as a style image changes little on scenery, and there is no approved piece of this stage to steer by yet"
+        },
+        {
+            "id": "tents_c_grass_styled",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A row of English army tents of 1428, the middle layer of a side-scrolling beat 'em up background, seen from the side at eye level, standing in one long row from the left edge of the image to the right edge, on a narrow level strip of trampled dry grass along the bottom edge of the image. The tents are large, about two thirds of the image's height: plain pale canvas ridge tents and two round bell tents with conical tops, weathered and patched, with guy ropes pegged down. The lower half of every tent is a plain canvas wall and the ground in front of the tents is empty. In two of the gaps between tents, set back: a two-wheeled cart, and a few stacked barrels. One white banner with a plain red cross flies from a tall pole above one tent. The detail is in the tent tops, the poles and the banner. A gap of empty air at the left edge and at the right edge. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless, transparent background",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2133,
+                "no_background": true,
+                "style_image": {
+                    "ref": "jeanne_black_lys",
+                    "as": "reference",
+                    "usage": "the pixel size and the amount of detail and shading to match, so the ground and the scenery sit at the same pixel size as the fighters; not the character: nothing of her is drawn"
+                },
+                "style_options": {
+                    "color_palette": false,
+                    "outline": false,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "tents_d_grass",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A row of English army tents of 1428, the middle layer of a side-scrolling beat 'em up background, seen from the side at eye level, standing in one long row from the left edge of the image to the right edge, on a narrow level strip of trampled dry grass along the bottom edge of the image. The tents are large, about two thirds of the image's height: plain pale canvas ridge tents and two round bell tents with conical tops, weathered and patched, with guy ropes pegged down. The lower half of every tent is a plain canvas wall and the ground in front of the tents is empty. In two of the gaps between tents, set back: a two-wheeled cart, and a few stacked barrels. One white banner with a plain red cross flies from a tall pole above one tent. The detail is in the tent tops, the poles and the banner. A gap of empty air at the left edge and at the right edge. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless, transparent background",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2134,
+                "no_background": true
+            },
+            "no_refs_reason": "from words alone: the probe (art/jobs/camp_probe.json) found Jeanne's still as a style image changes little on scenery, and there is no approved piece of this stage to steer by yet"
+        },
+        {
+            "id": "smoke_lite",
+            "endpoint": "/vfx",
+            "estimate": 1,
+            "body": {
+                "name": "dghf camp village smoke lite",
+                "artist": "lite",
+                "game_pack": true,
+                "description": "A tall thin column of grey smoke rising from a house burning far away, seen from a great distance: it rises from a narrow base at the bottom centre of the canvas, leans and drifts to the right as it climbs, widens slowly and thins to nothing before the top edge. Soft pale grey with a slightly darker core near the base, low contrast, lineless. A seamless loop: the smoke keeps rising at a slow steady pace and the last frame flows into the first. Canvas 96 wide by 192 tall, 16 frames at 8 fps, loops, anchored at the bottom centre. Pixel art for the far background of a 1080p beat 'em up, lit from the top left, transparent background."
+            }
+        },
+        {
+            "id": "smoke_pro_a",
+            "endpoint": "/vfx",
+            "estimate": 8,
+            "body": {
+                "name": "dghf camp village smoke A",
+                "artist": "pro",
+                "game_pack": true,
+                "description": "A tall thin column of grey smoke rising from a house burning far away, seen from a great distance: it rises from a narrow base at the bottom centre of the canvas, leans and drifts to the right as it climbs, widens slowly and thins to nothing before the top edge. Soft pale grey with a slightly darker core near the base, low contrast, lineless. A seamless loop: the smoke keeps rising at a slow steady pace and the last frame flows into the first. Canvas 96 wide by 192 tall, 16 frames at 8 fps, loops, anchored at the bottom centre. Pixel art for the far background of a 1080p beat 'em up, lit from the top left, transparent background."
+            }
+        },
+        {
+            "id": "smoke_pro_b",
+            "endpoint": "/vfx",
+            "estimate": 8,
+            "body": {
+                "name": "dghf camp village smoke B",
+                "artist": "pro",
+                "game_pack": true,
+                "description": "A tall column of grey-brown smoke in slow rolling billows rising from a house burning far away, seen from a great distance: it rises from a narrow base at the bottom centre of the canvas, leans and drifts to the right as it climbs, widens slowly and thins to nothing before the top edge. Soft pale grey with a slightly darker core near the base, low contrast, lineless. A seamless loop: the smoke keeps rising at a slow steady pace and the last frame flows into the first. Canvas 96 wide by 192 tall, 16 frames at 8 fps, loops, anchored at the bottom centre. Pixel art for the far background of a 1080p beat 'em up, lit from the top left, transparent background."
+            }
+        }
+    ]
+}

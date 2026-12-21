@@ -1,0 +1,286 @@
+{
+    "concept": "camp_complete",
+    "note": "Issue #5: the rest of Ben's picks of 2026-12-20, so nothing repeats too often. Tents: he picked panel A, \"but slightly less dense if possible\": four new panels steered by A as the style image (approved as a reference by his pick), five tents each with air between them, one object of interest a panel (the banner in one only), to join into one loop. Road: \"road B or D\": two more strips of each, steered by the picked strip, to join into a loop of three. Far A and smoke pro A are kept as generated; the ruts are drawn by code. 25 generations a call. Second try at the road's other strips: steered by the picked strip, the Pro model returned near-copies of it (the same cracks and stones in the same places), which adds no variety to a loop. So road_b4 and b5 are the picked strip's own call again with new seeds (Jeanne's still as the style image, as B was made), and road_d4 and d5 are D's words again with new seeds.",
+    "calls": [
+        {
+            "id": "tents_a2_banner",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A row of English army tents of 1428, the middle layer of a side-scrolling beat 'em up background, seen from the side at eye level, standing in one loose row from the left edge of the image to the right edge on a narrow level strip of trampled earth and dry grass along the bottom edge of the image. Five large tents, about two thirds of the image's height, with air between them: the sky shows through in two or three clear gaps between tents. Plain pale canvas ridge tents and round bell tents with conical tops, weathered and patched, with guy ropes pegged down. The lower half of every tent is a plain canvas wall and the ground in front of the tents is empty. In one gap, set back, one white banner with a plain red cross flies from a tall pole. The detail is in the tent tops and the poles. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless, transparent background",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2201,
+                "no_background": true,
+                "style_image": {
+                    "ref": "camp_tents_a",
+                    "as": "reference",
+                    "usage": "the look to match exactly: the canvas, its colours and shading, the pixel size, the tents' size on the panel and the strip of ground; a different, looser arrangement of tents"
+                },
+                "style_options": {
+                    "color_palette": true,
+                    "outline": true,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "tents_a3_cart",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A row of English army tents of 1428, the middle layer of a side-scrolling beat 'em up background, seen from the side at eye level, standing in one loose row from the left edge of the image to the right edge on a narrow level strip of trampled earth and dry grass along the bottom edge of the image. Five large tents, about two thirds of the image's height, with air between them: the sky shows through in two or three clear gaps between tents. Plain pale canvas ridge tents and round bell tents with conical tops, weathered and patched, with guy ropes pegged down. The lower half of every tent is a plain canvas wall and the ground in front of the tents is empty. In one gap, set back, a two-wheeled cart with its shafts on the ground. The detail is in the tent tops and the poles. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless, transparent background",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2202,
+                "no_background": true,
+                "style_image": {
+                    "ref": "camp_tents_a",
+                    "as": "reference",
+                    "usage": "the look to match exactly: the canvas, its colours and shading, the pixel size, the tents' size on the panel and the strip of ground; a different, looser arrangement of tents"
+                },
+                "style_options": {
+                    "color_palette": true,
+                    "outline": true,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "tents_a4_barrels",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A row of English army tents of 1428, the middle layer of a side-scrolling beat 'em up background, seen from the side at eye level, standing in one loose row from the left edge of the image to the right edge on a narrow level strip of trampled earth and dry grass along the bottom edge of the image. Five large tents, about two thirds of the image's height, with air between them: the sky shows through in two or three clear gaps between tents. Plain pale canvas ridge tents and round bell tents with conical tops, weathered and patched, with guy ropes pegged down. The lower half of every tent is a plain canvas wall and the ground in front of the tents is empty. In one gap, set back, a few stacked barrels and sacks. The detail is in the tent tops and the poles. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless, transparent background",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2203,
+                "no_background": true,
+                "style_image": {
+                    "ref": "camp_tents_a",
+                    "as": "reference",
+                    "usage": "the look to match exactly: the canvas, its colours and shading, the pixel size, the tents' size on the panel and the strip of ground; a different, looser arrangement of tents"
+                },
+                "style_options": {
+                    "color_palette": true,
+                    "outline": true,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "tents_a5_plain",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A row of English army tents of 1428, the middle layer of a side-scrolling beat 'em up background, seen from the side at eye level, standing in one loose row from the left edge of the image to the right edge on a narrow level strip of trampled earth and dry grass along the bottom edge of the image. Five large tents, about two thirds of the image's height, with air between them: the sky shows through in two or three clear gaps between tents. Plain pale canvas ridge tents and round bell tents with conical tops, weathered and patched, with guy ropes pegged down. The lower half of every tent is a plain canvas wall and the ground in front of the tents is empty. In one gap, set back, a low stack of firewood. The detail is in the tent tops and the poles. Late afternoon, warm low sunlight from the top left, muted pale colours, hazy, lower in contrast than a foreground character. Detailed pixel art, soft painterly shading, lineless, transparent background",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2204,
+                "no_background": true,
+                "style_image": {
+                    "ref": "camp_tents_a",
+                    "as": "reference",
+                    "usage": "the look to match exactly: the canvas, its colours and shading, the pixel size, the tents' size on the panel and the strip of ground; a different, looser arrangement of tents"
+                },
+                "style_options": {
+                    "color_palette": true,
+                    "outline": true,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "road_b2",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A long strip of ground for the stage of a side-scrolling beat 'em up, seen from a low side angle looking slightly down, filling the whole image from edge to edge: across the top a narrow band of short trampled grass, dry and yellowed; below it, filling most of the image, a wide camp road of dry packed mud with fine cracks, scattered small stones, hoof prints and wisps of straw; along the bottom a slightly darker band of the same earth. The earth is an even greyish brown. The ground runs evenly from the left edge to the right edge with the same texture and the same brightness throughout, so the strip can repeat side by side; flat and empty: only ground. Late afternoon, soft warm sunlight from the top left. Muted earthy colours, darker and less saturated than a foreground character, low contrast. Detailed pixel art, soft shading, lineless",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2211,
+                "no_background": false,
+                "style_image": {
+                    "ref": "camp_road_b",
+                    "as": "reference",
+                    "usage": "the same road, continued: the same earth colour, grass band, grain and brightness, a different arrangement of stones, cracks and prints"
+                },
+                "style_options": {
+                    "color_palette": true,
+                    "outline": true,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "road_b3",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A long strip of ground for the stage of a side-scrolling beat 'em up, seen from a low side angle looking slightly down, filling the whole image from edge to edge: across the top a narrow band of short trampled grass, dry and yellowed; below it, filling most of the image, a wide camp road of dry packed mud with fine cracks, scattered small stones, hoof prints and wisps of straw; along the bottom a slightly darker band of the same earth. The earth is an even greyish brown. The ground runs evenly from the left edge to the right edge with the same texture and the same brightness throughout, so the strip can repeat side by side; flat and empty: only ground. Late afternoon, soft warm sunlight from the top left. Muted earthy colours, darker and less saturated than a foreground character, low contrast. Detailed pixel art, soft shading, lineless",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2212,
+                "no_background": false,
+                "style_image": {
+                    "ref": "camp_road_b",
+                    "as": "reference",
+                    "usage": "the same road, continued: the same earth colour, grass band, grain and brightness, a different arrangement of stones, cracks and prints"
+                },
+                "style_options": {
+                    "color_palette": true,
+                    "outline": true,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "road_d2",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A long strip of ground for the stage of a side-scrolling beat 'em up, seen from a low side angle looking slightly down, filling the whole image from edge to edge: across the top a narrow band of short trampled grass, dry and yellowed; below it, filling most of the image, a wide camp road of dry packed mud with fine cracks, scattered small stones, hoof prints and wisps of straw; along the bottom a slightly darker band of the same earth. The earth is a darker, cooler brown, churned by many feet and hooves, a little damp in the hollows. The ground runs evenly from the left edge to the right edge with the same texture and the same brightness throughout, so the strip can repeat side by side; flat and empty: only ground. Late afternoon, soft warm sunlight from the top left. Muted earthy colours, darker and less saturated than a foreground character, low contrast. Detailed pixel art, soft shading, lineless",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2221,
+                "no_background": false,
+                "style_image": {
+                    "ref": "camp_road_d",
+                    "as": "reference",
+                    "usage": "the same road, continued: the same earth colour, grass band, grain and brightness, a different arrangement of stones, cracks and prints"
+                },
+                "style_options": {
+                    "color_palette": true,
+                    "outline": true,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "road_d3",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A long strip of ground for the stage of a side-scrolling beat 'em up, seen from a low side angle looking slightly down, filling the whole image from edge to edge: across the top a narrow band of short trampled grass, dry and yellowed; below it, filling most of the image, a wide camp road of dry packed mud with fine cracks, scattered small stones, hoof prints and wisps of straw; along the bottom a slightly darker band of the same earth. The earth is a darker, cooler brown, churned by many feet and hooves, a little damp in the hollows. The ground runs evenly from the left edge to the right edge with the same texture and the same brightness throughout, so the strip can repeat side by side; flat and empty: only ground. Late afternoon, soft warm sunlight from the top left. Muted earthy colours, darker and less saturated than a foreground character, low contrast. Detailed pixel art, soft shading, lineless",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2222,
+                "no_background": false,
+                "style_image": {
+                    "ref": "camp_road_d",
+                    "as": "reference",
+                    "usage": "the same road, continued: the same earth colour, grass band, grain and brightness, a different arrangement of stones, cracks and prints"
+                },
+                "style_options": {
+                    "color_palette": true,
+                    "outline": true,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "road_b4",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A long strip of ground for the stage of a side-scrolling beat 'em up, seen from a low side angle looking slightly down, filling the whole image from edge to edge: across the top a narrow band of short trampled grass, dry and yellowed; below it, filling most of the image, a wide camp road of dry packed mud with fine cracks, scattered small stones, hoof prints and wisps of straw; along the bottom a slightly darker band of the same earth. The earth is an even greyish brown. The ground runs evenly from the left edge to the right edge with the same texture and the same brightness throughout, so the strip can repeat side by side; flat and empty: only ground. Late afternoon, soft warm sunlight from the top left. Muted earthy colours, greyish brown and dull ochre, darker and less saturated than a foreground character, low contrast. Detailed pixel art, soft shading, lineless",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2311,
+                "no_background": false,
+                "style_image": {
+                    "ref": "jeanne_black_lys",
+                    "as": "reference",
+                    "usage": "the pixel size and the amount of detail and shading to match, so the ground and the scenery sit at the same pixel size as the fighters; not the character: nothing of her is drawn"
+                },
+                "style_options": {
+                    "color_palette": false,
+                    "outline": false,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "road_b5",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A long strip of ground for the stage of a side-scrolling beat 'em up, seen from a low side angle looking slightly down, filling the whole image from edge to edge: across the top a narrow band of short trampled grass, dry and yellowed; below it, filling most of the image, a wide camp road of dry packed mud with fine cracks, scattered small stones, hoof prints and wisps of straw; along the bottom a slightly darker band of the same earth. The earth is an even greyish brown. The ground runs evenly from the left edge to the right edge with the same texture and the same brightness throughout, so the strip can repeat side by side; flat and empty: only ground. Late afternoon, soft warm sunlight from the top left. Muted earthy colours, greyish brown and dull ochre, darker and less saturated than a foreground character, low contrast. Detailed pixel art, soft shading, lineless",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2312,
+                "no_background": false,
+                "style_image": {
+                    "ref": "jeanne_black_lys",
+                    "as": "reference",
+                    "usage": "the pixel size and the amount of detail and shading to match, so the ground and the scenery sit at the same pixel size as the fighters; not the character: nothing of her is drawn"
+                },
+                "style_options": {
+                    "color_palette": false,
+                    "outline": false,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "road_d4",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A long strip of ground for the stage of a side-scrolling beat 'em up, seen from a low side angle looking slightly down, filling the whole image from edge to edge: across the top a narrow band of short trampled grass, dry and yellowed; below it, filling most of the image, a wide camp road of dry packed mud with fine cracks, scattered small stones, hoof prints and wisps of straw; along the bottom a slightly darker band of the same earth. The earth is a darker, cooler brown, churned by many feet and hooves, a little damp in the hollows. The ground runs evenly from the left edge to the right edge with the same texture and the same brightness throughout, so the strip can repeat side by side; flat and empty: only ground. Late afternoon, soft warm sunlight from the top left. Muted earthy colours, greyish brown and dull ochre, darker and less saturated than a foreground character, low contrast. Detailed pixel art, soft shading, lineless",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2321,
+                "no_background": false
+            },
+            "no_refs_reason": "the same words as the picked strip with a new seed: steering by the picked strip itself returned near-copies of it (road_d2, road_d3), and the pick was made from words alone"
+        },
+        {
+            "id": "road_d5",
+            "endpoint": "/generate-image-v2",
+            "estimate": 25,
+            "body": {
+                "description": "A long strip of ground for the stage of a side-scrolling beat 'em up, seen from a low side angle looking slightly down, filling the whole image from edge to edge: across the top a narrow band of short trampled grass, dry and yellowed; below it, filling most of the image, a wide camp road of dry packed mud with fine cracks, scattered small stones, hoof prints and wisps of straw; along the bottom a slightly darker band of the same earth. The earth is a darker, cooler brown, churned by many feet and hooves, a little damp in the hollows. The ground runs evenly from the left edge to the right edge with the same texture and the same brightness throughout, so the strip can repeat side by side; flat and empty: only ground. Late afternoon, soft warm sunlight from the top left. Muted earthy colours, greyish brown and dull ochre, darker and less saturated than a foreground character, low contrast. Detailed pixel art, soft shading, lineless",
+                "image_size": {
+                    "width": 792,
+                    "height": 336
+                },
+                "seed": 2322,
+                "no_background": false
+            },
+            "no_refs_reason": "the same words as the picked strip with a new seed: steering by the picked strip itself returned near-copies of it (road_d2, road_d3), and the pick was made from words alone"
+        }
+    ]
+}

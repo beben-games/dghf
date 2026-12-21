@@ -1,0 +1,460 @@
+{
+ "frames": [
+  {
+   "filename": "dghf-camp-village-smoke-a 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9739583333333334
+   },
+   "duration": 125
+  },
+  {
+   "filename": "dghf-camp-village-smoke-a 1.png",
+   "frame": {
+    "x": 96,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9739583333333334
+   },
+   "duration": 125
+  },
+  {
+   "filename": "dghf-camp-village-smoke-a 2.png",
+   "frame": {
+    "x": 192,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9739583333333334
+   },
+   "duration": 125
+  },
+  {
+   "filename": "dghf-camp-village-smoke-a 3.png",
+   "frame": {
+    "x": 288,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9739583333333334
+   },
+   "duration": 125
+  },
+  {
+   "filename": "dghf-camp-village-smoke-a 4.png",
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 96,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9739583333333334
+   },
+   "duration": 125
+  },
+  {
+   "filename": "dghf-camp-village-smoke-a 5.png",
+   "frame": {
+    "x": 96,
+    "y": 192,
+    "w": 96,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9739583333333334
+   },
+   "duration": 125
+  },
+  {
+   "filename": "dghf-camp-village-smoke-a 6.png",
+   "frame": {
+    "x": 192,
+    "y": 192,
+    "w": 96,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9739583333333334
+   },
+   "duration": 125
+  },
+  {
+   "filename": "dghf-camp-village-smoke-a 7.png",
+   "frame": {
+    "x": 288,
+    "y": 192,
+    "w": 96,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9739583333333334
+   },
+   "duration": 125
+  },
+  {
+   "filename": "dghf-camp-village-smoke-a 8.png",
+   "frame": {
+    "x": 0,
+    "y": 384,
+    "w": 96,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9739583333333334
+   },
+   "duration": 125
+  },
+  {
+   "filename": "dghf-camp-village-smoke-a 9.png",
+   "frame": {
+    "x": 96,
+    "y": 384,
+    "w": 96,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9739583333333334
+   },
+   "duration": 125
+  },
+  {
+   "filename": "dghf-camp-village-smoke-a 10.png",
+   "frame": {
+    "x": 192,
+    "y": 384,
+    "w": 96,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9739583333333334
+   },
+   "duration": 125
+  },
+  {
+   "filename": "dghf-camp-village-smoke-a 11.png",
+   "frame": {
+    "x": 288,
+    "y": 384,
+    "w": 96,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9739583333333334
+   },
+   "duration": 125
+  },
+  {
+   "filename": "dghf-camp-village-smoke-a 12.png",
+   "frame": {
+    "x": 0,
+    "y": 576,
+    "w": 96,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9739583333333334
+   },
+   "duration": 125
+  },
+  {
+   "filename": "dghf-camp-village-smoke-a 13.png",
+   "frame": {
+    "x": 96,
+    "y": 576,
+    "w": 96,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9739583333333334
+   },
+   "duration": 125
+  },
+  {
+   "filename": "dghf-camp-village-smoke-a 14.png",
+   "frame": {
+    "x": 192,
+    "y": 576,
+    "w": 96,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9739583333333334
+   },
+   "duration": 125
+  },
+  {
+   "filename": "dghf-camp-village-smoke-a 15.png",
+   "frame": {
+    "x": 288,
+    "y": 576,
+    "w": 96,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.9739583333333334
+   },
+   "duration": 125
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "dghf-camp-village-smoke-a.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 384,
+   "h": 768
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 48,
+   "y": 187
+  },
+  "frameTags": [
+   {
+    "name": "dghf-camp-village-smoke-a",
+    "from": 0,
+    "to": 15,
+    "direction": "forward"
+   }
+  ]
+ },
+ "source": {
+  "effect_id": "d69f92cb-ee10-4aa0-b312-6aabcdbb8c44",
+  "call": "camp_candidates/smoke_pro_a",
+  "job": "art/jobs/camp_candidates.json",
+  "canvas": {
+   "h": 192,
+   "w": 96
+  },
+  "frames": 16,
+  "fps": 8,
+  "loop": true,
+  "anchor": {
+   "x": 48,
+   "y": 187,
+   "kind": "origin"
+  }
+ }
+}

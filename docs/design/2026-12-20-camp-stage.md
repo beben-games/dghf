@@ -1,6 +1,6 @@
 # The camp: the first stage's art
 
-**Date:** 2026-12-20. **Issue:** #5. **Written by:** Ben's Claude, from a brainstorm with Ben on 2026-12-20 and a probe of PixelLab the same day. **Status: proposed.** Ben set what the camp is and picked from the probe; the art is a placeholder for the first demo, for T and E to react to. The place and date are story, which is the team's to write: they go to the weekly meeting before they count as decided. The 1080p direction this is drawn for is already on the meeting's list through `docs/design/2026-11-09-jeanne-paladin-and-generated-skins.md`.
+**Date:** 2026-12-20. **Issue:** #5. **Written by:** Ben's Claude, from a brainstorm with Ben on 2026-12-20 and a probe of PixelLab the same day. **Status: proposed.** Ben set what the camp is, picked from the probe and from the candidates, and confirmed the assembled stage the same day ("Yes, install it"): the pieces are in `assets/tiles/camp/` and `assets/backgrounds/camp/`, not wired. The art is a placeholder for the first demo, for T and E to react to. The place and date are story, which is the team's to write: they go to the weekly meeting before they count as decided. The 1080p direction this is drawn for is already on the meeting's list through `docs/design/2026-11-09-jeanne-paladin-and-generated-skins.md`.
 
 ## Intent
 
@@ -60,7 +60,7 @@ Faults measured on the pieces Ben liked (mock-ups 1 and 2), for the next round t
 **The floor.**
 
 1. *Top-down tiles, squashed.* Seamless by construction and any width, but the wrong angle, and squashing breaks the pixels. Shown in mock-ups 5 and 6.
-2. *Strips painted at the game's angle, joined end to end* (chosen: mock-ups 1 and 2 are what Ben liked). The right perspective at the fighters' pixel size. The joins are the work: a cross-fade over the overlap first, which costs nothing, and PixelLab's inpainting over a join only where the fade shows.
+2. *Strips painted at the game's angle, joined end to end* (chosen: mock-ups 1 and 2 are what Ben liked). The right perspective at the fighters' pixel size. The joins are the work. As built: no blending at all (a cross-fade invents colours and blurs the pixels): `tools/art/strip.py` overlaps two strips by 96 pixels and cuts between them along the path where they differ least, each side keeping its own pixels. No inpainting was needed.
 3. *The side-scroller tile maker.* Ruled out before the probe: its tiles stop at 32 pixels.
 
 **The backdrop.**
@@ -72,27 +72,65 @@ Faults measured on the pieces Ben liked (mock-ups 1 and 2), for the next round t
 
 **The fast model** costs a twenty-fifth of the Pro one and ignored the brief every time (suns, fires, outlines, a wall for a floor). Not used for this stage.
 
-## What gets made
+## Ben's picks from the candidates (2026-12-20)
 
-Everything as game-ready PNG, with its job file and ledger lines:
+Seventeen candidates (`art/jobs/camp_candidates.json`, 322 generations), shown on an interactive page built by `tools/art/stage_review.py`: the stage at 1920 by 1080 with a camera slider, every piece switchable, Jeanne and ten footsoldiers on the lanes. Ben's words:
 
-| Piece | Size | Where |
-|---|---|---|
-| The road: three strips that join into one loop | 792 by 300 each, 2,376 in all | `assets/tiles/camp/camp_road_1.png` to `_3.png` |
-| The rut: a see-through strip for one lane | 792 wide, about 40 tall | `assets/tiles/camp/camp_rut.png` |
-| The far layer: sky, hills and the village, no smoke | 792 by 336, shown at three times | `assets/backgrounds/camp/camp_far.png` |
-| The tents: four panels that join into one loop | 792 by 336 each, 3,168 in all | `assets/backgrounds/camp/camp_tents_1.png` to `_4.png` |
-| The smoke: a looping column, as a sheet with its timings | set by the effects artist | `assets/backgrounds/camp/camp_smoke.png` and `.json` |
+> My personal picks are: far A; tent A but slightly less dense if possible; smoke pro A because it lines up really well; road B or D; ruts drawn by code but slightly less visible
 
-`assets/backgrounds/` is new: `CLAUDE.md` lists `assets/tiles/` and has no folder for layers. **Proposed**, for Ben to confirm.
+| Piece | Candidates | What was measured | Ben's pick |
+|---|---|---|---|
+| Road, 792 by 336 | A (words), B (Jeanne's still as style image), C (dry), D (dark) | Ends against the inside: A 3.5 times, B 0.7, C 0.6, D 4.4. Saturation 0.25 to 0.30, under Jeanne's 0.35 (the probe's was 0.54) | B or D; B completed |
+| Ruts, 396 by 168 cut-outs | three generated, one drawn by code | The generated ones are 74 to 91 pixels tall and grey, for lanes 50 pixels apart | Drawn by code, fainter |
+| Far layer, 792 by 336 | A, B, C | All at eye level with a low horizon this time. Lightness 0.75 to 0.81, saturation 0.16 to 0.20: paler than the fighters, as asked | A |
+| Tents, 792 by 336 cut-outs | A and B standing on nothing, C and D on a strip of grass | Rows 147 to 191 pixels tall at the median (206 asked). A drew its own ground and fills the panel edge to edge | A, less dense |
+| Smoke, 96 by 192, 16 frames at 8 fps | lite, pro A, pro B | Pro A is the calmest (the mean change a frame is 1.0, against 2.4 for lite) and the narrowest. At three times its size it is taller than the church | Pro A |
 
-In order, Ben picking at each step from the 1080p mock-up (`tools/art/stage_mock.py`):
+## What was made
 
-1. **Candidates** (about 350 generations): three or four road strips, less saturated than the probe's; two rut strips; three far images asked for at eye level with a low horizon; four tents panels at the new size, two standing on nothing and two on their own strip of grass (Ben liked both); two or three smoke columns.
-2. **The rest of each pick** (about 250 to 400): the two other road strips and the three other tents panels, steered by the pick so they match, then the joins.
-3. **Measured before it is shown:** every join (the ends against the inside), the edge lines, the pixel size against the fighters', and the tone against Jeanne's still. Faults that remain are named beside the mock-up.
+Everything as game-ready PNG, with its job files (`camp_candidates.json`, `camp_complete.json`) and ledger lines. Ben confirmed it on the assembled stage: "Yes, install it", to "Is this the stage to install: road B loop, the less dense tents, and the rut at 65%?".
 
-**Budget range:** 800 to 1,500 generations for the whole issue, the probe's 173 included (Ben: "Run the probe", asked for the probe at up to 250 and this range). 7,170 of the project's share were left after the probe, and they expire on 2026-12-27.
+| Piece | Size | Where | How |
+|---|---|---|---|
+| The road: three strips that join into one loop | 696 by 300 each, 2,088 in all | `assets/tiles/camp/camp_road_1.png` to `_3.png` | Road B and two more strips from the same call with new seeds (`road_b4`, `road_b5`), brought to B's tone, joined with cuts and cut back into three |
+| The rut: a see-through strip for one lane | 792 by 16 | `assets/tiles/camp/camp_rut.png` | Drawn by `tools/art/strip.py rut`, at 0.65 of the first one's darkness. It repeats on its own |
+| The far layer: sky, hills and the village, no smoke | 792 by 336, shown at three times | `assets/backgrounds/camp/camp_far.png` | Far A as generated |
+| The tents: four panels that join into one loop | 696 by 300 each, 2,784 in all | `assets/backgrounds/camp/camp_tents_1.png` to `_4.png` | Four new panels steered by tents A (`art/refs/camp_tents_a.png`), five tents each with sky between them, trimmed, joined with cuts and cut back into four |
+| The smoke: a looping column, as a sheet with its timings | 16 frames of 96 by 192 on a sheet of 384 by 768 | `assets/backgrounds/camp/camp_smoke.png` and `.json` | Smoke pro A as generated, with the effects artist's JSON and a `source` block, as in `assets/vfx/` |
+
+`assets/backgrounds/` is new: `CLAUDE.md` lists `assets/tiles/` and has no folder for layers. **Proposed**, for Ben to confirm with the pull request.
+
+**The parts of a loop join only in their order**, the last to the first: a part alone does not repeat cleanly (its ends differ 2 to 6 times more than its inside), because the cuts wander. The game lays 1, 2, 3 and 1 again.
+
+**To build them again from the raw outputs** (`art/raw/`, git-ignored; Ben's copy is in his main checkout):
+
+```
+R=art/raw/camp_candidates; K=art/raw/camp_complete; W=art/work/camp
+for n in tents_a2_banner tents_a3_cart tents_a4_barrels tents_a5_plain; do python3 tools/art/strip.py panel $W/$n.png $K/$n/00.png; done
+python3 tools/art/strip.py loop $W/tents_loop.png $W/tents_a2_banner.png $W/tents_a3_cart.png $W/tents_a4_barrels.png $W/tents_a5_plain.png --overlap 96 --parts assets/backgrounds/camp/camp_tents_
+for n in b4 b5; do python3 tools/art/strip.py match $W/road_$n.png $R/road_b_styled/00.png $K/road_$n/00.png --crop 0,0,792,300; done
+python3 tools/art/strip.py loop $W/road_loop.png $R/road_b_styled/00.png $W/road_b4.png $W/road_b5.png --crop 0,0,792,300 --overlap 96 --parts assets/tiles/camp/camp_road_
+python3 tools/art/strip.py rut assets/tiles/camp/camp_rut.png --strength 0.65
+```
+
+**How the mock-up lays them, for the wiring** (numbers Ben saw, all proposed; the wiring is code and Ben's):
+
+- **The road** at its own size from y 780 (the stage's horizon) to 1080, the three parts side by side, repeating every 2,088 pixels at the camera's speed.
+- **A rut** centred on each lane line (y 900, 950, 1000), repeating every 792 pixels. One strip serves any lane spacing.
+- **The tents** at their own size with their bottom at y 792, twelve pixels under the horizon so their ground overlaps the road's grass, scrolling at 0.5 of the camera's speed, repeating every 2,784 pixels.
+- **The far layer** at three times its size, its row 243 (the horizon) on screen row 575, scrolling at 0.118 of the camera's speed, drawn once. Its last row is stretched down to the horizon; the tents hide that band.
+- **The smoke** at three times its size, its bottom centre on the far image's pixels (500, 236) and (640, 238), the second column five frames ahead of the first. It moves with the far layer.
+
+**Faults that remain,** named on the page Ben confirmed:
+
+- **One join in the tents shows more than the others:** 1.8 times the art's own grain near x 2,130 of the loop, inside part 4 (the rest are 0.7 to 1.2).
+- **The tents are not all 206 pixels tall:** the rows are 170 to 196 at the median, the tallest tents 196 to 255.
+- **The cart in one panel came out faint.**
+- **The road repeats every 2,088 pixels, not 2,376,** since each join takes 96 pixels of overlap.
+- **Road D has no loop.** Ben's other pick stays a single strip that repeats every 696 pixels: its two extra strips did not match it (one came with a black band along the top, the other as a paler road). A loop for D is another round of 50 to 75 generations.
+- **The far layer's pixels are three times the fighters',** by choice (approach 3).
+
+**What the rounds cost:** the probe 173, the candidates 322, the rest of the picks 300: **795 generations** of the range of 800 to 1,500 Ben set ("Run the probe", asked for the probe at up to 250 and this range). 150 of the last round made nothing that is used: steered by the picked strip itself as the style image, the Pro model returned near-copies of it (the same cracks and stones in the same places, a mean difference of 4 to 6 against 17 to 32 between two different roads), which adds no variety to a loop; and D's own words with new seeds returned two roads that do not match D. What worked for more of the same road was the pick's own call again with a new seed, then `strip.py match` for the tone. Steering by the pick did work for the tents, where the layout is spelled out in the words.
 
 ## What this round is not
 
@@ -106,3 +144,5 @@ In order, Ben picking at each step from the 1080p mock-up (`tools/art/stage_mock
 - The place and date (Domrémy, 1428) as the first level's story.
 - `docs/art.md`: the floor as painted strips, not 128-pixel tiles, and layers as panels or scaled images, not single 1920 by 1080 pictures (changed there as proposed, with this note).
 - The lane spacing, which the ruts follow.
+- `assets/backgrounds/<place>/` as the folder for a level's layers.
+- T's and E's reactions to the candidates page Ben sent them.

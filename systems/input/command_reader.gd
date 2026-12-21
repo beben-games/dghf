@@ -15,7 +15,11 @@ const LONGEST_WINDOW: int = 30
 ## press does not count. Other positions in between are allowed. The same
 ## direction twice in a row in the motion means two separate taps: the stick
 ## has to leave it in between, so holding down is not "down, down".
-static func matches(input: PlayerInput, motion: PackedInt32Array, facing: int, window: int = DEFAULT_WINDOW, press_age: int = 0) -> bool:
+## With `fresh` the stick must also come to the motion's first direction inside
+## the window: a direction held since before it starts nothing. The Special
+## button asks for that (issue #96), so that walking forward and then pressing
+## down with it is not "forward, down-forward".
+static func matches(input: PlayerInput, motion: PackedInt32Array, facing: int, window: int = DEFAULT_WINDOW, press_age: int = 0, fresh: bool = false) -> bool:
 	if motion.is_empty():
 		return true
 	var step: int = 0
@@ -25,6 +29,8 @@ static func matches(input: PlayerInput, motion: PackedInt32Array, facing: int, w
 		var direction: int = input.direction(facing, ago)
 		if step > 0 and direction != motion[step - 1]:
 			left_it = true
+		if step == 0 and fresh and ago + 1 < PlayerInput.HISTORY and input.direction(facing, ago + 1) == motion[0]:
+			continue  # still the hold from before: not the start of a motion
 		if direction == motion[step] and (step == 0 or motion[step] != motion[step - 1] or left_it):
 			step += 1
 			left_it = false

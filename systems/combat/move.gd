@@ -6,6 +6,12 @@ extends Resource
 ## The id a cancel window lists to allow a jump.
 const JUMP: StringName = &"jump"
 
+## How the Special button starts a move (issue #96), beside the move's own button.
+## NONE: it doesn't. MOTION: after the move's motion, Special in place of its button
+## (a heavy spell). NEUTRAL, SIDE, DOWN: Special alone, with the stick there as the
+## button goes down, and no motion (a light spell).
+enum Special { NONE, MOTION, NEUTRAL, SIDE, DOWN }
+
 ## The name other moves use for this one in their cancel windows.
 @export var id: StringName = &""
 ## The skin animation to show while the move plays.
@@ -20,6 +26,8 @@ const JUMP: StringName = &"jump"
 @export var motion: PackedInt32Array = PackedInt32Array()
 ## Ticks the whole motion may take. Shorter is stricter: a heavy special can ask for a cleaner input.
 @export var motion_window: int = 24
+## Whether the Special button starts the move too, and how (issue #96).
+@export var special: Special = Special.NONE
 ## An air move starts during a jump and ends on landing. Other moves start on the ground.
 @export var air: bool = false
 ## A follow-up never starts on its own, only as a cancel from another move.
@@ -93,6 +101,16 @@ const JUMP: StringName = &"jump"
 ## Ticks a burst takes to reach its full size: 1 is full from its first tick (a shove, issue #94).
 ## 0 means over the first 60 percent of its life, as the blasts grew before.
 @export var projectile_grow: int = 0
+
+
+## Where the stick is for the Special button, from a numpad direction relative to the
+## fighter: DOWN for the three downward ones (down wins over a side, so the blast comes
+## out of a walk), SIDE for forward and back, NEUTRAL otherwise. Up counts for nothing:
+## it is the jump.
+static func special_pick(direction: int) -> Special:
+	if direction <= 3:
+		return Special.DOWN
+	return Special.NEUTRAL if direction % 3 == 2 else Special.SIDE
 
 
 ## How far the user moves on `frame` of this move: the travel eased over the hit frames and

@@ -79,6 +79,7 @@ A rule on top of the windows, proposed in `docs/design/2026-10-17-combat-feel.md
 - A button pressed up to 8 frames before a move can start is kept and used, so combos don't need perfect timing.
 - Up jumps and down crouches. Buttons: light attack, heavy attack, guard, jump, lane up, lane down. A motion plus an attack button gives a special or a spell, and the button's strength picks the version. The game is played on a gamepad (an Xbox layout as the reference), which leaves buttons free for what comes later: a spell button or menu (T's round three), troop orders, or anything the team invents. Those get their own buttons rather than sharing the attack ones.
 - A proposed pad map, for the meeting: X light, Y heavy, A jump, B guard, left and right shoulder lane up and down, triggers and the d-pad free. On the keyboard today: J light, L heavy, W jump, Q and E lanes.
+- **Proposed, 2026-12-20 (#96), built and for the meeting:** a fourth button, Special (the left trigger; I on the keyboard). Alone it casts a spell's light form, picked by the stick; after the spell's motion it casts the heavy form, as heavy does. It changes the three-button layout above to four. See `docs/design/2026-12-20-spells-on-special.md`.
 
 **Why.** Fighting-game controls need motions and buffering, and lanes (section 2) make room for them on the stick. Routing by player index from the first line makes co-op cheap later.
 

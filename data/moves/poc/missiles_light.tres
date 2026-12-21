@@ -19,6 +19,7 @@ animation = &"fireball"
 total_frames = 36
 button = 16
 motion = PackedInt32Array(6, 3)
+special = 3
 projectile_frame = 12
 projectile_offset = Vector2(120, -200)
 projectile_speed = 11.0

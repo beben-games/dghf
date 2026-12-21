@@ -448,12 +448,12 @@ func _try_moves(in_air: bool, free: bool = false, dashing: bool = false) -> bool
 	for candidate in moves:
 		if candidate.air != in_air or candidate.from_dash != dashing or not _can_start(candidate, free):
 			continue
-		# The motion is read as of the tick the button went down, however long the press waited (issue #106).
-		if input.pressed(candidate.button) and CommandReader.matches(input, candidate.motion, facing, candidate.motion_window, input.press_age(candidate.button)):
+		var asked_by: int = _asked_by(candidate)
+		if asked_by != 0:
 			var chosen: Move = _affordable(candidate, free)
 			if chosen == null:
 				continue  # can't pay and nothing to fall back on: a move further down the list may answer the same press
-			input.consume(candidate.button)
+			input.consume(asked_by)
 			mana -= chosen.mana_cost
 			if chosen != candidate:
 				mana_short_ticks = MANA_SHORT_TICKS
@@ -464,6 +464,25 @@ func _try_moves(in_air: bool, free: bool = false, dashing: bool = false) -> bool
 			Sounds.play(&"fireball" if chosen.projectile_frame >= 0 else &"swing")
 			return true
 	return false
+
+
+## The button whose waiting press asks for `candidate`, or 0 for none: the move's own
+## button after its motion, or the Special button (issue #96), after the same motion for
+## a heavy spell, or alone with the stick where a light spell wants it. The stick is read
+## as of the tick the button went down, however long the press waited (issue #106).
+func _asked_by(candidate: Move) -> int:
+	if input.pressed(candidate.button) and CommandReader.matches(input, candidate.motion, facing, candidate.motion_window, input.press_age(candidate.button)):
+		return candidate.button
+	if candidate.special == Move.Special.NONE or not input.pressed(Buttons.SPECIAL):
+		return 0
+	var age: int = input.press_age(Buttons.SPECIAL)
+	if candidate.special == Move.Special.MOTION:
+		# A motion begun inside its window, so a held direction never turns Special into a heavy spell.
+		if CommandReader.matches(input, candidate.motion, facing, candidate.motion_window, age, true):
+			return Buttons.SPECIAL
+	elif Move.special_pick(input.direction(facing, age)) == candidate.special:
+		return Buttons.SPECIAL
+	return 0
 
 
 func _wants_jump() -> bool:

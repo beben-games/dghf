@@ -61,6 +61,7 @@ Decided by Ben on 2026-10-11, until the team changes it at a meeting.
   - `systems/` for code shared by many scenes (combat, input, camera, enemies)
   - `data/` for game data such as moves (`data/moves/<character>/`)
   - `assets/sprites/<character or enemy>/`, `assets/tiles/`, `assets/ui/`
+  - `assets/backgrounds/<level>/` for a level's parallax layers (its floor stays in `assets/tiles/<level>/`)
   - `assets/music/`, `assets/sfx/`
 - **Crowds.** The core of the game is dozens of enemies on screen at once. Keep enemies cheap: pool them instead of creating and freeing them, avoid a node per bullet or effect where a shared system can do it, and check the frame rate with a large crowd before calling an enemy feature done.
 - **Co-op.** Every input goes through a player index (player 1, 2 or 3) from day one, never straight to a single device. The camera follows all active players.

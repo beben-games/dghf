@@ -1,0 +1,50 @@
+{
+    "concept": "skin_fx",
+    "note": "Issue #104, after Ben's first play (2026-12-19): the thrust is drawn to the canvas edge, 180 px in front of the feet, and its hit box reaches 265. Streaks to lay over the thrust frames in the bake, from the spear tip out to the end of the hit box. Each points right and starts at its left edge, where the tip is.",
+    "calls": [
+        {
+            "id": "thrust_light_a",
+            "endpoint": "/vfx",
+            "estimate": 6,
+            "body": {
+                "name": "jeanne thrust streak light",
+                "artist": "pro",
+                "game_pack": true,
+                "description": "A spear thrust streak pointing right: a thin straight lance of white-gold holy light shoots from the left edge to a sharp point at the right edge, holds, then thins and fades. Horizontal and narrow. Canvas 128 by 32, 6 frames at 20 fps, plays once, anchored left centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, transparent background."
+            }
+        },
+        {
+            "id": "thrust_plain_b",
+            "endpoint": "/vfx",
+            "estimate": 6,
+            "body": {
+                "name": "jeanne thrust streak plain",
+                "artist": "pro",
+                "game_pack": true,
+                "description": "A thrust speed streak pointing right, no magic: two thin straight white lines with a pale steel-blue edge stab from the left edge to a point at the right edge, then break into short dashes and vanish. Horizontal. Canvas 128 by 32, 6 frames at 20 fps, plays once, anchored left centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, transparent background."
+            }
+        },
+        {
+            "id": "thrust_fire_c",
+            "endpoint": "/vfx",
+            "estimate": 6,
+            "body": {
+                "name": "jeanne thrust streak fire",
+                "artist": "pro",
+                "game_pack": true,
+                "description": "A thrust of fire and light pointing right: a narrow white-hot lance with an orange-gold flame edge darts from the left edge to a point at the right edge, then the flame curls off and fades. Horizontal. Canvas 128 by 48, 6 frames at 20 fps, plays once, anchored left centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, transparent background."
+            }
+        },
+        {
+            "id": "thrust_heavy_d",
+            "endpoint": "/vfx",
+            "estimate": 6,
+            "body": {
+                "name": "jeanne thrust streak heavy",
+                "artist": "pro",
+                "game_pack": true,
+                "description": "A heavy spear thrust pointing right: a thick lance of white-gold light shoots from the left edge to the right edge with a small ring burst around its point, flashes, then fades. Horizontal. Canvas 160 by 64, 8 frames at 20 fps, plays once, anchored left centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, transparent background."
+            }
+        }
+    ]
+}

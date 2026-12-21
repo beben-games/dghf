@@ -7,6 +7,11 @@ extends Resource
 @export var last_frame: int = 0
 ## Relative to the fighter's feet, for a fighter facing right. Up is negative y.
 @export var rect: Rect2 = Rect2()
+## Where the weapon's point is when this box hits, relative to the feet, for a fighter facing
+## right (issue #104): the impact is drawn there, kept on the half of the target that faces the
+## attacker. Zero draws it at the middle of where the box and the target overlap, which on a
+## tall box is well below a levelled spear.
+@export var impact: Vector2 = Vector2.ZERO
 @export var damage: int = 0
 @export var hitstun: int = 0  # ticks
 @export var hitstop: int = 0  # ticks

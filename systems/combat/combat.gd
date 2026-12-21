@@ -13,6 +13,8 @@ var shake: float = 0.0
 var combo_window: int = 90
 ## The shake a guard break gives (issue #72).
 const BREAK_SHAKE: float = 12.0
+## An impact on a weapon's point sits at least this far inside the target.
+const IMPACT_DEPTH: float = 20.0
 ## What a launched body does to the small fry it flies into (issue #95, the knock-ons of #63):
 ## a jab's damage, a launch, and the flier's own speed as the push.
 const CARRY: HitBox = preload("res://data/moves/crowd/carry.tres")
@@ -277,7 +279,7 @@ func _resolve_moves() -> void:
 					attackers.append(attacker)
 					targets.append(target)
 					hits.append(box)
-					points.append(attacker.hit_rect(box).intersection(hurt).get_center())
+					points.append(impact_point(attacker, box, hurt))
 					break
 
 	# The attacker freezes once per swing, for the longest hitstop it landed. A
@@ -336,6 +338,21 @@ func _resolve_projectiles() -> void:
 			if spent:
 				projectiles.remove(i)
 		i -= 1
+
+
+
+## Where a landed hit shows its impact. A box that names its weapon's point shows it there, kept
+## between the face of the target the attacker sees (a little way in) and the target's middle, and
+## inside the height they share. Any other box shows it at the middle of the overlap.
+static func impact_point(attacker: Body, box: HitBox, hurt: Rect2) -> Vector2:
+	var overlap: Rect2 = attacker.hit_rect(box).intersection(hurt)
+	if box.impact == Vector2.ZERO:
+		return overlap.get_center()
+	var tip: Vector2 = attacker.position + Vector2(box.impact.x * attacker.facing, box.impact.y) * attacker.depth_scale
+	var middle: float = hurt.get_center().x
+	var face: float = hurt.position.x if attacker.facing > 0 else hurt.end.x
+	face = move_toward(face, middle, IMPACT_DEPTH)
+	return Vector2(clampf(tip.x, minf(face, middle), maxf(face, middle)), clampf(tip.y, overlap.position.y, overlap.end.y))
 
 
 ## How many hits `attacker` has landed in a row, on any targets, with no gap

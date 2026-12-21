@@ -1,0 +1,184 @@
+# Jeanne the paladin, and skins built from the game's data
+
+**Date:** 2026-11-09. **Issue:** #104. **Written by:** Ben's Claude, from a brainstorm with Ben on 2026-11-09. **Status: proposed.** Ben set the direction and the character's brief; what touches the team's agreements (the sprite size and resolution, the art direction, who the characters are in #33) goes to the weekly meeting before it counts as decided.
+
+## Intent
+
+The project sat untouched from 2026-10-26 to 2026-11-09. Ben's direction on his return: dghf is now his main project and gets most of every tool's credits; October ended with about 3,600 of 5,000 PixelLab generations unused; the goal is **a working vertical slice of combat with dynamically generated art**. "Dynamically generated" means the art is built from the game's own data by the pipeline (Ben, 2026-11-09), not generated while the game runs: the move list and the enemy kinds say which animations exist, one command generates them and bakes the skin, and a new or retimed move regenerates only its own animation.
+
+This moves on from "gameplay feel before visuals" (Ben, 2026-10-13). The feel pass is not finished (#96, #97 are open), but the art no longer waits for it.
+
+## Jeanne
+
+The knight of the melee becomes Jeanne d'Arc. The final release has two versions of her: **a paladin of fire and light**, and **a witch of dark fire and darkness**. The slice does only the paladin. Ben's brief for her, in his words:
+
+> The paladin version should be a somewhat historically accurate version of Jeanne, done in subtle anime style (similar to guilty gear or last blade aesthetic).
+>
+> * Her head is uncovered and her face visible
+> * Her plate armor is French, slightly more epic/stylish than historically accurate but not over the top
+> * A fleur-de-lys emblem would be nice
+> * Let's try with a one handed spear and shield as her weapon
+>
+> For the rest, we can play around with haircut, hair color, eye color, facial features, etc.
+
+The prompts describe that aesthetic in words (a 1990s 2D fighting game sprite: expressive face, slender realistic proportions, clean cel shading) and name no game, since nothing in this repository comes from another game.
+
+**What this changes, for Ben or the meeting:**
+
+- The art direction in `docs/art.md` was Ben's realistic knight (`art/refs/user/knight_idle_frame.png`). A subtle anime style replaces it once a concept is picked: the pick becomes the approved reference for every character after her.
+- A one-handed spear and shield replace the two-handed sword. Her moves are data and keep their timing, but their animations are thrusts and shield blows, and the tank's guard has a shield to show. The "sword of flame" spell may want another shape (a spear of flame); Ben's call when he sees it.
+
+## The concept round (2026-11-09)
+
+Eighteen candidates across eight looks (`art/jobs/jeanne_concepts.json`, 188 generations), varying hair, eyes, face and tabard, all at the 256 canvas. Three methods side by side:
+
+- **Stills with the Pro image model** (`generate-image-v2`, 10 generations each, one 256 image): the brief held on all ten. A side stance facing right, the spear levelled, the shield forward with its fleur-de-lys, the face visible, realistic proportions with an anime face. Two of them took Ben's knight as the style image (its outline, detail and shading, not its colours): more mail and grit, less anime.
+- **Characters with v3 from scratch** (9 generations, eight rotations): bigger heads and a stronger anime look, but three of six came out holding a sword with the spear on the back, and the east views are stiff.
+- **Characters with Pro Flash** (17 generations): the weapons are right and the proportions realistic, but the figure is small on the canvas (about 170 pixels tall) and stands with the spear upright.
+
+**What it means for the pipeline:** the stills are already the in-game sprite: the side view, the stance, the size. A side-scroller needs one facing, so the approved still can be animated directly as the first frame (`animate-pixminimax`, up to 40 frames at 256) with no eight-direction character in between. The recipe below names a still rather than a character id; the three-animation proof decides whether that holds.
+
+Ben's ranking of the first round (2026-11-13) is on issue #104. In short: the faces and the armour work with every method; his top three were the black-haired still (b), the Pro Flash blonde braid (d) and the v3 ash pixie (f); the spear was the weak point nearly everywhere (bland, or a sword with a long handle); the long blue tabard "looks weird" on the stills; the knight's rendering as a style image ranked last; the ribbon is out; platinum needed more material.
+
+## The second round, and two questions answered (2026-11-13)
+
+`art/jobs/jeanne_round2.json`, 21 calls, 156 generations. The liked looks again as stills with an ornate winged spear and a short or no surcoat, platinum twice and as characters; and probes for the two questions Ben raised.
+
+### Does a feature need a particular model?
+
+Ben: "some of the new features (attacks, vfx, etc.) may require us to use a specific model." Measured, with the same motions from his top still and from a v3 character:
+
+| | From a lone still (`animate-pixminimax`) | From a v3 character (`animate-character`, pixminimax) |
+|---|---|---|
+| Idle, 8 frames | 1 generation; the feet on the same pixels in every frame | not run |
+| Walk, 8 frames | 1 generation; walks in place out of the stance and back | 1 generation; upright, the spear dragging through the legs |
+| Spear thrust, 12 frames | 2 generations; draws back, steps, stabs with a small arc, returns to the stance; the bottom row and the foot span do not move by a pixel | 2 generations; starts facing the camera, turns, a stiff thrust, the spear changes shape |
+
+So attacks need no character: a still is enough, and it animated better. What each kind of asset unlocks, from the API's own reference:
+
+- **Any image up to 256 by 256:** custom animations (`animate-pixminimax`, 4 to 40 frames, with an optional end pose; `animate-with-text-v3`, at most 8 frames at 256), frame edits (`edit-images-v2`, `edit-animation-v2`, `transfer-outfit-v2`), a skeleton estimate (0.1 generation), and effects built around it (`/vfx` takes any PNG or GIF up to 512 and 32 frames).
+- **Only a PixelLab character** (v3, Pro Flash or Pro, all built from a front-facing image): the template library by id and the skeleton modes (1 generation a direction), the website's template actions, and character states (one edit across every direction). Pro characters stop at 168 pixels; v3 and Pro Flash reach 256.
+- **The ceiling everywhere is the 256 canvas** for anything animated. The 1080p direction's 230-pixel characters fit; nothing bigger can be animated.
+
+The slice therefore animates from the approved still. A character can be made later from a front view of the same design if a template motion is wanted; nothing is lost by starting from the still. And the fixed canvas held: the still's 256 canvas is every frame's canvas, so the bake needs no realignment for moves that stay on the ground (the risk named below is smaller than feared; air moves are still to prove).
+
+### Can the weapon in hand change?
+
+Ben: "any chance that we can have an equipment system that allows us to change the visual for the weapon in hand?" Yes, by building it into the recipe rather than into the renderer:
+
+1. **The weapon is swapped on the still** with `edit-images-v2` (10 generations): three spears and an arming sword were swapped onto still b with the knight, the pose, the armour and the shield unchanged.
+2. **Each loadout's animations are generated from its own still.** A thrust from the winged-spear frame and a slash from the sword frame (2 generations each) kept the weapon through all twelve frames, with the feet as steady as the original.
+3. **The game picks the skin by loadout:** `assets/sprites/jeanne/<loadout>/`, one sheet each, the same animation names. About 10 generations for the swap plus one or two per animation, so roughly 40 a weapon.
+
+What this is not: a weapon drawn as its own layer at run time. That would give any number of weapons without generating, from hand positions (`estimate-skeleton` gives keypoints for 0.1 generation a frame), but the weapon would be a rotated sprite and could not pass behind the body or the shield. Kept as an option if the game ever wants dozens of weapons. **Open, for Ben and the team:** whether equipment is only a look or also changes moves and numbers; a weapon of another kind (a sword for a spear) wants its own motion prompts, which the recipe allows per loadout.
+
+One fault to name in the second round: the v3 character for the platinum look ignored the prompt (a blonde bun, a blue dress under the armour) and reads like an existing anime knight. It is not a candidate.
+
+## Ben's review of round two, the rules, and the first full sheets (2026-11-27)
+
+Ben's feedback on round two is quoted on issue #104, and he asked for it to be kept as rules for future generations: **`docs/art-rules.md`** (sixteen rules for characters, generated weapons and animations, each with the review it came from). He also asked for a fresh read of PixelLab (the additions are listed in `docs/art.md`: sound effects, music, custom skeletons that can carry a weapon; the unused generations rolled over, 9,656 for the period), for more spending, and then for **a full character sheet for several versions of Jeanne**.
+
+**The versions** (Claude's choice from the ranking, for Ben to cut or extend): all five are edits of his top still, so the armour, the stance and the feet are identical and only the head or the weapon differs.
+
+| Version | Head | Weapon | From |
+|---|---|---|---|
+| `black_lys` | short black hair, grey eyes (his top-ranked look) | the fleur-de-lys spear ("looks good") | round two's edit |
+| `black_radiant` | the same | the radiant spear, its tassel removed ("too hard to animate") | a new edit |
+| `black_sword` | the same | the arming sword ("looks good") | round two's edit |
+| `platinum_lys` | long loose platinum hair, golden eyes ("good character look") | the fleur-de-lys spear | a new edit of the head |
+| `auburn_lys` | auburn ponytail, green eyes, freckles ("very good" in round one) | the fleur-de-lys spear | a new edit of the head |
+
+The blonde braid is left out: a blonde-braided Jeanne in plate sits close to an existing anime character, and rule 2 says to steer away.
+
+**The pipeline as built:** `tools/art/skin.py` with the recipe `art/skins/jeanne.json`. `plan` reads the move files and reports an animation the game asks for and the recipe lacks; `build` generates what is missing or changed and bakes; `review` writes a page of every animation at game speed with the feet line. What proving it on `black_lys` settled:
+
+- **Seventeen animations cost 19 generations** a version (8 frames 1, 12 or 16 frames 2).
+- **An end frame closes the loop:** `end: "still"` makes a move return to the stance and the idle loop exactly.
+- **`room`:** a levelled spear spans the 256 canvas, which is why the thrusts were "too short". The still is shifted 48 pixels back on the canvas before the call and the frames shifted forward again on a 304-pixel cell; the heavy thrust then reached the cell's far edge.
+- **Chained starts:** the get-up starts from the knockdown's last frame, the air attacks from the jump's apex frame; the knock-back is one 16-frame generation that `launched` and `knockdown` both take frames from.
+- **Air frames** keep the body in place and let the legs tuck (the top of the figure held where the still's is), as `docs/skins.md` asks.
+- **An edit can move the figure:** the sword still came back 46 pixels to the left and the auburn one 5 pixels lower; `shift` in the recipe puts the feet back, measured, so every version shares one feet point.
+- **First-pass faults, fixed by rewording the motion:** "fast dash" smeared a frame and reversed the spear; "struck hard" and "a heavy blow" painted a red streak and a white crescent into the frames. Motions now describe the body only, which is rule 12 and the effects rule of `docs/skins.md`.
+
+**Trying a skin in the game:** `scripts/run.sh -- --skin=<folder>` loads the player's skin from that folder instead of the local one (`PocStage.skin_folder`, tested in `tests/poc_player_test.gd`). The baked sheets stay out of the repository (`art/work/skins/jeanne/<version>/`, git-ignored) until Ben approves a version; then that version moves to `assets/sprites/jeanne/`.
+
+**The five sheets, built on 2026-12-19** (the build of 2026-11-27 was cut short by a shutdown and resumed from the ledger; one job left uncollected for three weeks had expired on the server and was generated again). Seventeen animations a version, about 130 frames on a 304 by 256 cell, baked to `art/work/skins/jeanne/<version>/` and loaded through `FighterSkin` with every animation the game asks for. About 160 generations in all, rerolls included.
+
+What four passes of checking taught, now in the recipe's notes and in `skin.py check`:
+
+- **Words that describe force or magic get drawn.** "Fast", "snaps" and "dash" smear a frame; "struck", "a heavy blow" and "in pain" paint a red streak, a crescent or blood; "casts a spell" and "glowing" add sparkles and trails. Motions describe the body ("she is pushed back", "pushes the spear straight forward") and ask for crisp frames.
+- **`check` measures the gross faults**: colours the still does not have (1.5% of a frame or more), a frame 1.2 times the still's area, feet off the feet line. It caught the red streaks, the blood and the crescents. It does not see a fault in the figure's own colours (gold sparkles, a grey smear, a reversed spear), which still need eyes.
+- **A knock-back leaves the ground on a different frame in every take**, so `launched` and `knockdown` pick their frames by what they show (`"use": "air"` and `"down"`).
+- **`rerolls`** gives one animation of one version another seed; nothing else is regenerated.
+
+**Faults left for Ben to judge or for another reroll:** the swings draw slash arcs on the sword's attacks and on the air attacks (a fighting-game smear, or an effect that `docs/skins.md` wants as its own sprite: his call); the sword's light has one full-width blur frame; `black_radiant`'s air heavy shows a red cloth at the hip that the still does not have, twice in two takes; `auburn_lys`'s second light has a dark streak on the shaft in one frame; the dodge on `platinum_lys` barely moves. The frames have not been watched in the running game yet.
+
+Ben's pick among the versions: pending.
+
+## Ben's first play, and a streak laid over the thrust (2026-12-19, proposed)
+
+Ben played `auburn_lys` in the melee through the debug skin select screen (`scenes/tools/skin_select/`). His three notes and the measurements are on issue #104. The one acted on so far is reach.
+
+- **What was measured.** Every ground attack is drawn to 180 px in front of the feet, the edge of the cell. The idle spear tip is already at 126 px, so a thrust gains 54 px. The hit boxes of `light`, `light_2` and `heavy` reach 265 px. The attack frames touch both edges of the 256 px canvas PixelLab animates on, so a longer thrust can't be generated in one piece.
+- **What was tried.** A version with a `base` reuses another version's generations and costs nothing. Its `overlays` lay a `/vfx` effect over an animation's extended frames, anchored on the weapon's tip, on a cell that grows in front. `auburn_lys_streak_fire` puts a flame lance on the lights and a thick lance of light on the heavy; `auburn_lys_streak_steel` puts a plain steel streak on all three. The four candidate streaks are in `art/jobs/skin_fx.json` (24 generations estimated, 30 charged).
+- **Ben's second play (2026-12-20):** "Steel streak isn't bad, but the main issue visually is that button mashing resets the animation and pretty much prevents it from disappearing." The streak played across every extended frame, 12 of the light's 27 ticks, and a baked effect is held as long as the body frame it sits on. It is now a flash: `frames` names two effect frames for the lights and three for the heavy, so it shows for 6 of 27 ticks, and `skip` starts the heavy's on its hit frame. A mashed light in a recorded run shows the streak on two samples in nine.
+- **Ben's third play (2026-12-20):** "The streak is better, but the impact animation on the boss is not aligned with the spear or streak". Three causes, each fixed:
+  - **Height.** `Combat` drew the impact at the middle of where the hit box and the target overlap. The lights' box runs from the feet to 210 px, so that is 105 px up, and the spear is at 140. A hit box can now name its weapon's point (`HitBox.impact`, proposed); the impact is drawn there, kept on the half of the target the attacker faces. The five thrust moves in `data/moves/poc/` name theirs. A box that names none keeps the old middle.
+  - **Timing.** The game spreads an attack's frames evenly over its move, so on the tick the light landed the spear was drawn part way out, and on the second light it was drawn pulled back. An animation whose recipe entry says `hit: "reach"` is now baked with one frame per tick of its move, so the first frame at full reach is on screen on the hit's first tick. This applies to every version, at no cost.
+  - **A drawn-in fault.** That first full-reach frame of `auburn_lys light_2` had black speed lines along the shaft, a fault named on 2026-12-19 and now frozen on screen at every hit. Rerolled by seed (2 generations, the second take kept).
+- **Ben's fourth play (2026-12-20):** "Impact looks better, and streak is also good, except hitting the boss stops the streak and I'm not sure that's the right design since in melee we want the spear to pierce enemies and the streak to hit multiple enemies at once". The rules already pierce: a thrust hits every enemy in its box, with an impact each. The picture stopped because the streak was part of her sprite: enemies of her lane are drawn over her, and a landed hit cancels into the next attack before the streak has played. Ben chose to make the streak an effect of its own, lifting the hold on effects wiring for this one effect.
+  - **In the game (proposed).** `Effects` (`systems/combat/effects.gd`) is a pooled system like the hit sparks: an `EffectSheet` plays once where it was started, and the stage draws it over every fighter. A skin names its effects: `skin.json` has an `effects` table of sheets beside `sheet.png`, and an animation may carry `effect: {name, from, at}`. `FighterView` starts it once a swing, when the animation reaches frame `from`, at `at` from the feet. Nothing in the move files changes, so a skin with another weapon carries other effects or none.
+  - **In the pipeline.** A version's `effects` replace the `overlays` of the first try, which are gone from `tools/art/skin.py`. The bake copies the chosen frames of a `/vfx` strip into the skin's folder and writes `from` (the first frame at full reach, on its hit tick) and `at` (the measured tip, `overlap` pixels back). The cell is 304 px wide again.
+  - **Seen in a recorded melee:** the streak crosses four enemies with an impact on each, and it still plays after the light is cancelled into the second. The steel streak is white and enemies flash white when hit, so it is hard to see inside a crowd; that is a look for Ben to judge.
+  - `specks` in the recipe drops stray pixels a generation left beside the figure (16 pixels in one frame of `auburn_lys light_2`).
+- **Ben's pick (2026-12-20):** "Streak is good now. Keep steel by default but save fire for later. Eventually we want to be able to equip weapons, and for Jeanne weapons can be plain (steel), fire, or light." So the recipe has `effect_sets`: `steel`, which every spear version names and bakes with, and `fire`, kept and still playable as `auburn_lys_streak_fire`. The sword version has no streak: its attacks are cuts. There is no `light` set yet; the unused thin gold candidate (`thrust_light_a`) is a place to start. The select screen's preview and the review page do not show effects yet.
+- **Towards equipping weapons (Ben's direction, for the team; nothing built).** A weapon would be two things the pipeline already keeps apart: the still that shows it in her hand, which decides the sheet, and its kind (steel, fire or light), which decides the effect set. Whether a kind also changes what a hit does is open, as is where the player equips. Still open from the same play: a left-facing set so she keeps her spear hand when she turns, and what guard does from a crouch.
+
+## Goals, non-goals, anti-goals
+
+- **Goal:** Jeanne playable in the melee with a generated skin, every animation the game asks for, feet steady on the ground. Then the small fry, the effects of #63 wired in, and the rest of the slice in that order.
+- **Goal:** the skin is rebuilt by one command from files in the repository, so anyone on the team can regenerate or extend it and every call is in the ledger.
+- **Non-goal for the slice:** the witch version, the other two characters, final art. These are placeholders in the right look and size.
+- **Anti-goal:** a set generated in bulk that nobody looked at. The team judges the look (`docs/art.md`): Ben approves the still before any animation, and three animations before the rest.
+- **Anti-goal:** letting the period's generations expire again. `python3 tools/art/budget.py` shows the pace; this project's share is 0.8 since 2026-11-09.
+
+## The pipeline: a skin from a recipe
+
+**A recipe per character**, `art/skins/<name>.json`, committed:
+
+- who they are: the subject sentence and the style sentence used in every prompt;
+- the approved still that every animation starts from (a file under `art/refs/`, approved in `refs.json`), facing the way the game mirrors from; or a PixelLab character id and its in-game direction, if the proof shows a character animates better;
+- the canvas (`cell`) and the feet point;
+- one entry per animation: its name as the game asks for it, the motion in words, whether it loops, the frame count, and optionally the start or end pose.
+- the loadouts: for each weapon look, the edit that makes its still from the base still, and any motion prompts that differ for it.
+
+**One command**, `python3 tools/art/skin.py build <name>` (and `plan`, which spends nothing):
+
+1. Reads the recipe, and the move files of the character's folder (`data/moves/<folder>/*.tres`) for each move's `animation` and `total_frames`. A move whose animation the recipe lacks is reported; an attack's frame count comes from its length (a multiple of 4, about one frame per two or three ticks) unless the recipe sets it.
+2. Generates what is missing or changed (a hash of the prompt, the frames and the still) with `animate-pixminimax` from the still, optionally toward an end pose: up to 40 frames at 256; the 12-frame slash of October's probe cost 2 generations. Template walks and hit reactions where a template exists (1 generation). Everything through `gen.py`, so the ledger and the allowance apply.
+3. Bakes: every frame onto the recipe's fixed cell with the feet point on one pixel (`docs/skins.md`), the sheet as a grid, `skin.json` in the format `FighterSkin` already loads. Into `assets/sprites/<name>/`.
+4. Writes a review page (the frames, a GIF per animation at game speed, the feet line drawn) for the person to approve or reroll an animation by name.
+
+**The game** loads a character's skin from `assets/sprites/<name>/` (today it looks only in the private `local/skins/player/`, which stays as an override for trying art). Nothing else in `FighterView` changes.
+
+**The risk, proved first.** PixelLab gives an animation its own canvas when the motion needs room, and the game needs the feet on one pixel of a fixed cell. The bake has to realign frames (the planted foot for ground moves, the body's centre in the air, as `docs/skins.md` describes for art without anchors). So the pipeline is proved on idle, walk and one attack, played in the game with F1 showing the feet point, before the other animations are generated.
+
+## The slice, in order
+
+1. **Jeanne** (#104): concepts, a pick, the character, three animations proved, then the rest (17 in all: idle, walk, crouch, jump, land, block, dodge, hurt, launched, knockdown, getup, light, light_2, heavy, air_light, air_heavy, and the cast the spells share).
+2. **The small fry.** Four kinds (`data/enemies/`): plain, fast, shielded, thrower. They are rectangles drawn in `scenes/enemies/crowd_body.gd` today, so this needs code: one shared sheet per kind, drawn from the pooled bodies without a node or a texture per enemy, and the frame rate checked with a large crowd (`CLAUDE.md`, Crowds). About six animations each (idle, walk, the attack, hurt, launched and down, getup); recolours and character states for variety.
+3. **The effects** of #63 (pull request #103) wired in, and the burning death generated around the small fry's own sprite.
+4. **The Captain, the camp's floor and backdrop, the barrel and the potion.**
+
+Each step is its own issue and pull request. The cost is small beside the allowance: a character is about 9 generations and a custom animation 2 to 6, so a full character with rerolls is 50 to 100.
+
+## Claude's calls, to check
+
+- **The 256 canvas for the 1080p screen**, matching the knight's size (about 230 pixels tall). The sprite size and the resolution are proposed and for the meeting; the slice commits art to that direction.
+- **PixelLab's low top-down view, east rotation** as the in-game sprite: October's probe found it gives the three-quarter look, where the strict side view is a flat profile.
+- **One recipe file per character** rather than prompts in the move files: the moves stay pure gameplay data, and two characters can share a move with different art.
+- **The cast animation shared by every spell**, as today (`fireball`), until a spell wants its own.
+
+## What is left to the builder
+
+The recipe's exact fields, the `.tres` reading, the frame-count rule, the realignment method and the review page's layout: settled while proving the three animations, and written back here.

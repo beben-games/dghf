@@ -17,6 +17,10 @@ enum Mode { BOSS_FIGHT, MELEE, SANDBOX }
 
 ## Which fight the menu picked. The menu sets it before changing scene.
 static var mode: Mode = Mode.BOSS_FIGHT
+## The skin the debug select screen picked (issue #104): a folder, NO_SKIN for
+## the plain figure, or "" when nothing was picked and the usual skin is used.
+static var skin_choice: String = ""
+const NO_SKIN: String = "none"
 
 const SCREEN := Vector2(1920.0, 1080.0)
 ## The melee and the sandbox are this wide; the boss fight stays one screen
@@ -111,6 +115,8 @@ var _dummies: Array[Fighter] = []
 var _dummy_views: Array[FighterView] = []
 var _projectiles: Projectiles
 var _sparks: HitSparks
+## The skins' one-shot effects (issue #104), drawn over every fighter.
+var _effects: Effects
 var _combat: Combat = Combat.new()
 var camera: StageCamera
 var _arenas: Arenas = Arenas.new()
@@ -212,6 +218,10 @@ func _ready() -> void:
 	_sparks = HitSparks.new()
 	_sparks.z_index = 3
 	add_child(_sparks)
+
+	_effects = Effects.new()
+	_effects.z_index = 3
+	add_child(_effects)
 
 	_layer = CanvasLayer.new()
 	add_child(_layer)
@@ -352,6 +362,7 @@ func _add_player(input: PlayerInput, fighter: Fighter, index: int, start_x: floa
 	fighter.set_lanes(lanes(), scales())
 	var view := FighterView.new()
 	view.skin = _skin
+	view.effects = _effects
 	view.body_color = color
 	view.tint = Color.WHITE if index == 1 else Color.WHITE.lerp(color, SKIN_TINT)
 	view.show_boxes = views[0].show_boxes if not views.is_empty() else false
@@ -455,12 +466,36 @@ func _anyone_alive() -> bool:
 
 
 ## The player's skin, or null for the plain figure. Run from the project it is
-## the local folder. A built game looks beside its executable instead, so art
-## can be tried in a build without being packed into it.
+## the local folder, or the folder named on the command line (issue #104):
+## `scripts/run.sh -- --skin=art/work/skins/jeanne/black_lys` tries a baked skin
+## without touching the local one, and the debug select screen's pick comes
+## before both. A built game looks beside its executable
+## instead, so art can be tried in a build without being packed into it.
 func _find_skin() -> FighterSkin:
 	if OS.has_feature("template"):
 		return FighterSkin.load_from(OS.get_executable_path().get_base_dir().path_join(BUILD_SKIN))
+	if skin_choice == NO_SKIN:
+		return null
+	var asked: String = skin_choice if skin_choice != "" else skin_folder(OS.get_cmdline_user_args())
+	if asked != "":
+		var skin: FighterSkin = FighterSkin.load_from(asked)
+		if skin == null:
+			push_warning("No skin in %s: the local one is used." % asked)
+		else:
+			return skin
 	return FighterSkin.load_from(LOCAL_SKIN)
+
+
+## The folder a `--skin=<folder>` argument names, or "" for none. A path that
+## is not absolute is inside the project.
+static func skin_folder(args: PackedStringArray) -> String:
+	for arg in args:
+		if arg.begins_with("--skin="):
+			var folder: String = arg.trim_prefix("--skin=")
+			if folder == "":
+				return ""
+			return folder if folder.is_absolute_path() else "res://".path_join(folder)
+	return ""
 
 
 ## The boss fight: one screen, the dummy fights back and the lanes are closest (the camera "closer").
@@ -591,6 +626,7 @@ func tick() -> void:
 	_combat.fighters = bodies
 	_projectiles.tick(bodies)
 	_sparks.tick()
+	_effects.tick()
 	_combat.resolve()
 	# The camera follows the players, the arenas lock it or let it go, and the bounds follow the view.
 	# In the boss fight it frames the two fighters instead (issue #66).

@@ -1,10 +1,22 @@
 # Status
 
-**Updated 2026-10-18, night.** Where the project stands, for a person or a Claude starting a new session. Read it after `CLAUDE.md`. To show someone what there is to play, go to "Showing someone around". Update it at the end of a working session: it is a snapshot, and the issues, the game bible and the design specs stay the sources of truth.
+**Updated 2026-12-19.** Where the project stands, for a person or a Claude starting a new session. Read it after `CLAUDE.md`. To show someone what there is to play, go to "Showing someone around". Update it at the end of a working session: it is a snapshot, and the issues, the game bible and the design specs stay the sources of truth.
 
 ## In one paragraph
 
 Both vertical slices of `docs/plans/2026-10-17-vertical-slices.md` exist. **The melee** is a level: the knight (the player's character, a tank) fights two arenas of mixed small fry along a stage three screens wide, with a camera that follows, mana that hits pay and heavy spells cost, a guard bar that breaks, a guard that taunts the crowd into the knight's lane, a crowd that can't walk through a player and flanks through the lanes, four kinds of small fry including a shield bearer with a telegraphed guard-breaking bash and a thrower, barrels that drop potions, placeholder sound, and a results screen. **The boss fight** is a 1v1 against the Captain, a placeholder boss with strings, telegraphed heavies, an unblockable grab and a second phase, under a fighting-game camera. **Local co-op** for three pads runs in the melee. **The combat feel** changed on 2026-10-17 after Ben played: a landed hit frees you into anything, a dash with a running attack, lights that step. All of it is built on the plain figure and the private placeholder skin; visuals wait until the feel is right (Ben, 2026-10-13). Every design choice since Milestone 1 is **proposed** and waits for the weekly meeting; nobody but Ben has played any of it. Ben played both slices for the review of 2026-10-18 (#92): the shapes are right, the core loop of crowd into spells did not pay off yet, and the work since is the core-loop feel pass of `docs/plans/2026-10-18-core-loop-feel-pass.md`. Its first two steps are merged (the same day): the light blast is the free, instant get-off-me move (#94), and the heavy spells launch and clear a pile, the super sweeps every lane, a three-hit combo pays one heavy spell, and a launched small fry bowls over the ones it flies into (#95). Ben: "pretty nice", and the blasts "feel right".
+
+## Since 2026-11-09: a combat slice with generated art (#104)
+
+Ben's direction changed on 2026-11-09: dghf is his main project, and the goal is a working vertical slice of combat with art built from the game's data by the pipeline (`docs/design/2026-11-09-jeanne-paladin-and-generated-skins.md`, proposed). The knight is **Jeanne d'Arc, the paladin** (a witch version comes later): bare head, stylised French plate, a fleur-de-lys, a one-handed spear and shield, in a subtle anime look. Where it stands, on the branch `art/104-jeanne-paladin` (stacked on the unmerged `art/63-jeanne-effects` of pull request #103, no pull request of its own yet):
+
+- **The rules** every generation is checked against are in `docs/art-rules.md`, from Ben's reviews.
+- **The pipeline:** `tools/art/skin.py plan`, `build`, `check`, `review` with the recipe `art/skins/jeanne.json`. One command generates the animations that are missing or changed and bakes `sheet.png` and `skin.json`.
+- **Five versions of Jeanne have full sheets** (17 animations each): `black_lys`, `black_radiant`, `black_sword`, `platinum_lys`, `auburn_lys`, baked in `art/work/skins/jeanne/` (git-ignored until Ben approves one). Play one with `scripts/run.sh -- --skin=art/work/skins/jeanne/black_lys`.
+- **A debug skin select screen** (`scenes/tools/skin_select/`) comes after the menu whenever this machine has skins to choose from: it lists every folder with a `skin.json` under `assets/sprites/`, `art/work/skins/` and `local/skins/`, plays the chosen one's animations, and starts the fight with it. One skin for every player; it is a tool for comparing skins, not the game's character select.
+- **After Ben's first plays (2026-12-19 and 20), all proposed and on issue #104:** thrusts are baked on their move's ticks so the spear is fully out when the hit lands (`hit: "reach"` in the recipe); a hit box can name its weapon's point so the impact is drawn on the spear (`HitBox.impact`); and a skin can carry one-shot effects the game plays over the enemies (`systems/combat/effects.gd`, an `effects` table in `skin.json`). Ben's pick: every spear version carries the steel streak by default, and the fire one is saved for later (`effect_sets` in the recipe; `auburn_lys_streak_fire` still plays it). His direction for later: Jeanne's weapons are equipped, and can be plain steel, fire or light. Still open from his plays: a left-facing set so she keeps her spear hand when she turns, and what guard does from a crouch (today, nothing).
+- **Waiting on Ben:** which version (or versions) to keep, his notes per animation, and pull request #103. Then the small fry (they are rectangles in code and need a sheet renderer), the effects of #63 wired in, the Captain and the stage.
+- The feel pass below (#96, #97) is still open and no longer blocks the art.
 
 ## The next session's first job: step 3 of the core-loop feel pass, spells on buttons (#96)
 
@@ -17,7 +29,7 @@ Ben played both slices end to end on 2026-10-18 (issue #92; his words are quoted
 
 A fresh session takes the lowest-numbered open one whose needs are done: #96 now, then #97 (numbers only). For the meeting, not the plan: every character must work solo, so the knight's crowd control or the caster next (#98, with #33); the spell economy after step 2; the boss's strength after #90.
 
-What is known to be missing or pending: Ben's effects for the crowd feel pass (#63: a missile, a blast ring, a fireball, hit sparks, and the taunt's attracting force); the real sounds (E, #87); any play by T or E since the first proof of concept; the weekly meeting with its agenda below.
+What is known to be missing or pending: Ben's pick among the generated effects for the crowd feel pass (#63, generated on 2026-10-25, to be wired in next); the real sounds (E, #87); any play by T or E since the first proof of concept; the weekly meeting with its agenda below.
 
 ## What runs today
 
@@ -113,7 +125,7 @@ This is not decided, and it pulls against two things the game bible has as decid
 | #92 Find the fun | Done on 2026-10-18: Ben's reactions are on the issues, the plan is `docs/plans/2026-10-18-core-loop-feel-pass.md`. |
 | #2 The combat core | Sections 1, 3, 4 and 7 are decided. Sections 2, 5 and 9 wait for the meeting. |
 | #90 Boss fights: tag team, 3v1 or something else? | For the meeting, with #33 (characters appear as bosses, then unlock). |
-| #63 Crowd feel pass | Its knock-ons and carried launches are in main since #95 (a launched small fry carries the ones it flies into); the death effects and VFX wait on Ben's effects (a missile, a blast ring, a fireball, hit sparks, the taunt's pull). |
+| #63 Crowd feel pass | Its knock-ons and carried launches are in main since #95. **The first effects were generated on 2026-10-25** on `art/63-jeanne-effects` with PixelLab's new effects artist (`docs/design/2026-10-25-jeanne-effects.md`, proposed): the knight is Jeanne d'Arc with fire and holy light; 23 candidates (the sun, the sword of flame, the super's swords, the light darts, blood and block hits, fire and light impacts, the taunt's aura and pull, blood and fire deaths) for 122 generations, in `art/raw/vfx_jeanne/` with a review page from `tools/art/vfx_review.py`. Waiting on Ben's pick; the wiring into the game is the step after. |
 | #87 Sound effects and music | E's, from `docs/audio.md`. |
 | #3 Crowd stress test | Measured on Ben's Mac. Needs numbers from E, T and Ben's Windows PC. |
 | #11 Port the PixelLab art pipeline | In review. The tools report the balance from here; `docs/art.md` is the guide; the size probe of 2026-10-11 found `create-character-v3` at 256 matches Ben's knight (`art/refs/`). Done when the meeting has picked the look and size. |
@@ -124,7 +136,7 @@ This is not decided, and it pulls against two things the game bible has as decid
 
 - **T** (GitHub `pipochao`, invited to the repository and the board on 2026-10-11): accept the invitations, install Godot 4.7.2, take the tour. T's round three is in: three lanes with a small perspective effect, 30 to 40 enemies at most, two attack buttons plus guard plus a spell button, block and dodge, combo counter only, no friendly fire.
 - **E** (GitHub `T13nou`): finish round three, take the tour, run the stress test and post its table on #3; the sound effects and music from `docs/audio.md` (#87).
-- **Ben:** list the quirks from the combat-feel spike on #80; the effects for #63; play co-op with real pads; run the Windows build; answer the five newest round-three questions; write up what T and E said about the hits and the combos on #9 and #8.
+- **Ben:** pick a variant of each of Jeanne's effects on the review page (#63, `art/63-jeanne-effects`); list the quirks from the combat-feel spike on #80; play co-op with real pads; run the Windows build; answer the five newest round-three questions; write up what T and E said about the hits and the combos on #9 and #8.
 - **All three:** a weekly meeting. Its agenda: sections 2, 5 and 9 of the architecture (lanes and depth, the 50-pixel preset; the resolution, where the probe says 1080p native with characters about 240 pixels tall in the look of Ben's knight; the button layout, where Ben and T agree on two attacks plus guard and E has to confirm; what guard and dodge should stop); the combat feel of #80; classes through the bars and who the three characters are; the shape of boss fights (#90) and bosses that unlock (#33); every character working solo, the knight's crowd control or the caster next (#98); spells on buttons once built (#96); the spell economy (#60) after #95; the enemy's feel.
 
 ## Working in this repository

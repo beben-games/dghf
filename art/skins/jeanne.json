@@ -1,0 +1,317 @@
+{
+    "name": "jeanne",
+    "note": "Jeanne the paladin (issue #104). Versions are edits of one still, so the armour, the stance and the feet point are shared; `shift` undoes an edit that moved the figure. Motions follow docs/art-rules.md: thrusts travel straight and far, slashes land at chest height, the weapon is held point forward in every frame. First pass on black_lys (2026-11-27): the dodge smeared a frame and reversed the spear, the hurt and the knock-back drew hit effects into the frames, and the lights had no canvas to reach into; those motions were rewritten and the attacks given room. Second pass: 'fast' and 'snaps' smeared the light jab and 'casts a spell' drew sparkles, so attacks now ask for crisp frames and the cast describes the body only; the knock-back's airborne frames are 6 to 14. Third pass: calling the radiant spear 'glowing' made the model draw sparks and trails around it (and blood on the hurt), so its subject now says gold-bladed; the sword's heavy cut ended on the ground and now stops at chest height. Fourth pass: 'flinches in pain' drew blood on two versions, so the hurt is now a push back; two single animations were rerolled by seed (`rerolls`).",
+    "moves": [
+        "data/moves/poc"
+    ],
+    "canvas": 256,
+    "feet": [
+        124,
+        245
+    ],
+    "faces": "right",
+    "direction": "east",
+    "view": "side",
+    "stance": {
+        "spear": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+        "sword": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the sword held forward in the right hand"
+    },
+    "versions": {
+        "black_lys": {
+            "still": "art/raw/jeanne_round2/edit_b_spear_lys/00.png",
+            "weapon": "spear",
+            "subject": "a young woman knight in plate armour with a spear in her right hand and a shield on her left arm",
+            "effects": "steel"
+        },
+        "black_radiant": {
+            "still": "art/raw/jeanne_versions/black_radiant/00.png",
+            "weapon": "spear",
+            "subject": "a young woman knight in plate armour with a gold-bladed spear in her right hand and a shield on her left arm",
+            "effects": "steel"
+        },
+        "black_sword": {
+            "still": "art/raw/jeanne_round2/edit_b_sword_swap/00.png",
+            "weapon": "sword",
+            "shift": [
+                46,
+                0
+            ],
+            "subject": "a young woman knight in plate armour with a sword in her right hand and a shield on her left arm"
+        },
+        "platinum_lys": {
+            "still": "art/raw/jeanne_versions/platinum_lys/00.png",
+            "weapon": "spear",
+            "subject": "a young woman knight with long platinum hair in plate armour, a spear in her right hand and a shield on her left arm",
+            "effects": "steel"
+        },
+        "auburn_lys": {
+            "still": "art/raw/jeanne_versions/auburn_lys/00.png",
+            "weapon": "spear",
+            "shift": [
+                0,
+                -5
+            ],
+            "subject": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+            "effects": "steel"
+        },
+        "auburn_lys_streak_fire": {
+            "base": "auburn_lys",
+            "effects": "fire"
+        }
+    },
+    "effect_sets": {
+        "note": "A weapon's one-shot effects by its kind (Ben, 2026-12-20: Jeanne's weapons can be plain steel, fire or light, and equipping one is for later). A version names a set with `effects`. Steel is the spears' default; fire is saved for later; light has no set yet.",
+        "steel": {
+            "light": {
+                "effect": "art/raw/skin_fx/thrust_plain_b/jeanne-thrust-streak-plain",
+                "overlap": 24,
+                "frames": [
+                    2,
+                    2,
+                    3,
+                    4
+                ],
+                "ticks": 2
+            },
+            "light_2": {
+                "effect": "art/raw/skin_fx/thrust_plain_b/jeanne-thrust-streak-plain",
+                "overlap": 24,
+                "frames": [
+                    2,
+                    2,
+                    3,
+                    4
+                ],
+                "ticks": 2
+            },
+            "heavy": {
+                "effect": "art/raw/skin_fx/thrust_plain_b/jeanne-thrust-streak-plain",
+                "overlap": 24,
+                "frames": [
+                    2,
+                    2,
+                    3,
+                    4
+                ],
+                "ticks": 2
+            }
+        },
+        "fire": {
+            "light": {
+                "effect": "art/raw/skin_fx/thrust_fire_c/jeanne-thrust-streak-fire",
+                "overlap": 24,
+                "frames": [
+                    1,
+                    2,
+                    3,
+                    4
+                ],
+                "ticks": 2
+            },
+            "light_2": {
+                "effect": "art/raw/skin_fx/thrust_fire_c/jeanne-thrust-streak-fire",
+                "overlap": 24,
+                "frames": [
+                    1,
+                    2,
+                    3,
+                    4
+                ],
+                "ticks": 2
+            },
+            "heavy": {
+                "effect": "art/raw/skin_fx/thrust_heavy_d/jeanne-thrust-streak-heavy",
+                "overlap": 50,
+                "frames": [
+                    1,
+                    2,
+                    3,
+                    5,
+                    6
+                ],
+                "ticks": 2
+            }
+        }
+    },
+    "animations": {
+        "idle": {
+            "frames": 8,
+            "use": "1:",
+            "loop": true,
+            "ticks": 7,
+            "end": "still",
+            "drift_threshold": 0,
+            "motion": "holding her fighting stance: slow breathing, the shoulders and shield rising and settling slightly, the {weapon} steady, feet planted"
+        },
+        "walk": {
+            "frames": 8,
+            "use": "1:",
+            "loop": true,
+            "ticks": 5,
+            "motion": "walking forward in place with steady steps, a two-step walk cycle, shield up and {weapon} held forward, the upper body steady"
+        },
+        "crouch": {
+            "frames": 8,
+            "use": "-1:",
+            "loop": true,
+            "ticks": 8,
+            "motion": "drops into a low crouch behind her shield, knees bent deep, the {weapon} still pointing forward, and holds still"
+        },
+        "block": {
+            "frames": 8,
+            "use": "-1:",
+            "loop": false,
+            "ticks": 8,
+            "motion": "raises her shield high in front of her face and chest and braces behind it, {weapon} drawn back at her side, holding the guard"
+        },
+        "jump": {
+            "frames": 8,
+            "use": "1:",
+            "loop": false,
+            "ticks": 5,
+            "align": "air",
+            "motion": "jumps straight up in place: bends her knees, springs off the ground, tucks her legs under her at the top, then stretches her legs down again, keeping the shield and {weapon} forward"
+        },
+        "land": {
+            "frames": 4,
+            "use": "1:",
+            "loop": false,
+            "ticks": 4,
+            "end": "still",
+            "motion": "lands from a jump: her knees bend deep to absorb the landing, then she straightens back into her fighting stance"
+        },
+        "dodge": {
+            "frames": 8,
+            "use": "1:",
+            "loop": false,
+            "ticks": 3,
+            "end": "still",
+            "motion": "a quick sidestep in place: she pulls her front foot back and sinks low behind her shield, the {weapon} kept level and pointing forward, then steps back out into her fighting stance; every frame drawn crisp and sharp"
+        },
+        "hurt": {
+            "frames": 8,
+            "use": "1:",
+            "loop": false,
+            "ticks": 3,
+            "end": "still",
+            "motion": "she is pushed back: her head tips back and her torso leans backward, her weight shifting onto her back foot, then she steadies and returns to her fighting stance; only her body moves"
+        },
+        "_knock": {
+            "frames": 16,
+            "motion": "she is thrown backward off her feet: her body leaves the ground and flies backward on her back with her legs trailing, then she lands flat on her back on the ground and lies still; only her body moves"
+        },
+        "launched": {
+            "from": {
+                "anim": "_knock",
+                "use": "air"
+            },
+            "loop": false,
+            "ticks": 4
+        },
+        "knockdown": {
+            "from": {
+                "anim": "_knock",
+                "use": "down"
+            },
+            "loop": false,
+            "ticks": 8
+        },
+        "getup": {
+            "frames": 12,
+            "use": "1:",
+            "loop": false,
+            "ticks": 4,
+            "end": "still",
+            "start": {
+                "anim": "_knock",
+                "frame": -1
+            },
+            "pose": "lying flat on her back on the ground",
+            "motion": "gets up from lying on her back: rolls onto one knee, pushes up with her shield arm, and rises into her fighting stance"
+        },
+        "light": {
+            "frames": 8,
+            "loop": false,
+            "end": "still",
+            "motion": {
+                "spear": "a jab: she pushes the spear straight forward at chest height until her arm is fully extended, the point reaching far in front of her shield, then pulls it straight back to her stance; every frame drawn crisp and sharp",
+                "sword": "a fast horizontal cut at chest height: the sword sweeps across in front of her with her arm extended, then returns to her stance; every frame drawn crisp and sharp"
+            },
+            "room": 48,
+            "hit": "reach"
+        },
+        "light_2": {
+            "frames": 8,
+            "loop": false,
+            "end": "still",
+            "motion": {
+                "spear": "a second quick thrust at belly height: she steps in and the spear shoots straight forward to full arm extension, then snaps back to her stance",
+                "sword": "a backhand cut at chest height returning the other way, her arm extended, then back to her stance"
+            },
+            "room": 48,
+            "hit": "reach"
+        },
+        "heavy": {
+            "frames": 12,
+            "loop": false,
+            "end": "still",
+            "room": 48,
+            "motion": {
+                "spear": "a powerful lunging thrust: she draws the spear back, takes a long step forward with her front foot, and drives the spear straight forward at chest height to full extension, the point reaching far in front of her; then she steps back into her stance",
+                "sword": "a powerful overhead cut: she raises the sword above her head, steps forward and cuts down in front of her, stopping the blade level at chest height with its point forward, then recovers her stance"
+            },
+            "hit": "reach"
+        },
+        "fireball": {
+            "frames": 12,
+            "loop": false,
+            "end": "still",
+            "motion": "she raises her {weapon} high above her head, then sweeps it down and points it straight forward at arm's length, holds that pose a moment, and returns to her stance; only her body and her {weapon} move, every frame drawn crisp and sharp",
+            "room": 48
+        },
+        "air_light": {
+            "frames": 8,
+            "use": "1:",
+            "loop": false,
+            "align": "air",
+            "start": {
+                "anim": "jump",
+                "frame": 4
+            },
+            "pose": "in mid-air at the top of a jump, legs tucked, shield and {weapon} forward",
+            "motion": {
+                "spear": "in mid-air, legs tucked: she stabs the spear diagonally down and forward to full arm extension, then pulls it back",
+                "sword": "in mid-air, legs tucked: a quick diagonal downward cut in front of her, then the sword returns"
+            }
+        },
+        "air_heavy": {
+            "frames": 8,
+            "use": "1:",
+            "loop": false,
+            "align": "air",
+            "start": {
+                "anim": "jump",
+                "frame": 4
+            },
+            "pose": "in mid-air at the top of a jump, legs tucked, shield and {weapon} forward",
+            "motion": {
+                "spear": "in mid-air: she raises the spear overhead and drives it straight down in front of her in a plunging strike, both legs tucked",
+                "sword": "in mid-air: she raises the sword overhead and brings it down hard in front of her in a plunging cut, both legs tucked"
+            }
+        }
+    },
+    "out": "art/work/skins/jeanne",
+    "rerolls": {
+        "black_radiant": {
+            "air_heavy": 2
+        },
+        "auburn_lys": {
+            "light_2": 3
+        }
+    },
+    "specks": {
+        "auburn_lys": {
+            "light_2": 16
+        }
+    }
+}

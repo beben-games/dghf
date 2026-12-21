@@ -27,6 +27,9 @@ func _initialize() -> void:
 	_test_moving_the_lanes()
 	_test_lane_depth()
 	_test_skin_from_a_folder_outside_the_project()
+	_test_skin_named_on_the_command_line()
+	_test_skin_select()
+	_test_skin_effect()
 	_projectiles.free()
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
@@ -184,6 +187,93 @@ func _test_skin_from_a_folder_outside_the_project() -> void:
 	_check(skin != null and skin.has(&"idle") and skin.texture.get_width() == 8, "a skin loads from a folder outside the project")
 	DirAccess.remove_absolute(folder.path_join("sheet.png"))
 	DirAccess.remove_absolute(folder.path_join("skin.json"))
+	DirAccess.remove_absolute(folder)
+
+
+func _test_skin_named_on_the_command_line() -> void:
+	_check(PocStage.skin_folder(PackedStringArray(["--benchmark"])) == "", "no --skin argument names no folder")
+	_check(PocStage.skin_folder(PackedStringArray(["--skin=art/work/skins/jeanne/black_lys"])) == "res://art/work/skins/jeanne/black_lys", "a --skin path is inside the project")
+	_check(PocStage.skin_folder(PackedStringArray(["--skin=/tmp/a_skin"])) == "/tmp/a_skin", "an absolute --skin path is kept")
+
+
+
+## The debug select screen (issue #104) finds skin folders, and its pick is the skin the stage loads.
+func _test_skin_select() -> void:
+	var root: String = OS.get_user_data_dir().path_join("test_skins")
+	var folder: String = root.path_join("jeanne").path_join("b_version")
+	for made in [folder, root.path_join("jeanne").path_join("a_version"), root.path_join("empty")]:
+		DirAccess.make_dir_recursive_absolute(made)
+	for made in [folder, root.path_join("jeanne").path_join("a_version")]:
+		Image.create_empty(8, 4, false, Image.FORMAT_RGBA8).save_png(made.path_join("sheet.png"))
+		var json := FileAccess.open(made.path_join("skin.json"), FileAccess.WRITE)
+		json.store_string('{"sheet": "sheet.png", "cell": [4, 4], "feet": [2, 4], "columns": 2, "animations": {"idle": {"frames": [0, 1], "ticks": 6, "loop": true}}}')
+		json.close()
+	var found: PackedStringArray = SkinSelect.folders_in(root)
+	_check(found.size() == 2 and found[0].ends_with("a_version") and found[1] == folder, "the select screen lists the folders that hold a skin, sorted")
+	_check(SkinSelect.folders_in(root, 1).is_empty(), "the search stops at its depth")
+	_check(SkinSelect.title("res://art/work/skins/jeanne/black_lys") == "jeanne/black_lys", "a skin is named by its path below the root")
+	var stage := PocStage.new()
+	PocStage.skin_choice = folder
+	var picked: FighterSkin = stage._find_skin()
+	_check(picked != null and picked.texture.get_width() == 8, "the stage loads the skin picked on the select screen")
+	PocStage.skin_choice = PocStage.NO_SKIN
+	_check(stage._find_skin() == null, "picking the plain figure gives no skin")
+	PocStage.skin_choice = ""
+	stage.free()
+	for made in [folder, root.path_join("jeanne").path_join("a_version")]:
+		DirAccess.remove_absolute(made.path_join("sheet.png"))
+		DirAccess.remove_absolute(made.path_join("skin.json"))
+		DirAccess.remove_absolute(made)
+	DirAccess.remove_absolute(root.path_join("jeanne"))
+	DirAccess.remove_absolute(root.path_join("empty"))
+	DirAccess.remove_absolute(root)
+
+
+
+## A skin's effect (issue #104) starts once a swing, on its frame, at the weapon's point, and plays
+## to its end whatever the fighter does next.
+func _test_skin_effect() -> void:
+	var folder: String = OS.get_user_data_dir().path_join("test_skin_effect")
+	DirAccess.make_dir_recursive_absolute(folder)
+	Image.create_empty(8, 4, false, Image.FORMAT_RGBA8).save_png(folder.path_join("sheet.png"))
+	Image.create_empty(60, 10, false, Image.FORMAT_RGBA8).save_png(folder.path_join("fx_streak.png"))
+	var json := FileAccess.open(folder.path_join("skin.json"), FileAccess.WRITE)
+	json.store_string('{"sheet": "sheet.png", "cell": [4, 4], "feet": [2, 4], "columns": 2, "effects": {"streak": {"sheet": "fx_streak.png", "cell": [20, 10], "frames": 3, "ticks": 2, "anchor": [0, 5]}}, "animations": {"idle": {"frames": [0], "ticks": 6, "loop": true}, "light": {"frames": [0, 0, 0, 1, 1, 1, 1, 1, 1], "ticks": 3, "loop": false, "effect": {"name": "streak", "from": 3, "at": [150, -140]}}}}')
+	json.close()
+	var skin: FighterSkin = FighterSkin.load_from(folder)
+	_check(skin != null and skin.effects.has("streak") and skin.effects["streak"].duration() == 6, "a skin loads its effect sheets")
+	var fighter := _fighter([A] + _repeat(0, 40) + [A] + _repeat(0, 40))
+	var view := FighterView.new()
+	view.skin = skin
+	view.effects = Effects.new()
+	fighter.add_child(view)
+	view._fighter = fighter  # the test runs outside the tree, where the view would find it itself
+	var started_on: int = -1
+	var most: int = 0
+	for tick in 30:
+		fighter.tick()
+		view._start_effect()
+		if view.effects.count() > 0 and started_on < 0:
+			started_on = fighter.move_frame
+			_check(view.effects.rect_of(0).position.is_equal_approx(fighter.position + Vector2(150.0, -145.0)), "the effect's anchor is on the weapon's point")
+		most = maxi(most, view.effects.count())
+		view.effects.tick()
+	_check(started_on == 9, "the effect starts when the animation reaches its frame (move frame %d)" % started_on)
+	_check(most == 1 and view.effects.count() == 0, "one effect a swing, gone once it has played")
+	fighter.facing = -1
+	for tick in 40:
+		fighter.tick()
+		view._start_effect()
+		if view.effects.count() > 0:
+			var rect: Rect2 = view.effects.rect_of(0)
+			_check(rect.size.x < 0.0 and is_equal_approx(rect.position.x, fighter.position.x - 150.0 - 20.0), "facing left the effect is mirrored in front of the fighter (%s, fighter at %s facing %d)" % [rect, fighter.position, fighter.facing])
+			break
+		view.effects.tick()
+	_check(view.effects.count() == 1, "the next swing starts its own effect")
+	view.effects.free()
+	fighter.free()
+	for file in ["sheet.png", "fx_streak.png", "skin.json"]:
+		DirAccess.remove_absolute(folder.path_join(file))
 	DirAccess.remove_absolute(folder)
 
 

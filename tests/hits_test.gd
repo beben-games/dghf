@@ -23,6 +23,7 @@ var _made: Array[Fighter] = []
 func _initialize() -> void:
 	_test_light_hit()
 	_test_hits_once_and_freezes_the_attacker()
+	_test_impact_on_the_weapons_point()
 	_test_lane_and_team()
 	_test_one_freeze_for_many_targets()
 	_test_trade()
@@ -154,6 +155,29 @@ func _test_light_hit() -> void:
 	_run(14)
 	_check(target.state == Fighter.State.IDLE, "the target recovers after its 14 ticks of hitstun")
 	_check(target.x > 840.0, "knockback pushed the target away (to %.0f)" % target.x)
+
+
+
+## The impact of a hit (issue #104) is drawn on the weapon's point, not at the middle of a tall box.
+func _test_impact_on_the_weapons_point() -> void:
+	_clear()
+	var attacker := _fighter(600.0, 1)
+	var light: HitBox = (load("res://data/moves/poc/light.tres") as Move).hit_boxes[0]
+	var far := _fighter(840.0, 2)
+	var at: Vector2 = Combat.impact_point(attacker, light, far.hurt_rect())
+	_check(is_equal_approx(at.y, attacker.position.y - 140.0), "the impact is at the spear's height (%.0f)" % at.y)
+	_check(is_equal_approx(at.x, 840.0 - 55.0 + 20.0), "a target past the point is marked just inside the face it shows (%.0f)" % at.x)
+	var reached := _fighter(790.0, 2)
+	_check(is_equal_approx(Combat.impact_point(attacker, light, reached.hurt_rect()).x, 780.0), "a target the point reaches is marked at the point")
+	var close := _fighter(700.0, 2)
+	_check(is_equal_approx(Combat.impact_point(attacker, light, close.hurt_rect()).x, 700.0), "a close target is never marked past its middle")
+	attacker.facing = -1
+	var behind := _fighter(360.0, 2)
+	_check(is_equal_approx(Combat.impact_point(attacker, light, behind.hurt_rect()).x, 360.0 + 55.0 - 20.0), "facing left it mirrors")
+	var plain := HitBox.new()
+	plain.rect = Rect2(40.0, -210.0, 225.0, 210.0)
+	attacker.facing = 1
+	_check(is_equal_approx(Combat.impact_point(attacker, plain, far.hurt_rect()).y, attacker.position.y - 105.0), "a box with no point keeps the middle of the overlap")
 
 
 func _test_hits_once_and_freezes_the_attacker() -> void:

@@ -3,6 +3,7 @@ extends Node2D
 ## opens here. Keys read directly on purpose: it is a menu, not a player's input.
 
 const STAGE: String = "res://scenes/levels/poc_stage/poc_stage.tscn"
+const SKIN_SELECT: String = "res://scenes/tools/skin_select/skin_select.tscn"
 const SCREEN := Vector2(1920.0, 1080.0)
 
 const CHOICES: Array[String] = ["Boss fight", "Melee", "Sandbox"]
@@ -58,7 +59,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _start() -> void:
 	PocStage.mode = [PocStage.Mode.BOSS_FIGHT, PocStage.Mode.MELEE, PocStage.Mode.SANDBOX][_choice] as PocStage.Mode
-	get_tree().change_scene_to_file(STAGE)
+	# With skins to choose from, the debug select screen comes first (issue #104).
+	get_tree().change_scene_to_file(STAGE if SkinSelect.folders().is_empty() else SKIN_SELECT)
 
 
 func _show_choice() -> void:

@@ -6,6 +6,9 @@ extends SceneTree
 ## Exits with 1 if any check fails.
 
 const AXE: String = "res://assets/sprites/footsoldier/axe"
+const LANES: PackedFloat32Array = [900.0, 950.0, 1000.0]
+const SCALES: PackedFloat32Array = [0.8, 1.0, 1.2]
+const CELL := Vector2(288.0, 256.0)
 
 var _failures: int = 0
 
@@ -13,6 +16,11 @@ var _failures: int = 0
 func _initialize() -> void:
 	_test_a_skin_is_loaded_once()
 	_test_the_kinds_name_their_skins()
+	_test_the_animation_follows_the_state()
+	_test_a_kind_without_art_keeps_the_figure()
+	_test_one_renderer_per_lane()
+	_test_the_fade()
+	_test_the_fight_is_the_same_without_skins()
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
 
@@ -47,3 +55,171 @@ func _test_the_kinds_name_their_skins() -> void:
 	_check(_kind("small_fry").skin == AXE, "the plain small fry wears the axe man")
 	_check(_kind("fast").skin == "", "the fast one has no art yet")
 	_check(_kind("thrower").skin == "", "the thrower has no art yet")
+
+
+## The sheet region of cell `number` in the footsoldier's sheet, 8 columns wide.
+func _cell(number: int) -> Rect2:
+	@warning_ignore("integer_division")
+	return Rect2(Vector2(number % 8, number / 8) * CELL, CELL)
+
+
+## A director with one body of `kind` standing in the middle lane.
+func _one(kind: String) -> CrowdDirector:
+	var crowd := CrowdDirector.new()
+	crowd.setup(LANES, SCALES, Vector2(0.0, 1920.0))
+	crowd.spawn(1, 960.0, 1, _kind(kind))
+	return crowd
+
+
+func _test_the_animation_follows_the_state() -> void:
+	var crowd: CrowdDirector = _one("shielded")
+	var body: CrowdBody = crowd.alive()[0]
+	var skin: FighterSkin = CrowdRenderer.skin_of(body)
+	_check(skin == FighterSkin.shared(AXE), "a shielded body draws from the axe man's shared skin")
+	_check(CrowdRenderer.animation_of(body) == &"idle", "standing is idle")
+	body.state = Body.State.WALK
+	_check(CrowdRenderer.animation_of(body) == &"walk", "walking is walk")
+	body.hitstop = 5
+	_check(CrowdRenderer.animation_of(body) == &"block", "frozen by a hit its shield took, it shows the block")
+	body.shield = 0
+	_check(CrowdRenderer.animation_of(body) == &"walk", "with no shield left there is no block to show")
+	body.hitstop = 0
+	body.state = Body.State.HITSTUN
+	_check(CrowdRenderer.animation_of(body) == &"hurt", "hitstun is hurt")
+	body.state_ticks = 500
+	_check(CrowdRenderer.region_of(body, skin) == _cell(54), "a long stun holds the last frame of hurt")
+	body.state_ticks = 0
+	body.state = Body.State.LAUNCHED
+	_check(CrowdRenderer.animation_of(body) == &"launched", "in the air it is launched")
+	body.state = Body.State.KNOCKDOWN
+	_check(CrowdRenderer.animation_of(body) == &"knockdown", "on the ground it is knockdown")
+	body.state = Body.State.DEAD
+	_check(CrowdRenderer.animation_of(body) == &"knockdown", "dead, it still lies there")
+	body.state_ticks = 0
+	_check(CrowdRenderer.region_of(body, skin) == _cell(64), "and lies flat from its first dead tick: the fall is not played again")
+	body.state = Body.State.LANE_CHANGE
+	_check(CrowdRenderer.animation_of(body) == &"walk", "hopping a lane is a walk")
+	body.state = Body.State.GETUP
+	_check(CrowdRenderer.animation_of(body) == &"getup", "getting up is getup")
+	_check(CrowdRenderer.region_of(body, skin) == _cell(65), "a get-up starts on its first frame")
+	body.state_ticks = body.getup_ticks
+	_check(CrowdRenderer.region_of(body, skin) == _cell(76), "and ends on its last, never past it")
+	body.state = Body.State.ATTACK
+	body.move = load("res://data/moves/crowd/jab.tres")
+	body.move_frame = 0
+	_check(CrowdRenderer.animation_of(body) == &"jab", "an attack shows its move's animation")
+	_check(CrowdRenderer.region_of(body, skin) == _cell(16), "the jab starts on its first frame")
+	body.move_frame = 16
+	_check(CrowdRenderer.region_of(body, skin) == _cell(21), "on the jab's hit tick the full reach is shown")
+	body.move_frame = 33
+	_check(CrowdRenderer.region_of(body, skin) == _cell(28), "the jab's last tick is its last frame")
+	body.move = load("res://data/moves/crowd/shield_bash.tres")
+	body.move_frame = 36
+	_check(CrowdRenderer.animation_of(body) == &"shield_bash", "the bash shows the bash")
+	_check(CrowdRenderer.region_of(body, skin) == _cell(37), "on the bash's hit tick the shield is out")
+	crowd.free()
+
+
+func _test_a_kind_without_art_keeps_the_figure() -> void:
+	var crowd: CrowdDirector = _one("fast")
+	var body: CrowdBody = crowd.alive()[0]
+	_check(CrowdRenderer.skin_of(body) == null, "the fast one has no skin")
+	crowd.free()
+	crowd = _one("shielded")
+	body = crowd.alive()[0]
+	var skin: FighterSkin = CrowdRenderer.skin_of(body)
+	body.state = Body.State.ATTACK
+	body.move = load("res://data/moves/crowd/rock.tres")
+	body.move_frame = 3
+	_check(not CrowdRenderer.region_of(body, skin).has_area(), "a move the sheet has no animation for gives no region: the figure is drawn")
+	# The same pooled body, back as a kind with no art.
+	crowd.clear()
+	var again: CrowdBody = crowd.spawn(1, 960.0, 1, _kind("fast"))
+	_check(again == body, "the pool hands the same body back")
+	_check(CrowdRenderer.skin_of(again) == null, "revived as a kind with no art, it has no skin")
+	crowd.free()
+
+
+func _test_one_renderer_per_lane() -> void:
+	var crowd := CrowdDirector.new()
+	crowd.setup(LANES, SCALES, Vector2(0.0, 1920.0))
+	_check(crowd.renderers.size() == 3, "three lanes, three renderers")
+	for i in crowd.renderers.size():
+		var renderer: CrowdRenderer = crowd.renderers[i]
+		_check(renderer.lane == i and renderer.z_index == i and not renderer.flash_pass, "renderer %d draws lane %d, at its depth" % [i, i])
+		_check(renderer.director == crowd, "it reads the director's bodies")
+		var flash: CrowdRenderer = renderer.get_child(0) as CrowdRenderer if renderer.get_child_count() == 1 else null
+		_check(flash != null and flash.flash_pass and flash.lane == i and flash.material != null, "with one pass under it for the white flash")
+	for body in crowd.get_children():
+		if body is CrowdBody:
+			_check((body as CrowdBody).material == null, "a body carries no material of its own")
+			break
+	crowd.set_lanes(PackedFloat32Array([900.0, 1000.0]), PackedFloat32Array([0.9, 1.1]))
+	_check(crowd.renderers.size() == 2, "two lanes, two renderers")
+	_check(crowd.renderers[1].lane == 1, "the second draws lane 1")
+	crowd.free()
+
+
+func _test_the_fade() -> void:
+	var crowd: CrowdDirector = _one("shielded")
+	var body: CrowdBody = crowd.alive()[0]
+	_check(CrowdRenderer.fade_of(body) == 1.0, "a living body is solid")
+	body.state = Body.State.DEAD
+	body.state_ticks = 0
+	_check(CrowdRenderer.fade_of(body) == 1.0, "a body that just died is solid")
+	body.state_ticks = body.knockdown_ticks * 3 / 4
+	_check(is_equal_approx(CrowdRenderer.fade_of(body), 0.5), "three quarters through, it is half gone")
+	body.state_ticks = body.knockdown_ticks
+	_check(CrowdRenderer.fade_of(body) == 0.0, "at the end it is gone")
+	crowd.free()
+
+
+## 400 ticks of one knight who swings against twelve bodies of the four kinds, hashed every tick.
+func _hashes(with_skins: bool) -> PackedInt64Array:
+	var projectiles := Projectiles.new()
+	var combat := Combat.new()
+	combat.projectiles = projectiles
+	var player := Fighter.new()
+	player.max_health = 100
+	player.bounds = Vector2(120.0, 1800.0)
+	player.moves = [load("res://data/moves/poc/light.tres"), load("res://data/moves/poc/heavy.tres")]
+	player.projectiles = projectiles
+	var samples := PackedInt32Array()
+	samples.resize(400)
+	for i in 400:
+		samples[i] = Buttons.LIGHT if i % 20 == 0 else (Buttons.HEAVY if i % 47 == 0 else 0)
+	player.setup(PlayerInput.new(1, InputSource.Scripted.new(samples)), LANES, 1, 960.0)
+	player.set_lanes(LANES, SCALES)
+	var crowd := CrowdDirector.new()
+	crowd.setup(LANES, SCALES, player.bounds)
+	crowd.targets = [player]
+	crowd.projectiles = projectiles
+	var names: Array[String] = ["small_fry", "fast", "shielded", "thrower"]
+	for i in 12:
+		var kind: CrowdKind = _kind(names[i % 4])
+		if not with_skins:
+			kind = kind.duplicate()
+			kind.skin = ""
+		crowd.spawn(i % 3, 300.0 + 110.0 * i, 1 if i < 6 else -1, kind)
+	var out := PackedInt64Array()
+	var bodies: Array[Body] = []
+	for t in 400:
+		player.tick()
+		crowd.tick()
+		bodies.clear()
+		bodies.append(player)
+		bodies.append_array(crowd.alive())
+		combat.fighters = bodies
+		projectiles.tick(bodies)
+		combat.resolve()
+		out.append(StateHash.of(bodies, projectiles))
+	player.free()
+	crowd.free()
+	projectiles.free()
+	return out
+
+
+func _test_the_fight_is_the_same_without_skins() -> void:
+	var drawn: PackedInt64Array = _hashes(true)
+	var plain: PackedInt64Array = _hashes(false)
+	_check(drawn.size() == 400 and drawn == plain, "a skin changes nothing in the fight: 400 ticks hash the same with and without")

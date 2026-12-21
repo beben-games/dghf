@@ -88,7 +88,9 @@ Take 6 (thrown, he chars to a black shape and falls apart into ash, 16 frames) i
 
 So none of the three replaces anything: they stay on Ben's Mac as rejected candidates, and take 6 is the flying-off burning death. The second line is the direction for fire on a body from here on: the whole figure lit as one burning shape, as take 6 does with its outline of fire around a darkening body, in place of separate flames drawn on top of an unchanged sprite. Whether the game gets that from generated frames per enemy, as here, or from one effect in code that recolours any enemy's own frames is Ben's call, and open.
 
-**Spent:** 151 generations of the 150 to 300 range.
+Ben then asked for a standing burning death in take 6's look. Four `stand_` takes (8 generations) share take 6's words for the fire and the ash and differ in what his body does: he falls back (two seeds), kneels and topples forward, or falls apart where he stands. Measured: the second seed of the fall and the kneeling take each show him in his unburnt colours for a frame or two after the fire has taken him, and the first fall ends on a grey body shape beside the ash. Waiting on Ben's pick.
+
+**Spent:** 159 generations of the 150 to 300 range.
 
 ## What is left
 

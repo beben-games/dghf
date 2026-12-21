@@ -287,10 +287,10 @@ func _resolve_moves() -> void:
 	var freeze: Dictionary[Body, int] = {}
 	for i in hits.size():
 		attackers[i].mark_hit(targets[i], hits[i].group)
-		var stop: int = targets[i].blocked_hitstop(hits[i]) if targets[i].blocks_hit(hits[i], attackers[i].facing) else hits[i].hitstop
+		var stop: int = targets[i].blocked_hitstop(hits[i]) if targets[i].blocks_hit(hits[i], push_direction(attackers[i], targets[i], hits[i])) else hits[i].hitstop
 		freeze[attackers[i]] = maxi(freeze.get(attackers[i], 0), stop)
 	for i in hits.size():
-		if not _land(targets[i], hits[i], attackers[i].facing, points[i], attackers[i]):
+		if not _land(targets[i], hits[i], push_direction(attackers[i], targets[i], hits[i]), points[i], attackers[i]):
 			continue  # blocked: the swing has touched, not landed (issue #105)
 		attackers[i].swing_landed = true
 		if targets[i].fights():
@@ -350,7 +350,12 @@ static func impact_point(attacker: Body, box: HitBox, hurt: Rect2) -> Vector2:
 		return overlap.get_center()
 	var tip: Vector2 = attacker.position + Vector2(box.impact.x * attacker.facing, box.impact.y) * attacker.depth_scale
 	var middle: float = hurt.get_center().x
-	var face: float = hurt.position.x if attacker.facing > 0 else hurt.end.x
+	# The face the attacker sees: the near one, which for a box that pushes away (issue #142)
+	# is on the attacker's back side when the target stands behind.
+	var side: int = attacker.facing
+	if box.away and middle != attacker.position.x:
+		side = 1 if middle > attacker.position.x else -1
+	var face: float = hurt.position.x if side > 0 else hurt.end.x
 	face = move_toward(face, middle, IMPACT_DEPTH)
 	return Vector2(clampf(tip.x, minf(face, middle), maxf(face, middle)), clampf(tip.y, overlap.position.y, overlap.end.y))
 
@@ -366,6 +371,15 @@ func combo_of(attacker: Body) -> int:
 func _count(attacker: Body) -> void:
 	_combo[attacker] = 1 if _tick - _last_hit.get(attacker, -combo_window * 2) > combo_window else _combo.get(attacker, 0) + 1
 	_last_hit[attacker] = _tick
+
+
+## The way a melee hit of `box` pushes `target`, and the side a guard must face to stop it:
+## the way the attacker faces, or for a box that pushes away, the side of the attacker the
+## target is on. A target on the attacker's own x goes the way the attacker faces.
+static func push_direction(attacker: Body, target: Body, box: HitBox) -> int:
+	if not box.away or target.x == attacker.x:
+		return attacker.facing
+	return 1 if target.x > attacker.x else -1
 
 
 func _can_hit(team: int, lane: int, target: Body) -> bool:

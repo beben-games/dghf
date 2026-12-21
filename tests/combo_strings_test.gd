@@ -9,6 +9,7 @@ extends SceneTree
 const LANES: PackedFloat32Array = [760.0, 880.0, 1000.0]
 const A: int = Buttons.LIGHT
 const H: int = Buttons.HEAVY
+const G: int = Buttons.GUARD
 
 var _failures: int = 0
 var _combat: Combat
@@ -20,6 +21,10 @@ var _hands: Dictionary[Fighter, InputSource.Held] = {}
 
 func _initialize() -> void:
 	_test_a_follow_up_does_not_follow_itself()
+	_test_a_hit_behind_pushes_backward()
+	_test_a_tie_pushes_the_way_the_attacker_faces()
+	_test_a_guard_behind_reads_the_hit_from_its_side()
+	_test_the_impact_behind_is_drawn_on_the_side_the_attacker_sees()
 	_free_all()
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
@@ -127,3 +132,77 @@ func _test_a_follow_up_does_not_follow_itself() -> void:
 	var started := _drive(attacker, A, 90, _once_a_landed_swing(attacker, 3))
 	_check(started.size() == 3 and started[0] == &"light" and started[1] == &"light_2", "light, then the second light from the first one's window (%s)" % [started])
 	_check(started.size() == 3 and started[2] != &"light_2", "the second light does not follow itself on a third press (%s)" % [started])
+
+
+## A light whose box reaches as far behind the fighter as in front, pushing away from it or not.
+func _round_light(away: bool) -> Move:
+	var move: Move = load("res://data/moves/poc/light.tres").duplicate(true)
+	move.id = &"round"
+	move.hit_boxes[0].rect = Rect2(-265.0, -210.0, 530.0, 210.0)
+	move.hit_boxes[0].away = away
+	return move
+
+
+## Rule 3. A body behind the attacker is pushed backward, not through the attacker.
+func _test_a_hit_behind_pushes_backward() -> void:
+	_clear()
+	var attacker := _fighter(900.0, 1, [_round_light(true)])
+	var behind := _fighter(760.0, 2, [])
+	var in_front := _fighter(1040.0, 2, [])
+	_drive(attacker, A, 40, func(tick: int) -> bool: return tick == 0)
+	_check(behind.combo_hits == 1 and behind.x < 760.0, "a hit that pushes away sends a body behind the attacker backward (x %.0f)" % behind.x)
+	_check(in_front.combo_hits == 1 and in_front.x > 1040.0, "and a body in front forward (x %.0f)" % in_front.x)
+	_clear()
+	attacker = _fighter(900.0, 1, [_round_light(false)])
+	behind = _fighter(760.0, 2, [])
+	_drive(attacker, A, 40, func(tick: int) -> bool: return tick == 0)
+	_check(behind.combo_hits == 1 and behind.x > 760.0, "any other hit still pushes the way the attacker faces (x %.0f)" % behind.x)
+
+
+func _test_a_tie_pushes_the_way_the_attacker_faces() -> void:
+	_clear()
+	var attacker := _fighter(900.0, 1, [])
+	var target := _fighter(900.0, 2, [])
+	var box := HitBox.new()
+	box.away = true
+	attacker.facing = 1
+	_check(Combat.push_direction(attacker, target, box) == 1, "a body on the attacker's own x is pushed the way the attacker faces")
+	attacker.facing = -1
+	_check(Combat.push_direction(attacker, target, box) == -1, "whichever way that is")
+	target.x = 899.0
+	attacker.facing = 1
+	_check(Combat.push_direction(attacker, target, box) == -1, "a body a pixel behind is pushed backward")
+	box.away = false
+	_check(Combat.push_direction(attacker, target, box) == 1, "and forward by a hit that does not push away")
+
+
+## A guard stops what comes at its front. Behind the attacker, the guard faces the attacker.
+func _test_a_guard_behind_reads_the_hit_from_its_side() -> void:
+	_clear()
+	var attacker := _fighter(900.0, 1, [_round_light(true)])
+	var blocker := _fighter(760.0, 2, [])
+	blocker.facing = 1
+	_hands[blocker].mask = G
+	var health: int = blocker.health
+	_tick()
+	_hands[attacker].mask = A
+	for tick in 30:
+		_tick()
+		_hands[attacker].mask = 0
+	_check(blocker.combo_hits == 0 and blocker.health == health, "a guard behind the attacker, facing it, stops a hit that pushes away")
+	_check(not attacker.swing_landed and not attacker.swing_targets.is_empty(), "which has touched and not landed")
+
+
+## The impact of a hit is drawn on the half of the target that faces the attacker
+## (issue #104). For a body behind the attacker that is the half toward the attacker's back.
+func _test_the_impact_behind_is_drawn_on_the_side_the_attacker_sees() -> void:
+	_clear()
+	var attacker := _fighter(900.0, 1, [])
+	var behind := _fighter(760.0, 2, [])
+	var box := HitBox.new()
+	box.rect = Rect2(-200.0, -210.0, 160.0, 210.0)
+	box.impact = Vector2(-180.0, -120.0)
+	box.away = true
+	var hurt: Rect2 = behind.hurt_rect()
+	var at: Vector2 = Combat.impact_point(attacker, box, hurt)
+	_check(at.x >= hurt.get_center().x and at.x <= hurt.end.x, "the impact on a body behind is on its half toward the attacker (x %.0f, body %.0f to %.0f)" % [at.x, hurt.position.x, hurt.end.x])

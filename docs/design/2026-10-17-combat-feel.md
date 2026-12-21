@@ -18,6 +18,8 @@ Guardian Heroes and Absolum, the references, never let you walk while swinging. 
 
 **A blocked swing does not free you.** Until #105 the code freed the attacker as soon as its swing touched anyone, so a light into a raised guard or a shield could be cut by the dash, with its invincible ticks, by a hop, a jump, walking off, or any move at any time. Now "landed" means the hit got through: it was not blocked. A guard break lands (the hit that empties the bar goes through in full), and so does a hit in the back, a grab or a shove. A hit that a fighter's guard or a shield bearer's shield stops from the front does not.
 
+**Two exceptions since #142** (`docs/design/2026-12-20-combo-strings.md`, proposed). A chain's follow-up is no longer part of "anything": it starts only through a cancel window of the move before it, so the second light cannot follow itself. And a move that ends its string, the third light, frees the jump, the hop and the dash when it lands, not another move and not walking off.
+
 **A blocked swing still keeps its move's own cancel windows**, the ones that ask for a hit included, as before #80: light, second light, heavy is still a string on a guard or a shield, each blocked in turn and each draining the bar, and a blocked heavy can still be cut by a jump, because the heavy's window lists it. Outside the windows a blocked swing plays out its recovery like a whiff. So there are two words in the code: a swing has **touched** when a hit of it met a body, blocked or not (it uses the swing's one hit on that target, and opens the windows); it has **landed** when a hit of it got through (it frees you, pays mana and guard, and counts for the combo).
 
 What that changes elsewhere, to feel in play:

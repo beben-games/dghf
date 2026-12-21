@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-20. **Issue:** #142. **Written by:** Ben's Claude, from a brainstorm with Ben the same day.
 
-**Status: proposed.** Not built, not played. It changes how the "landed hit frees you" rule (#80, `docs/design/2026-10-17-combat-feel.md`, proposed) treats follow-ups, and it is one answer to the ground combo limit of #112, which is for the weekly meeting. Nothing decided changes: moves stay data played by one move player, juggles still end by gravity, every input goes through a player index.
+**Status: proposed.** Built on 2026-12-20 (see "As built" at the end, which says where the build differs from this note); not played by Ben. It changes how the "landed hit frees you" rule (#80, `docs/design/2026-10-17-combat-feel.md`, proposed) treats follow-ups, and it is one answer to the ground combo limit of #112, which is for the weekly meeting. Nothing decided changes: moves stay data played by one move player, juggles still end by gravity, every input goes through a player index.
 
 ## Why
 
@@ -32,7 +32,7 @@ What the research review of 2026-12-20 says (`reports/`, local): mashing one but
 
 ## The rules that change
 
-1. **A follow-up only starts from the move before it.** `light_2` starts from `light`'s cancel window and the new `light_3` from `light_2`'s, whether the hit landed or not. Today a landed hit frees the fighter into any move in her list, follow-ups included, which is how `light_2` follows itself.
+1. **A follow-up only starts from the move before it.** `light_2` starts from `light`'s cancel window and the new `light_3` from `light_2`'s, whether the hit landed or not. Before this, a landed hit freed the fighter into any move in her list, follow-ups included, which is how `light_2` followed itself.
 2. **A move can end its string.** A landed hit of such a move frees the fighter into movement and spells, not into a normal. Only `light_3` is one today.
 3. **A hit can push away from the attacker** instead of the way the attacker faces, so a body struck behind her flies backward. Only `light_3`'s boxes use it today.
 
@@ -86,3 +86,26 @@ For the swing's reach, the lanes beside her were considered and left out: it nee
 - It pays no mana, and nothing but movement and spells follows it.
 - The drawing is the butt back and the blade forward, not a full circle.
 - Every number in the table.
+
+## As built (2026-12-20)
+
+Plan: `docs/plans/2026-12-20-combo-strings.md`. Tests: `tests/combo_strings_test.gd`.
+
+**The three rules** are `Fighter._can_start` (a follow-up never takes the freedom of a landed hit), `Move.ends_string` and `HitBox.away` (read by `Combat.push_direction`, which also gives the side a guard must face and the half of the body the impact is drawn on).
+
+**Where the build differs from the note above:**
+
+- **The drawing is a strike back and a thrust, not a sweep.** The first take, asked to swing the blade across, raised the spear, turned its point backward and smeared a frame. The second keeps the spear level: drawn back so the butt goes behind her, then thrust forward. One frame with a white arc at the point is left out. 4 PixelLab generations.
+- **The reach follows the drawing:** 40 to 140 pixels behind (the note said 200) and 40 to 265 in front, the same as the other lights (the note said 290).
+- **Walking off waits too.** After a landed third light, holding a direction does not end the move: walking is free after any other landed hit, and a light pressed while walking starts at once, which would have brought back the unbroken stream.
+- **The second light has a second window** for the third, to its last frame, instead of a longer first one, so its cancels into the heavy and the fireball are as they were.
+- **A light after a landed heavy is the first light** (10 damage), no longer the second (12): the second is a follow-up. `tests/hits_test.gd` says so.
+
+**What was measured:**
+
+- Light pressed every 1 to 15 ticks for 600 ticks against a body with its back to a wall: never more than three hits in a chain, on every rhythm. Before, 44.
+- **A loop that remains:** holding a direction and pressing light only between moves, so that she walks off each landed light and starts the next, chains 40 hits unbroken in 600 ticks at a wall. It never uses the third light, and it exists without this work. "The loop is gone for lights" holds for mashing, not for that rhythm; it belongs to #112 with the dash loop.
+- The stage benchmark with the player mashing light in 48 bodies, Apple M4, two runs each: 3.75 and 3.74 ms a frame on `main`, 3.82 and 3.63 with the strings.
+- In a window: bodies behind fly backward on the strike, bodies in front on the thrust, both sides end on the floor. A skin without the animation plays the plain figure for that move, with no error.
+
+**Not done:** Ben has not played it. The other Jeanne versions and the private placeholder skin have no `light_3`. The sword's motion is written in the recipe and was never generated.

@@ -1,0 +1,150 @@
+{
+    "concept": "footsoldier_plain",
+    "note": "Issue #4: the plain small fry (data/enemies/small_fry.tres), the crowd's most common body, who carries no shield. Ben on 2026-12-20, after the first build of #132 had him wear the shielded axe man: 'Shielded kind only', then 'Make the plain one'. Six stills for his pick, all in the brief of docs/design/2026-12-20-footsoldier-warrior.md (an anonymous English footsoldier of about 1430, faceless, plain kit, Jeanne's size). Two are edits of the axe man's still, so the figure stays the same man without his shield (how Jeanne's versions were made); four are new designs with the Pro image model, Jeanne's still lending its rendering and height (the method that put the warrior on her feet line). What varies: the weapon, the headgear and the jack's colour, kept away from the warrior's green so the two kinds read apart in a crowd. The attack is the crowd's jab, a one-handed strike at chest height reaching 150 px, so the weapons are short; the bill is the exception, held upright, and is there because it is the English footsoldier's weapon. The prompts say what to draw (docs/art-rules.md): where the empty hand is, never 'no shield'.",
+    "calls": [
+        {
+            "id": "edit_axe_bare_arm",
+            "endpoint": "/edit-images-v2",
+            "estimate": 10,
+            "no_refs_reason": "the image being edited is the concept itself (the axe man's still Ben picked on 2026-12-20), not a style reference",
+            "body": {
+                "method": "edit_with_text",
+                "edit_images": [
+                    {
+                        "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+                        "kind": "subject",
+                        "as": "flat"
+                    }
+                ],
+                "image_size": {
+                    "width": 256,
+                    "height": 256
+                },
+                "description": "Remove the shield from his left arm. His left arm is bent in front of his chest with an empty gloveless fist raised as a guard. Keep his pose, his kettle hat, his green jack, his legs and his axe exactly as they are.",
+                "no_background": true
+            }
+        },
+        {
+            "id": "edit_axe_brown_hood",
+            "endpoint": "/edit-images-v2",
+            "estimate": 10,
+            "no_refs_reason": "the image being edited is the concept itself (the axe man's still Ben picked on 2026-12-20), not a style reference",
+            "body": {
+                "method": "edit_with_text",
+                "edit_images": [
+                    {
+                        "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+                        "kind": "subject",
+                        "as": "flat"
+                    }
+                ],
+                "image_size": {
+                    "width": 256,
+                    "height": 256
+                },
+                "description": "Remove the shield from his left arm: the arm is bent in front of his chest with an empty fist raised as a guard. Change his green jack to a dull rust-brown padded jack, and replace the steel hat with a plain dark wool hood that keeps his face in shadow. Keep his pose, his legs and his axe exactly as they are.",
+                "no_background": true
+            }
+        },
+        {
+            "id": "styled_e_falchion_hood",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "body": {
+                "description": "An anonymous English footsoldier of 1430, a grown man of average build, a common rank-and-file infantryman in plain worn kit, his face in shadow inside a plain dark grey wool hood with a short cape over his shoulders, wearing a quilted padded jack in undyed linen, belted at the waist and ending at the hip, plain wool hose and worn leather ankle boots, a plain falchion with a single-edged cleaver blade in his right hand, his left hand empty, every surface plain and unmarked, his belt bare, side view facing right, in a ready fighting stance with his feet wide apart, the falchion held forward with its point toward the enemy and his empty left hand raised in front of his chest as a guard. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+                "image_size": {
+                    "width": 256,
+                    "height": 256
+                },
+                "seed": 1440,
+                "no_background": true,
+                "style_image": {
+                    "ref": "jeanne_black_lys",
+                    "as": "reference",
+                    "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+                },
+                "style_options": {
+                    "color_palette": false,
+                    "outline": true,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "styled_f_maul_kettle",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "body": {
+                "description": "An anonymous English footsoldier of 1430, a grown man of average build, a common rank-and-file infantryman in plain worn kit, his face in shadow under the wide brim of a plain steel kettle hat, wearing a short rust-brown padded gambeson belted at the waist, plain wool hose and worn leather ankle boots, holding in both hands a plain wooden maul, a heavy mallet with a thick wooden head on a haft as long as his arm, every surface plain and unmarked, his belt bare, side view facing right, in a ready fighting stance with his feet wide apart, both hands on the haft and the mallet's head forward toward the enemy at chest height. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+                "image_size": {
+                    "width": 256,
+                    "height": 256
+                },
+                "seed": 1441,
+                "no_background": true,
+                "style_image": {
+                    "ref": "jeanne_black_lys",
+                    "as": "reference",
+                    "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+                },
+                "style_options": {
+                    "color_palette": false,
+                    "outline": true,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "styled_g_sword_coif",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "body": {
+                "description": "An anonymous English footsoldier of 1430, a grown man of average build, a common rank-and-file infantryman in plain worn kit, wearing a mail coif that covers his head, his chin and his mouth under a plain steel skull cap, his eyes in shadow, wearing a dark grey padded jack belted at the waist and ending at the hip, with plain leather gloves, plain wool hose and worn leather ankle boots, a plain short arming sword with a simple cross guard in his right hand, his left hand empty, every surface plain and unmarked, his belt bare, side view facing right, in a ready fighting stance with his feet wide apart, the sword held forward with its point toward the enemy and his empty left hand held back at his hip. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+                "image_size": {
+                    "width": 256,
+                    "height": 256
+                },
+                "seed": 1442,
+                "no_background": true,
+                "style_image": {
+                    "ref": "jeanne_black_lys",
+                    "as": "reference",
+                    "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+                },
+                "style_options": {
+                    "color_palette": false,
+                    "outline": true,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "styled_h_bill_kettle",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "body": {
+                "description": "An anonymous English footsoldier of 1430, a grown man of average build, a common rank-and-file infantryman in plain worn kit, his face in shadow under a plain steel kettle hat with a narrow brim, wearing a quilted padded jack in faded dull ochre, belted at the waist and ending at the hip, plain wool hose and worn leather ankle boots, holding in both hands an English bill, a short hooked blade with a spike on a plain wooden shaft as tall as his shoulder, every surface plain and unmarked, his belt bare, side view facing right, in a ready fighting stance with his feet wide apart, both hands on the shaft, the bill held upright and tilted forward with its blade above his head pointing toward the enemy. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+                "image_size": {
+                    "width": 256,
+                    "height": 256
+                },
+                "seed": 1443,
+                "no_background": true,
+                "style_image": {
+                    "ref": "jeanne_black_lys",
+                    "as": "reference",
+                    "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+                },
+                "style_options": {
+                    "color_palette": false,
+                    "outline": true,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        }
+    ]
+}

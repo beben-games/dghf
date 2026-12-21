@@ -1,6 +1,6 @@
 {
     "concept": "footsoldier_burning",
-    "note": "Issues #4 and #63: the burning death, generated around the warrior's own sprite now that he has one. Ben's review of 2026-10-25 said the two fire auras missed: 'the goal is the enemy sprite itself catching fire, not flames around it'. Two ways to compare, two takes of each: the death as an animation of his still (animate-pixminimax, 16 frames; here the fire words are meant to be drawn into the frames, the opposite of rule 17), and the effects artist working around his still (/vfx, pro, about 14 generations around a 256 sprite). Candidates for Ben; nothing here is in his sheet.",
+    "note": "Issues #4 and #63: the burning death, generated around the warrior's own sprite now that he has one. Ben's review of 2026-10-25 said the two fire auras missed: 'the goal is the enemy sprite itself catching fire, not flames around it'. Two ways to compare, two takes of each: the death as an animation of his still (animate-pixminimax, 16 frames; here the fire words are meant to be drawn into the frames, the opposite of rule 17), and the effects artist working around his still (/vfx, pro, about 14 generations around a 256 sprite). Candidates for Ben; nothing here is in his sheet. Ben's review of 2026-12-20: \"None for now, but good effort, especially 1 and 2, let's keep them. Let's assume we also need flying off burning death animation (pushing out enemies and making them fly off is a big part of the fun).\" So the `fly_` calls are the same two deaths with the body thrown backward while it burns, as animations of his still (the method of the two he liked), at 16 frames and again at 24 for more frames in the air and on the ground. Ben on the flying takes (2026-12-20): \"5 is good but the flames could look better\" and \"6 is very good\". Take 6 (`fly_chars_and_falls_apart`) is baked into the sheet through the recipe; `fly_catches_b` to `_d` are three more takes of 5 with the flames reworked: another seed, flames that stream out behind him as he flies, and flames that hug his whole shape. Ben on `fly_catches_b` to `_d` (2026-12-20): \"6 is better, reworked is weird\" and \"I like the whole street fighter dhalsim effects vibe of catching on fire\". None of the three is used; the whole figure lit as one burning shape, as in take 6, is the direction. Ben then asked for a standing burning death in take 6's look (2026-12-20): the four `stand_` calls use take 6's words for the fire and the ash, and differ in what his body does: falls back (two seeds), kneels and topples forward, falls apart where he stands. Ben on the standing takes (2026-12-20): \"I like 14 except that the transition to ash isn't as smooth. Can we do 14's animation but smoothly transitioning to ash like 15 does?\" (14 is `stand_kneels_and_topples`, 15 `stand_falls_apart_in_place`). The `kneel_end_` calls continue from take 14's frame 14, the black shape curled on the ground, so its motion is kept as it is and only the ending is new; `stand_kneels_then_falls_apart` is the whole animation again with both sets of words.",
     "calls": [
         {
             "id": "anim_catches_and_crumbles",
@@ -66,6 +66,279 @@
                     "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
                     "kind": "subject"
                 }
+            }
+        },
+        {
+            "id": "fly_catches_and_crumbles",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+                    "kind": "subject"
+                },
+                "description": "his padded jack catches fire and he is thrown backward off his feet: his burning body leaves the ground and flies backward on his back with his legs trailing, flames streaming from him as he flies; then he lands flat on his back on the ground, where the fire burns him down into a low heap of ash and embers",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "fly_chars_and_falls_apart",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+                    "kind": "subject"
+                },
+                "description": "a bright outline of fire wraps his whole body and he is thrown backward off his feet: his burning body leaves the ground and flies backward on his back with his legs trailing, his figure darkening to a charred black shape inside the fire as he flies; then he lands flat on his back on the ground, where the charred shape breaks apart into a small smoking heap of ash",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "fly_catches_and_crumbles_24",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 4,
+            "body": {
+                "first_frame": {
+                    "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+                    "kind": "subject"
+                },
+                "description": "his padded jack catches fire and he is thrown backward off his feet: his burning body leaves the ground and flies backward on his back with his legs trailing, flames streaming from him as he flies; then he lands flat on his back on the ground, where the fire burns him down into a low heap of ash and embers",
+                "frame_count": 24,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "fly_chars_and_falls_apart_24",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 4,
+            "body": {
+                "first_frame": {
+                    "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+                    "kind": "subject"
+                },
+                "description": "a bright outline of fire wraps his whole body and he is thrown backward off his feet: his burning body leaves the ground and flies backward on his back with his legs trailing, his figure darkening to a charred black shape inside the fire as he flies; then he lands flat on his back on the ground, where the charred shape breaks apart into a small smoking heap of ash",
+                "frame_count": 24,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "fly_catches_b_seed2",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+                    "kind": "subject"
+                },
+                "description": "his padded jack catches fire and he is thrown backward off his feet: his burning body leaves the ground and flies backward on his back with his legs trailing, flames streaming from him as he flies; then he lands flat on his back on the ground, where the fire burns him down into a low heap of ash and embers",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand",
+                "seed": 2
+            }
+        },
+        {
+            "id": "fly_catches_c_trailing",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+                    "kind": "subject"
+                },
+                "description": "his padded jack is burning all over, small flames licking over his chest, arms and legs; he is thrown backward off his feet: his burning body leaves the ground and flies backward on his back with his legs trailing, the flames bending along his body and streaming out behind him toward where he stood, a tail of fire and sparks; then he lands flat on his back on the ground, where the flames spread over all of him and burn him down into a low heap of ash and embers",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "fly_catches_d_hugging",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+                    "kind": "subject"
+                },
+                "description": "flames cover his whole body from his boots to his helmet, rippling tongues of orange and yellow fire with red tips that hug his shape; he is thrown backward off his feet: his burning body leaves the ground and flies backward on his back with his legs trailing, wrapped in fire, sparks falling from him; then he lands flat on his back on the ground, where the fire shrinks down with him into glowing embers and a low heap of ash",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "stand_falls_back",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+                    "kind": "subject"
+                },
+                "description": "a bright outline of fire wraps his whole body and he recoils, arching his back with his arms flung wide; his figure darkens to a charred black shape inside the fire as he staggers one step backward; then his knees give way and he falls backward flat on his back on the ground, where the charred shape breaks apart into a small smoking heap of ash",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "stand_falls_back_seed2",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+                    "kind": "subject"
+                },
+                "description": "a bright outline of fire wraps his whole body and he recoils, arching his back with his arms flung wide; his figure darkens to a charred black shape inside the fire as he staggers one step backward; then his knees give way and he falls backward flat on his back on the ground, where the charred shape breaks apart into a small smoking heap of ash",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand",
+                "seed": 2
+            }
+        },
+        {
+            "id": "stand_kneels_and_topples",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+                    "kind": "subject"
+                },
+                "description": "a bright outline of fire wraps his whole body and he stiffens upright with his head thrown back; his figure darkens to a charred black shape inside the fire; he drops his axe and shield, sinks to his knees and topples forward onto the ground, where the charred shape breaks apart into a small smoking heap of ash",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "stand_falls_apart_in_place",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+                    "kind": "subject"
+                },
+                "description": "a bright outline of fire wraps his whole body and he stiffens where he stands with his head thrown back and his arms held out from his sides; his figure darkens to a charred black shape inside the fire; then the charred shape breaks apart from the top down into ash that falls straight down, leaving a small smoking heap of ash on the ground where he stood",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "kneel_end_ash_8",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/raw/footsoldier_burning/stand_kneels_and_topples/14.png",
+                    "kind": "subject"
+                },
+                "description": "the line of fire around him dies down and the charred black shape turns to grey ash; then the ash shape breaks apart from the top down into ash that falls straight down, leaving a small heap of ash on the ground where he knelt",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "the charred black body of a man outlined in a thin line of fire",
+                "initial_pose": "kneeling curled forward on the ground with his forehead on the ground, facing right"
+            }
+        },
+        {
+            "id": "kneel_end_ash_8_seed2",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/raw/footsoldier_burning/stand_kneels_and_topples/14.png",
+                    "kind": "subject"
+                },
+                "description": "the line of fire around him dies down and the charred black shape turns to grey ash; then the ash shape breaks apart from the top down into ash that falls straight down, leaving a small heap of ash on the ground where he knelt",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "the charred black body of a man outlined in a thin line of fire",
+                "initial_pose": "kneeling curled forward on the ground with his forehead on the ground, facing right",
+                "seed": 2
+            }
+        },
+        {
+            "id": "kneel_end_ash_12",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/raw/footsoldier_burning/stand_kneels_and_topples/14.png",
+                    "kind": "subject"
+                },
+                "description": "the line of fire around him dies down and the charred black shape turns to grey ash; then the ash shape breaks apart from the top down into ash that falls straight down, leaving a small heap of ash on the ground where he knelt",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "the charred black body of a man outlined in a thin line of fire",
+                "initial_pose": "kneeling curled forward on the ground with his forehead on the ground, facing right"
+            }
+        },
+        {
+            "id": "stand_kneels_then_falls_apart",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+                    "kind": "subject"
+                },
+                "description": "a bright outline of fire wraps his whole body and he stiffens upright with his head thrown back; his figure darkens to a charred black shape inside the fire; he drops his axe and shield, sinks to his knees and topples forward onto the ground; there the charred shape stays black, turns to grey ash and breaks apart from the top down into ash that falls straight down, leaving a small smoking heap of ash on the ground",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a green padded jack and a steel kettle hat, a hand axe in his right hand and a wooden shield on his left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, the wooden shield forward on his left arm, the hand axe held ready at his side in his right hand"
             }
         }
     ]

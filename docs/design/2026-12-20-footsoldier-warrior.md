@@ -70,11 +70,35 @@ So the warrior is the axe man: a kettle hat, a green padded jack, knee cops, a h
 
 **The burning death** (32 generations, `art/jobs/footsoldier_burning.json`): four candidates, all starting from his still. Two are animations of the still (his jack catches fire and he crumbles; he chars to a black shape and falls apart into an ash heap), on his canvas and feet line. Two are from the effects artist around the still (he turns white-hot and bursts; he chars from the feet up and scatters), on their own canvases. All four show the sprite itself burning, which is what Ben asked for on #63. Ben has not picked one; none is in the repository.
 
-**Spent:** 135 generations of the 150 to 300 range.
+**Ben's review of the burning deaths (2026-12-20):**
+
+> None for now, but good effort, especially 1 and 2, let's keep them. Let's assume we also need flying off burning death animation (pushing out enemies and making them fly off is a big part of the fun).
+
+So none is committed yet; the two animations of the still (1 and 2) are kept as the direction, and the effects artist's two are set aside. **The flying-off burning death** (10 generations, the `fly_` calls of the same job file): the same two deaths with the body thrown backward while it burns, as animations of his still, at 16 frames and again at 24. All four leave the ground, fly on their back burning and end as ash or embers on the ground. Faults Claude can name: in the 16-frame "catches" take and the 24-frame "chars" take the lying body turns back to its unburnt colours for one frame before the ash; the 24-frame "catches" take tints his whole body orange from the third frame; the 24-frame "chars" take leaves its ash heap at the feet end of where the body lay. Waiting on Ben's pick. In the game the launch moves the body, so the pick is baked as frames in the air and frames on the ground, the way `launched` and `knockdown` take theirs from one knock-back.
+
+**Ben's review of the flying-off takes (2026-12-20):**
+
+> 5 is good but the flames could look better
+> 6 is very good
+
+Take 6 (thrown, he chars to a black shape and falls apart into ash, 16 frames) is in the sheet: `burn_launched` is its seven frames in the air, `burn_down` its six on the ground from the landing to the ash heap. The sheet is now eleven animations and 90 frames. The game asks for neither name yet. Take 5 (thrown, his jack catches fire and he crumbles) got three more takes with the flames reworked (6 generations): another seed, which gave a comet tail of fire behind him; small flames all over that grow tall once he lies; and fire hugging his whole shape, which makes him a figure of flame. Ben on those three, the same day:
+
+> 6 is better, reworked is weird
+> I like the whole street fighter dhalsim effects vibe of catching on fire
+
+So none of the three replaces anything: they stay on Ben's Mac as rejected candidates, and take 6 is the flying-off burning death. The second line is the direction for fire on a body from here on: the whole figure lit as one burning shape, as take 6 does with its outline of fire around a darkening body, in place of separate flames drawn on top of an unchanged sprite. Whether the game gets that from generated frames per enemy, as here, or from one effect in code that recolours any enemy's own frames is Ben's call, and open.
+
+Ben then asked for a standing burning death in take 6's look. Four `stand_` takes (8 generations) share take 6's words for the fire and the ash and differ in what his body does: he falls back (two seeds), kneels and topples forward, or falls apart where he stands. Measured: the second seed of the fall and the kneeling take each show him in his unburnt colours for a frame or two after the fire has taken him, and the first fall ends on a grey body shape beside the ash. Ben on those four:
+
+> I like 14 except that the transition to ash isn't as smooth. Can we do 14's animation but smoothly transitioning to ash like 15 does?
+
+14 is the kneeling take, 15 the one that falls apart where he stands. Take 14's motion is kept as generated: three endings (`kneel_end_` in the job, 4 generations) start from its frame 14, the black shape curled on the ground, and are joined after its first fifteen frames. One stays curled and crumbles to a heap in eight frames, one crumbles more slowly over twelve and ends as a flat scatter of ash, and one has the grey figure rise to its feet before it crumbles. A fresh generation of the whole animation with both sets of words (2 generations) changed the kneeling and shows him in tan and steel colours for three frames. Ben picked the first of those ("Bake 16"). It is in the sheet as `burn_stand`, 21 frames at 5 ticks each, played once: the fire takes him, he darkens to a black shape, sinks to his knees, topples forward, turns to ash and crumbles to a heap. The sheet is now twelve animations and 111 frames. The game asks for none of the three `burn_` names yet. The line of fire reaches up to 7 px under his feet line.
+
+**Spent:** 165 generations of the 150 to 300 range.
 
 ## What is left
 
 - **The wiring** (code, Ben's): a sheet renderer for the pooled crowd bodies, one shared texture per kind, checked with a large crowd.
-- **Ben's pick of a burning death**, then its sheet under `assets/vfx/` with #63.
+- **Ben's pick of a burning death**, standing and flying off, then its frames in his sheet or under `assets/vfx/` with #63, and how the game chooses between them (what killed the body, and whether it was launched): code, Ben's.
 - **The fast one and the thrower**, once T and E have reacted to the warrior.
 - **The walk's 4 to 5 pixels** above the feet line: a reroll, or the bake snapping a ground animation's lowest pixel to the line.

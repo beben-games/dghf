@@ -1,6 +1,6 @@
 {
     "name": "footsoldier",
-    "note": "The first enemy (issue #4, docs/design/2026-12-20-footsoldier-warrior.md): the warrior, an anonymous English footsoldier with a shield, standing in for the shielded kind. One version, `axe`, from the still Ben picked on 2026-12-20 (the axe man, generated with Jeanne's still as the style image: he came out at her height with his feet on her line, so he shares her canvas and feet line). The moves folder is the whole crowd's: `rock` and `carry` belong to other kinds and are not his. Motions follow docs/art-rules.md: they describe the body and the weapon, never the force, and ask for crisp frames. First step, 2026-12-20: idle, walk and the jab as proof before the rest of the sheet. The proof (2026-12-20): the idle is steady; three takes each of the walk and the jab are kept as hidden entries (`_walk_a` to `_c`, `_jab_a` to `_c`), and `walk` and `jab` take their frames `from` one of them, so changing the take is one word here and costs nothing. Every walk take turns his chest to the camera and stands 4 to 5 pixels above the feet line for three frames; `_jab_a` (8 frames) is at full reach one frame after the lift, at hip height; `_jab_b` and `_jab_c` (12 frames) show the swing and land at chest height, each with one frame where the axe head is smeared. Ben said to build the rest without naming a take, so Claude's call, to change: the first walk, and `_jab_c` because it lands at the height the move hits (rule 12). The takes were generated under their first names (walk, walk_b, jab, ...) and their folders in art/raw renamed to the hidden names; the ledger has the first names. The rest of the sheet is what scenes/enemies/crowd_body.gd has for the shielded kind: the shield bash with its long wind-up (the telegraph), a block, the hurt, the knock-back (`launched` and `knockdown` take its frames) and the get-up. The shield bash's first take (`_bash_a`) winds up by turning the shield edge-on and then holds it out at arm's length drawn small and dark, edge-on, for six near-identical frames: the shield changes shape. `_bash_b` to `_d` are further takes (another seed, and two rewordings that keep the shield's face toward the enemy). Of the four, `_bash_b` and `_bash_d` hold the shield out at arm's length seen from its inner side, `_bash_c` lunges the whole body forward a third of the canvas in one frame (the game already moves him during the hit), and `_bash_d` is the one whose wind-up raises the shield high, which is what the telegraph in crowd_body.gd shows; Claude's call for the sheet is `_bash_d`, to change. Ben approved the sheet as it stands on 2026-12-20 (\"Yes, open the PR\"), so it bakes to assets/sprites/footsoldier/axe/. The stills and the generated frames are in art/raw on Ben's Mac; on another machine `build` generates them again, since art/raw is not in the repository.",
+    "note": "The first enemy (issue #4, docs/design/2026-12-20-footsoldier-warrior.md): the warrior, an anonymous English footsoldier with a shield, standing in for the shielded kind. One version, `axe`, from the still Ben picked on 2026-12-20 (the axe man, generated with Jeanne's still as the style image: he came out at her height with his feet on her line, so he shares her canvas and feet line). The moves folder is the whole crowd's: `rock` and `carry` belong to other kinds and are not his. Motions follow docs/art-rules.md: they describe the body and the weapon, never the force, and ask for crisp frames. First step, 2026-12-20: idle, walk and the jab as proof before the rest of the sheet. The proof (2026-12-20): the idle is steady; three takes each of the walk and the jab are kept as hidden entries (`_walk_a` to `_c`, `_jab_a` to `_c`), and `walk` and `jab` take their frames `from` one of them, so changing the take is one word here and costs nothing. Every walk take turns his chest to the camera and stands 4 to 5 pixels above the feet line for three frames; `_jab_a` (8 frames) is at full reach one frame after the lift, at hip height; `_jab_b` and `_jab_c` (12 frames) show the swing and land at chest height, each with one frame where the axe head is smeared. Ben said to build the rest without naming a take, so Claude's call, to change: the first walk, and `_jab_c` because it lands at the height the move hits (rule 12). The takes were generated under their first names (walk, walk_b, jab, ...) and their folders in art/raw renamed to the hidden names; the ledger has the first names. The rest of the sheet is what scenes/enemies/crowd_body.gd has for the shielded kind: the shield bash with its long wind-up (the telegraph), a block, the hurt, the knock-back (`launched` and `knockdown` take its frames) and the get-up. The shield bash's first take (`_bash_a`) winds up by turning the shield edge-on and then holds it out at arm's length drawn small and dark, edge-on, for six near-identical frames: the shield changes shape. `_bash_b` to `_d` are further takes (another seed, and two rewordings that keep the shield's face toward the enemy). Of the four, `_bash_b` and `_bash_d` hold the shield out at arm's length seen from its inner side, `_bash_c` lunges the whole body forward a third of the canvas in one frame (the game already moves him during the hit), and `_bash_d` is the one whose wind-up raises the shield high, which is what the telegraph in crowd_body.gd shows; Claude's call for the sheet is `_bash_d`, to change. Ben approved the sheet as it stands on 2026-12-20 (\"Yes, open the PR\"), so it bakes to assets/sprites/footsoldier/axe/. The stills and the generated frames are in art/raw on Ben's Mac; on another machine `build` generates them again, since art/raw is not in the repository. The flying-off burning death (issue #63): Ben asked for one on 2026-12-20 (\"pushing out enemies and making them fly off is a big part of the fun\") and said of the take where he chars to a black shape and falls apart into ash, \"6 is very good\". It is `_burn_fly` here (generated as `fly_chars_and_falls_apart` in art/jobs/footsoldier_burning.json, its folder copied under this recipe's id); `burn_launched` is its seven frames in the air and `burn_down` its six on the ground, from the landing to the ash heap. The game does not ask for these names yet: choosing a death by what killed the body is wiring. Its first frames, where the fire outlines him standing, are left out. `skin.py check` reports every `burn_` frame as colours the still lacks: there the fire is the point, and the `burn_` frames are its only findings (33 with `burn_stand`: its colours, and seven frames where the line of fire makes him up to 1.31 times the still's area; that line also reaches up to 7 px under the feet line). The standing burning death (issue #63, Ben on 2026-12-20: \"I like 14 except that the transition to ash isn't as smooth. Can we do 14's animation but smoothly transitioning to ash like 15 does?\", then \"Bake 16\"): `_burn_stand` is two generations joined by hand, because this tool takes an animation from one folder. Its folder holds frames 0 to 14 of `stand_kneels_and_topples`, whose words are this entry's motion, followed by frames 1 to 8 of `kneel_end_ash_8_seed2`, which was generated from that frame 14 with its own subject words (both calls are in art/jobs/footsoldier_burning.json, and the folder's joined.json names them). `burn_stand` leaves out the first two frames, which repeat the still.",
     "moves": [
         "data/moves/crowd"
     ],
@@ -155,6 +155,38 @@
             },
             "pose": "lying flat on his back on the ground",
             "motion": "gets up from lying on his back: rolls onto one knee, pushes up with his shield arm, and rises into his fighting stance"
+        },
+        "_burn_fly": {
+            "frames": 16,
+            "motion": "a bright outline of fire wraps his whole body and he is thrown backward off his feet: his burning body leaves the ground and flies backward on his back with his legs trailing, his figure darkening to a charred black shape inside the fire as he flies; then he lands flat on his back on the ground, where the charred shape breaks apart into a small smoking heap of ash"
+        },
+        "burn_launched": {
+            "from": {
+                "anim": "_burn_fly",
+                "use": "4:11"
+            },
+            "loop": false,
+            "ticks": 4
+        },
+        "burn_down": {
+            "from": {
+                "anim": "_burn_fly",
+                "use": "11:"
+            },
+            "loop": false,
+            "ticks": 5
+        },
+        "_burn_stand": {
+            "frames": 16,
+            "motion": "a bright outline of fire wraps his whole body and he stiffens upright with his head thrown back; his figure darkens to a charred black shape inside the fire; he drops his axe and shield, sinks to his knees and topples forward onto the ground, where the charred shape breaks apart into a small smoking heap of ash"
+        },
+        "burn_stand": {
+            "from": {
+                "anim": "_burn_stand",
+                "use": "2:"
+            },
+            "loop": false,
+            "ticks": 5
         }
     },
     "specks": {

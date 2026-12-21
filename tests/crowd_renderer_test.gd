@@ -62,7 +62,7 @@ func _kind(id: String) -> CrowdKind:
 
 func _test_the_kinds_name_their_skins() -> void:
 	_check(_kind("shielded").skin == AXE, "the shielded kind wears the axe man")
-	_check(_kind("small_fry").skin == AXE, "the plain small fry wears the axe man")
+	_check(_kind("small_fry").skin == "", "the plain small fry carries no shield, so it does not wear him (Ben, 2026-12-20)")
 	_check(_kind("fast").skin == "", "the fast one has no art yet")
 	_check(_kind("thrower").skin == "", "the thrower has no art yet")
 

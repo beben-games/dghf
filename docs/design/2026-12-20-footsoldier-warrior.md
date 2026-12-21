@@ -98,7 +98,7 @@ Ben then asked for a standing burning death in take 6's look. Four `stand_` take
 
 ## What is left
 
-- **The wiring** is done in issue #132 (`docs/design/2026-12-20-crowd-sheet-renderer.md`, proposed): one renderer per lane, one shared texture per kind, measured with up to 500 bodies. The shielded kind and the plain small fry both wear him for now, which answers "the plain kind" above until Ben says otherwise.
+- **The wiring** is done in issue #132 (`docs/design/2026-12-20-crowd-sheet-renderer.md`, proposed): one renderer per lane, one shared texture per kind, measured with up to 500 bodies. Only the shielded kind wears him (Ben, 2026-12-20): the plain kind above still has no look of its own and stays a rectangle.
 - **Ben's pick of a burning death**, standing and flying off, then its frames in his sheet or under `assets/vfx/` with #63, and how the game chooses between them (what killed the body, and whether it was launched): code, Ben's.
 - **The fast one and the thrower**, once T and E have reacted to the warrior.
 - **The walk's 4 to 5 pixels** above the feet line: a reroll, or the bake snapping a ground animation's lowest pixel to the line.

@@ -8,12 +8,15 @@ extends SceneTree
 ## Run: godot --path . -s scenes/stress_test/crowd_draw_bench.gd -- 48 100 200 500
 ## After the "--": the body counts to measure (48, 100, 200 and 500 when left out),
 ## --figures to draw every body as the plain figure (no sheets), for comparison,
-## --mixed for all four kinds, two drawn from the sheet and two as plain figures,
+## --mixed for all four kinds as the game draws them today, some from a sheet and some as
+## plain figures,
 ## --frames=N for how many frames are measured (600), after 120 of warm-up.
 ##
 ## One knight stands in the middle and swings (drawn by nothing: only the crowd is
 ## measured); the shielded and the plain small fry walk in from both sides, and every
-## body that dies is replaced. The logic alone is crowd_director_bench.gd's job.
+## body that dies is replaced. Outside --mixed both wear the footsoldier's sheet here,
+## whoever wears it in the game, so the run measures a crowd drawn from one sheet. The
+## logic alone is crowd_director_bench.gd's job.
 
 const LANES: PackedFloat32Array = [900.0, 950.0, 1000.0]
 const SCALES: PackedFloat32Array = [0.8, 1.0, 1.2]
@@ -21,6 +24,7 @@ const STAGE: Vector2 = Vector2(0.0, 1920.0)
 const TICK_BUDGET_MS: float = 1000.0 / 60.0
 const WARM_UP: int = 120
 const DEFAULT_COUNTS: Array[int] = [48, 100, 200, 500]
+const SHEET: String = "res://assets/sprites/footsoldier/axe"
 
 var _counts: Array[int] = []
 var _frames: int = 600
@@ -61,9 +65,9 @@ func _initialize() -> void:
 		paths.append_array(["res://data/enemies/fast.tres", "res://data/enemies/thrower.tres"])
 	for path: String in paths:
 		var kind: CrowdKind = load(path)
-		if _figures:
+		if not _mixed:
 			kind = kind.duplicate()
-			kind.skin = ""
+			kind.skin = "" if _figures else SHEET
 		_kinds.append(kind)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0

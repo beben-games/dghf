@@ -20,6 +20,7 @@ func _initialize() -> void:
 	_test_a_kind_without_art_keeps_the_figure()
 	_test_one_renderer_per_lane()
 	_test_the_fade()
+	_test_the_shadows_share_one_texture()
 	_test_the_fight_is_the_same_without_skins()
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
@@ -223,3 +224,22 @@ func _test_the_fight_is_the_same_without_skins() -> void:
 	var drawn: PackedInt64Array = _hashes(true)
 	var plain: PackedInt64Array = _hashes(false)
 	_check(drawn.size() == 400 and drawn == plain, "a skin changes nothing in the fight: 400 ticks hash the same with and without")
+
+
+## A circle drawn per body is a draw call per body: 500 of them took 14 ms of a frame.
+func _test_the_shadows_share_one_texture() -> void:
+	var shadow: Texture2D = CrowdRenderer.shadow_texture()
+	_check(shadow != null and CrowdRenderer.shadow_texture() == shadow, "every shadow is drawn from the same texture")
+	if shadow == null:
+		return
+	var image: Image = shadow.get_image()
+	var size: Vector2i = image.get_size()
+	_check(image.get_pixel(size.x / 2, size.y / 2).a == 1.0, "it is solid in the middle")
+	_check(image.get_pixel(0, 0).a == 0.0 and image.get_pixel(size.x - 1, size.y - 1).a == 0.0, "and clear in the corners: a disc")
+	var soft: int = 0
+	for y in size.y:
+		for x in size.x:
+			var a: float = image.get_pixel(x, y).a
+			if a > 0.0 and a < 1.0:
+				soft += 1
+	_check(soft == 0, "with a hard edge, like the rest of the art")

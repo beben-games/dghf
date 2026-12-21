@@ -23,6 +23,7 @@ var lane: int = 0
 var flash_pass: bool = false
 
 static var _flash_material: ShaderMaterial
+static var _shadow: ImageTexture
 
 
 ## A renderer for one lane of `crowd`, with its flash pass under it. Front lanes draw over back ones.
@@ -44,6 +45,21 @@ static func for_lane(crowd: CrowdDirector, of_lane: int) -> CrowdRenderer:
 	flash.material = _flash_material
 	renderer.add_child(flash)
 	return renderer
+
+
+## A white disc every shadow is drawn from, squashed and darkened. One texture, so a lane's
+## shadows are one batch: a circle drawn per body is a draw call per body.
+static func shadow_texture() -> Texture2D:
+	if _shadow == null:
+		var side: int = 128
+		var image := Image.create(side, side, false, Image.FORMAT_RGBA8)
+		var centre := Vector2(side, side) / 2.0
+		for y in side:
+			for x in side:
+				if (Vector2(x + 0.5, y + 0.5) - centre).length() <= side / 2.0:
+					image.set_pixel(x, y, Color.WHITE)
+		_shadow = ImageTexture.create_from_image(image)
+	return _shadow
 
 
 ## The art a body draws from: its kind's, shared by every body of the kind. Null for the plain figure.
@@ -119,7 +135,6 @@ func _draw() -> void:
 		# Every shadow first, so the sprites after them share one texture in a row.
 		for body in bodies:
 			_draw_shadow(body)
-		draw_set_transform_matrix(Transform2D.IDENTITY)
 	var marked: Array[CrowdBody] = []
 	for body in bodies:
 		var skin: FighterSkin = skin_of(body)
@@ -146,8 +161,8 @@ func _tone(body: CrowdBody) -> Color:
 func _draw_shadow(body: CrowdBody) -> void:
 	var shrink: float = clampf(1.0 - body.height / 900.0, 0.5, 1.0)
 	var ground: Vector2 = body.position + Vector2(0.0, body.height * body.depth_scale)
-	draw_set_transform(ground, 0.0, Vector2(1.0, 0.3) * body.depth_scale)
-	draw_circle(Vector2.ZERO, 50.0 * shrink, Color(0.0, 0.0, 0.0, 0.35 * fade_of(body)))
+	var radius: Vector2 = Vector2(50.0, 15.0) * shrink * body.depth_scale
+	draw_texture_rect(shadow_texture(), Rect2(ground - radius, radius * 2.0), false, Color(0.0, 0.0, 0.0, 0.35 * fade_of(body)))
 
 
 ## One cell of the kind's sheet, its feet pixel on the body's position, mirrored by its facing.

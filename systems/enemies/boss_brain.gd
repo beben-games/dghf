@@ -82,8 +82,10 @@ func _pick_target() -> void:
 
 
 ## The next step of the string, when the fighter can take it: at once when it
-## is free, or chaining on a hit. A move that ended without hitting breaks the
-## string. Every step is started by name, not by a button.
+## is free, or chaining on a hit. A move that ended without touching anyone breaks
+## the string; a blocked step does not (issue #105): the string goes on, through
+## the blocked move's own cancel windows or once it has ended. Every step is
+## started by name, not by a button.
 func _play_pattern() -> void:
 	if pattern.is_empty():
 		return
@@ -96,7 +98,7 @@ func _play_pattern() -> void:
 		return
 	if fighter.is_attacking():
 		if fighter.swing_targets.is_empty():
-			return  # not landed yet; a whiff is found out when the move ends
+			return  # nothing touched yet; a whiff is found out when the move ends
 		if fighter.start_move(fighter.move_by_id(pattern[step])):
 			started.append(pattern[step])
 			step += 1

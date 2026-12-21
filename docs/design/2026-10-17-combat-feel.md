@@ -12,6 +12,22 @@ Guardian Heroes and Absolum, the references, never let you walk while swinging. 
 
 **A landed hit frees you.** Once a swing has connected, anything can follow at once: the next attack (a chain's follow-up included), a special, a jump, a lane hop, the dash, or walking off. **A whiff commits you**: a swing that hits nothing keeps to its own cancel windows and its recovery. That is the one thing to learn, and what enemies punish.
 
+## On block
+
+**Proposed, 2026-12-20 (#105).** Written by Claude from the code, not yet played: Ben has to play it before it counts for anything.
+
+**A blocked swing does not free you.** Until #105 the code freed the attacker as soon as its swing touched anyone, so a light into a raised guard or a shield could be cut by the dash, with its invincible ticks, by a hop, a jump, walking off, or any move at any time. Now "landed" means the hit got through: it was not blocked. A guard break lands (the hit that empties the bar goes through in full), and so does a hit in the back, a grab or a shove. A hit that a fighter's guard or a shield bearer's shield stops from the front does not.
+
+**A blocked swing still keeps its move's own cancel windows**, the ones that ask for a hit included, as before #80: light, second light, heavy is still a string on a guard or a shield, each blocked in turn and each draining the bar, and a blocked heavy can still be cut by a jump, because the heavy's window lists it. Outside the windows a blocked swing plays out its recovery like a whiff. So there are two words in the code: a swing has **touched** when a hit of it met a body, blocked or not (it uses the swing's one hit on that target, and opens the windows); it has **landed** when a hit of it got through (it frees you, pays mana and guard, and counts for the combo).
+
+What that changes elsewhere, to feel in play:
+
+- **A boss's string on a raised guard** goes on rather than breaking (a blocked step is not a whiff), but each next step comes through the blocked move's own window or after its recovery, no longer at once. The Captain's light lists its light, heavy and grab and its lunge lists the light, so its strings today read the same; a blocked `boss_heavy` lists nothing, and no string of its continues from one.
+- **A block that leaves the bar or the shield with less than the hit's damage** used to be counted as landed afterwards, paying mana and guard and adding to the combo. It is a block now, like any other.
+- **One swing through several bodies** has landed as soon as one of them took it clean.
+
+The alternative, for the meeting: a blocked swing as a plain whiff, with no cancel at all, which would make a guard and a shield much stronger against the knight's string.
+
 ## The dash and the running attack
 
 Shift (the right trigger) with a direction is the dodge as before: a short dash along the lane with invincible ticks in the middle. Kept held past them, it is a **run** along the lane until let go, with no invincibility. Light or heavy during the dash or the run is a **running attack**: a lunge that carries the fighter on (`dash_light`, which chains into the second light, the heavy and the fireball on hit; `dash_heavy`, a launcher). Shift alone is still the step back, and never runs.
@@ -37,7 +53,7 @@ After playing the spike: the character moves a little when hitting, but it isn't
 
 ## How it is built
 
-- `Fighter._tick_attack` computes `free` (the swing has hit someone) and passes it to `_try_moves` and `_can_start`, which then ignore the cancel windows; with `free`, a jump, the dash, a lane hop or a held direction also end the move. The hitstop of the hit still plays out first, so the rhythm is hit, freeze, go.
+- `Fighter._tick_attack` computes `free` (the swing has landed on someone: `Body.swing_landed`, set by `Combat` for a hit that was not blocked, #105) and passes it to `_try_moves` and `_can_start`, which then ignore the cancel windows; with `free`, a jump, the dash, a lane hop or a held direction also end the move. The hitstop of the hit still plays out first, so the rhythm is hit, freeze, go.
 - `Move.from_dash` marks a running attack: `_try_moves` offers those only from the dash (`_tick_dodge` tries them first), and never elsewhere.
 - `_tick_dodge` runs while the button is held after the invincible ticks (`_dodge_back` remembers a step back, which never runs); letting go slides to a stop as before.
 

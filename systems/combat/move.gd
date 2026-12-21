@@ -132,7 +132,8 @@ func travel_speed(frame: int) -> float:
 	return travel * cos(0.5 * PI * float(frame - to) / float(travel_settle + 1))
 
 
-## Whether `other` can start now, cutting this move short on `frame`.
+## Whether `other` can start now, cutting this move short on `frame`. `has_hit` is whether
+## this move has touched anyone, landed or blocked.
 func can_cancel_into(other: Move, frame: int, has_hit: bool) -> bool:
 	return can_cancel_into_id(other.id, frame, has_hit)
 

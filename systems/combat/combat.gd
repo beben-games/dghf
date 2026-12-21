@@ -113,8 +113,10 @@ func _resolve_moves() -> void:
 		var stop: int = targets[i].blocked_hitstop(hits[i]) if targets[i].blocks_hit(hits[i], attackers[i].facing) else hits[i].hitstop
 		freeze[attackers[i]] = maxi(freeze.get(attackers[i], 0), stop)
 	for i in hits.size():
-		_land(targets[i], hits[i], attackers[i].facing, points[i], attackers[i])
-		if not targets[i].blocks_hit(hits[i], attackers[i].facing) and targets[i].fights():
+		if not _land(targets[i], hits[i], attackers[i].facing, points[i], attackers[i]):
+			continue  # blocked: the swing has touched, not landed (issue #105)
+		attackers[i].swing_landed = true
+		if targets[i].fights():
 			_count(attackers[i])
 			attackers[i].on_hit_landed(hits[i])
 	for attacker: Body in freeze:
@@ -146,8 +148,8 @@ func _resolve_projectiles() -> void:
 							if body.team == projectiles.team(i):
 								caster = body
 								break
-					_land(target, hit, direction, box.intersection(target.hurt_rect()).get_center(), caster)
-					if not target.blocks_hit(hit, direction) and target.fights():
+					var landed: bool = _land(target, hit, direction, box.intersection(target.hurt_rect()).get_center(), caster)
+					if landed and target.fights():
 						if caster != null:
 							_count(caster)
 							caster.on_hit_landed(hit)
@@ -179,14 +181,16 @@ func _can_hit(team: int, lane: int, target: Body) -> bool:
 
 
 ## `attacker` is whose hit it is (a swinger, a projectile's caster), remembered on the
-## target for the carries' credit; null for nobody.
-func _land(target: Body, hit: HitBox, direction: int, at: Vector2, attacker: Body = null) -> void:
+## target for the carries' credit; null for nobody. True when the hit landed, false when
+## the target blocked it. Asked once, here, before the block drains the bar: this answer
+## is what "landed" means for the pay, the combo count and the free rule (issue #105).
+func _land(target: Body, hit: HitBox, direction: int, at: Vector2, attacker: Body = null) -> bool:
 	if target.blocks_hit(hit, direction):
 		target.take_block(hit, direction)
 		if sparks != null:
 			sparks.spawn(at, 20.0 + hit.hitstop * 3.0, true)
 		Sounds.play(&"block")
-		return
+		return false
 	var was_alive: bool = not target.is_dying()
 	target.hit_by = attacker
 	target.take_hit(hit, direction)
@@ -200,3 +204,4 @@ func _land(target: Body, hit: HitBox, direction: int, at: Vector2, attacker: Bod
 		Sounds.play(&"hit_heavy" if hit.launch > 0.0 or hit.damage >= 18 else &"hit")
 		if was_alive and target.is_dying():
 			Sounds.play(&"death")
+	return true

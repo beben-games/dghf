@@ -92,6 +92,7 @@ Combo: J, J, L, then hold W to jump after the launch, then J and L in the air
 F1: hitboxes and hurtboxes      F2: lane spacing and depth      F3: shade the back lanes
 F4: the big dummies guard       F5: every enemy fights back, or stands still       F6: ten more small fry      R: start over
 F7: refill mana      F8: a tank's guard bar for player 1, three times bigger      F9: mute      F10: save a replay of this session
+P: freeze the fight, or let it go      N: play one tick, with what you hold      H: show what the game read from each player, and for how many ticks
 1: a small fry in front of you          2: a big dummy          3: a fast one          4: a shielded one          5: a thrower          6: a barrel
 Barrels break in two hits and drop a potion that heals 25: walk over it. The melee's arenas have a few.
 Small fry: the fast one is weak and quick. The shielded one blocks from the front until the shield breaks (two heavies),
@@ -126,6 +127,11 @@ static var bless: bool = false
 static var _args_read: bool = false
 ## This stage's session: recorded as it goes, or played back. F10 saves it.
 var session: ReplaySession
+## The fight stopped on a tick without the pause menu over it (issue #122): P freezes and
+## lets go, N plays one tick. Not part of a recording: a tick stepped is a tick like the others.
+var frozen: bool = false
+## The input history, hidden until H shows it.
+var strip: InputStrip
 ## The stage's own random stream, seeded by the session so a replay draws the same.
 var _rng := RandomNumberGenerator.new()
 ## The debug keys that change the fight. They are recorded with the session, and a replay
@@ -212,6 +218,10 @@ func _ready() -> void:
 
 	_skin = _find_skin()
 	# Player 1 is always in, on the keyboard and the first pad. The other pads wait in the lobby.
+	strip = InputStrip.new()
+	strip.position = Vector2(24.0, 276.0)
+	strip.visible = false
+	_layer.add_child(strip)
 	_begin_session()
 	_add_player(PlayerInput.new(1, session.source(1, InputSource.Device.new(1))), _fighter, 1, SCREEN.x / 2.0, _start_lane())
 	for index in range(2, MAX_PLAYERS + 1):
@@ -553,7 +563,7 @@ func _clear_dummies() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if _paused:
+	if _paused or frozen:
 		return
 	tick()
 
@@ -598,6 +608,7 @@ func tick() -> void:
 	_update_shake()
 	_update_combo()
 	session.after_tick(_tick)
+	strip.tick(players)
 	_update_readout()
 
 
@@ -647,6 +658,17 @@ func debug_key(keycode: Key, replayed: bool = false) -> void:
 		KEY_F10:
 			if not session.playing:
 				save_replay()
+		KEY_P:
+			frozen = not frozen
+			_update_readout()
+		KEY_N:
+			# One tick, and the fight stays on it. Under the pause menu nothing moves.
+			frozen = true
+			if not _paused:
+				tick()
+		KEY_H:
+			strip.visible = not strip.visible
+			strip.queue_redraw()
 		KEY_TAB:
 			_paused = not _paused
 			_pause_label.visible = _paused
@@ -996,6 +1018,8 @@ func _update_readout() -> void:
 	var help: String = HELP + (JOIN_HELP if mode != Mode.BOSS_FIGHT and players.size() < MAX_PLAYERS else "")
 	if session.notice(_tick) != "":
 		help = session.notice(_tick)
+	if frozen:
+		help = "FROZEN on tick %d        N: one tick        P: go on%s" % [_tick, "        " + session.notice(_tick) if session.playing else ""]
 	_label.text = "%s\n%s%s   lane %d   mana %d   guard %d/%d   %s   %d fps   enemies %s   players %d" % [
 		help, Fighter.STATE_NAMES[_fighter.state], move_text, _fighter.lane + 1, _fighter.mana, _fighter.guard, _fighter.max_guard, where, Engine.get_frames_per_second(),
 		"fighting back" if _fighting else "guarding" if _dummy_guards else "standing still", players.size(),

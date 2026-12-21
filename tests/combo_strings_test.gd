@@ -7,6 +7,7 @@ extends SceneTree
 ## Exits with 1 if any check fails.
 
 const LANES: PackedFloat32Array = [760.0, 880.0, 1000.0]
+const SCALES: PackedFloat32Array = [1.0, 1.0, 1.0]
 const A: int = Buttons.LIGHT
 const H: int = Buttons.HEAVY
 const G: int = Buttons.GUARD
@@ -44,6 +45,10 @@ func _initialize() -> void:
 	_test_a_missed_third_light_commits()
 	_test_a_blocked_third_light_commits()
 	_test_mashing_light_at_a_wall_ends()
+	_test_the_string_holds_with_a_direction_held()
+	_test_a_fresh_direction_still_walks_off()
+	_test_mashing_light_with_forward_held_ends()
+	_test_the_third_light_does_not_bowl_the_lane()
 	_free_all()
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
@@ -400,7 +405,7 @@ func _test_the_third_light_hits_behind() -> void:
 	behind.max_health = 2000
 	behind.health = 2000
 	_drive_buttons(attacker, 70, _a_string(attacker, [A, A, A]))
-	_check(behind.combo_hits == 1 and behind.combo_damage == 14, "the third light hits a body behind her, once (%d hits, %d damage, she is at %.0f)" % [behind.combo_hits, behind.combo_damage, attacker.x])
+	_check(behind.hits_taken == 1 and behind.combo_damage == 14, "the third light hits a body behind her, once (%d hits, %d damage, she is at %.0f)" % [behind.combo_hits, behind.combo_damage, attacker.x])
 	_check(behind.x < 530.0, "and pushes it backward (x %.0f)" % behind.x)
 	_check(_until(behind, Body.State.KNOCKDOWN), "onto the floor (%s)" % _state(behind))
 
@@ -460,6 +465,7 @@ func _test_a_blocked_third_light_commits() -> void:
 	_check(started == [&"light", &"light_2", &"light_3"], "blocked lights still chain through their windows (%s)" % [started])
 	_check(blocker.combo_hits == 0, "the guard holds")
 	_feed(attacker, _repeat(0, 12) + [X | R, 0, A, 0])
+	_check(not attacker.swing_targets.is_empty(), "the third light touches the guard")
 	_check(_move_id(attacker) == &"light_3" and not attacker.swing_landed, "a blocked third light frees nothing (%s, %s)" % [_move_id(attacker), _state(attacker)])
 
 
@@ -475,3 +481,90 @@ func _test_mashing_light_at_a_wall_ends() -> void:
 			longest[0] = maxi(longest[0], target.combo_hits)
 			return tick % every == 0)
 		_check(longest[0] <= 3 and target.hits_taken > 6, "light every %d ticks: no chain longer than the string (longest %d, %d hits in all)" % [every, longest[0], target.hits_taken])
+
+
+## Runs `ticks` with `held` down throughout and light pressed on tick 0, then `delay` ticks
+## after each swing lands, `presses` times in all. Returns the ids of the moves started.
+func _lights_after_each_hit(fighter: Fighter, held: int, delay: int, presses: int, ticks: int) -> Array[StringName]:
+	var started: Array[StringName] = []
+	var last: Move = null
+	var last_frame: int = 0
+	var landed_at: int = -1
+	var left: int = presses
+	for tick in ticks:
+		if fighter.swing_landed and landed_at < 0:
+			landed_at = tick
+		var press: bool = left > 0 and (tick == 0 or (landed_at >= 0 and tick == landed_at + delay))
+		if press:
+			left -= 1
+		_hands[fighter].mask = held | (A if press else 0)
+		_tick()
+		if fighter.move != null and (fighter.move != last or fighter.move_frame < last_frame):
+			started.append(fighter.move.id)
+			landed_at = -1
+		last = fighter.move
+		last_frame = fighter.move_frame
+	_hands[fighter].mask = 0
+	return started
+
+
+## The review's finding: a player holds toward the enemy while pressing light. Walking off a
+## landed hit (issue #80) must not end the string under a held stick.
+func _test_the_string_holds_with_a_direction_held() -> void:
+	for delay: int in [0, 4, 6, 9, 11]:
+		_clear()
+		var attacker := _fighter(620.0, 1, _player_moves())
+		_dummy(800.0)
+		var started := _lights_after_each_hit(attacker, R, delay, 3, 90)
+		_check(started == [&"light", &"light_2", &"light_3"], "forward held, light %d ticks after each hit: still light, light, light (%s)" % [delay, started])
+
+
+## Issue #80 stays: a direction pressed after the hit walks her off a landed light.
+func _test_a_fresh_direction_still_walks_off() -> void:
+	_clear()
+	var attacker := _fighter(620.0, 1, _player_moves())
+	_dummy(800.0)
+	_feed(attacker, [A] + _repeat(0, 15) + _repeat(R, 2))
+	_check(attacker.state == Fighter.State.WALK, "a direction pressed after a landed light walks her off it (%s)" % _state(attacker))
+	_clear()
+	attacker = _fighter(620.0, 1, _player_moves())
+	_dummy(800.0)
+	_feed(attacker, [A | R] + _repeat(R, 30))
+	_check(attacker.state == Fighter.State.WALK, "and a held one does once the light's window for the second light has closed (%s)" % _state(attacker))
+
+
+func _test_mashing_light_with_forward_held_ends() -> void:
+	for every in range(2, 19):
+		_clear()
+		var attacker := _fighter(620.0, 1, _player_moves())
+		var target := _dummy(800.0)
+		var longest: int = 0
+		for tick in 600:
+			_hands[attacker].mask = R | (A if tick % every == 0 else 0)
+			_tick()
+			longest = maxi(longest, target.combo_hits)
+		_check(longest <= 3 and target.hits_taken >= 6, "forward held, light every %d ticks: no chain longer than the string (longest %d, %d hits in all)" % [every, longest, target.hits_taken])
+
+
+## A body sent flying fast enough bowls over the bodies in its way (issue #63). The third
+## light makes room where it reaches: it does not clear the lane beyond.
+func _test_the_third_light_does_not_bowl_the_lane() -> void:
+	_clear()
+	var attacker := _fighter(620.0, 1, _player_moves())
+	var bodies: Array[Body] = []
+	for x: float in [760.0, 520.0]:
+		var near := _fighter(x, 2, [])
+		near.max_health = 2000
+		near.health = 2000
+		bodies.append(near)
+	for x: float in [1020.0, 1170.0, 270.0]:
+		var far := CrowdBody.new()
+		far.team = 2
+		far.bounds = Vector2(120.0, 1800.0)
+		far.revive(LANES, SCALES, 1, x, -1 if x > 620.0 else 1, load("res://data/enemies/small_fry.tres"))
+		_combat.fighters.append(far)
+		_made.append(far)
+		bodies.append(far)
+	_drive_buttons(attacker, 140, _a_string(attacker, [A, A, A]))
+	_check(bodies[0].hits_taken == 3 and bodies[1].hits_taken == 1, "the bodies in reach are hit: three times in front, once behind (%d, %d)" % [bodies[0].hits_taken, bodies[1].hits_taken])
+	_check(bodies[2].hits_taken == 0 and bodies[3].hits_taken == 0 and bodies[4].hits_taken == 0, "the bodies beyond its reach are not (%d, %d and %d hits)" % [bodies[2].hits_taken, bodies[3].hits_taken, bodies[4].hits_taken])

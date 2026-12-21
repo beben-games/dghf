@@ -52,7 +52,7 @@ All in `data/moves/poc/light_3.tres`, to be changed in the move preview tool.
 | Reach behind, pixels | none | none | 40 to 200 | none |
 | Damage | 10 | 12 | 14 | 22 |
 | Mana for each body | 8 | 8 | 0 | 14 |
-| Push, pixels a tick | 9 | 7 | 12, away from her | 3 |
+| Push, pixels a tick | 9 | 7 | 12, away from her (built as 5: see "As built") | 3 |
 | Lift, pixels a tick | none | none | 12, enough to floor | 32 |
 
 Each body is hit once by the move, by whichever box reaches it first. The cancel window opens on a landed or blocked hit from tick 12 to 26 and lists the jump and the spells.
@@ -89,23 +89,33 @@ For the swing's reach, the lanes beside her were considered and left out: it nee
 
 ## As built (2026-12-20)
 
-Plan: `docs/plans/2026-12-20-combo-strings.md`. Tests: `tests/combo_strings_test.gd`.
+Plan: `docs/plans/2026-12-20-combo-strings.md`. Tests: `tests/combo_strings_test.gd`. A second reader went over the whole branch before the pull request; two of the points below come from that review.
 
 **The three rules** are `Fighter._can_start` (a follow-up never takes the freedom of a landed hit), `Move.ends_string` and `HitBox.away` (read by `Combat.push_direction`, which also gives the side a guard must face and the half of the body the impact is drawn on).
+
+**A fourth rule, added after the review: a held direction does not walk her off a string.** Walking off is free after a landed hit (#80), and it happened on the first free tick. With the stick held toward the enemy, which is how the game is played, a light pressed six ticks or more after a hit found her already walking and came out as a fresh first light: light, light, light was three first lights, and at a wall a press every 14 to 18 ticks chained 43 hits. Now, while the move being played can still be followed by the next move of its string, only a direction pressed after the hit walks her off (`Fighter._string_goes_on`, `_pressed_since_landing`). Once the window for the follow-up has closed, a held direction walks her off as before. Hops, dashes and jumps are unchanged.
 
 **Where the build differs from the note above:**
 
 - **The drawing is a strike back and a thrust, not a sweep.** The first take, asked to swing the blade across, raised the spear, turned its point backward and smeared a frame. The second keeps the spear level: drawn back so the butt goes behind her, then thrust forward. One frame with a white arc at the point is left out. 4 PixelLab generations.
 - **The reach follows the drawing:** 40 to 140 pixels behind (the note said 200) and 40 to 265 in front, the same as the other lights (the note said 290).
-- **Walking off waits too.** After a landed third light, holding a direction does not end the move: walking is free after any other landed hit, and a light pressed while walking starts at once, which would have brought back the unbroken stream.
+- **The push is 5 pixels a tick, not 12.** A body sent flying at 6 or more bowls over the small fry in its way (#63, `Combat.carry_min_speed`). At 12 the third light knocked over every body on the lane in both directions, those off screen included, for no mana: twelve of twelve in the review's run, where light, light, heavy touched one. That is the heavy fireball's job at 30 mana, and nobody decided it. At 5 it floors what it reaches and nothing else. Whether the third light should bowl is a choice for Ben: one number in `light_3.tres`.
+- **Walking off waits too.** After a landed third light, holding a direction does not end the move: a light pressed while walking starts at once, which would have brought back the unbroken stream.
 - **The second light has a second window** for the third, to its last frame, instead of a longer first one, so its cancels into the heavy and the fireball are as they were.
 - **A light after a landed heavy is the first light** (10 damage), no longer the second (12): the second is a follow-up. `tests/hits_test.gd` says so.
 
 **What was measured:**
 
-- Light pressed every 1 to 15 ticks for 600 ticks against a body with its back to a wall: never more than three hits in a chain, on every rhythm. Before, 44.
-- **A loop that remains:** holding a direction and pressing light only between moves, so that she walks off each landed light and starts the next, chains 40 hits unbroken in 600 ticks at a wall. It never uses the third light, and it exists without this work. "The loop is gone for lights" holds for mashing, not for that rhythm; it belongs to #112 with the dash loop.
-- The stage benchmark with the player mashing light in 48 bodies, Apple M4, two runs each: 3.75 and 3.74 ms a frame on `main`, 3.82 and 3.63 with the strings.
-- In a window: bodies behind fly backward on the strike, bodies in front on the thrust, both sides end on the floor. A skin without the animation plays the plain figure for that move, with no error.
+- Light pressed on a fixed rhythm for 600 ticks against a body with its back to a wall: never more than three hits in a chain, with the stick neutral on rhythms of 1 to 15 ticks and with forward held on rhythms of 2 to 18. On `main` the same fight gives 46.
+- **A loop that remains:** a direction pressed afresh after each landed light, then light, so that she walks off every hit on purpose, chains 40 hits unbroken in 600 ticks at a wall. It never uses the third light, and it exists without this work. "The loop is gone for lights" holds for a press rhythm with the stick neutral or held, not for that one; it belongs to #112 with the dash loop.
+- **The rules alone do not end the loop: the third light does.** A move list with the second light and no third (the stage's dummy, most test fixtures) still alternates light and second light for 44 hits at a wall. Each character's string needs its own ender, and a window for it that runs to the last frame of the move before.
+- Frame cost, on an Apple M4, two runs each, taken before the two changes that came out of the review: 3.75 and 3.74 ms a frame on `main`, 3.82 and 3.63 with the strings. These came from a scratch copy of `scenes/stress_test/stage_draw_bench.gd` in which the player presses light every 4 ticks among 48 bodies; the committed benchmark's knight stands still, so the branch alone does not reproduce them.
+- In a window: the body behind is knocked over on the strike, the bodies in front on the thrust, both sides end on the floor, and a body walking in from further back is untouched. A skin without the animation plays the plain figure for that move, with no error.
 
-**Not done:** Ben has not played it. The other Jeanne versions and the private placeholder skin have no `light_3`. The sword's motion is written in the recipe and was never generated.
+**For Ben to feel, not changed:**
+
+- With enemies on both sides the strike behind lands first and gives the swing its one freeze, so the thrust in front lands without a freeze for her.
+- On a body the third light can't lift (the Captain resists launches) she is free 4 ticks after it is, with lights, heavies and walking withheld; she can still dash, hop, jump or cast.
+- `hit_tick` in Jeanne's recipe is the front box's first tick, copied by hand: if that box is retimed in the move preview tool, the recipe's number must follow before the next bake.
+
+**Not done:** Ben has not played it. The other Jeanne versions and the private placeholder skin have no `light_3`. The sword's motion is written in the recipe and was never generated. No test runs the game with a skin that lacks the animation, a shield behind her, or the running light into the string.

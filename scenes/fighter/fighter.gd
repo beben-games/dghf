@@ -72,6 +72,8 @@ var _turning: int = 0  # ticks the other way has been held
 ## The way the current dodge goes: 1 right, -1 left; and whether it was the neutral step back.
 var dodge_direction: int = 1
 var _dodge_back: bool = false
+## Ticks since the swing being played landed, frozen ones included; 0 until it has.
+var _landed_ticks: int = 0
 
 
 func setup(player_input: PlayerInput, lanes: PackedFloat32Array, start_lane: int, start_x: float) -> void:
@@ -104,6 +106,7 @@ func can_guard() -> bool:
 ## trickles back after a quiet moment, frozen or not.
 func tick() -> void:
 	input.tick()
+	_landed_ticks = _landed_ticks + 1 if swing_landed else 0
 	_quiet_ticks += 1
 	mana_short_ticks = maxi(mana_short_ticks - 1, 0)
 	if max_guard > 0 and _quiet_ticks > guard_regen_delay and _quiet_ticks % guard_regen_every == 0:
@@ -310,7 +313,8 @@ func _tick_attack() -> void:
 			move = null
 			start_lane_change(lane + 1)
 			return
-		if free_to_attack and int(input.held(Buttons.RIGHT)) - int(input.held(Buttons.LEFT)) != 0:
+		var walk: int = int(input.held(Buttons.RIGHT)) - int(input.held(Buttons.LEFT))
+		if free_to_attack and walk != 0 and (not _string_goes_on() or _pressed_since_landing(Buttons.RIGHT if walk > 0 else Buttons.LEFT)):
 			move = null
 			_enter(State.WALK)
 			return
@@ -501,6 +505,23 @@ func _start_jump(direction: int) -> void:
 	vertical_speed = jump_speed
 	_air_speed = direction * walk_speed
 	_enter(State.JUMP)
+
+
+## Whether the move being played could still be followed by the next move of its string:
+## a follow-up in her list that one of its cancel windows lets start on this frame.
+func _string_goes_on() -> bool:
+	for candidate in moves:
+		if candidate.follow_up and move.can_cancel_into(candidate, move_frame, _swing_touched()):
+			return true
+	return false
+
+
+## Whether the direction on `bit` went down after the swing landed. While a string can go
+## on, only such a press walks her off the landed hit (issue #142): a stick held toward
+## the enemy since before the hit means the fight goes on, and must not end the string
+## on the first free tick, before the next press of light has a chance.
+func _pressed_since_landing(bit: int) -> bool:
+	return input.press_age(bit) < _landed_ticks
 
 
 ## Whether `candidate` can start now. `free` is the freedom of a landed hit (issue #80):

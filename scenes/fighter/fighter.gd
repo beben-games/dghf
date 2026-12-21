@@ -499,10 +499,14 @@ func _start_jump(direction: int) -> void:
 	_enter(State.JUMP)
 
 
+## Whether `candidate` can start now. `free` is the freedom of a landed hit (issue #80):
+## any move, outside the windows. A follow-up never has it (issue #142): it only starts
+## through a cancel window of the move being played, so it follows the move before it in
+## its string and never itself.
 func _can_start(candidate: Move, free: bool = false) -> bool:
 	if move == null:
 		return not candidate.follow_up
-	if free:
+	if free and not candidate.follow_up:
 		return true
 	return move.can_cancel_into(candidate, move_frame, _swing_touched())
 

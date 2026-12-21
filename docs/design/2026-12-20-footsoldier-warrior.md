@@ -98,7 +98,29 @@ Ben then asked for a standing burning death in take 6's look. Four `stand_` take
 
 ## What is left
 
-- **The wiring** is done in issue #132 (`docs/design/2026-12-20-crowd-sheet-renderer.md`, proposed): one renderer per lane, one shared texture per kind, measured with up to 500 bodies. Only the shielded kind wears him (Ben, 2026-12-20): the plain kind above still has no look of its own and stays a rectangle.
+- **The wiring** is done in issue #132 (`docs/design/2026-12-20-crowd-sheet-renderer.md`, proposed): one renderer per lane, one shared texture per kind, measured with up to 500 bodies. Only the shielded kind wears him (Ben, 2026-12-20); the plain kind has his own sheet, below.
 - **Ben's pick of a burning death**, standing and flying off, then its frames in his sheet or under `assets/vfx/` with #63, and how the game chooses between them (what killed the body, and whether it was launched): code, Ben's.
-- **The fast one and the thrower**, once T and E have reacted to the warrior.
+- **The fast one and the thrower**, once T and E have reacted to the warrior. The five stills not picked for the plain kind (a falchion, a maul, a sword and a polearm among them) are on Ben's Mac in `art/raw/footsoldier_plain/` beside the first round's.
 - **The walk's 4 to 5 pixels** above the feet line: a reroll, or the bake snapping a ground animation's lowest pixel to the line.
+
+## The plain one (2026-12-20, evening)
+
+Ben, after choosing that only the shielded kind wears the axe man: "Make the plain one". The plain small fry (`data/enemies/small_fry.tres`) is the crowd's most common body and carries no shield.
+
+**The stills** (`art/jobs/footsoldier_plain.json`, 60 generations): two edits of the axe man's still, so the figure stays the same man without his shield, and four new designs steered by Jeanne's still (a falchion and a hood, a two-handed maul, a sword and a mail coif, a polearm). All six stand with their feet on her line. Ben: "2, the brown hood": the axe man in a rust-brown jack and a dark wool hood, his left hand an empty fist raised as a guard. He reads apart from the green shielded man by colour and by head, and his face is hidden.
+
+**The sheet** (`art/skins/footsoldier_plain.json`, 14 generations): seven animations, 60 frames on a 256 by 256 cell, feet at (124, 245), in `assets/sprites/footsoldier/hood/`. A recipe of his own, because every motion of the warrior's names the shield. Ben has not approved the sheet yet; the takes are Claude's calls and change for free in the recipe.
+
+| Animation | Frames | From | Faults Claude can name |
+|---|---|---|---|
+| `idle` | 8, loops | its own call | none measured |
+| `walk` | 8, loops | `_walk_c` of three takes | as the warrior's: he stands 4 to 5 pixels above the feet line for three frames and turns his chest to the camera. `_walk_a` and `_walk_b` also draw his back leg as a dark shape for two frames |
+| `jab` | 34, one per tick | `_jab_b` of three takes | the axe lands at belly height, inside the move's hit box but lower than the warrior's chop. `_jab_a` and `_jab_c` drew a white arc behind the axe (rule 17) and are not used |
+| `hurt` | 8 | its own call | a small lean back |
+| `launched` | 10 | `_knock`, the frames in the air | the last three are the landing |
+| `knockdown` | 1 | `_knock`, the last frame | one lying frame where the warrior has two |
+| `getup` | 12 | its own call, from the knock-back's last frame | none measured |
+
+**In the game:** `small_fry.tres` names the folder, as `shielded.tres` names the warrior's. With two sheets in a lane the crowd's draw calls grow a little faster than with one (measured with `crowd_draw_bench.gd --mixed`: 68 at 48 bodies, 679 at 500, 14.5 ms a frame); grouping a lane's bodies by sheet is not built.
+
+**Not made for him:** the burning deaths (#63), which the game does not ask for yet.

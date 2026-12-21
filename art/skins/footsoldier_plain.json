@@ -1,0 +1,121 @@
+{
+    "name": "footsoldier_plain",
+    "note": "The plain small fry (issue #4, data/enemies/small_fry.tres): the crowd's most common body, a footsoldier without a shield. Ben on 2026-12-20, after choosing that only the shielded kind wears the axe man: 'Make the plain one', then '2, the brown hood' of six stills (art/jobs/footsoldier_plain.json). The still is an edit of the axe man's: the same man and stance, in a rust-brown jack and a dark hood, his left hand an empty fist raised as a guard. So he shares the warrior's canvas and feet line and bakes beside him, in assets/sprites/footsoldier/hood/ once Ben approves the sheet (`out` points at art/work until then). His own recipe and not a version of art/skins/footsoldier.json, because the warrior's motions all name the shield. The moves folder is the whole crowd's: `shield_bash`, `rock` and `carry` belong to other kinds. Motions follow docs/art-rules.md and the warrior's lessons: the chop's words are the take that landed at chest height (`_jab_c` there). First step, as for the warrior: idle, walk and the jab as proof, three takes each of the walk and the jab kept as hidden entries, `walk` and `jab` taking their frames `from` one of them.",
+    "moves": [
+        "data/moves/crowd"
+    ],
+    "canvas": 256,
+    "feet": [
+        124,
+        245
+    ],
+    "faces": "right",
+    "direction": "east",
+    "view": "side",
+    "out": "assets/sprites/footsoldier",
+    "stance": "a ready fighting stance facing right, feet wide apart, knees bent, his empty left fist raised in front of his chest as a guard, the hand axe held ready at his side in his right hand",
+    "versions": {
+        "hood": {
+            "still": "art/raw/footsoldier_plain/edit_axe_brown_hood/00.png",
+            "weapon": "axe",
+            "subject": "a medieval footsoldier in a rust-brown padded jack and a dark wool hood, a hand axe in his right hand, his left hand an empty fist"
+        }
+    },
+    "animations": {
+        "idle": {
+            "frames": 8,
+            "use": "1:",
+            "loop": true,
+            "ticks": 7,
+            "end": "still",
+            "drift_threshold": 0,
+            "motion": "holding his fighting stance: slow breathing, the shoulders rising and settling slightly, his raised left fist and the {weapon} steady, feet planted"
+        },
+        "_walk_a": {
+            "frames": 8,
+            "motion": "walking forward in place with steady steps, a two-step walk cycle, his left fist raised in front of his chest and the {weapon} held ready at his side, the upper body steady"
+        },
+        "_walk_b": {
+            "frames": 8,
+            "motion": "walking forward in place with steady steps, a two-step walk cycle, his left fist raised in front of his chest and the {weapon} held ready at his side, the upper body steady",
+            "seed": 2
+        },
+        "_walk_c": {
+            "frames": 8,
+            "motion": "walking forward in place with steady steps, a two-step walk cycle: his body stays turned side-on to the right with his left fist leading in front of his chest and the {weapon} held ready at his side, knees bent, each boot coming back down onto the same ground line, the upper body steady"
+        },
+        "_jab_a": {
+            "frames": 12,
+            "end": "still",
+            "motion": "a short chop: he lifts the axe beside his head, then brings it forward and down, his arm straightening, the axe head coming down to chest height far in front of him; he holds it there, then draws it back to his stance; his left fist stays raised in front of his chest and his feet stay planted; every frame drawn crisp and sharp"
+        },
+        "_jab_b": {
+            "frames": 12,
+            "end": "still",
+            "motion": "a short chop: he lifts the axe beside his head, then brings it forward and down, his arm straightening, the axe head coming down to chest height far in front of him; he holds it there, then draws it back to his stance; his left fist stays raised in front of his chest and his feet stay planted; every frame drawn crisp and sharp",
+            "seed": 2
+        },
+        "_jab_c": {
+            "frames": 8,
+            "end": "still",
+            "motion": "a short chop: he lifts the axe beside his head, then brings it forward and down, his arm straightening, the axe head coming down to chest height far in front of him; he holds it there, then draws it back to his stance; his left fist stays raised in front of his chest and his feet stay planted; every frame drawn crisp and sharp"
+        },
+        "walk": {
+            "from": {
+                "anim": "_walk_c",
+                "use": "1:"
+            },
+            "loop": true,
+            "ticks": 5
+        },
+        "jab": {
+            "from": {
+                "anim": "_jab_b",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit": "reach"
+        },
+        "hurt": {
+            "frames": 8,
+            "use": "1:",
+            "loop": false,
+            "ticks": 3,
+            "end": "still",
+            "motion": "he is pushed back: his head tips back and his torso leans backward, his weight shifting onto his back foot, then he steadies and returns to his fighting stance; only his body moves"
+        },
+        "_knock": {
+            "frames": 16,
+            "motion": "he is thrown backward off his feet: his body leaves the ground and flies backward on his back with his legs trailing, then he lands flat on his back on the ground and lies still, still holding his {weapon}; only his body moves"
+        },
+        "launched": {
+            "from": {
+                "anim": "_knock",
+                "use": "air"
+            },
+            "loop": false,
+            "ticks": 4
+        },
+        "knockdown": {
+            "from": {
+                "anim": "_knock",
+                "use": "down"
+            },
+            "loop": false,
+            "ticks": 8
+        },
+        "getup": {
+            "frames": 12,
+            "use": "1:",
+            "loop": false,
+            "ticks": 4,
+            "end": "still",
+            "start": {
+                "anim": "_knock",
+                "frame": -1
+            },
+            "pose": "lying flat on his back on the ground",
+            "motion": "gets up from lying on his back: rolls onto one knee, pushes up with his free hand, and rises into his fighting stance"
+        }
+    }
+}

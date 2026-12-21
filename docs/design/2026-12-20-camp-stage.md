@@ -1,6 +1,6 @@
 # The camp: the first stage's art
 
-**Date:** 2026-12-20. **Issue:** #5. **Written by:** Ben's Claude, from a brainstorm with Ben on 2026-12-20 and a probe of PixelLab the same day. **Status: proposed.** Ben set what the camp is, picked from the probe and from the candidates, and confirmed the assembled stage the same day ("Yes, install it"): the pieces are in `assets/tiles/camp/` and `assets/backgrounds/camp/`, not wired. The art is a placeholder for the first demo, for T and E to react to. The place and date are story, which is the team's to write: they go to the weekly meeting before they count as decided. The 1080p direction this is drawn for is already on the meeting's list through `docs/design/2026-11-09-jeanne-paladin-and-generated-skins.md`.
+**Date:** 2026-12-20. **Issue:** #5. **Written by:** Ben's Claude, from a brainstorm with Ben on 2026-12-20 and a probe of PixelLab the same day. **Status: proposed.** Ben set what the camp is, picked from the probe and from the candidates, and confirmed the assembled stage the same day ("Yes, install it"): the pieces are in `assets/tiles/camp/` and `assets/backgrounds/camp/`, and the stage draws them since issue #139 ("In the game", below). The art is a placeholder for the first demo, for T and E to react to. The place and date are story, which is the team's to write: they go to the weekly meeting before they count as decided. The 1080p direction this is drawn for is already on the meeting's list through `docs/design/2026-11-09-jeanne-paladin-and-generated-skins.md`.
 
 ## Intent
 
@@ -132,9 +132,31 @@ python3 tools/art/strip.py rut assets/tiles/camp/camp_rut.png --strength 0.65
 
 **What the rounds cost:** the probe 173, the candidates 322, the rest of the picks 300: **795 generations** of the range of 800 to 1,500 Ben set ("Run the probe", asked for the probe at up to 250 and this range). 150 of the last round made nothing that is used: steered by the picked strip itself as the style image, the Pro model returned near-copies of it (the same cracks and stones in the same places, a mean difference of 4 to 6 against 17 to 32 between two different roads), which adds no variety to a loop; and D's own words with new seeds returned two roads that do not match D. What worked for more of the same road was the pick's own call again with a new seed, then `strip.py match` for the tone. Steering by the pick did work for the tents, where the layout is spelled out in the words.
 
+## In the game (issue #139, 2026-12-20, proposed)
+
+`scenes/levels/camp_art.gd` (`CampArt`) lays the pieces by the list above, under the melee, the sandbox and the boss fight. Each of the three layers is one node that draws its rectangles once for the whole stage (59 on the melee's three screens) and is moved by the camera, not redrawn; a fourth node draws the smoke and redraws when its frame changes. Frames captured at nine places along the stage match a frame built from the list above, by another program, pixel for pixel, lanes included (the ruts to within two levels of 255, from the blending's rounding).
+
+**None of the list's numbers changed.** What the running stage added to them:
+
+- **A layer's speed is counted from the middle of the view.** On the whole screen that is the mock-up's rule exactly. It matters only in the boss fight, whose camera comes as close as 1.6: the layers then stay put as it closes in, and still fill the view.
+- **The road stays at y 780 in every depth preset (F2); only the ruts follow the lanes.** The art is painted for that horizon. In the widest preset (lanes 120 pixels apart) the back lane is at y 760, above the road: it gets no rut, and its fighters stand on the tents' ground. The boss fight's lanes (35 apart) are all on the mud.
+- **No lane lines over the road: the ruts mark the lanes** (Ben, 2026-12-20: "Ruts only", asked whether to keep the stage's lane lines over the road, darker, or let the ruts alone mark the lanes). That is the mock-up he confirmed, which had the lines off. The ruts stand out 1.16 to 1 from the mud, measured on a capture; the old pale line stood out 1.3 to 1 from the old flat ground, and a darker line tried here 1.8 to 1. The lines are still drawn on the plain ground the stage falls back to.
+- **The smoke plays on the fight's clock:** a frame lasts seven or eight ticks (8 frames a second), and it stops with the pause.
+- **Every layer goes 64 pixels past what the camera can show,** for the shake: the far image's edge columns and the road's last row are stretched into that margin.
+- **Without the images** (a missing file) the stage draws a plain sky and its old flat ground, and the fight goes on.
+
+**Seen in the captures,** all in the art and not in how it is laid:
+
+- **A paler band in the road,** about 50 pixels wide near x 1,450 of its loop, inside part 3: the tone steps by 4 levels of 255 there, against 0.8 between neighbouring stretches elsewhere. It shows once every 2,088 pixels.
+- **The road's top edge is a straight line** at y 780 where its grass meets the tents' ground, as on the mock-up.
+- **In the boss fight at its closest,** the far layer's pixels are 4.8 times the screen's.
+- The joins of the road and of the tents, the horizon and the smoke's place are where the list says, with no gap at any camera position or zoom (`tests/camp_art_test.gd`).
+
+**The cost,** measured by `scenes/stress_test/stage_draw_bench.gd` on an Apple M4 (the sandbox's stage, one tick a frame, vertical sync off): with 48 small fry fighting back, 1.64 to 1.71 ms a frame against 1.76 to 1.80 before, and 112 draw calls against 152; with no crowd, 1.33 to 1.47 ms against 1.30 to 1.34, and 37 draw calls against 77. About a tenth of a tick either way.
+
 ## What this round is not
 
-- **Not wired.** The stage still draws its floor and backdrop in code. Laying the strips, the ruts on the lanes, the layers' speeds and the smoke's place are code, and code is Ben's.
+- **Not wired** in this round. The stage drew its floor and backdrop in code until issue #139 ("In the game", above).
 - **Not the props.** Barrels in three states, the arena posts and anything Jeanne can break are issue #64's and later.
 - **Not the second arena's look.** One camp for the whole level; a change of scenery along the stage is a later choice.
 - **Not final.** A placeholder for the first demo, like the footsoldier.

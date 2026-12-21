@@ -30,14 +30,14 @@ const STAGE_WIDTH: float = SCREEN.x * 3.0
 const MELEE_LEVEL: Level = preload("res://data/levels/melee.tres")
 ## A wave comes in from this far past the view's edges.
 const SPAWN_GAP: float = 100.0
-## The backdrop repeats every this many pixels.
-const BACKDROP_SPAN: float = 2400.0
 const MENU: String = "res://scenes/main/main.tscn"
 ## The kinds of small fry (issue #61) and how a wave mixes them: every sixth from the second is
 ## fast, every sixth from the fourth shielded, every eighth from the seventh a thrower.
 const KIND_FAST: CrowdKind = preload("res://data/enemies/fast.tres")
 const KIND_SHIELDED: CrowdKind = preload("res://data/enemies/shielded.tres")
 const KIND_THROWER: CrowdKind = preload("res://data/enemies/thrower.tres")
+## The lane lines of the plain ground. Over the road's art the ruts mark the lanes instead.
+const LANE_LINE := Color(0.42, 0.385, 0.34)
 ## The front lane's screen y. The other two sit above it, `spacing` apart.
 const FRONT_LANE_Y: float = 1000.0
 ## Ways of showing depth to try, cycled with F2 (issue #17: T and E asked for a lower camera and
@@ -154,6 +154,8 @@ var _fighting: bool = false
 ## Whether the big dummies hold their guard (F4).
 var _dummy_guards: bool = false
 var crowd: CrowdDirector
+## The camp drawn under the fight (issue #139).
+var art: CampArt
 ## Barrels and potions (issue #64).
 var props: Props
 ## The boss of the boss fight (issue #67), one of the big dummies, and its bar.
@@ -210,8 +212,8 @@ func _ready() -> void:
 	camera = StageCamera.new()
 	add_child(camera)
 	camera.make_current()
-	_add_backdrop(0.2, true, -2)
-	_add_backdrop(0.5, false, -1)
+	art = CampArt.new()
+	add_child(art)
 
 	_projectiles = Projectiles.new()
 	_projectiles.bounds = Vector2(0.0, SCREEN.x)
@@ -538,6 +540,8 @@ func _apply_mode() -> void:
 		dummy.set_lanes(lanes(), scales())
 	crowd.set_lanes(lanes(), scales())
 	props.set_lanes(lanes(), scales())
+	art.setup(width, lanes())
+	art.follow(camera.x, _tick)
 	queue_redraw()
 
 
@@ -644,6 +648,7 @@ func tick() -> void:
 		_arenas.tick(_tick, camera.left(), camera.right(), crowd.count(), _spawn_level_wave)
 	var limits: Vector2 = _arenas.limits()
 	camera.set_limits(limits.x, limits.y)
+	art.follow(camera.x, _tick)
 	_update_bounds()
 	_update_shake()
 	_update_combo()
@@ -732,6 +737,7 @@ func debug_key(keycode: Key, replayed: bool = false) -> void:
 				fighter.set_lanes(lanes(), scales())
 			crowd.set_lanes(lanes(), scales())
 			props.set_lanes(lanes(), scales())
+			art.set_lanes(lanes())
 			queue_redraw()
 		KEY_F3:
 			_shading = not _shading
@@ -928,36 +934,33 @@ func scales() -> PackedFloat32Array:
 	return PackedFloat32Array(PRESETS[_preset]["scales"])
 
 
-## The ground, the whole stage long. The sky and what stands on the horizon are the backdrop's.
+## Whether the stage draws a line on each lane. Not over the road's art, where the ruts mark the
+## lanes (Ben, 2026-12-20: "Ruts only"); only on the plain ground.
+func draws_lane_lines() -> bool:
+	return not art.has_floor()
+
+
+## The arenas' posts, over the camp's art (`art`, which draws the road with its ruts, the tents
+## and the sky). The plain ground, the whole stage long, and its lane lines only if the road's
+## art is missing.
 func _draw() -> void:
 	# Drawn past the stage's ends, so a shake never shows an edge.
 	var bleed: float = 64.0
 	var width: float = _arenas.stage_width
-	# The ground starts a little above the back lane, so a lower camera also lowers the horizon.
+	# The plain ground and the posts start a little above the back lane, so a lower camera also
+	# lowers them. The road's art does not move: its horizon is CampArt.ROAD_TOP in every preset.
 	var horizon: float = lanes()[0] - 120.0
-	draw_rect(Rect2(-bleed, horizon, width + bleed * 2.0, SCREEN.y - horizon + bleed), Color(0.305, 0.275, 0.243))
-	for y in lanes():
-		draw_line(Vector2(-bleed, y), Vector2(width + bleed, y), Color(0.42, 0.385, 0.34), 3.0)
+	if not art.has_floor():
+		draw_rect(Rect2(-bleed, horizon, width + bleed * 2.0, SCREEN.y - horizon + bleed), Color(0.305, 0.275, 0.243))
+	if draws_lane_lines():
+		for y in lanes():
+			draw_line(Vector2(-bleed, y), Vector2(width + bleed, y), LANE_LINE, 3.0)
 	# A post just inside each arena wall, so the player sees where the camera holds.
 	for arena in _arenas.arenas:
 		for wall in [[arena["left"], 1.0], [arena["right"], -1.0]]:
 			var wall_x: float = wall[0]
 			if wall_x > 0.0 and wall_x < width:
 				draw_rect(Rect2(wall_x + wall[1] * 30.0 - 8.0, horizon - 60.0, 16.0, SCREEN.y - horizon + 60.0), Color(0.22, 0.19, 0.17))
-
-
-## A placeholder backdrop layer that scrolls at `speed` times the camera's,
-## repeating along the stage. Art replaces it.
-func _add_backdrop(speed: float, far: bool, z: int) -> void:
-	var layer := Parallax2D.new()
-	layer.scroll_scale = Vector2(speed, 0.0)
-	layer.repeat_size = Vector2(BACKDROP_SPAN, 0.0)
-	layer.repeat_times = 3
-	layer.z_index = z
-	var art := Backdrop.new()
-	art.far = far
-	layer.add_child(art)
-	add_child(layer)
 
 
 ## Shakes the camera, side to side on alternate ticks, fading out. The
@@ -1064,51 +1067,3 @@ func _update_readout() -> void:
 		help, Fighter.STATE_NAMES[_fighter.state], move_text, _fighter.lane + 1, _fighter.mana, _fighter.guard, _fighter.max_guard, where, Engine.get_frames_per_second(),
 		"fighting back" if _fighting else "guarding" if _dummy_guards else "standing still", players.size(),
 	]
-
-
-## Plain shapes until the art arrives: the far layer is the sky with hills and
-## a castle on the horizon, the near one tents and trees. Everything stands on
-## a base below the lowest horizon, so the ground covers its feet at any preset.
-class Backdrop:
-	extends Node2D
-
-	const SPAN: float = 2400.0
-	const BASE: float = 1080.0
-
-	var far: bool = false
-
-	func _draw() -> void:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = 11 if far else 23
-		if far:
-			# The sky, darker up high, in bands down to the horizon; the lowest band goes to the base.
-			var bands: int = 8
-			for i in bands:
-				var top: float = -200.0 + i * 120.0
-				var bottom: float = top + 120.0 if i < bands - 1 else BASE + 200.0
-				draw_rect(Rect2(0.0, top, SPAN, bottom - top), Color(0.36, 0.44, 0.6).lerp(Color(0.52, 0.58, 0.7), float(i) / (bands - 1)))
-			for i in 7:
-				var cx: float = i * SPAN / 7.0 + rng.randf_range(0.0, 200.0)
-				var r: float = rng.randf_range(260.0, 460.0)
-				draw_circle(Vector2(cx, 660.0 + r * 0.55), r, Color(0.3, 0.36, 0.48))
-			# A castle: a wall and three towers.
-			var castle_x: float = 1500.0
-			draw_rect(Rect2(castle_x, 560.0, 420.0, BASE - 560.0), Color(0.25, 0.28, 0.38))
-			for tower_x: float in [castle_x - 40.0, castle_x + 180.0, castle_x + 400.0]:
-				draw_rect(Rect2(tower_x, 470.0, 70.0, BASE - 470.0), Color(0.25, 0.28, 0.38))
-				for k in 3:
-					draw_rect(Rect2(tower_x + k * 26.0, 452.0, 16.0, 20.0), Color(0.25, 0.28, 0.38))
-		else:
-			for i in 5:
-				var cx: float = i * SPAN / 5.0 + rng.randf_range(40.0, 300.0)
-				if rng.randf() < 0.5:
-					# A tent: a triangle on a tall base.
-					var top: float = rng.randf_range(540.0, 600.0)
-					var w: float = rng.randf_range(140.0, 220.0)
-					draw_colored_polygon(PackedVector2Array([Vector2(cx, top), Vector2(cx + w, 690.0), Vector2(cx - w, 690.0)]), Color(0.3, 0.27, 0.33))
-					draw_rect(Rect2(cx - w, 688.0, w * 2.0, BASE - 688.0), Color(0.3, 0.27, 0.33))
-				else:
-					# A tree: a trunk and a round top.
-					var top: float = rng.randf_range(420.0, 520.0)
-					draw_rect(Rect2(cx - 18.0, top, 36.0, BASE - top), Color(0.24, 0.2, 0.2))
-					draw_circle(Vector2(cx, top), rng.randf_range(80.0, 120.0), Color(0.22, 0.3, 0.26))

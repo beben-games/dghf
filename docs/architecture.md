@@ -14,6 +14,8 @@ The game needs three things a generic beat 'em up doesn't: fighting-game feel (f
 
 **Why.** Fighting-game feel is tuned in frames ("this jab recovers in 9 frames"). Frame counts also make moves reproducible, so a bug can be replayed. Skipping ticks would let a short hitbox vanish.
 
+**Proposed, 2026-12-20 (#120), built:** a session is recorded as it is played and can be played back exactly, in a window or headless as a test that names the first second where the fight differs. See `docs/design/2026-12-20-replays.md`. It holds as long as everything the fight depends on is an input, a recorded debug key or a seeded random stream.
+
 **Alternatives considered.** Seconds and `delta` everywhere; 30 ticks per second for a lighter crowd and a more retro feel; 60 for fighters with the crowd on every other tick.
 
 ## 2. The world: lanes or free depth
@@ -169,6 +171,7 @@ Anything drawn per hit comes from a shared pool. Juggles have no hard height lim
 - `systems/input/`: device routing, input buffer, command reader
 - `systems/camera/`
 - `systems/enemies/`: director, pool, attack tokens
+- `systems/replay/`: a session as data, its recorder and player, the state hash (#120, proposed)
 - `scenes/fighter/`: the shared fighter body and states
 - `scenes/player/`, `scenes/enemies/`, `scenes/levels/`
 - `data/moves/<character>/`: move resources

@@ -90,7 +90,7 @@ Combo: J, J, L, then hold W to jump after the launch, then J and L in the air
 
 F1: hitboxes and hurtboxes      F2: lane spacing and depth      F3: shade the back lanes
 F4: the big dummies guard       F5: every enemy fights back, or stands still       F6: ten more small fry      R: start over
-F7: refill mana      F8: a tank's guard bar for player 1, three times bigger      F9: mute
+F7: refill mana      F8: a tank's guard bar for player 1, three times bigger      F9: mute      F10: save a replay of this session
 1: a small fry in front of you          2: a big dummy          3: a fast one          4: a shielded one          5: a thrower          6: a barrel
 Barrels break in two hits and drop a potion that heals 25: walk over it. The melee's arenas have a few.
 Small fry: the fast one is weak and quick. The shielded one blocks from the front until the shield breaks (two heavies),
@@ -117,6 +117,19 @@ var _combo_label: Label
 var _go_label: Label
 var _shake: float = 0.0
 var _tick: int = 0
+## A replay for the next stage to play in place of the players (issue #120): set it before the
+## scene starts, as the menu sets `mode`. The stage takes it and clears it. With `bless`, its
+## checks are rewritten from the run.
+static var replay: Replay
+static var bless: bool = false
+static var _args_read: bool = false
+## This stage's session: recorded as it goes, or played back. F10 saves it.
+var session: ReplaySession
+## The stage's own random stream, seeded by the session so a replay draws the same.
+var _rng := RandomNumberGenerator.new()
+## The debug keys that change the fight. They are recorded with the session, and a replay
+## presses them itself; the others only change what is shown.
+const FIGHT_KEYS: Array[Key] = [KEY_F2, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_R]
 ## The preset the stage starts in: lanes 50 pixels apart with depth (Ben's pick, 2026-10-11). F2 cycles.
 var _preset: int = 2  # index into PRESETS
 var _shading: bool = false
@@ -198,9 +211,10 @@ func _ready() -> void:
 
 	_skin = _find_skin()
 	# Player 1 is always in, on the keyboard and the first pad. The other pads wait in the lobby.
-	_add_player(PlayerInput.new(1, InputSource.Device.new(1)), _fighter, 1, SCREEN.x / 2.0, _start_lane())
+	_begin_session()
+	_add_player(PlayerInput.new(1, session.source(1, InputSource.Device.new(1))), _fighter, 1, SCREEN.x / 2.0, _start_lane())
 	for index in range(2, MAX_PLAYERS + 1):
-		lobby.add(index, InputSource.Device.new(index))
+		lobby.add(index, session.source(index, InputSource.Device.new(index)))
 
 	props = Props.new()
 	props.setup(lanes(), scales())
@@ -544,6 +558,7 @@ func _physics_process(_delta: float) -> void:
 ## One tick of the fight, in a fixed order: pads join, everyone moves, hits
 ## land, the camera follows and the arenas lock it or let it go.
 func tick() -> void:
+	session.before_tick(_tick)
 	_tick += 1
 	if mode != Mode.BOSS_FIGHT:
 		for input in lobby.tick():
@@ -579,6 +594,7 @@ func tick() -> void:
 	_update_bounds()
 	_update_shake()
 	_update_combo()
+	session.after_tick(_tick)
 	_update_readout()
 
 
@@ -614,70 +630,140 @@ func _update_bounds() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	# A debug key, read directly on purpose: it is not a player's input.
 	if event is InputEventKey and event.pressed and not event.echo:
-		match event.keycode:
-			KEY_TAB:
-				_paused = not _paused
-				_pause_label.visible = _paused
-				_pause_back.visible = _paused
-			KEY_ESCAPE:
-				_paused = false
-				_pause_label.visible = false
-				_pause_back.visible = false
-			KEY_M:
-				if _paused:
-					get_tree().change_scene_to_file(MENU)
-			KEY_F1:
-				var on: bool = not views[0].show_boxes
-				for view in views:
-					view.show_boxes = on
-				for view in _dummy_views:
-					view.show_boxes = on
-			KEY_F2:
-				_preset = (_preset + 1) % PRESETS.size()
-				for fighter in _combat.fighters:
-					fighter.set_lanes(lanes(), scales())
-				crowd.set_lanes(lanes(), scales())
-				props.set_lanes(lanes(), scales())
-				queue_redraw()
-			KEY_F3:
-				_shading = not _shading
-			KEY_F4:
-				_dummy_guards = not _dummy_guards
-				if _dummy_guards:
-					_fighting = false
-					crowd.passive = true
-				for dummy in _dummies:
-					dummy.input.source = InputSource.Held.new(Buttons.GUARD) if _dummy_guards else InputSource.new()
-			KEY_F5:
-				_dummy_guards = false
-				_set_fighting(not _fighting)
-			KEY_F6:
-				spawn_wave(10)
-			KEY_F7:
-				for player in players:
-					player.mana = player.max_mana
-			KEY_F9:
-				var sounds: Sounds = Sounds.instance()
-				if sounds != null:
-					sounds.muted = not sounds.muted
-			KEY_F8:
-				_tank = not _tank
-				_fighter.max_guard = TANK_GUARD if _tank else GUARD_BAR
-				_fighter.guard = _fighter.max_guard
-			KEY_1:
-				crowd.spawn(randi_range(0, 2), _in_front(), -_leader().facing)
-			KEY_2:
-				_add_dummy(_leader().lane, _in_front(), -_leader().facing)
-			KEY_3:
-				crowd.spawn(_leader().lane, _in_front(), -_leader().facing, KIND_FAST)
-			KEY_4:
-				crowd.spawn(_leader().lane, _in_front(), -_leader().facing, KIND_SHIELDED)
-			KEY_5:
-				crowd.spawn(_leader().lane, _in_front(), -_leader().facing, KIND_THROWER)
-			KEY_6:
-				props.spawn(Prop.Kind.BARREL, _leader().lane, _in_front())
-			KEY_R:
-				_start_over()
+		debug_key(event.keycode)
+
+
+## What a debug key does. One that changes the fight is recorded with the session; while a
+## replay plays, only the replay presses those (`replayed`), and the keyboard's are ignored.
+func debug_key(keycode: Key, replayed: bool = false) -> void:
+	if FIGHT_KEYS.has(keycode):
+		if session.playing and not replayed:
+			return
+		session.key(_tick, keycode)
+	match keycode:
+		KEY_F10:
+			if not session.playing:
+				save_replay()
+		KEY_TAB:
+			_paused = not _paused
+			_pause_label.visible = _paused
+			_pause_back.visible = _paused
+		KEY_ESCAPE:
+			_paused = false
+			_pause_label.visible = false
+			_pause_back.visible = false
+		KEY_M:
+			if _paused:
+				get_tree().change_scene_to_file(MENU)
+		KEY_F1:
+			var on: bool = not views[0].show_boxes
+			for view in views:
+				view.show_boxes = on
+			for view in _dummy_views:
+				view.show_boxes = on
+		KEY_F2:
+			_preset = (_preset + 1) % PRESETS.size()
+			for fighter in _combat.fighters:
+				fighter.set_lanes(lanes(), scales())
+			crowd.set_lanes(lanes(), scales())
+			props.set_lanes(lanes(), scales())
+			queue_redraw()
+		KEY_F3:
+			_shading = not _shading
+		KEY_F4:
+			_dummy_guards = not _dummy_guards
+			if _dummy_guards:
+				_fighting = false
+				crowd.passive = true
+			for dummy in _dummies:
+				dummy.input.source = InputSource.Held.new(Buttons.GUARD) if _dummy_guards else InputSource.new()
+		KEY_F5:
+			_dummy_guards = false
+			_set_fighting(not _fighting)
+		KEY_F6:
+			spawn_wave(10)
+		KEY_F7:
+			for player in players:
+				player.mana = player.max_mana
+		KEY_F9:
+			var sounds: Sounds = Sounds.instance()
+			if sounds != null:
+				sounds.muted = not sounds.muted
+		KEY_F8:
+			_tank = not _tank
+			_fighter.max_guard = TANK_GUARD if _tank else GUARD_BAR
+			_fighter.guard = _fighter.max_guard
+		KEY_1:
+			crowd.spawn(_rng.randi_range(0, 2), _in_front(), -_leader().facing)
+		KEY_2:
+			_add_dummy(_leader().lane, _in_front(), -_leader().facing)
+		KEY_3:
+			crowd.spawn(_leader().lane, _in_front(), -_leader().facing, KIND_FAST)
+		KEY_4:
+			crowd.spawn(_leader().lane, _in_front(), -_leader().facing, KIND_SHIELDED)
+		KEY_5:
+			crowd.spawn(_leader().lane, _in_front(), -_leader().facing, KIND_THROWER)
+		KEY_6:
+			props.spawn(Prop.Kind.BARREL, _leader().lane, _in_front())
+		KEY_R:
+			_start_over()
+
+
+## The session so far as a replay, as F10 saves it. The session goes on.
+func recorded() -> Replay:
+	return session.so_far(_tick)
+
+
+## Saves the session so far in `folder`, named for the moment and the mode, and returns the
+## file's path ("" if it could not be written). It says so on screen and in the log.
+func save_replay(folder: String = Replay.FOLDER) -> String:
+	var path: String = folder.path_join("%s_%s.json" % [Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_"), Replay.MODES[mode]])
+	var failed: Error = recorded().save(path)
+	if failed != OK:
+		session.say("The replay could not be saved (%s)" % error_string(failed), _tick)
+		return ""
+	var where: String = ProjectSettings.globalize_path(path)
+	session.say("Replay saved: %s" % where, _tick)
+	print("Replay saved: %s" % where)
+	return path
+
+
+## What the fight looks like now, as one number (StateHash): every body, the projectiles,
+## and where the level stands.
+func state_hash() -> int:
+	var bodies: Array[Body] = []
+	bodies.append_array(players)
+	bodies.append_array(_dummies)
+	bodies.append_array(crowd.alive())
+	bodies.append_array(props.alive())
+	return StateHash.of(bodies, _projectiles, [
+		_tick, mode, _preset, _fighting, _dummy_guards, _tank, _level_ticks, _best_combo,
+		_arenas.index, _arenas.locked, _arenas.waves_sent, _arenas.cleared, _arenas.done,
+	])
+
+
+## Starts the session: playing the replay the stage was given, or the one named on the
+## command line (`-- --replay=<file>`, once), or else recording.
+func _begin_session() -> void:
+	var given: Replay = replay
+	replay = null
+	if given == null and not _args_read:
+		_args_read = true
+		var path: String = Replay.path_in(OS.get_cmdline_user_args())
+		if path != "":
+			var why: Array = []
+			given = Replay.load_from(path, why)
+			if given == null:
+				push_warning("No replay is played: %s" % [why])
+	if given != null:
+		mode = given.mode as Mode
+		session = ReplaySession.playback(given, bless)
+	else:
+		session = ReplaySession.recording(mode, randi())
+	bless = false
+	session.state = state_hash
+	session.press = debug_key.bind(true)
+	_rng.seed = session.replay.random_seed
 
 
 ## A spot 320 pixels in front of the first living player, kept on screen.
@@ -905,6 +991,8 @@ func _update_readout() -> void:
 	elif _arenas.between():
 		where += "   walk on"
 	var help: String = HELP + (JOIN_HELP if mode != Mode.BOSS_FIGHT and players.size() < MAX_PLAYERS else "")
+	if session.notice(_tick) != "":
+		help = session.notice(_tick)
 	_label.text = "%s\n%s%s   lane %d   mana %d   guard %d/%d   %s   %d fps   enemies %s   players %d" % [
 		help, Fighter.STATE_NAMES[_fighter.state], move_text, _fighter.lane + 1, _fighter.mana, _fighter.guard, _fighter.max_guard, where, Engine.get_frames_per_second(),
 		"fighting back" if _fighting else "guarding" if _dummy_guards else "standing still", players.size(),

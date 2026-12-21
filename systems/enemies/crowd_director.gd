@@ -79,6 +79,9 @@ var default_kind: CrowdKind = preload("res://data/enemies/small_fry.tres")
 ## Where throwers' rocks go. Set by the stage.
 var projectiles: Projectiles
 
+## What draws the bodies: one per lane, in the order of the lanes.
+var renderers: Array[CrowdRenderer] = []
+
 var _pool: Array[CrowdBody] = []
 var _alive: Array[CrowdBody] = []
 var _tick: int = 0
@@ -136,6 +139,19 @@ func setup(lanes: PackedFloat32Array, scales: PackedFloat32Array, stage_bounds: 
 		body.visible = false
 		add_child(body)
 		_pool.append(body)
+	_build_renderers()
+
+
+## One renderer per lane, each with its flash pass (issue #132): they draw the bodies, back to front.
+func _build_renderers() -> void:
+	for renderer in renderers:
+		remove_child(renderer)
+		renderer.free()
+	renderers.clear()
+	for i in lane_y.size():
+		var renderer: CrowdRenderer = CrowdRenderer.for_lane(self, i)
+		add_child(renderer)
+		renderers.append(renderer)
 
 
 ## The bodies alive right now, in the order they are ticked.
@@ -182,6 +198,8 @@ func set_lanes(lanes: PackedFloat32Array, scales: PackedFloat32Array) -> void:
 	lane_scale = scales
 	for body in _alive:
 		body.set_lanes(lanes, scales)
+	if renderers.size() != lane_y.size():
+		_build_renderers()
 
 
 func tick() -> void:

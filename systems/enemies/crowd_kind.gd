@@ -14,6 +14,10 @@ enum Look { PLAIN, FAST, SHIELD, THROWER }
 @export var body_color: Color = Color(0.55, 0.42, 0.3)
 @export var scale: float = 1.0
 @export var look: Look = Look.PLAIN
+## The folder of this kind's art: a sheet and its skin.json, in the player's format (issue #132).
+## Every body of the kind draws from it. Empty, or without the animation asked for, the plain
+## figure is drawn.
+@export_dir var skin: String = ""
 
 @export_group("Fighting")
 ## The usual swing.

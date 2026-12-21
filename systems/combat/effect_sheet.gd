@@ -14,14 +14,12 @@ var anchor: Vector2 = Vector2.ZERO
 
 ## Reads one entry of a skin.json's "effects" from the skin's folder. Null if it can't be read.
 static func load_from(folder: String, data: Dictionary) -> EffectSheet:
-	var image := Image.new()
-	# Read the bytes ourselves: the folder may be hidden from Godot's importer.
-	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(folder.path_join(data.get("sheet", "")))
-	if bytes.is_empty() or image.load_png_from_buffer(bytes) != OK:
+	var texture_read: Texture2D = FighterSkin.load_texture(folder.path_join(data.get("sheet", "")))
+	if texture_read == null:
 		push_warning("Skin %s: the effect sheet %s can't be read." % [folder, data.get("sheet", "")])
 		return null
 	var sheet := EffectSheet.new()
-	sheet.texture = ImageTexture.create_from_image(image)
+	sheet.texture = texture_read
 	sheet.cell = Vector2(data["cell"][0], data["cell"][1])
 	sheet.frames = int(data.get("frames", 1))
 	sheet.ticks = maxi(int(data.get("ticks", 3)), 1)

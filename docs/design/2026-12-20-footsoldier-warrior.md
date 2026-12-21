@@ -25,7 +25,7 @@ Issue #4 was written in October for CC0 packs of small sprites. With the 1080p d
 - **Not the classes.** Ben needs to tell classes of enemies apart later ("warriors, archers, rogues, healers, bombers, etc."). Claude's guess: by silhouette and kit, which is why the warrior stays plain.
 - **Not colour coding.** Ben: "Eventually I'd say subtle touches of colour could help provide insights about enemies (such as which type of damage they cause)." Noted for later, not drawn now.
 - **Not final.** Ben: "Warrior is still a placeholder for the first actual demo. We'll iterate with T and E and give feedback."
-- **Not wired.** The sheet renderer for pooled crowd bodies is code, and code is Ben's.
+- **Not wired** in this round. The sheet renderer for pooled crowd bodies came after, as issue #132 (`docs/design/2026-12-20-crowd-sheet-renderer.md`).
 
 ## How he is made
 
@@ -98,7 +98,7 @@ Ben then asked for a standing burning death in take 6's look. Four `stand_` take
 
 ## What is left
 
-- **The wiring** (code, Ben's): a sheet renderer for the pooled crowd bodies, one shared texture per kind, checked with a large crowd.
+- **The wiring** is done in issue #132 (`docs/design/2026-12-20-crowd-sheet-renderer.md`, proposed): one renderer per lane, one shared texture per kind, measured with up to 500 bodies. Only the shielded kind wears him (Ben, 2026-12-20): the plain kind above still has no look of its own and stays a rectangle.
 - **Ben's pick of a burning death**, standing and flying off, then its frames in his sheet or under `assets/vfx/` with #63, and how the game chooses between them (what killed the body, and whether it was launched): code, Ben's.
 - **The fast one and the thrower**, once T and E have reacted to the warrior.
 - **The walk's 4 to 5 pixels** above the feet line: a reroll, or the bake snapping a ground animation's lowest pixel to the line.

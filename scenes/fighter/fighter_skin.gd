@@ -17,6 +17,36 @@ var animations: Dictionary = {}
 ## name -> the sheet of a one-shot effect this skin plays over an animation.
 var effects: Dictionary[String, EffectSheet] = {}
 
+## The skins asked for through `shared`, by folder. A folder with no skin is kept too, as null.
+static var _shared: Dictionary[String, FighterSkin] = {}
+
+
+## The skin in `folder`, loaded the first time and the same one after that: what many bodies
+## of one kind draw from (issue #132). Null for no folder, or a folder with no readable skin.
+static func shared(folder: String) -> FighterSkin:
+	if folder.is_empty():
+		return null
+	if not _shared.has(folder):
+		_shared[folder] = load_from(folder)
+		if _shared[folder] == null:
+			push_warning("No skin in %s: the plain figure is drawn." % folder)
+	return _shared[folder]
+
+
+## A sheet as a texture. A PNG that is there as a file is read as it is now: a sheet baked
+## again shows at the next run without waiting for Godot to import it, and a folder hidden
+## from the importer, or beside a built game, works the same way. A built game has no PNG
+## for the project's own art, only what the importer made of it, so that is loaded when
+## there is no file. Null if neither works.
+static func load_texture(path: String) -> Texture2D:
+	if FileAccess.file_exists(path):
+		var image := Image.new()
+		if image.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) == OK:
+			return ImageTexture.create_from_image(image)
+	if path.begins_with("res://") and ResourceLoader.exists(path, "Texture2D"):
+		return load(path) as Texture2D
+	return null
+
 
 ## Returns null if the folder has no skin, or the skin can't be read.
 static func load_from(folder: String) -> FighterSkin:
@@ -27,14 +57,12 @@ static func load_from(folder: String) -> FighterSkin:
 	if not data is Dictionary:
 		push_warning("Skin %s: skin.json is not valid." % folder)
 		return null
-	var image := Image.new()
-	# Read the bytes ourselves: the folder may be hidden from Godot's importer.
-	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(folder.path_join(data.get("sheet", "sheet.png")))
-	if bytes.is_empty() or image.load_png_from_buffer(bytes) != OK:
+	var sheet_texture: Texture2D = load_texture(folder.path_join(data.get("sheet", "sheet.png")))
+	if sheet_texture == null:
 		push_warning("Skin %s: the sheet can't be read." % folder)
 		return null
 	var skin := FighterSkin.new()
-	skin.texture = ImageTexture.create_from_image(image)
+	skin.texture = sheet_texture
 	skin.cell = Vector2(data["cell"][0], data["cell"][1])
 	skin.feet = Vector2(data["feet"][0], data["feet"][1])
 	skin.columns = int(data["columns"])

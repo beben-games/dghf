@@ -5,11 +5,8 @@ extends Body
 ## tells it what to do (walk, wait, attack); it only knows how. Pooled: a dead
 ## one is reset and reused, never freed, as whatever kind of small fry is
 ## wanted (issue #61, a CrowdKind: health, speed, look, reach, shield, moves).
-## It draws itself: a small figure, the flash shader and a shadow, like the
-## fighter's view.
+## It draws nothing: the director's CrowdRenderer of its lane draws it (issue #132).
 
-const SKIN_TONE := Color(0.88, 0.72, 0.58)
-const STEEL := Color(0.78, 0.8, 0.84)
 ## The push a broken shield's hit gives when it has no launch of its own.
 const SHIELD_BREAK_LAUNCH: float = 18.0
 
@@ -51,17 +48,8 @@ var off_lane_ticks: int = 0
 ## The player this body fights, picked by the director among its targets (issue #59). Null until it thinks.
 var target: Body
 
-static var _flash_shader: Shader
-var _shade: float = 1.0
-
-
-func _ready() -> void:
-	if _flash_shader == null:
-		_flash_shader = Shader.new()
-		_flash_shader.code = FighterView.FLASH_SHADER
-	var flash := ShaderMaterial.new()
-	flash.shader = _flash_shader
-	material = flash
+## How dark its lane draws it: 1 is unchanged. Read by the renderer.
+var shade: float = 1.0
 
 
 ## Makes this body a `new_kind` of small fry: its health, speed, colour and moves.
@@ -201,90 +189,6 @@ func _tick_state() -> void:
 			super()
 
 
-func _physics_process(_delta: float) -> void:
-	(material as ShaderMaterial).set_shader_parameter(&"flash", 1.0 if flash_ticks > 0 else 0.0)
-	queue_redraw()
-
-
 ## Darkens the figure, for back lanes. 1 is unchanged.
-func set_shade(shade: float) -> void:
-	_shade = shade
-	modulate = Color(shade, shade, shade)
-
-
-## The plain figure: about 190 pixels tall, a hood and a club; the kinds vary
-## it (a slighter figure with a knife, a shield, a sling and a rock). The
-## wind-up of an attack leans back, the swing leans in; the telegraph of a
-## special raises a red mark over the head.
-func _draw() -> void:
-	var shrink: float = clampf(1.0 - height / 900.0, 0.5, 1.0)
-	draw_set_transform(Vector2(0.0, height), 0.0, Vector2(1.0, 0.3))
-	draw_circle(Vector2.ZERO, 50.0 * shrink, Color(0.0, 0.0, 0.0, 0.35))
-	draw_set_transform(Vector2.ZERO)
-	var f: float = facing
-	var back: float = -f
-	var lean: float = 0.0
-	var size: float = kind.scale if kind != null else 1.0
-	var look: CrowdKind.Look = kind.look if kind != null else CrowdKind.Look.PLAIN
-	match state:
-		State.ATTACK:
-			var t: float = float(move_frame) / move.total_frames
-			lean = f * (-0.25 if t < 0.45 else 0.3)
-			if telegraphing():
-				lean = f * -0.4
-		State.HITSTUN:
-			lean = back * 0.3
-		State.LAUNCHED:
-			lean = back * minf(0.3 + state_ticks * 0.08, 1.4)
-		State.KNOCKDOWN, State.DEAD:
-			draw_set_transform(Vector2(0.0, -30.0), back * PI / 2.0, Vector2(size, size))
-		State.GETUP:
-			var left: float = 1.0 - float(state_ticks) / getup_ticks
-			draw_set_transform(Vector2(0.0, -30.0 * left), back * PI / 2.0 * left, Vector2(size, size))
-	if lean != 0.0 or (size != 1.0 and state != State.KNOCKDOWN and state != State.DEAD and state != State.GETUP):
-		draw_set_transform(Vector2.ZERO, lean, Vector2(size, size))
-	var dark: Color = body_color.darkened(0.35)
-	var stride: float = sin(state_ticks * 0.4) * 14.0 if state == State.WALK else 0.0
-	var slim: float = 0.75 if look == CrowdKind.Look.FAST else 1.0
-	draw_rect(Rect2(-24.0 * slim + stride, -90.0, 20.0 * slim, 90.0), dark)
-	draw_rect(Rect2(4.0 * slim - stride, -90.0, 20.0 * slim, 90.0), dark)
-	draw_rect(Rect2(-30.0 * slim, -165.0, 60.0 * slim, 78.0), body_color)
-	draw_rect(Rect2(-20.0, -200.0, 40.0, 38.0), SKIN_TONE)
-	draw_rect(Rect2(-24.0, -206.0, 48.0, 14.0), dark)  # hood
-	var t_swing: float = float(move_frame) / move.total_frames if state == State.ATTACK else 0.0
-	match look:
-		CrowdKind.Look.FAST:
-			# A knife: short, quick.
-			var knife := Rect2(22.0, -140.0, 36.0 + 50.0 * sin(t_swing * PI), 8.0)
-			draw_rect(_faced_rect(knife, f), STEEL)
-		CrowdKind.Look.SHIELD:
-			# The shield in front, raised high through the bash's wind-up; dented away as it drains.
-			var raised: float = -40.0 if telegraphing() else 0.0
-			var left: float = float(shield) / maxf(kind.shield, 1.0) if kind != null else 0.0
-			var board := Rect2(26.0, -185.0 + raised, 16.0, 40.0 + 60.0 * left)
-			draw_rect(_faced_rect(board, f), STEEL.darkened(0.15))
-			var club := Rect2(26.0, -150.0, 60.0 + 70.0 * sin(t_swing * PI), 12.0)
-			draw_rect(_faced_rect(club, f), dark.lightened(0.2))
-		CrowdKind.Look.THROWER:
-			# A rock in hand until it leaves, and a sling.
-			var thrown: bool = state == State.ATTACK and move.projectile_frame >= 0 and move_frame >= move.projectile_frame
-			var arm := Rect2(20.0, -150.0 - 60.0 * sin(t_swing * PI), 40.0, 10.0)
-			draw_rect(_faced_rect(arm, f), SKIN_TONE)
-			if not thrown:
-				var rock_x: float = 50.0
-				draw_circle(Vector2(rock_x * f, arm.position.y + 4.0), 12.0, Color(0.5, 0.48, 0.45))
-		_:
-			var club := Rect2(26.0, -150.0, 60.0 + 70.0 * sin(t_swing * PI), 12.0)
-			draw_rect(_faced_rect(club, f), dark.lightened(0.2))
-	if telegraphing():
-		# The tell: a red mark over the head.
-		draw_colored_polygon(PackedVector2Array([Vector2(-14.0, -250.0), Vector2(14.0, -250.0), Vector2(0.0, -222.0)]), Color(1.0, 0.25, 0.2))
-	draw_set_transform(Vector2.ZERO)
-	if state == State.DEAD:
-		modulate.a = clampf(1.0 - float(state_ticks - knockdown_ticks / 2) / (knockdown_ticks / 2.0), 0.0, 1.0) * 1.0
-
-
-static func _faced_rect(rect: Rect2, f: float) -> Rect2:
-	if f < 0.0:
-		rect.position.x = -rect.position.x - rect.size.x
-	return rect
+func set_shade(new_shade: float) -> void:
+	shade = new_shade

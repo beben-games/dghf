@@ -139,6 +139,10 @@ python3 tools/art/strip.py rut assets/tiles/camp/camp_rut.png --strength 0.65
 - **Not the second arena's look.** One camp for the whole level; a change of scenery along the stage is a later choice.
 - **Not final.** A placeholder for the first demo, like the footsoldier.
 
+## Ideas since
+
+- **The main menu's background** (Ben, 2026-12-20, an idea and not a decision): "The background art could also make a fine main menu background." The far valley with the village and the tents would sit behind the menu of `scenes/main/`. Nothing built.
+
 ## For the meeting
 
 - The place and date (Domrémy, 1428) as the first level's story.

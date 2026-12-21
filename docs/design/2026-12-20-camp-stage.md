@@ -98,7 +98,7 @@ Everything as game-ready PNG, with its job files (`camp_candidates.json`, `camp_
 | The tents: four panels that join into one loop | 696 by 300 each, 2,784 in all | `assets/backgrounds/camp/camp_tents_1.png` to `_4.png` | Four new panels steered by tents A (`art/refs/camp_tents_a.png`), five tents each with sky between them, trimmed, joined with cuts and cut back into four |
 | The smoke: a looping column, as a sheet with its timings | 16 frames of 96 by 192 on a sheet of 384 by 768 | `assets/backgrounds/camp/camp_smoke.png` and `.json` | Smoke pro A as generated, with the effects artist's JSON and a `source` block, as in `assets/vfx/` |
 
-`assets/backgrounds/` is new: `CLAUDE.md` lists `assets/tiles/` and has no folder for layers. **Proposed**, for Ben to confirm with the pull request.
+`assets/backgrounds/<level>/` is new, for a level's parallax layers. Ben confirmed it on 2026-12-20 ("Yes, add it", asked whether `CLAUDE.md`'s folder layout should list it), and it is in `CLAUDE.md`.
 
 **The parts of a loop join only in their order**, the last to the first: a part alone does not repeat cleanly (its ends differ 2 to 6 times more than its inside), because the cuts wander. The game lays 1, 2, 3 and 1 again.
 
@@ -144,5 +144,5 @@ python3 tools/art/strip.py rut assets/tiles/camp/camp_rut.png --strength 0.65
 - The place and date (Domrémy, 1428) as the first level's story.
 - `docs/art.md`: the floor as painted strips, not 128-pixel tiles, and layers as panels or scaled images, not single 1920 by 1080 pictures (changed there as proposed, with this note).
 - The lane spacing, which the ruts follow.
-- `assets/backgrounds/<place>/` as the folder for a level's layers.
+- `assets/backgrounds/<level>/` as the folder for a level's layers, added to `CLAUDE.md` by Ben on 2026-12-20: to tell T and E.
 - T's and E's reactions to the candidates page Ben sent them.

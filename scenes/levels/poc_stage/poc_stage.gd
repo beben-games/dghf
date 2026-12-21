@@ -69,9 +69,12 @@ const GUARD_BAR: int = 100
 const TANK_GUARD: int = 300
 const GUARD_COLOR := Color(0.92, 0.9, 0.82)
 const GUARD_LOW_COLOR := Color(0.9, 0.4, 0.3)
-## Private art goes here. The folder is git-ignored and hidden from Godot's importer.
-const LOCAL_SKIN: String = "res://local/skins/player"
-## A built game has no local folder. It looks for a skin in this folder beside its executable.
+## The player's skin when nothing else is picked: Jeanne with the auburn ponytail, the
+## fleur-de-lys spear and its steel streak (Ben, 2026-12-20, issue #104). It is in the
+## game's assets, so a built game has it too.
+const DEFAULT_SKIN: String = "res://assets/sprites/jeanne/auburn_lys"
+## A built game looks for a skin in this folder beside its executable before the default,
+## so other art can be tried in a build without being packed into it.
 const BUILD_SKIN: String = "skins/player"
 const HELP: String = "Tab: pause menu, with every control and key"
 const JOIN_HELP: String = "        Any button on another pad joins, up to 3 players"
@@ -465,25 +468,26 @@ func _anyone_alive() -> bool:
 	return false
 
 
-## The player's skin, or null for the plain figure. Run from the project it is
-## the local folder, or the folder named on the command line (issue #104):
-## `scripts/run.sh -- --skin=art/work/skins/jeanne/black_lys` tries a baked skin
-## without touching the local one, and the debug select screen's pick comes
-## before both. A built game looks beside its executable
-## instead, so art can be tried in a build without being packed into it.
+## The player's skin, or null for the plain figure: the default one (issue #104)
+## unless another is asked for. Run from the project, that is the debug select
+## screen's pick, then the folder named on the command line:
+## `scripts/run.sh -- --skin=art/work/skins/jeanne/black_lys` tries a baked skin,
+## `--skin=local/skins/player` the private placeholder. A built game looks beside
+## its executable first, so art can be tried in a build without being packed into it.
 func _find_skin() -> FighterSkin:
 	if OS.has_feature("template"):
-		return FighterSkin.load_from(OS.get_executable_path().get_base_dir().path_join(BUILD_SKIN))
+		var beside: FighterSkin = FighterSkin.load_from(OS.get_executable_path().get_base_dir().path_join(BUILD_SKIN))
+		return beside if beside != null else FighterSkin.shared(DEFAULT_SKIN)
 	if skin_choice == NO_SKIN:
 		return null
 	var asked: String = skin_choice if skin_choice != "" else skin_folder(OS.get_cmdline_user_args())
 	if asked != "":
 		var skin: FighterSkin = FighterSkin.load_from(asked)
 		if skin == null:
-			push_warning("No skin in %s: the local one is used." % asked)
+			push_warning("No skin in %s: the default one is used." % asked)
 		else:
 			return skin
-	return FighterSkin.load_from(LOCAL_SKIN)
+	return FighterSkin.shared(DEFAULT_SKIN)
 
 
 ## The folder a `--skin=<folder>` argument names, or "" for none. A path that

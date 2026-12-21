@@ -52,7 +52,9 @@
                 -5
             ],
             "subject": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
-            "effects": "steel"
+            "effects": "steel",
+            "out": "assets/sprites/jeanne",
+            "note": "Ben's default, 2026-12-20: 'Jeanne auburn steel streak ... I consider her the default skin', then 'Yes, make her default'. The only version baked into the game's assets; scenes/levels/poc_stage/poc_stage.gd names its folder as DEFAULT_SKIN."
         },
         "auburn_lys_streak_fire": {
             "base": "auburn_lys",

@@ -13,7 +13,6 @@ const GROUND_Y: float = 700.0
 const FIGHTER_X: float = 1400.0
 ## How high an air move is shown.
 const AIR_HEIGHT: float = 200.0
-const LOCAL_SKIN: String = "res://local/skins/player"
 const TIMELINE := Rect2(160.0, 840.0, 1600.0, 120.0)
 ## Ticks between two looks at the move files for changes.
 const WATCH_EVERY: int = 20
@@ -49,7 +48,7 @@ func _ready() -> void:
 	add_child(_fighter)
 	_fighter.setup(PlayerInput.new(0, InputSource.new()), PackedFloat32Array([GROUND_Y]), 0, FIGHTER_X)
 	_view = FighterView.new()
-	_view.skin = FighterSkin.load_from(LOCAL_SKIN)
+	_view.skin = FighterSkin.shared(PocStage.DEFAULT_SKIN)
 	_view.show_boxes = true
 	_fighter.add_child(_view)
 

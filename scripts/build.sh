@@ -15,7 +15,8 @@
 # skins/player folder beside each executable, where the built game looks for one. This is
 # for playtesting art that is not in the repository. Those zips are named "-private":
 # only publish one if everything in the skin folder may be published. A build made without
-# --skin is the one for a GitHub release.
+# --skin is the one for a GitHub release: it shows the game's default skin, which is packed
+# from assets/ (issue #104).
 set -u
 cd "$(dirname "$0")/.." || exit 1
 source scripts/godot.sh || exit 1

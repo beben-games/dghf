@@ -156,6 +156,8 @@ What the moves needed, all as move data:
 
 The moves are tried in order: the super, then the heavy specials, then the light ones, then the normals. So a motion too slow for the heavy fireball with L gives the plain heavy, and the same motion with J still gives the light fireball.
 
+**Proposed, 2026-12-20 (#106):** a motion is read back from the tick its button went down, not from the tick the press is used. A press that waits, in the 8-tick buffer before a move ends or held through the hitstop of a landed hit, used to be read from that later tick, so a heavy spell entered as a plain heavy landed came out as a second plain heavy whenever its first direction was more than its window before the end of the freeze; now the press gives the move it would have given at once, and a freeze neither shortens nor widens the window. What the stick does after the press no longer counts, as it never did outside a wait (heavy pressed before the motion is finished is the plain heavy, in a freeze too), and the input history is 64 ticks instead of 30 so a press that waited still finds its motion (`tests/motion_in_hitstop_test.gd`).
+
 **Proposed, to confirm or change:** every number above; fireballs listed before the missiles (so walking forward into a fireball motion gives a fireball); no charge moves yet (hold back, then forward), which the command reader does not read; no mana, so the super is free; the burst and the missiles are drawn in code until the team's effects arrive.
 
 ## The move preview tool (issue #8)

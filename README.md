@@ -51,6 +51,8 @@ The fight records itself as it goes (issue #120, being tried). **F10** in a figh
 - `scripts/replay.sh --check <file> ...` plays it without a window, as fast as it goes, and says whether the fight still matches the recording: the file holds what the fight looked like every second, and the first second that differs is named. Attach the file to a bug report and anyone can see the bug happen.
 - A replay copied into `tests/replays/` is played by `tests/replay_test.gd` from then on: a play session becomes a test. When the fight is changed on purpose, such a replay differs by design; `scripts/replay.sh --bless <file>` rewrites its checks from the new game, once you have watched it and it still shows what it was kept for.
 
+P, N and H work while a replay plays, so a recorded fight can be read tick by tick with its inputs beside it.
+
 A replay holds each player's buttons tick by tick, the debug keys that change the fight, and the mode. It is only exact on the same version of the game.
 
 To tune a move without code, run `scripts/run.sh res://scenes/tools/move_preview/move_preview.tscn`: it shows a move frame by frame with its hitboxes, and reloads it when you save the move file in the editor.
@@ -95,6 +97,8 @@ The game is a sandbox for now: one character against the big dummy on one screen
 | A tank's guard bar for player 1, three times bigger | F8 | |
 | Mute the placeholder sound and music | F9 | |
 | Save a replay of the session so far (see "Replays" below) | F10 | |
+| Freeze the fight without the pause menu, or let it go; play one tick, with whatever you hold on it | P; N | |
+| Show each player's input history: the stick, the buttons and the ticks each was held, as the game read them | H | |
 | A small fry in front of you in a random lane; a big dummy in front of you | 1; 2 | |
 | A fast, a shielded or a throwing small fry in front of you | 3; 4; 5 | |
 | A barrel in front of you | 6 | |

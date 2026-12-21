@@ -109,7 +109,7 @@ Ben, after choosing that only the shielded kind wears the axe man: "Make the pla
 
 **The stills** (`art/jobs/footsoldier_plain.json`, 60 generations): two edits of the axe man's still, so the figure stays the same man without his shield, and four new designs steered by Jeanne's still (a falchion and a hood, a two-handed maul, a sword and a mail coif, a polearm). All six stand with their feet on her line. Ben: "2, the brown hood": the axe man in a rust-brown jack and a dark wool hood, his left hand an empty fist raised as a guard. He reads apart from the green shielded man by colour and by head, and his face is hidden.
 
-**The sheet** (`art/skins/footsoldier_plain.json`, 14 generations): seven animations, 60 frames on a 256 by 256 cell, feet at (124, 245), in `assets/sprites/footsoldier/hood/`. A recipe of his own, because every motion of the warrior's names the shield. Ben has not approved the sheet yet; the takes are Claude's calls and change for free in the recipe.
+**The sheet** (`art/skins/footsoldier_plain.json`, 14 generations): seven animations, 60 frames on a 256 by 256 cell, feet at (124, 245), in `assets/sprites/footsoldier/hood/`. A recipe of his own, because every motion of the warrior's names the shield. Ben approved the sheet as it stands ("Yes, open the PR") without naming takes, so the takes are Claude's calls and change for free in the recipe.
 
 | Animation | Frames | From | Faults Claude can name |
 |---|---|---|---|

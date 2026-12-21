@@ -1,0 +1,213 @@
+{
+    "concept": "skin_footsoldier_plain",
+    "note": "Written by tools/art/skin.py from art/skins/footsoldier_plain.json: one call per animation and version; an id carries the hash of its inputs.",
+    "calls": [
+        {
+            "id": "hood__idle_732099",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_plain/hood/idle_first.png",
+                    "kind": "subject"
+                },
+                "description": "holding his fighting stance: slow breathing, the shoulders rising and settling slightly, his raised left fist and the axe steady, feet planted",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a rust-brown padded jack and a dark wool hood, a hand axe in his right hand, his left hand an empty fist",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, his empty left fist raised in front of his chest as a guard, the hand axe held ready at his side in his right hand",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier_plain/hood/idle_last.png",
+                    "kind": "subject"
+                },
+                "drift_threshold": 0
+            }
+        },
+        {
+            "id": "hood___walk_a_064408",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_plain/hood/_walk_a_first.png",
+                    "kind": "subject"
+                },
+                "description": "walking forward in place with steady steps, a two-step walk cycle, his left fist raised in front of his chest and the axe held ready at his side, the upper body steady",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a rust-brown padded jack and a dark wool hood, a hand axe in his right hand, his left hand an empty fist",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, his empty left fist raised in front of his chest as a guard, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "hood___walk_b_a0380c",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_plain/hood/_walk_b_first.png",
+                    "kind": "subject"
+                },
+                "description": "walking forward in place with steady steps, a two-step walk cycle, his left fist raised in front of his chest and the axe held ready at his side, the upper body steady",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a rust-brown padded jack and a dark wool hood, a hand axe in his right hand, his left hand an empty fist",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, his empty left fist raised in front of his chest as a guard, the hand axe held ready at his side in his right hand",
+                "seed": 2
+            }
+        },
+        {
+            "id": "hood___walk_c_8efa09",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_plain/hood/_walk_c_first.png",
+                    "kind": "subject"
+                },
+                "description": "walking forward in place with steady steps, a two-step walk cycle: his body stays turned side-on to the right with his left fist leading in front of his chest and the axe held ready at his side, knees bent, each boot coming back down onto the same ground line, the upper body steady",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a rust-brown padded jack and a dark wool hood, a hand axe in his right hand, his left hand an empty fist",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, his empty left fist raised in front of his chest as a guard, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "hood___jab_a_56749c",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_plain/hood/_jab_a_first.png",
+                    "kind": "subject"
+                },
+                "description": "a short chop: he lifts the axe beside his head, then brings it forward and down, his arm straightening, the axe head coming down to chest height far in front of him; he holds it there, then draws it back to his stance; his left fist stays raised in front of his chest and his feet stay planted; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a rust-brown padded jack and a dark wool hood, a hand axe in his right hand, his left hand an empty fist",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, his empty left fist raised in front of his chest as a guard, the hand axe held ready at his side in his right hand",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier_plain/hood/_jab_a_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "hood___jab_b_9782ef",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_plain/hood/_jab_b_first.png",
+                    "kind": "subject"
+                },
+                "description": "a short chop: he lifts the axe beside his head, then brings it forward and down, his arm straightening, the axe head coming down to chest height far in front of him; he holds it there, then draws it back to his stance; his left fist stays raised in front of his chest and his feet stay planted; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a rust-brown padded jack and a dark wool hood, a hand axe in his right hand, his left hand an empty fist",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, his empty left fist raised in front of his chest as a guard, the hand axe held ready at his side in his right hand",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier_plain/hood/_jab_b_last.png",
+                    "kind": "subject"
+                },
+                "seed": 2
+            }
+        },
+        {
+            "id": "hood___jab_c_b44ef2",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_plain/hood/_jab_c_first.png",
+                    "kind": "subject"
+                },
+                "description": "a short chop: he lifts the axe beside his head, then brings it forward and down, his arm straightening, the axe head coming down to chest height far in front of him; he holds it there, then draws it back to his stance; his left fist stays raised in front of his chest and his feet stay planted; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a rust-brown padded jack and a dark wool hood, a hand axe in his right hand, his left hand an empty fist",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, his empty left fist raised in front of his chest as a guard, the hand axe held ready at his side in his right hand",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier_plain/hood/_jab_c_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "hood__hurt_20ac72",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_plain/hood/hurt_first.png",
+                    "kind": "subject"
+                },
+                "description": "he is pushed back: his head tips back and his torso leans backward, his weight shifting onto his back foot, then he steadies and returns to his fighting stance; only his body moves",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a rust-brown padded jack and a dark wool hood, a hand axe in his right hand, his left hand an empty fist",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, his empty left fist raised in front of his chest as a guard, the hand axe held ready at his side in his right hand",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier_plain/hood/hurt_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "hood___knock_afd82c",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_plain/hood/_knock_first.png",
+                    "kind": "subject"
+                },
+                "description": "he is thrown backward off his feet: his body leaves the ground and flies backward on his back with his legs trailing, then he lands flat on his back on the ground and lies still, still holding his axe; only his body moves",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a rust-brown padded jack and a dark wool hood, a hand axe in his right hand, his left hand an empty fist",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, his empty left fist raised in front of his chest as a guard, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "hood__getup_96162c",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_plain/hood/getup_first.png",
+                    "kind": "subject"
+                },
+                "description": "gets up from lying on his back: rolls onto one knee, pushes up with his free hand, and rises into his fighting stance",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a rust-brown padded jack and a dark wool hood, a hand axe in his right hand, his left hand an empty fist",
+                "initial_pose": "lying flat on his back on the ground",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier_plain/hood/getup_last.png",
+                    "kind": "subject"
+                }
+            }
+        }
+    ]
+}

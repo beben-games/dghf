@@ -6,6 +6,7 @@ extends SceneTree
 ## Exits with 1 if any check fails.
 
 const AXE: String = "res://assets/sprites/footsoldier/axe"
+const HOOD: String = "res://assets/sprites/footsoldier/hood"
 const LANES: PackedFloat32Array = [900.0, 950.0, 1000.0]
 const SCALES: PackedFloat32Array = [0.8, 1.0, 1.2]
 const CELL := Vector2(288.0, 256.0)
@@ -62,7 +63,9 @@ func _kind(id: String) -> CrowdKind:
 
 func _test_the_kinds_name_their_skins() -> void:
 	_check(_kind("shielded").skin == AXE, "the shielded kind wears the axe man")
-	_check(_kind("small_fry").skin == "", "the plain small fry carries no shield, so it does not wear him (Ben, 2026-12-20)")
+	_check(_kind("small_fry").skin == HOOD, "the plain small fry wears the hooded footsoldier, who carries no shield")
+	var hood := FighterSkin.shared(HOOD)
+	_check(hood != null and hood.has(&"jab") and not hood.has(&"block"), "the hooded footsoldier has the plain kind's moves and no block")
 	_check(_kind("fast").skin == "", "the fast one has no art yet")
 	_check(_kind("thrower").skin == "", "the thrower has no art yet")
 

@@ -10,6 +10,12 @@ const LANES: PackedFloat32Array = [760.0, 880.0, 1000.0]
 const A: int = Buttons.LIGHT
 const H: int = Buttons.HEAVY
 const G: int = Buttons.GUARD
+const R: int = Buttons.RIGHT
+const D: int = Buttons.DOWN
+const U: int = Buttons.UP
+const X: int = Buttons.DODGE
+const Q: int = Buttons.LANE_UP
+const S: int = Buttons.SPECIAL
 
 var _failures: int = 0
 var _combat: Combat
@@ -25,6 +31,11 @@ func _initialize() -> void:
 	_test_a_tie_pushes_the_way_the_attacker_faces()
 	_test_a_guard_behind_reads_the_hit_from_its_side()
 	_test_the_impact_behind_is_drawn_on_the_side_the_attacker_sees()
+	_test_an_ender_refuses_a_light_a_heavy_and_walking_off()
+	_test_an_ender_allows_a_dash_a_hop_and_a_jump()
+	_test_an_ender_allows_a_listed_spell()
+	_test_a_spell_she_cannot_pay_for_falls_back_through_the_window()
+	_test_a_landed_light_still_frees_into_a_heavy()
 	_free_all()
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
@@ -101,6 +112,29 @@ func _drive(fighter: Fighter, button: int, ticks: int, wants: Callable) -> Array
 		last_frame = fighter.move_frame
 	_hands[fighter].mask = 0
 	return started
+
+
+## Runs one tick for each of `masks`, `fighter` holding that tick's buttons, then lets go.
+func _feed(fighter: Fighter, masks: Array) -> void:
+	for mask: int in masks:
+		_hands[fighter].mask = mask
+		_tick()
+	_hands[fighter].mask = 0
+
+
+func _repeat(mask: int, ticks: int) -> Array[int]:
+	var out: Array[int] = []
+	out.resize(ticks)
+	out.fill(mask)
+	return out
+
+
+func _move_id(fighter: Fighter) -> StringName:
+	return fighter.move.id if fighter.move != null else &"nothing"
+
+
+func _state(body: Body) -> String:
+	return Body.STATE_NAMES[body.state]
 
 
 ## A `wants` for _drive: a press on tick 0, then one for each swing that has landed, `presses` in all.
@@ -206,3 +240,91 @@ func _test_the_impact_behind_is_drawn_on_the_side_the_attacker_sees() -> void:
 	var hurt: Rect2 = behind.hurt_rect()
 	var at: Vector2 = Combat.impact_point(attacker, box, hurt)
 	_check(at.x >= hurt.get_center().x and at.x <= hurt.end.x, "the impact on a body behind is on its half toward the attacker (x %.0f, body %.0f to %.0f)" % [at.x, hurt.position.x, hurt.end.x])
+
+
+## A light that ends its string: once it has touched, its one window lets `into` follow.
+func _ender(into: Array[StringName]) -> Move:
+	var move: Move = load("res://data/moves/poc/light.tres").duplicate(true)
+	move.id = &"ender"
+	move.ends_string = true
+	var window := CancelWindow.new()
+	window.first_frame = 8
+	window.last_frame = 20
+	window.into = into
+	move.cancels = [window]
+	return move
+
+
+## An attacker at 620 whose light is an ender, with the fireballs, and a body at 800 it
+## reaches on tick 9. The hit freezes it for 5 ticks, so it acts again on tick 15.
+func _ender_lands(into: Array[StringName]) -> Fighter:
+	_clear()
+	var attacker := _fighter(620.0, 1, [
+		load("res://data/moves/poc/fireball_heavy.tres"), load("res://data/moves/poc/fireball.tres"),
+		_ender(into), load("res://data/moves/poc/heavy.tres"),
+	])
+	_dummy(800.0)
+	return attacker
+
+
+const SPELLS: Array[StringName] = [&"jump", &"fireball", &"fireball_heavy"]
+
+
+## Rule 2. A landed ender frees movement, not another normal: mashing never becomes a stream.
+func _test_an_ender_refuses_a_light_a_heavy_and_walking_off() -> void:
+	var attacker := _ender_lands(SPELLS)
+	_feed(attacker, [A] + _repeat(0, 15) + [A] + _repeat(0, 3))
+	_check(attacker.swing_landed and _move_id(attacker) == &"ender" and attacker.move_frame > 8, "a landed ender does not start again on a press of light (%s, frame %d)" % [_move_id(attacker), attacker.move_frame])
+	attacker = _ender_lands(SPELLS)
+	_feed(attacker, [A] + _repeat(0, 15) + [H] + _repeat(0, 3))
+	_check(_move_id(attacker) == &"ender", "nor a heavy (%s)" % _move_id(attacker))
+	attacker = _ender_lands(SPELLS)
+	_feed(attacker, [A] + _repeat(0, 15) + _repeat(R, 4))
+	_check(_move_id(attacker) == &"ender" and attacker.state == Fighter.State.ATTACK, "nor walking off, from which a light would start at once (%s)" % _state(attacker))
+	_feed(attacker, _repeat(0, 20) + [A])
+	_check(_move_id(attacker) == &"ender" and attacker.move_frame == 0, "once it has played out, light starts it again")
+
+
+func _test_an_ender_allows_a_dash_a_hop_and_a_jump() -> void:
+	var attacker := _ender_lands(SPELLS)
+	_feed(attacker, [A] + _repeat(0, 15) + [X | R])
+	_check(attacker.state == Fighter.State.DODGE, "a landed ender frees the dash (%s)" % _state(attacker))
+	attacker = _ender_lands(SPELLS)
+	_feed(attacker, [A] + _repeat(0, 15) + [Q])
+	_check(attacker.state == Fighter.State.LANE_CHANGE, "and the hop (%s)" % _state(attacker))
+	attacker = _ender_lands(SPELLS)
+	_feed(attacker, [A] + _repeat(0, 15) + _repeat(U, 2))
+	_check(attacker.state == Fighter.State.JUMP, "and the jump (%s)" % _state(attacker))
+
+
+func _test_an_ender_allows_a_listed_spell() -> void:
+	var attacker := _ender_lands(SPELLS)
+	_feed(attacker, [A] + _repeat(0, 15) + [S] + [0])
+	_check(_move_id(attacker) == &"fireball", "a landed ender cancels into a spell its window lists (%s)" % _move_id(attacker))
+	attacker = _ender_lands([&"jump"])
+	_feed(attacker, [A] + _repeat(0, 15) + [S] + [0])
+	_check(_move_id(attacker) == &"ender", "and into no spell it does not list (%s)" % _move_id(attacker))
+
+
+## The heavy fireball costs 30. With an empty bar its light form comes out, if the window lists that too.
+func _test_a_spell_she_cannot_pay_for_falls_back_through_the_window() -> void:
+	var motion: Array[int] = [D, D | R, R, R | H, 0]
+	var attacker := _ender_lands(SPELLS)
+	attacker.max_mana = 100
+	attacker.mana = 0
+	_feed(attacker, [A] + _repeat(0, 15) + motion)
+	_check(_move_id(attacker) == &"fireball", "a heavy spell she can't pay for comes out of an ender as its light form (%s)" % _move_id(attacker))
+	attacker = _ender_lands([&"jump", &"fireball_heavy"])
+	attacker.max_mana = 100
+	attacker.mana = 0
+	_feed(attacker, [A] + _repeat(0, 15) + motion)
+	_check(_move_id(attacker) == &"ender", "but not when the window leaves the light form out (%s)" % _move_id(attacker))
+
+
+## Issue #80 holds for every other move: a landed light frees a heavy after its window has closed.
+func _test_a_landed_light_still_frees_into_a_heavy() -> void:
+	_clear()
+	var attacker := _fighter(620.0, 1, _normals())
+	_dummy(800.0)
+	_feed(attacker, [A] + _repeat(0, 26) + [H] + [0])
+	_check(_move_id(attacker) == &"heavy", "a landed light still frees a heavy outside its window (%s)" % _move_id(attacker))

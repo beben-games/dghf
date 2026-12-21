@@ -285,8 +285,12 @@ func _tick_attack() -> void:
 	# A landed hit frees you (issue #80, spike): once the swing has landed, anything can
 	# follow. A whiff keeps to the move's own cancel windows, and so does a blocked swing
 	# (issue #105): it has touched, which opens the windows that ask for a hit, not landed.
+	# A move that ends its string (issue #142) keeps that freedom to movement: its landed
+	# hit opens the jump, the dash and the hop, while moves stay with its windows and
+	# walking off waits for its end, or a light pressed while walking would follow at once.
 	var free: bool = swing_landed
-	if _try_moves(false, free):
+	var free_to_attack: bool = free and not move.ends_string
+	if _try_moves(false, free_to_attack):
 		return
 	if _wants_jump() and (free or move.can_cancel_into_id(Move.JUMP, move_frame, _swing_touched())):
 		move = null
@@ -306,7 +310,7 @@ func _tick_attack() -> void:
 			move = null
 			start_lane_change(lane + 1)
 			return
-		if int(input.held(Buttons.RIGHT)) - int(input.held(Buttons.LEFT)) != 0:
+		if free_to_attack and int(input.held(Buttons.RIGHT)) - int(input.held(Buttons.LEFT)) != 0:
 			move = null
 			_enter(State.WALK)
 			return
@@ -395,7 +399,7 @@ func start_move(candidate: Move) -> bool:
 		return false
 	if state != State.IDLE and state != State.WALK and state != State.ATTACK and state != State.CROUCH:
 		return false
-	var free: bool = state == State.ATTACK and swing_landed
+	var free: bool = state == State.ATTACK and swing_landed and not (move != null and move.ends_string)
 	if not _can_start(candidate, free):
 		return false
 	var chosen: Move = _affordable(candidate, free)

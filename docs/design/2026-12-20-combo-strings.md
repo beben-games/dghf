@@ -1,0 +1,88 @@
+# Combo strings: a third light that ends the string, beside the launcher
+
+**Date:** 2026-12-20. **Issue:** #142. **Written by:** Ben's Claude, from a brainstorm with Ben the same day.
+
+**Status: proposed.** Not built, not played. It changes how the "landed hit frees you" rule (#80, `docs/design/2026-10-17-combat-feel.md`, proposed) treats follow-ups, and it is one answer to the ground combo limit of #112, which is for the weekly meeting. Nothing decided changes: moves stay data played by one move player, juggles still end by gravity, every input goes through a player index.
+
+## Why
+
+Ben, 2026-12-20: "we need to start thinking about possible combos, like a three hit light light light, or light light heavy." He had Dynasty Warriors in mind for the play and Absolum as the standard for how fighting feels.
+
+What is in the game today:
+
+- Light, light, heavy exists: `light` cancels into `light_2`, which cancels into `heavy`, the launcher. Landed on one body the three pay 30 mana, one heavy spell (`docs/design/2026-10-17-mana.md`).
+- Light, light, light does not. A third press replays `light_2`, and at a wall that never ends: 46 hits unbroken in the measurement on #112.
+- The fast one has 15 health and the thrower 20; two lights do 22. A third hit rarely lands on the body the first two hit, so an ending is judged by what it does to the crowd.
+
+What the research review of 2026-12-20 says (`reports/`, local): mashing one button must not be the best play, and fighting games prevent it with chains where a move never cancels into itself; repetition is the genre's most common complaint; Absolum's depth comes from cancelling into movement and from defence that pays, not from long strings; this game has no back attack while being flanked is its normal state.
+
+## What the player does
+
+| Input | What happens | What it is for |
+|---|---|---|
+| Light, light, **light** | The third light strikes behind her with the butt of the spear, then sweeps the blade across in front. Everyone it touches on her lane is pushed away from her and ends on the floor. | Room. It answers a pile on both sides and ends the string. |
+| Light, light, **heavy** | The launcher, as today. | The combo. The body goes up, where the air hits and the spells follow. |
+| Light, heavy | The launcher, as today. | The same, one hit sooner. |
+
+- **The third light pays no mana.** Mana is paid for each body a hit lands on, so a wide swing through five bodies at a light's 8 would pay 40, more than the launcher's whole string. At nothing, the two endings are a real choice: room, or a spell.
+- **After a landed third light** she can hop, dash, dodge, jump or cast, as after any landed hit, but not start a light or a heavy until the move has played out. Mashing light gives light, light, swing, a pause, and again; it never becomes one unbroken stream.
+- **A body on the floor can't be hit** (proposed in `docs/design/2026-10-04-hits-landing.md`, unchanged), so the swing ends the combo on what it touched.
+- **A shield stops it** from the side it faces, like any light.
+- **It stays on her lane.** Ben: "Your lane only". The blast remains the only move that reaches other lanes.
+
+## The rules that change
+
+1. **A follow-up only starts from the move before it.** `light_2` starts from `light`'s cancel window and the new `light_3` from `light_2`'s, whether the hit landed or not. Today a landed hit frees the fighter into any move in her list, follow-ups included, which is how `light_2` follows itself.
+2. **A move can end its string.** A landed hit of such a move frees the fighter into movement and spells, not into a normal. Only `light_3` is one today.
+3. **A hit can push away from the attacker** instead of the way the attacker faces, so a body struck behind her flies backward. Only `light_3`'s boxes use it today.
+
+Everything else about #80 stays: a landed light or heavy still frees her into a hop, a dash, a spell, a jump, or a normal that is not a follow-up; a whiff or a blocked swing still keeps to the move's own cancel windows.
+
+**What this does not fix.** The other loop of #112, a dash into the running light repeated, is untouched. Any limit beyond these rules (a count of grounded hits, hitstun that shortens, damage scaling, armour for bosses) is still for the meeting.
+
+## Numbers to tune (proposed)
+
+All in `data/moves/poc/light_3.tres`, to be changed in the move preview tool.
+
+| | `light` | `light_2` | `light_3` | `heavy` |
+|---|---|---|---|---|
+| Length, ticks | 27 | 24 | 36 | 34 |
+| Hits on ticks | 8 to 16 | 6 to 12 | behind 6 to 10, in front 12 to 18 | 12 to 17 |
+| Reach in front, pixels | 40 to 265 | 40 to 265 | 40 to 290 | 40 to 265 |
+| Reach behind, pixels | none | none | 40 to 200 | none |
+| Damage | 10 | 12 | 14 | 22 |
+| Mana for each body | 8 | 8 | 0 | 14 |
+| Push, pixels a tick | 9 | 7 | 12, away from her | 3 |
+| Lift, pixels a tick | none | none | 12, enough to floor | 32 |
+
+Each body is hit once by the move, by whichever box reaches it first. The cancel window opens on a landed or blocked hit from tick 12 to 26 and lists the jump and the spells.
+
+## The drawing
+
+Jeanne needs one new animation, `light_3`, in `art/skins/jeanne.json`.
+
+A full circle of the spear would break two of the team's own art rules (`docs/art-rules.md`): rule 11, the point toward the enemy in every frame and never reversed, and rule 13, since a levelled spear already spans the canvas. So the motion proposed is the one in the table: the butt driven straight back past her hip, then the blade swept level across in front, the point forward throughout. It hits the same bodies as a round swing would.
+
+Whether the tool can draw it is not known until it is tried. The move works without it: a skin that lacks an animation shows the plain figure for that move. The other Jeanne versions on Ben's Mac and the private placeholder skin would show the plain figure for the third light until they have the animation too.
+
+## Approaches considered
+
+1. **A short string with two endings (picked by Ben: "Short string, two endings").** One new move, one animation for each character, and the loop goes with it.
+2. **The full Dynasty Warriors grammar:** four or five lights, a different heavy ending at each step. The most vocabulary, but four to six animations for each character and skin, and the late hits rarely land on a small fry.
+3. **No strings, only a limiter:** keep the free cancel and stop the loop with a rule alone. The cheapest, but light gets no ending and stays the one button to press.
+
+For the swing's reach, the lanes beside her were considered and left out: it needs a new rule for melee hits and overlaps with the blast, which the review already finds too strong.
+
+## What is left to the builder
+
+- How rules 1 to 3 are written as data on `Move` and `HitBox`, and where `Fighter` and `Combat` read them.
+- The tests: each string from the player's real move list; the third press after `light_2` is `light_3` and never `light_2`; mashing light at a wall no longer chains without end; a body behind is hit and pushed backward; a landed `light_3` allows a hop and a spell and refuses a light and a heavy; the swing pays no mana; the default skin has the animation once it is made.
+- The frame cost of a wide box through a packed lane, read with the stress test.
+- The controls shown in the game, `docs/STATUS.md`, the cancel sections of `docs/design/2026-10-04-hits-landing.md` and `docs/design/2026-10-17-combat-feel.md`, and a note on #112.
+
+## Claude's calls, for Ben to correct
+
+- The third light hits behind as well as in front. Ben asked for a third light; the back hit comes from the review's finding that the game has no back attack.
+- It pays no mana, and nothing but movement and spells follows it.
+- The drawing is the butt back and the blade forward, not a full circle.
+- Every number in the table.

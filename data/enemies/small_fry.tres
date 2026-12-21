@@ -6,4 +6,5 @@
 [resource]
 script = ExtResource("1_kind")
 id = &"small_fry"
+skin = "res://assets/sprites/footsoldier/axe"
 attack = ExtResource("2_jab")

@@ -81,7 +81,12 @@ So none is committed yet; the two animations of the still (1 and 2) are kept as 
 > 5 is good but the flames could look better
 > 6 is very good
 
-Take 6 (thrown, he chars to a black shape and falls apart into ash, 16 frames) is in the sheet: `burn_launched` is its seven frames in the air, `burn_down` its six on the ground from the landing to the ash heap. The sheet is now eleven animations and 90 frames. The game asks for neither name yet. Take 5 (thrown, his jack catches fire and he crumbles) got three more takes with the flames reworked (6 generations): another seed, which gave a comet tail of fire behind him; small flames all over that grow tall once he lies; and fire hugging his whole shape, which makes him a figure of flame. Waiting on Ben's pick among those.
+Take 6 (thrown, he chars to a black shape and falls apart into ash, 16 frames) is in the sheet: `burn_launched` is its seven frames in the air, `burn_down` its six on the ground from the landing to the ash heap. The sheet is now eleven animations and 90 frames. The game asks for neither name yet. Take 5 (thrown, his jack catches fire and he crumbles) got three more takes with the flames reworked (6 generations): another seed, which gave a comet tail of fire behind him; small flames all over that grow tall once he lies; and fire hugging his whole shape, which makes him a figure of flame. Ben on those three, the same day:
+
+> 6 is better, reworked is weird
+> I like the whole street fighter dhalsim effects vibe of catching on fire
+
+So none of the three replaces anything: they stay on Ben's Mac as rejected candidates, and take 6 is the flying-off burning death. The second line is the direction for fire on a body from here on: the whole figure lit as one burning shape, as take 6 does with its outline of fire around a darkening body, in place of separate flames drawn on top of an unchanged sprite. Whether the game gets that from generated frames per enemy, as here, or from one effect in code that recolours any enemy's own frames is Ben's call, and open.
 
 **Spent:** 151 generations of the 150 to 300 range.
 

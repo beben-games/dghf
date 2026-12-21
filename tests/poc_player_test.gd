@@ -29,6 +29,7 @@ func _initialize() -> void:
 	_test_skin_from_a_folder_outside_the_project()
 	_test_skin_named_on_the_command_line()
 	_test_skin_select()
+	_test_the_default_skin()
 	_test_skin_effect()
 	_projectiles.free()
 	print("%d failed" % _failures if _failures else "all passed")
@@ -228,6 +229,37 @@ func _test_skin_select() -> void:
 	DirAccess.remove_absolute(root.path_join("empty"))
 	DirAccess.remove_absolute(root)
 
+
+
+## Jeanne's auburn skin is what the game shows when nothing else is picked (Ben, 2026-12-20,
+## issue #104): it is in the game's assets, has every animation the player's states and moves
+## ask for, and both the stage and the select screen start from it.
+func _test_the_default_skin() -> void:
+	var skin: FighterSkin = FighterSkin.shared(PocStage.DEFAULT_SKIN)
+	_check(skin != null, "the default skin is in the game's assets")
+	if skin == null:
+		return
+	var asked: Array[StringName] = [&"idle", &"walk", &"crouch", &"block", &"jump", &"land", &"dodge", &"hurt", &"launched", &"knockdown", &"getup"]
+	for file in DirAccess.get_files_at("res://data/moves/poc"):
+		if file.ends_with(".tres"):
+			var move := load("res://data/moves/poc".path_join(file)) as Move
+			if not asked.has(move.animation):
+				asked.append(move.animation)
+	var lacking: Array[StringName] = asked.filter(func(animation: StringName) -> bool: return not skin.has(animation))
+	_check(lacking.is_empty(), "the default skin has every animation the player asks for (lacking: %s)" % [lacking])
+	_check(not skin.effects.is_empty(), "the default skin carries its thrust's streak")
+	var stage := PocStage.new()
+	PocStage.skin_choice = ""
+	_check(stage._find_skin() == skin, "with nothing picked, the stage's player wears the default skin")
+	PocStage.skin_choice = PocStage.NO_SKIN
+	_check(stage._find_skin() == null, "the plain figure can still be picked over the default")
+	PocStage.skin_choice = ""
+	stage.free()
+	var listed := PackedStringArray(["res://assets/sprites/footsoldier/axe", PocStage.DEFAULT_SKIN, "res://local/skins/player", ""])
+	_check(SkinSelect.first_choice(listed, "") == 1, "the select screen opens on the default skin, wherever it is in the list")
+	_check(SkinSelect.first_choice(listed, "res://local/skins/player") == 2, "back from a fight, the select screen is on the skin that was picked")
+	_check(SkinSelect.first_choice(listed, PocStage.NO_SKIN) == 3, "back from a fight as the plain figure, the screen is on it")
+	_check(SkinSelect.first_choice(PackedStringArray(["res://local/skins/player", ""]), "") == 0, "without the default skin the screen opens on its first entry")
 
 
 ## A skin's effect (issue #104) starts once a swing, on its frame, at the weapon's point, and plays

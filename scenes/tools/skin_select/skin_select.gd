@@ -54,6 +54,14 @@ static func folders() -> PackedStringArray:
 	return found
 
 
+## The entry the screen opens on: the last pick when coming back from a fight (`picked` is
+## PocStage.skin_choice), otherwise the game's default skin, or the first entry without it.
+static func first_choice(listed: PackedStringArray, picked: String) -> int:
+	if picked == PocStage.NO_SKIN:
+		return listed.size() - 1
+	return maxi(listed.find(picked if picked != "" else PocStage.DEFAULT_SKIN), 0)
+
+
 ## A short name for a skin folder: the path below its root.
 static func title(folder: String) -> String:
 	for root in ROOTS:
@@ -66,11 +74,7 @@ func _ready() -> void:
 	_folders = folders()
 	_folders.append("")
 	_skins.resize(_folders.size())
-	# Back from a fight, the last pick is still the one chosen.
-	if PocStage.skin_choice == PocStage.NO_SKIN:
-		_choice = _folders.size() - 1
-	elif PocStage.skin_choice != "":
-		_choice = maxi(_folders.find(PocStage.skin_choice), 0)
+	_choice = first_choice(_folders, PocStage.skin_choice)
 	var heading := _text(Vector2(120.0, 90.0), 64, "Pick a skin (debug)")
 	heading.size.x = SCREEN.x
 	for i in _folders.size():

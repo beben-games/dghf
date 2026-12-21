@@ -36,7 +36,10 @@ per tick of the move, so the first frame at full reach is on screen on the first
 out. The game spreads an attack's frames evenly over its move, which no generation is timed for.
 
 The bake lays every used frame on one cell (the canvas plus the largest room) with the feet on the
-recipe's feet point, as docs/skins.md asks, and writes the skin.json FighterSkin loads.
+recipe's feet point, as docs/skins.md asks, and writes the skin.json FighterSkin loads. It writes
+under the recipe's `out` (assets/sprites/<name> without one), in a folder named for the version; a
+version with an `out` of its own bakes there instead, which is how an approved version goes into the
+game's assets while the others stay in the working folder.
 
 A version with a `base` is another version's generations baked differently: it costs nothing to
 generate. A version's `effects` (a table, or the name of one in the recipe's `effect_sets`) name a /vfx
@@ -379,7 +382,10 @@ class Skin:
         sheet = Image.new("RGBA", (width * COLUMNS, height * rows), (0, 0, 0, 0))
         for i, cell in enumerate(sheets):
             sheet.paste(cell, ((i % COLUMNS) * width, (i // COLUMNS) * height))
-        out = ROOT / self.recipe.get("out", f"assets/sprites/{self.name}") / version
+        # A version's own `out` wins over the recipe's: an approved version bakes into the game's
+        # assets while the others stay in the working folder. A version based on it does not follow.
+        own = self.recipe["versions"][version].get("out")
+        out = ROOT / (own or self.recipe.get("out", f"assets/sprites/{self.name}")) / version
         out.mkdir(parents=True, exist_ok=True)
         sheet.save(out / "sheet.png")
         for stale in out.glob("fx_*.png"):

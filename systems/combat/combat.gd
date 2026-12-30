@@ -7,6 +7,14 @@ extends RefCounted
 var fighters: Array[Body] = []
 var projectiles: Projectiles
 var sparks: HitSparks
+## Where a hit's art is played (issue #63): the stage's one-shot effects. Null, as in most
+## tests, shows every hit as a drawn spark.
+var impacts: Effects
+## The art of a landed blow on a body that fights, of a blocked hit, and of the blow that kills.
+## A hit that names its own (`HitBox.impact_art`) plays that in place of the first.
+const HIT_ART: StringName = &"hit_blood"
+const BLOCK_ART: StringName = &"hit_block"
+const DEATH_ART: StringName = &"death_blood"
 ## The strongest shake asked for by this tick's hits, in pixels.
 var shake: float = 0.0
 ## Ticks without landing a hit after which an attacker's combo count ends.
@@ -121,11 +129,11 @@ func _resolve_carries() -> void:
 			var hit: HitBox = CARRY.duplicate()
 			hit.knockback = absf(speed) * carry_share
 			target.hit_by = launcher
+			var was_alive: bool = not target.is_dying()
 			target.take_hit(hit, direction)
 			flier.hitstop = maxi(flier.hitstop, hit.hitstop)
 			shake = maxf(shake, hit.shake)
-			if sparks != null:
-				sparks.spawn(box.intersection(hurt).get_center(), 24.0)
+			_show_hit(target, hit, box.intersection(hurt).get_center(), was_alive and target.is_dying(), 24.0)
 			Sounds.play(&"hit")
 			if launcher != null and launcher.team != target.team:
 				_count(launcher)
@@ -248,11 +256,11 @@ func _resolve_carries_pairwise() -> void:
 			var hit: HitBox = CARRY.duplicate()
 			hit.knockback = absf(speed) * carry_share
 			target.hit_by = launcher
+			var was_alive: bool = not target.is_dying()
 			target.take_hit(hit, direction)
 			flier.hitstop = maxi(flier.hitstop, hit.hitstop)
 			shake = maxf(shake, hit.shake)
-			if sparks != null:
-				sparks.spawn(box.intersection(hurt).get_center(), 24.0)
+			_show_hit(target, hit, box.intersection(hurt).get_center(), was_alive and target.is_dying(), 24.0)
 			Sounds.play(&"hit")
 			if launcher != null and launcher.team != target.team:
 				_count(launcher)
@@ -382,6 +390,34 @@ static func push_direction(attacker: Body, target: Body, box: HitBox) -> int:
 	return 1 if target.x > attacker.x else -1
 
 
+## Shows a landed hit at `at` (issue #63). The hit's own impact if it names one; on a body
+## that fights, the blood burst when it names none, and the blood death for the blow that
+## `killed`, whatever it names. With nothing to play (no impacts given, a barrel), the drawn
+## spark of size `spark`. Only drawing: nothing in the fight reads it.
+func _show_hit(target: Body, hit: HitBox, at: Vector2, killed: bool, spark: float) -> void:
+	var named: EffectSheet = null
+	var own: EffectSheet = null
+	if impacts != null:
+		named = Vfx.sheet(hit.impact_art)
+		if target.fights() and (killed or named == null):
+			own = Vfx.sheet(DEATH_ART if killed else HIT_ART)
+	if named != null:
+		impacts.spawn(named, at, 1, target.depth_scale)
+	if own != null:
+		impacts.spawn(own, at, 1, target.depth_scale)
+	if named == null and own == null and sparks != null:
+		sparks.spawn(at, spark)
+
+
+## Shows a blocked hit at `at`: the block's clang, or the drawn spark with no impacts given.
+func _show_block(target: Body, at: Vector2, spark: float) -> void:
+	var clang: EffectSheet = Vfx.sheet(BLOCK_ART) if impacts != null else null
+	if clang != null:
+		impacts.spawn(clang, at, 1, target.depth_scale)
+	elif sparks != null:
+		sparks.spawn(at, spark, true)
+
+
 func _can_hit(team: int, lane: int, target: Body) -> bool:
 	return target.team != team and target.lane == lane and target.can_be_hit()
 
@@ -393,16 +429,14 @@ func _can_hit(team: int, lane: int, target: Body) -> bool:
 func _land(target: Body, hit: HitBox, direction: int, at: Vector2, attacker: Body = null) -> bool:
 	if target.blocks_hit(hit, direction):
 		target.take_block(hit, direction)
-		if sparks != null:
-			sparks.spawn(at, 20.0 + hit.hitstop * 3.0, true)
+		_show_block(target, at, 20.0 + hit.hitstop * 3.0)
 		Sounds.play(&"block")
 		return false
 	var was_alive: bool = not target.is_dying()
 	target.hit_by = attacker
 	target.take_hit(hit, direction)
 	shake = maxf(shake, BREAK_SHAKE if target.just_broke else hit.shake)
-	if sparks != null:
-		sparks.spawn(at, 30.0 + hit.hitstop * 6.0)
+	_show_hit(target, hit, at, was_alive and target.is_dying(), 30.0 + hit.hitstop * 6.0)
 	# The sound of it (issue #65): a break, a kill, or a hit by its weight.
 	if target.just_broke:
 		Sounds.play(&"guard_break")

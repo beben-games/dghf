@@ -120,7 +120,7 @@ var _dummies: Array[Fighter] = []
 var _dummy_views: Array[FighterView] = []
 var _projectiles: Projectiles
 var _sparks: HitSparks
-## The skins' one-shot effects (issue #104), drawn over every fighter.
+## The one-shot effects, drawn over every fighter: the skins' own (issue #104) and the hits' impacts (issue #63).
 var _effects: Effects
 var _combat: Combat = Combat.new()
 var camera: StageCamera
@@ -260,6 +260,9 @@ func _ready() -> void:
 	_apply_mode()
 	_combat.projectiles = _projectiles
 	_combat.sparks = _sparks
+	_combat.impacts = _effects  # a hit's art (issue #63); the sparks stay for what has none
+	# Read now, not at the first cast: the sun alone takes longer than a frame to read.
+	Vfx.warm(Vfx.names_of(_player_moves) + ([Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART] as Array[StringName]))
 
 	var layer: CanvasLayer = _layer
 	_label = Label.new()
@@ -553,6 +556,7 @@ func _apply_mode() -> void:
 		dummy.set_lanes(lanes(), scales())
 	crowd.set_lanes(lanes(), scales())
 	props.set_lanes(lanes(), scales())
+	_give_projectiles_the_lanes()
 	art.setup(width, lanes())
 	art.follow(camera.x, _tick)
 	queue_redraw()
@@ -751,6 +755,7 @@ func debug_key(keycode: Key, replayed: bool = false) -> void:
 			crowd.set_lanes(lanes(), scales())
 			props.set_lanes(lanes(), scales())
 			art.set_lanes(lanes())
+			_give_projectiles_the_lanes()
 			queue_redraw()
 		KEY_F3:
 			_shading = not _shading
@@ -934,6 +939,13 @@ func _brain(dummy: Fighter) -> InputSource:
 	brain.fighter = dummy
 	brain.targets = _party
 	return brain
+
+
+## The projectiles draw what hits in every lane once on each (issue #63), so they are told
+## the lanes whenever these change: a fight's own preset, and F2.
+func _give_projectiles_the_lanes() -> void:
+	_projectiles.lane_ys = lanes()
+	_projectiles.lane_scales = scales()
 
 
 ## The three lanes' screen y, back to front, in the preset being tried.

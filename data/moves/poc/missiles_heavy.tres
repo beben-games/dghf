@@ -13,6 +13,7 @@ blockstun = 12
 knockback = 10.0
 launch = 22.0
 shake = 6.0
+impact_art = &"jeanne_light_hit"
 
 [resource]
 script = ExtResource("2_move")
@@ -38,3 +39,5 @@ projectile_interval = 6
 projectile_homing_delay = 10
 mana_cost = 30
 fallback = &"missiles_light"
+projectile_art = &"jeanne_light_dart"
+projectile_art_scale = 2.0

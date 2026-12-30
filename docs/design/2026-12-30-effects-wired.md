@@ -1,0 +1,84 @@
+# Jeanne's effects wired into the game
+
+**Date:** 2026-12-30. **Issue:** #63. **Written by:** Ben's Claude. **Status: proposed.** Step 2 of the first level slice (`docs/plans/2026-12-30-first-level-slice.md`). What plays where is Ben's, from the brainstorm of 2026-10-25 (`2026-10-25-jeanne-effects.md`); how it is built and the calls below are Claude's, shown to Ben on 2026-12-30 and approved as a design ("Approve the design"). The team judges the look.
+
+## Intent
+
+The ten effects Ben picked sit in `assets/vfx/` and only the thrust's streak plays. Spells are circles and arcs drawn by `systems/combat/projectiles.gd`, and a hit is a star drawn by `systems/combat/hit_sparks.gd`. The slice wants nothing in a fight drawn as a shape, so the effects are wired in, with no generation.
+
+## What plays where (Ben, 2026-10-25)
+
+| Effect | File | Plays on |
+|---|---|---|
+| The sun | `jeanne_sun` | Both blasts, at two sizes |
+| The sword of flame | `jeanne_flame_sword` | The fireball, light and heavy |
+| The super's swords | `jeanne_super_sword` | The super, one per lane |
+| The light darts | `jeanne_light_dart` | The missiles |
+| Fire impact | `jeanne_fire_hit` | Where a sword of flame or the sun hits |
+| Light impact | `jeanne_light_hit` | Where a dart hits |
+| Blood burst | `hit_blood` | A landed blow |
+| Block clang | `hit_block` | A blocked hit |
+| Blood death | `death_blood` | A death |
+| Taunt aura | `jeanne_taunt_aura` | On Jeanne while her guard taunts |
+
+## Goals, and what it must not do
+
+- Every spell, impact and the aura is drawn from its sheet in the camp level.
+- Only drawing changes. The fight's rules, its replays and its state hashes are untouched: an effect is never read by the fight.
+- The crowd stays cheap: no node per effect, one drawing site per system (`docs/architecture.md`, section 7).
+- A move that names no art looks as it does today. The thrower's rock and the Captain's shot are fireballs to the code and must not become swords of flame.
+
+Not in this step: the burning deaths (step 6 of the slice), the taunt's streaks from the crowd, the old-school blink of a death, any new generation.
+
+## Approaches
+
+1. **Each move names its art, as data (picked).** A move's file names its projectile's sheet and how large it is drawn; a hit names its impact. Works for every skin and for the plain figure, and an enemy's move names its own art the same way when it has some.
+2. **The skin carries the spells' art**, as it carries the thrust's streak. Consistent with "a skin changes only what is drawn", and it would let a fire or a light spear change the spells. But the plain figure and every other skin lose their spells' art, and enemies' projectiles need a second path.
+3. **The projectile's kind picks the art** in code. The least data, and wrong: the rock and the Captain's shot are the fireball's kind.
+
+Ben approved the first with the design.
+
+## The design
+
+- **`Vfx.sheet(name)`** reads `assets/vfx/<name>.png` with PixelLab's own `<name>.json` (frame rectangles, durations in milliseconds, the anchor), once, and keeps it. An unknown name gives nothing, silently. `EffectSheet` learns grids (`columns`, `region(frame)`); a skin's one-row sheet reads as before.
+- **`Move.projectile_art`** and **`Move.projectile_art_scale`**: the sheet a projectile is drawn from and the factor it is drawn at (times the lane's depth). The size is its own number, not derived from the hit's radius, so each sheet can sit at or near its own pixel size.
+  - A fireball's and a missile's sheet loops. A fireball's is mirrored when it flies left; a missile's is turned along its flight.
+  - A burst's sheet plays once, its frames spread over the burst's life, at full size from the first tick.
+  - A fireball that hits every lane (the super) draws its sheet once per lane.
+- **`HitBox.impact_art`**: the sheet played where this hit lands. Unnamed, a landed blow on a body that fights plays the blood burst, a blocked one the block clang, and the blow that kills the blood death in place of the burst. A hit on something that does not fight (a barrel) keeps the code's spark. The impacts play through `Effects`, the pool that plays the thrust's streak.
+- **The aura** is drawn by the fighter's own view at its feet, behind it, looping while `taunting()` is true. The stage gives it to the fighter it makes a tank. (Not built: see "What the build changed".)
+- **Data:** Jeanne's seven spell moves name their sheets and impacts. Sizes are set by eye from captures of a fight.
+
+## Claude's calls, for Ben to correct in play
+
+- The blood burst plays on every landed blow, an enemy's on Jeanne and one body bowling into another included.
+- The blood death plays at the killing blow. The body still flies, lands and fades as today.
+- The heavy fireball is the same sword of flame, larger, as Ben mapped it. It is 2.5 times the light one's hit, so its pixels are coarser than everything around it. The alternative is the super's sword at a smaller size.
+
+## Left to the builder
+
+Names and signatures inside the two systems, the tests, and the art sizes, which are tuned on the stage and reported with captures.
+
+## What the build changed (2026-12-30)
+
+Built on `code/63-effects-wired`. Nine of the ten effects play. Where the build left the design above, it says so here.
+
+- **The aura is not wired.** Its sheet has the knight it was generated around drawn into every frame (the effect was made on 2026-10-25, when the player was the knight), so behind Jeanne it would show a grey knight with a sword. Nothing can be cut out of it: the pixels behind the knight were never drawn. It needs a new aura generated around Jeanne's own guard frame, which is also where Ben's two notes on it get fixed (a perfect circle, off the player's centre). `assets/vfx/jeanne_taunt_aura.png` stays in the repository, unused. `FighterView` is unchanged.
+- **A kill by a hit with its own impact shows both**, the fire or the light and the blood death. The design said the death takes the burst's place; that holds for a hit that names nothing. Until the burning deaths (step 6 of the slice), a kill by fire would otherwise show no death at all.
+- **The super's three swords are each the size of their lane** (`Projectiles.lane_scales`), like the bodies there.
+- **The sheets are read when the stage is built** (`Vfx.warm`), not at the first cast: the sun takes 25 ms to read, longer than a frame.
+- **`Effects` holds 128 at once**, up from 64: a blast into a full crowd showed 73.
+
+**Sizes**, set from captures in the sandbox (the factor on the sheet's own pixels, before the lane's depth): the sword of flame 1.0 and 1.5 for the heavy one, the super's swords 1.0, the darts 1.5 and 2.0, the sun 1.0 for the shove and 1.5 for the heavy blast, which puts its last ring on the blast's reach. Jeanne's own sheet is drawn at 1.0, so anything above that has coarser pixels than she does.
+
+**Cost**, with `scenes/stress_test/stage_draw_bench.gd` changed to cast a spell every half second into 48 bodies (Apple M4): 3.1 ms a frame with the art and 3.3 ms with the plain shapes, 188 draw calls against 230. The art costs nothing over what it replaces.
+
+**Faults for Ben to judge in play:**
+
+- The sun grows over its own frames and reaches its full ring about two thirds through, while the blast hits at its full reach from its first ticks (the shove at once, the heavy blast after 10 of its 28). Bodies fly before the ring reaches them.
+- The fire impact is 96 pixels on a body about 230 tall. It reads, and it is small.
+- A blast or the super lands its impacts in a level row, since each is drawn where the spell's box and the body overlap.
+- A kill by fire shows blood, until the burning deaths.
+- The rock and the Captain's shot are still plain shapes (steps 4 and later).
+
+**From the review of the branch** (a second, independent pass on 2026-12-30). Fixed: in the boss fight, which has lanes of its own, the super's swords were drawn on the melee's lanes; the stage now tells the projectiles the lanes wherever they change. Tests added for a projectile keeping its art when another goes, and for a body bowled over that bleeds or dies. Left as they are, and small: `EffectSheet.from_vfx` trusts the shape of PixelLab's JSON (a file with a frame that has no rectangle is a script error, not a quiet nothing); the stage reads only the players' sheets up front, so the day the rock or the Captain's shot names art, the crowd's moves join that list.

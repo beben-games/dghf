@@ -1,12 +1,14 @@
 class_name Effects
 extends Node2D
-## One-shot sheet effects (issue #104): a thrust's streak. Each plays once where
+## One-shot sheet effects: a thrust's streak (issue #104), a hit's impact
+## (issue #63). Each plays once where
 ## it was started and then goes, whatever its owner does next, and the stage
 ## draws this node over every fighter, so a streak shows across the enemies it
 ## passes through. One pooled system with plain arrays and one draw call site,
 ## never a node per effect (docs/architecture.md, section 7).
 
-const CAPACITY: int = 64
+## A blast can land on a whole wave at once, each hit with its impact and some with a death.
+const CAPACITY: int = 128
 
 var _count: int = 0
 var _sheet: Array[EffectSheet] = []
@@ -68,9 +70,15 @@ func rect_of(i: int) -> Rect2:
 	return Rect2(Vector2(left, _at[i].y - sheet.anchor.y * _scale[i]), Vector2(-size.x, size.y))
 
 
+func sheet_of(i: int) -> EffectSheet:
+	return _sheet[i]
+
+
+## The part of its sheet effect `i` shows now.
+func region_of(i: int) -> Rect2:
+	return _sheet[i].region(_sheet[i].frame_at(_age[i]))
+
+
 func _draw() -> void:
 	for i in _count:
-		var sheet: EffectSheet = _sheet[i]
-		@warning_ignore("integer_division")
-		var frame: int = mini(_age[i] / sheet.ticks, sheet.frames - 1)
-		draw_texture_rect_region(sheet.texture, rect_of(i), Rect2(Vector2(frame * sheet.cell.x, 0.0), sheet.cell))
+		draw_texture_rect_region(_sheet[i].texture, rect_of(i), region_of(i))

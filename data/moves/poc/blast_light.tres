@@ -14,6 +14,7 @@ knockback = 14.0
 launch = 18.0
 shake = 6.0
 unblockable = true
+impact_art = &"jeanne_fire_hit"
 
 [resource]
 script = ExtResource("2_move")
@@ -35,3 +36,5 @@ projectile_lifetime = 24
 projectile_all_lanes = true
 projectile_pierce = true
 projectile_grow = 1
+projectile_art = &"jeanne_sun"
+projectile_art_scale = 1.0

@@ -68,3 +68,4 @@ Working title: **Open.**
   3. **Milestone 2:** the horde: dozens of simple enemies at once, and a first spell combo. Built as the melee slice (`docs/plans/2026-10-17-vertical-slices.md`); Ben's review of 2026-10-18 found the crowd-into-spells loop under-built, so the milestone ends with the core-loop feel pass of `docs/plans/2026-10-18-core-loop-feel-pass.md`.
   4. **Milestone 3:** three characters and local co-op with a shared camera.
   5. **Milestone 4:** one complete level with PixelLab art and music, released.
+- **Proposed (Ben, 2026-12-30), for the meeting.** A first level slice comes before Milestone 3's other two characters: one level, crowd only, no story and no boss, with every attack, spell and enemy drawn from generated art, delivered to T and E as a build. Plan: `docs/plans/2026-12-30-first-level-slice.md`.

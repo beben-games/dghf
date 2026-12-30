@@ -1,6 +1,6 @@
 # Status
 
-**Updated 2026-12-30, after the combo strings were merged (#142).** Where the project stands, for a person or a Claude starting a new session. Read it after `CLAUDE.md`. To show someone what there is to play, go to "Showing someone around". Update it at the end of a working session: it is a snapshot, and the issues, the game bible and the design specs stay the sources of truth.
+**Updated 2026-12-30, with the plan for the first level slice (#149).** Where the project stands, for a person or a Claude starting a new session. Read it after `CLAUDE.md`. To show someone what there is to play, go to "Showing someone around". Update it at the end of a working session: it is a snapshot, and the issues, the game bible and the design specs stay the sources of truth.
 
 ## In one paragraph
 
@@ -154,6 +154,8 @@ This is not decided, and it pulls against two things the game bible has as decid
 | #105, #106, #107, #108, #113, #116, #120, #122 | From the review of 2026-12-20, all merged that day: see "nine changes from a review of the game" above. Not played by Ben yet. |
 | #112 Ground combos have no limit | For the meeting. Since #142 light pressed on a rhythm at a wall stops at three hits, stick neutral or held. Still unbroken at a wall: a direction pressed afresh after each landed light, then light (40 hits in 600 ticks), and the dash into the running light. |
 | #142 Combo strings | Merged on 2026-12-30 at Ben's request (pull request #143), proposed: the third light (`data/moves/poc/light_3.tres`), four rules (a follow-up only starts from the move before it, a move can end its string, a hit can push away from its attacker, a held direction does not walk her off a string), Jeanne's animation, and `combo_strings` tests it. Ben has not said how it plays. |
+| #149 The first level slice | The plan is `docs/plans/2026-12-30-first-level-slice.md`, approved by Ben on 2026-12-30 and proposed to the team: one level, crowd only, every fight drawn from generated art, delivered to T and E as a build. It puts a level with art before the three characters of the game bible's Milestone 3, which is for the meeting. |
+| #147 GitHub's test runs stay queued | Open. Since 2026-12-30 17:39 UTC no runner picks up a job: an outage on GitHub's side that many accounts reported the same day, nothing of ours. A check shown as pending on a pull request has not run: run `scripts/test.sh` locally. Closes when a run passes on `main`. |
 | #144 The stage benchmark prints an engine error every frame | Open, a bug found while measuring #142: `stage_draw_bench.gd` sets the player's max health to 0 and the stage's health bar divides by it. The timings look unaffected. |
 | #132 The small fry drawn from a sheet | Merged on 2026-12-20 at Ben's request (pull request #133): one renderer per lane, the shielded kind as the footsoldier (Ben's call), the benchmark's tables on the issue. |
 | #134 A build packs the game and nothing else | Merged on 2026-12-20 at Ben's request (pull request #135): both export presets leave out `art/`, `reports/`, `tools/`, `research_notes/` and `meetings-raw/`, and `export_filter` tests it. Found while checking #132: a build made on Ben's Mac packed 6,685 files, 44.9 MB; 233 files and 2.1 MB after. `scripts/build.sh` has not been run with it. |
@@ -209,6 +211,8 @@ This is not decided, and it pulls against two things the game bible has as decid
 - Fighters in tests have no mana or guard bar unless given one (`max_mana`, `max_guard` of 0 mean free spells and an unbreakable guard), and a move list in the order the fighter tries them: a move with a motion goes before the plain button.
 
 ## Suggested next steps
+
+**The goal since 2026-12-30 is the first level slice** (#149; `docs/plans/2026-12-30-first-level-slice.md`, proposed). Ben: "a first vertical slice with a playable single level (no story, just fighting and advancing) with AI generated visuals for all spells attacks, weapons, and enemies"; crowd only, no boss; for T and E first, as a Windows build. Its steps, in order: Ben plays `main`; a Windows build of today's `main` on his Windows PC (#151); the effects wired in (#63); the fast one, then the thrower and his rock (#4, with #97); Jeanne's running attacks and casting poses (#104); deaths and props (#63, #64); the level pass (#62); the build for T and E (#152). Ben approved the plan on 2026-12-30. The list below is the older one: where the two disagree, the plan wins.
 
 1. **Ben plays `main`:** the Special button (#96), the two fixes (#105, #113), a replay saved and played back. What feels off goes on each issue and is fixed first.
 2. **Jeanne (#104):** the auburn version is the game's default skin; next, Ben's notes per animation, and the left-facing set.

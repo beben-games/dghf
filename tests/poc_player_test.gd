@@ -212,6 +212,9 @@ func _test_skin_select() -> void:
 	var found: PackedStringArray = SkinSelect.folders_in(root)
 	_check(found.size() == 2 and found[0].ends_with("a_version") and found[1] == folder, "the select screen lists the folders that hold a skin, sorted")
 	_check(SkinSelect.folders_in(root, 1).is_empty(), "the search stops at its depth")
+	# A fresh clone has no art/work/skins and no local/skins: no skins there, and no engine
+	# error, which scripts/test.sh would read as a failure (issue #153).
+	_check(SkinSelect.folders_in(root.path_join("no_such_folder")).is_empty(), "a root that is not there holds no skins")
 	_check(SkinSelect.title("res://art/work/skins/jeanne/black_lys") == "jeanne/black_lys", "a skin is named by its path below the root")
 	var stage := PocStage.new()
 	PocStage.skin_choice = folder

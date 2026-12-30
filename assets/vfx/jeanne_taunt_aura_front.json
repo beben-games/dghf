@@ -1,0 +1,360 @@
+{
+ "frames": [
+  {
+   "filename": "jeanne_taunt_aura_front 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 315,
+    "h": 327
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 315,
+    "h": 327
+   },
+   "sourceSize": {
+    "w": 315,
+    "h": 327
+   },
+   "pivot": {
+    "x": 0.5174603174603175,
+    "y": 0.7400611620795107
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_aura_front 1.png",
+   "frame": {
+    "x": 315,
+    "y": 0,
+    "w": 315,
+    "h": 327
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 315,
+    "h": 327
+   },
+   "sourceSize": {
+    "w": 315,
+    "h": 327
+   },
+   "pivot": {
+    "x": 0.5174603174603175,
+    "y": 0.7400611620795107
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_aura_front 2.png",
+   "frame": {
+    "x": 630,
+    "y": 0,
+    "w": 315,
+    "h": 327
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 315,
+    "h": 327
+   },
+   "sourceSize": {
+    "w": 315,
+    "h": 327
+   },
+   "pivot": {
+    "x": 0.5174603174603175,
+    "y": 0.7400611620795107
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_aura_front 3.png",
+   "frame": {
+    "x": 945,
+    "y": 0,
+    "w": 315,
+    "h": 327
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 315,
+    "h": 327
+   },
+   "sourceSize": {
+    "w": 315,
+    "h": 327
+   },
+   "pivot": {
+    "x": 0.5174603174603175,
+    "y": 0.7400611620795107
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_aura_front 4.png",
+   "frame": {
+    "x": 0,
+    "y": 327,
+    "w": 315,
+    "h": 327
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 315,
+    "h": 327
+   },
+   "sourceSize": {
+    "w": 315,
+    "h": 327
+   },
+   "pivot": {
+    "x": 0.5174603174603175,
+    "y": 0.7400611620795107
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_aura_front 5.png",
+   "frame": {
+    "x": 315,
+    "y": 327,
+    "w": 315,
+    "h": 327
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 315,
+    "h": 327
+   },
+   "sourceSize": {
+    "w": 315,
+    "h": 327
+   },
+   "pivot": {
+    "x": 0.5174603174603175,
+    "y": 0.7400611620795107
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_aura_front 6.png",
+   "frame": {
+    "x": 630,
+    "y": 327,
+    "w": 315,
+    "h": 327
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 315,
+    "h": 327
+   },
+   "sourceSize": {
+    "w": 315,
+    "h": 327
+   },
+   "pivot": {
+    "x": 0.5174603174603175,
+    "y": 0.7400611620795107
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_aura_front 7.png",
+   "frame": {
+    "x": 945,
+    "y": 327,
+    "w": 315,
+    "h": 327
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 315,
+    "h": 327
+   },
+   "sourceSize": {
+    "w": 315,
+    "h": 327
+   },
+   "pivot": {
+    "x": 0.5174603174603175,
+    "y": 0.7400611620795107
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_aura_front 8.png",
+   "frame": {
+    "x": 0,
+    "y": 654,
+    "w": 315,
+    "h": 327
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 315,
+    "h": 327
+   },
+   "sourceSize": {
+    "w": 315,
+    "h": 327
+   },
+   "pivot": {
+    "x": 0.5174603174603175,
+    "y": 0.7400611620795107
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_aura_front 9.png",
+   "frame": {
+    "x": 315,
+    "y": 654,
+    "w": 315,
+    "h": 327
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 315,
+    "h": 327
+   },
+   "sourceSize": {
+    "w": 315,
+    "h": 327
+   },
+   "pivot": {
+    "x": 0.5174603174603175,
+    "y": 0.7400611620795107
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_aura_front 10.png",
+   "frame": {
+    "x": 630,
+    "y": 654,
+    "w": 315,
+    "h": 327
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 315,
+    "h": 327
+   },
+   "sourceSize": {
+    "w": 315,
+    "h": 327
+   },
+   "pivot": {
+    "x": 0.5174603174603175,
+    "y": 0.7400611620795107
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_aura_front 11.png",
+   "frame": {
+    "x": 945,
+    "y": 654,
+    "w": 315,
+    "h": 327
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 315,
+    "h": 327
+   },
+   "sourceSize": {
+    "w": 315,
+    "h": 327
+   },
+   "pivot": {
+    "x": 0.5174603174603175,
+    "y": 0.7400611620795107
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "jeanne_taunt_aura_front.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1260,
+   "h": 981
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "feet",
+   "x": 163,
+   "y": 242
+  },
+  "frameTags": [
+   {
+    "name": "jeanne_taunt_aura_front",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ]
+ },
+ "source": {
+  "effect_id": "f2858cbe-5356-47d8-8791-0d6275e3121f",
+  "call": "vfx_jeanne2/taunt_aura_c",
+  "job": "art/jobs/vfx_jeanne2.json",
+  "pack": "jeanne-taunt-aura-c-game.zip",
+  "clip": "front",
+  "title": "everything in front of the sprite",
+  "frames": 12,
+  "fps": 12,
+  "loop": true,
+  "pack_anchor": {
+   "kind": "feet",
+   "x": 203,
+   "y": 260
+  },
+  "pack_offset": {
+   "x": -198,
+   "y": -242
+  },
+  "note": "The anchor in meta is placed by hand on the centre of the aura's ground disc, not the pack's own anchor, which sat off the figure's centre."
+ }
+}

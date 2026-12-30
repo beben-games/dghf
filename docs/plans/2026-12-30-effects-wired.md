@@ -55,7 +55,7 @@
 
 ### Task 4: the taunt's aura
 
-**Not done (ruling, 2026-12-30).** The aura's sheet has a knight drawn into every frame, so it can't be shown behind Jeanne; the spec's "What the build changed" has the reason. No code for it was written. The rest of this task is kept as it was planned, for when a new aura exists.
+**Done in a second pull request (2026-12-30), not as planned here.** The sheet first committed had a knight drawn into every frame; PixelLab's pack had the aura alone in two layers, which replaced it. The view has `aura_behind` and `aura_front`, `shows_aura()`, `tick_aura()`, `aura_frame(sheet)` and `aura_rect(sheet)`; the spec's "The aura, wired after all" has the rest.
 
 **Files:** modify `scenes/fighter/fighter_view.gd`; test `tests/vfx_test.gd`.
 

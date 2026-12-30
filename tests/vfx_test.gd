@@ -41,6 +41,16 @@ func _initialize() -> void:
 	_test_a_fight_with_no_impacts_keeps_its_sparks()
 	_test_a_full_pool_drops_the_impact()
 	_end_fight()
+	_test_jeannes_spells_name_their_art()
+	_test_the_enemies_projectiles_name_none()
+	_stage_tests()
+
+
+## The stage needs the tree running for its _ready, so this waits for the first frame.
+func _stage_tests() -> void:
+	await process_frame
+	_test_the_stage_wires_the_effects()
+	_end_fight()
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
 
@@ -174,6 +184,11 @@ func _test_an_every_lane_fireball_is_drawn_once_per_lane() -> void:
 	var rects: Array[Rect2] = projectiles.art_rects(0)
 	_check(rects.size() == 3, "with them, once per lane (%d)" % rects.size())
 	_check(rects.size() == 3 and rects[0].position.y == 750.0 - sword.anchor.y and rects[1].position.y == 800.0 - sword.anchor.y and rects[2].position.y == 850.0 - sword.anchor.y, "each as far from its own lane as the one it was cast in (%s)" % [rects])
+	# Each lane's sword is the size of its lane, against the lane it was cast in.
+	projectiles.lane_scales = PackedFloat32Array([0.8, 1.0, 1.2])
+	rects = projectiles.art_rects(0)
+	_check(rects[0].size.is_equal_approx(sword.cell * 0.8) and rects[1].size.is_equal_approx(sword.cell) and rects[2].size.is_equal_approx(sword.cell * 1.2), "each at the size of its own lane (%s)" % [rects])
+	_check(is_equal_approx(rects[0].position.y, 750.0 - sword.anchor.y * 0.8) and is_equal_approx(rects[2].position.y, 850.0 - sword.anchor.y * 1.2), "its anchor still on its lane's line (%s)" % [rects])
 	# A missile hits in every lane too, and is one dart.
 	var dart: Move = _spell(&"jeanne_light_dart", Projectiles.Kind.MISSILE)
 	dart.projectile_all_lanes = true
@@ -342,3 +357,51 @@ func _test_a_full_pool_drops_the_impact() -> void:
 	var target: Fighter = _target()
 	_strike(target, _blow())
 	_check(target.health == 90 and _impacts.count() == Effects.CAPACITY, "with the pool full the blow still lands and its impact is dropped")
+
+
+const SPELLS: Dictionary[String, Array] = {
+	"fireball": [&"jeanne_flame_sword", &"jeanne_fire_hit"],
+	"fireball_heavy": [&"jeanne_flame_sword", &"jeanne_fire_hit"],
+	"super_fireball": [&"jeanne_super_sword", &"jeanne_fire_hit"],
+	"missiles_light": [&"jeanne_light_dart", &"jeanne_light_hit"],
+	"missiles_heavy": [&"jeanne_light_dart", &"jeanne_light_hit"],
+	"blast_light": [&"jeanne_sun", &"jeanne_fire_hit"],
+	"blast_heavy": [&"jeanne_sun", &"jeanne_fire_hit"],
+}
+
+
+func _test_jeannes_spells_name_their_art() -> void:
+	for id: String in SPELLS:
+		var move: Move = load("res://data/moves/poc/%s.tres" % id)
+		_check(move.projectile_art == SPELLS[id][0] and Vfx.sheet(move.projectile_art) != null, "%s is drawn from %s (%s)" % [id, SPELLS[id][0], move.projectile_art])
+		_check(move.projectile_hit.impact_art == SPELLS[id][1] and Vfx.sheet(move.projectile_hit.impact_art) != null, "and lands with %s (%s)" % [SPELLS[id][1], move.projectile_hit.impact_art])
+		_check(move.projectile_art_scale > 0.0, "%s has a size to be drawn at" % id)
+	# Every move of hers that sends something out is in the list above.
+	for file in DirAccess.get_files_at("res://data/moves/poc"):
+		if not file.ends_with(".tres"):
+			continue
+		var move: Move = load("res://data/moves/poc".path_join(file))
+		_check(move.projectile_frame < 0 or SPELLS.has(file.get_basename()), "%s sends something out and is checked here" % file)
+	var light: Move = load("res://data/moves/poc/fireball.tres")
+	var heavy: Move = load("res://data/moves/poc/fireball_heavy.tres")
+	_check(heavy.projectile_art_scale > light.projectile_art_scale, "the heavy sword of flame is the larger one")
+	light = load("res://data/moves/poc/blast_light.tres")
+	heavy = load("res://data/moves/poc/blast_heavy.tres")
+	_check(heavy.projectile_art_scale > light.projectile_art_scale, "and the heavy blast's sun the larger one")
+
+
+func _test_the_enemies_projectiles_name_none() -> void:
+	for path: String in ["res://data/moves/crowd/rock.tres", "res://data/moves/boss/boss_shot.tres"]:
+		var move: Move = load(path)
+		_check(move.projectile_frame >= 0 and move.projectile_art == &"" and move.projectile_hit.impact_art == &"", "%s keeps its plain shape until it has art of its own" % path.get_file())
+
+
+func _test_the_stage_wires_the_effects() -> void:
+	PocStage.mode = PocStage.Mode.MELEE
+	var stage: PocStage = (load("res://scenes/levels/poc_stage/poc_stage.tscn") as PackedScene).instantiate()
+	root.add_child(stage)
+	_made.append(stage)
+	_check(stage._combat.impacts != null and stage._combat.impacts == stage._effects, "the stage's fight plays its impacts through the stage's effects")
+	_check(stage._projectiles.lane_ys == stage.lanes() and stage._projectiles.lane_scales == stage.scales(), "its projectiles know the lanes (%s)" % stage._projectiles.lane_ys)
+	stage.debug_key(KEY_F2)
+	_check(stage._projectiles.lane_ys == stage.lanes() and stage._projectiles.lane_scales == stage.scales(), "and follow them when the depth preset changes (%s)" % stage._projectiles.lane_ys)

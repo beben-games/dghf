@@ -11,6 +11,7 @@ hitstun = 14
 hitstop = 4
 blockstun = 8
 knockback = 8.0
+impact_art = &"jeanne_light_hit"
 
 [resource]
 script = ExtResource("2_move")
@@ -30,3 +31,5 @@ projectile_lifetime = 180
 projectile_all_lanes = true
 projectile_homing = 1.4
 projectile_count = 1
+projectile_art = &"jeanne_light_dart"
+projectile_art_scale = 1.5

@@ -120,7 +120,7 @@ var _dummies: Array[Fighter] = []
 var _dummy_views: Array[FighterView] = []
 var _projectiles: Projectiles
 var _sparks: HitSparks
-## The skins' one-shot effects (issue #104), drawn over every fighter.
+## The one-shot effects, drawn over every fighter: the skins' own (issue #104) and the hits' impacts (issue #63).
 var _effects: Effects
 var _combat: Combat = Combat.new()
 var camera: StageCamera
@@ -219,6 +219,8 @@ func _ready() -> void:
 
 	_projectiles = Projectiles.new()
 	_projectiles.bounds = Vector2(0.0, SCREEN.x)
+	_projectiles.lane_ys = lanes()
+	_projectiles.lane_scales = scales()
 	_projectiles.z_index = 3
 	add_child(_projectiles)
 
@@ -260,6 +262,7 @@ func _ready() -> void:
 	_apply_mode()
 	_combat.projectiles = _projectiles
 	_combat.sparks = _sparks
+	_combat.impacts = _effects  # a hit's art (issue #63); the sparks stay for what has none
 
 	var layer: CanvasLayer = _layer
 	_label = Label.new()
@@ -751,6 +754,8 @@ func debug_key(keycode: Key, replayed: bool = false) -> void:
 			crowd.set_lanes(lanes(), scales())
 			props.set_lanes(lanes(), scales())
 			art.set_lanes(lanes())
+			_projectiles.lane_ys = lanes()
+			_projectiles.lane_scales = scales()
 			queue_redraw()
 		KEY_F3:
 			_shading = not _shading

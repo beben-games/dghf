@@ -14,6 +14,9 @@ var bounds: Vector2 = Vector2(0.0, 1920.0)  # they die outside this x range
 ## The screen y of each lane, from the stage: a fireball that hits in every lane is drawn once
 ## on each (issue #63). Empty draws it once, where it flies.
 var lane_ys: PackedFloat32Array = PackedFloat32Array()
+## How large a body is in each lane, from the stage: each of those is the size of its lane.
+## Empty, or not one per lane, draws them all at the size of the lane it was cast in.
+var lane_scales: PackedFloat32Array = PackedFloat32Array()
 
 var _count: int = 0
 var _kind: PackedInt32Array = PackedInt32Array()
@@ -281,21 +284,26 @@ func art_angle(i: int) -> float:
 ## for a fireball that hits in every lane. A negative width is a mirrored draw, for one that
 ## flies left. A missile's is around the origin: the drawing moves there and turns.
 func art_rects(i: int) -> Array[Rect2]:
-	var sheet: EffectSheet = _art[i]
-	var s: float = _art_scale[i]
-	var size: Vector2 = sheet.cell * s
-	var local := Rect2(-sheet.anchor * s, size)
-	if _vx[i] < 0.0:
-		local = Rect2(Vector2(-(sheet.cell.x - sheet.anchor.x) * s, -sheet.anchor.y * s), Vector2(-size.x, size.y))
 	var rects: Array[Rect2] = []
 	if _kind[i] == Kind.MISSILE:
-		rects.append(local)
+		rects.append(_art_rect(i, Vector2.ZERO, _art_scale[i]))
 	elif _kind[i] == Kind.FIREBALL and _all_lanes[i] == 1 and _lane[i] >= 0 and _lane[i] < lane_ys.size():
-		for lane_y in lane_ys:
-			rects.append(Rect2(local.position + Vector2(_x[i], _y[i] + lane_y - lane_ys[_lane[i]]), local.size))
+		var own: float = lane_scales[_lane[i]] if lane_scales.size() == lane_ys.size() else 0.0
+		for k in lane_ys.size():
+			var s: float = _art_scale[i] * lane_scales[k] / own if own > 0.0 else _art_scale[i]
+			rects.append(_art_rect(i, Vector2(_x[i], _y[i] + lane_ys[k] - lane_ys[_lane[i]]), s))
 	else:
-		rects.append(Rect2(local.position + Vector2(_x[i], _y[i]), local.size))
+		rects.append(_art_rect(i, Vector2(_x[i], _y[i]), _art_scale[i]))
 	return rects
+
+
+## Projectile `i`'s sheet at scale `s` with its anchor on `at`, mirrored if it flies left.
+func _art_rect(i: int, at: Vector2, s: float) -> Rect2:
+	var sheet: EffectSheet = _art[i]
+	var size: Vector2 = sheet.cell * s
+	if _vx[i] < 0.0:
+		return Rect2(at + Vector2(-(sheet.cell.x - sheet.anchor.x) * s, -sheet.anchor.y * s), Vector2(-size.x, size.y))
+	return Rect2(at - sheet.anchor * s, size)
 
 
 func _draw_art(i: int) -> void:

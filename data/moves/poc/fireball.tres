@@ -11,6 +11,7 @@ hitstun = 18
 hitstop = 6
 blockstun = 10
 knockback = 10.0
+impact_art = &"jeanne_fire_hit"
 
 [resource]
 script = ExtResource("2_ovmg1")
@@ -23,3 +24,5 @@ projectile_frame = 14
 projectile_offset = Vector2(150, -130)
 projectile_speed = 16.0
 projectile_hit = SubResource("Resource_fbhit")
+projectile_art = &"jeanne_flame_sword"
+projectile_art_scale = 1.0

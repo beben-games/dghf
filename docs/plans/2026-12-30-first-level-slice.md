@@ -1,6 +1,6 @@
 # Plan: the first level slice
 
-**Date:** 2026-12-30. **Written by:** Ben's Claude, from a review of the roadmap with Ben the same day (issue #149). **Status: proposed.** Ben set the goal and made the three choices quoted below; everything else is Claude's call, marked as such. The team can change it at the weekly meeting. Each step is an issue; a fresh session picks the first open one in order.
+**Date:** 2026-12-30. **Written by:** Ben's Claude, from a review of the roadmap with Ben the same day (issue #149). **Status: proposed.** Ben set the goal and made the three choices quoted below; everything else is Claude's call, marked as such. Ben read it and approved it as written on 2026-12-30 ("Approve the plan"); T and E have not seen it. The team can change it at the weekly meeting. Each step is an issue; a fresh session picks the first open one in order.
 
 ## The goal
 
@@ -54,14 +54,14 @@ Sizes are in sessions, as in the earlier plans: a day with Ben at the keyboard p
 | # | Step | Issue | Size | Needs |
 |---|---|---|---|---|
 | 0 | **Ben plays `main`.** The nine changes of 2026-12-20, the two strings, the footsoldiers and the camp are unplayed. His notes decide what gets tuned, and go on each issue. | the list in `docs/STATUS.md` | Ben's | nothing |
-| 1 | **A Windows build of today's `main`**, run on Ben's Windows PC, with the default skin showing and a pad working. What breaks is fixed here. `scripts/build.sh` empties the folders in `builds/`, so it runs on Ben's say only. | to open | 0.5 | Ben's Windows PC |
+| 1 | **A Windows build of today's `main`**, run on Ben's Windows PC, with the default skin showing and a pad working. What breaks is fixed here. `scripts/build.sh` empties the folders in `builds/`, so it runs on Ben's say only. | #151 | 0.5 | Ben's Windows PC |
 | 2 | **The effects wired in.** The sun on both blasts, the sword of flame as the fireball, the super's swords, the light darts as the missiles, the four impacts where a hit lands, the taunt's aura, the blood death. No generation. | #63 | 1 | nothing |
 | 3 | **The fast one:** his look from a short brainstorm with Ben, stills, a sheet, drawn on the `fast` kind. | #4 | 1 | Ben's picks |
 | 4 | **The thrower and his rock**, drawn on the `thrower` kind, and his numbers while he is being played: he backs off less, within Jeanne's reach. | #4, #97 | 1 | Ben's picks |
 | 5 | **Jeanne's missing animations:** the running light and heavy, and casting poses for the blast, the missiles and the super where the fireball's does not fit. | #104 | 0.5 to 1 | step 2, to see which poses do not fit |
 | 6 | **Deaths and props:** the burning deaths played when fire kills, a broken shield that looks broken, barrels and potions as art. | #63, #64 | 0.5 to 1 | step 2 |
 | 7 | **The level pass:** wave sizes, length and how it ends, from Ben's play with everything drawn; the bars tidied. | #62 | 0.5 to 1 | steps 2 to 6 |
-| 8 | **The slice's build for T and E:** the Windows zip, a short list of what to try, sent with the tour. | to open | 0.5 | step 7 |
+| 8 | **The slice's build for T and E:** the Windows zip, a short list of what to try, sent with the tour. | #152 | 0.5 | step 7 |
 
 About six to eight sessions. Steps 3 and 4 need nothing from step 2 and can go first when Ben wants an art day.
 

@@ -1,0 +1,23 @@
+name: Runner probe
+
+# Temporary, for issue #147: which kinds of GitHub-hosted runner pick up a job from this
+# repository. It runs nothing of the game and is removed before the pull request is merged.
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  probe:
+    name: Probe ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 2
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04, ubuntu-22.04, ubuntu-24.04-arm, macos-latest, windows-latest]
+    steps:
+      - name: Say which machine this is
+        shell: bash
+        run: echo "$RUNNER_OS $RUNNER_ARCH $ImageOS $ImageVersion"

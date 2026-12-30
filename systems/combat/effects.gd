@@ -7,7 +7,8 @@ extends Node2D
 ## passes through. One pooled system with plain arrays and one draw call site,
 ## never a node per effect (docs/architecture.md, section 7).
 
-const CAPACITY: int = 64
+## A blast can land on a whole wave at once, each hit with its impact and some with a death.
+const CAPACITY: int = 128
 
 var _count: int = 0
 var _sheet: Array[EffectSheet] = []
@@ -67,6 +68,10 @@ func rect_of(i: int) -> Rect2:
 		return Rect2(_at[i] - sheet.anchor * _scale[i], size)
 	var left: float = _at[i].x - (sheet.cell.x - sheet.anchor.x) * _scale[i]
 	return Rect2(Vector2(left, _at[i].y - sheet.anchor.y * _scale[i]), Vector2(-size.x, size.y))
+
+
+func sheet_of(i: int) -> EffectSheet:
+	return _sheet[i]
 
 
 ## The part of its sheet effect `i` shows now.

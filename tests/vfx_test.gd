@@ -10,7 +10,16 @@ extends SceneTree
 const NAMES: Array[StringName] = [&"death_blood", &"hit_block", &"hit_blood", &"jeanne_fire_hit", &"jeanne_flame_sword",
 		&"jeanne_light_dart", &"jeanne_light_hit", &"jeanne_sun", &"jeanne_super_sword", &"jeanne_taunt_aura"]
 
+const LANES: PackedFloat32Array = [900.0, 950.0, 1000.0]
+const SCALES: PackedFloat32Array = [0.9, 0.95, 1.0]
+
 var _failures: int = 0
+var _combat: Combat
+var _projectiles: Projectiles
+var _sparks: HitSparks
+var _impacts: Effects
+var _props: Props
+var _made: Array[Node] = []
 
 
 func _initialize() -> void:
@@ -24,6 +33,14 @@ func _initialize() -> void:
 	_test_a_fireball_flying_left_is_mirrored()
 	_test_an_every_lane_fireball_is_drawn_once_per_lane()
 	_test_a_missile_is_turned_along_its_flight()
+	_test_a_landed_blow_plays_the_blood_burst()
+	_test_a_hit_plays_the_impact_it_names()
+	_test_a_blocked_hit_plays_the_clang()
+	_test_the_killing_blow_plays_the_blood_death()
+	_test_a_barrel_does_not_bleed()
+	_test_a_fight_with_no_impacts_keeps_its_sparks()
+	_test_a_full_pool_drops_the_impact()
+	_end_fight()
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
 
@@ -177,3 +194,151 @@ func _test_a_missile_is_turned_along_its_flight() -> void:
 	# Turned art is drawn around the projectile itself.
 	_check(projectiles.art_rects(0)[0] == Rect2(-dart.anchor, dart.cell), "a turned sheet's rectangle is around the origin, which the drawing moves to the dart (%s)" % [projectiles.art_rects(0)])
 	projectiles.free()
+
+
+func _end_fight() -> void:
+	for node in _made:
+		node.free()
+	_made.clear()
+	_combat = null
+
+
+## A new fight with nobody in it, its sparks and, unless `with_impacts` is false, its impacts.
+func _fight(with_impacts: bool = true) -> void:
+	_end_fight()
+	_projectiles = Projectiles.new()
+	_sparks = HitSparks.new()
+	_impacts = Effects.new()
+	_made.append_array([_projectiles, _sparks, _impacts])
+	_combat = Combat.new()
+	_combat.projectiles = _projectiles
+	_combat.sparks = _sparks
+	if with_impacts:
+		_combat.impacts = _impacts
+
+
+## A fighter of team 1 with 100 health, standing in `lane` and facing left.
+func _target(lane: int = 1) -> Fighter:
+	var fighter := Fighter.new()
+	fighter.team = 1
+	fighter.max_health = 100
+	fighter.setup(PlayerInput.new(1, InputSource.Scripted.new(PackedInt32Array())), LANES, lane, 800.0)
+	fighter.health = 100
+	fighter.facing = -1
+	fighter.depth_scale = SCALES[lane]
+	_combat.fighters.append(fighter)
+	_made.append(fighter)
+	return fighter
+
+
+## Team 0's projectile lands `hit` on `target` this tick.
+func _strike(target: Body, hit: HitBox) -> void:
+	_projectiles.spawn(target.hurt_rect().get_center(), 1.0, target.lane, 0, hit)
+	_combat.resolve()
+
+
+func _blow(damage: int = 10) -> HitBox:
+	var hit := HitBox.new()
+	hit.damage = damage
+	hit.hitstun = 10
+	return hit
+
+
+func _test_a_landed_blow_plays_the_blood_burst() -> void:
+	_fight()
+	var target: Fighter = _target(0)
+	var at: Vector2 = target.hurt_rect().get_center()
+	_strike(target, _blow())
+	_check(target.health == 90, "the blow landed (%d)" % target.health)
+	_check(_impacts.count() == 1 and _impacts.sheet_of(0) == Vfx.sheet(Combat.HIT_ART), "a landed blow starts the blood burst (%d)" % _impacts.count())
+	_check(_sparks.count() == 0, "in place of the drawn spark (%d)" % _sparks.count())
+	var blood: EffectSheet = Vfx.sheet(Combat.HIT_ART)
+	var rect: Rect2 = _impacts.rect_of(0)
+	_check(rect.get_center().distance_to(at) < 2.0, "where the hit landed (%s against %s)" % [rect.get_center(), at])
+	_check(rect.size.is_equal_approx(blood.cell * SCALES[0]), "at the size of the target's lane (%s)" % rect.size)
+
+
+func _test_a_hit_plays_the_impact_it_names() -> void:
+	_fight()
+	var target: Fighter = _target()
+	var hit: HitBox = _blow()
+	hit.impact_art = &"jeanne_fire_hit"
+	_strike(target, hit)
+	_check(_impacts.count() == 1 and _impacts.sheet_of(0) == Vfx.sheet(&"jeanne_fire_hit"), "a hit that names the fire impact starts it, and no blood")
+	_fight()
+	target = _target()
+	hit = _blow()
+	hit.impact_art = &"no_such_effect"
+	_strike(target, hit)
+	_check(_impacts.count() == 1 and _impacts.sheet_of(0) == Vfx.sheet(Combat.HIT_ART), "one that names art that is not there plays the blood burst")
+
+
+func _test_a_blocked_hit_plays_the_clang() -> void:
+	_fight()
+	var target: Fighter = _target()
+	target.state = Fighter.State.BLOCK
+	var hit: HitBox = _blow()
+	hit.impact_art = &"jeanne_fire_hit"
+	_strike(target, hit)
+	_check(target.health == 100, "the guard stopped it")
+	_check(_impacts.count() == 1 and _impacts.sheet_of(0) == Vfx.sheet(Combat.BLOCK_ART), "a blocked hit starts the block's clang, whatever the hit names")
+	_check(_sparks.count() == 0, "and no drawn spark")
+
+
+func _test_the_killing_blow_plays_the_blood_death() -> void:
+	_fight()
+	var target: Fighter = _target()
+	_strike(target, _blow(100))
+	_check(target.is_dying(), "the blow killed")
+	_check(_impacts.count() == 1 and _impacts.sheet_of(0) == Vfx.sheet(Combat.DEATH_ART), "the blow that kills starts the blood death in place of the burst (%d)" % _impacts.count())
+	# A body already dying is not killed twice.
+	_fight()
+	target = _target()
+	target.health = 0
+	_strike(target, _blow(10))
+	_check(_impacts.count() == 1 and _impacts.sheet_of(0) == Vfx.sheet(Combat.HIT_ART), "a blow on a body already dying is a plain blow")
+	# A kill by a hit with its own impact shows both: the fire, and the death.
+	_fight()
+	target = _target()
+	var fire: HitBox = _blow(100)
+	fire.impact_art = &"jeanne_fire_hit"
+	_strike(target, fire)
+	var sheets: Array[EffectSheet] = []
+	for i in _impacts.count():
+		sheets.append(_impacts.sheet_of(i))
+	_check(sheets.size() == 2 and sheets.has(Vfx.sheet(&"jeanne_fire_hit")) and sheets.has(Vfx.sheet(Combat.DEATH_ART)), "a kill by fire shows the fire's impact and the death (%d)" % sheets.size())
+
+
+func _test_a_barrel_does_not_bleed() -> void:
+	_fight()
+	_props = Props.new()
+	_made.append(_props)
+	_props.setup(LANES, SCALES)
+	var barrel: Prop = _props.spawn(Prop.Kind.BARREL, 1, 800.0)
+	_combat.fighters.append(barrel)
+	_strike(barrel, _blow())
+	_check(_impacts.count() == 0 and _sparks.count() == 1, "a hit on a barrel is the drawn spark, and no blood (%d, %d)" % [_impacts.count(), _sparks.count()])
+	var fire: HitBox = _blow()
+	fire.impact_art = &"jeanne_fire_hit"
+	_strike(barrel, fire)
+	_check(_impacts.count() == 1 and _impacts.sheet_of(0) == Vfx.sheet(&"jeanne_fire_hit"), "but a hit with its own impact shows it on a barrel too")
+
+
+func _test_a_fight_with_no_impacts_keeps_its_sparks() -> void:
+	_fight(false)
+	var target: Fighter = _target()
+	_strike(target, _blow())
+	_check(_sparks.count() == 1 and _impacts.count() == 0, "with no impacts given, a landed blow is the drawn spark as before")
+	target.state = Fighter.State.BLOCK
+	_strike(target, _blow())
+	_check(_sparks.count() == 2, "and so is a blocked one")
+
+
+func _test_a_full_pool_drops_the_impact() -> void:
+	_fight()
+	var blood: EffectSheet = Vfx.sheet(Combat.HIT_ART)
+	for i in Effects.CAPACITY:
+		_impacts.spawn(blood, Vector2.ZERO, 1)
+	var target: Fighter = _target()
+	_strike(target, _blow())
+	_check(target.health == 90 and _impacts.count() == Effects.CAPACITY, "with the pool full the blow still lands and its impact is dropped")

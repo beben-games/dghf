@@ -12,6 +12,9 @@ extends Resource
 ## attacker. Zero draws it at the middle of where the box and the target overlap, which on a
 ## tall box is well below a levelled spear.
 @export var impact: Vector2 = Vector2.ZERO
+## The sheet in assets/vfx played where this hit lands (issue #63), read by Vfx: a sword of
+## flame's fire, a dart's light. None plays the blood burst on a body that fights.
+@export var impact_art: StringName = &""
 @export var damage: int = 0
 @export var hitstun: int = 0  # ticks
 @export var hitstop: int = 0  # ticks

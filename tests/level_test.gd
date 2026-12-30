@@ -116,6 +116,10 @@ func _test_the_level_plays_through_to_the_results() -> void:
 	for body in stage.crowd.alive():
 		kinds[body.kind.id] = kinds.get(body.kind.id, 0) + 1
 	_check(kinds.get(&"small_fry", 0) == 8 and kinds.get(&"fast", 0) == 2, "the melee's first wave is the level's: 8 plain and 2 fast (%s)" % [kinds])
+	_check(not stage.menu_key_leaves(), "in a fight, M alone does not leave for the menu")
+	stage.debug_key(KEY_TAB)
+	_check(stage.menu_key_leaves(), "under the pause menu it does")
+	stage.debug_key(KEY_TAB)
 	# Beat every wave by clearing the crowd now and then while walking right.
 	var t: int = 1
 	while not stage.results()["ticks"] == 0 and t < 4000 and not stage._arenas.done:
@@ -131,3 +135,13 @@ func _test_the_level_plays_through_to_the_results() -> void:
 		stage.tick()
 	_check(stage.results()["ticks"] == clock, "the clock stops on the clear")
 	_check(stage._message.visible and stage._message.text == "LEVEL CLEAR" and stage._results.visible and "best combo" in stage._results.text, "and the results screen shows (%s)" % stage._results.text.replace("\\n", " / "))
+	# The level is over: M goes to the menu at once, and the screen says so (issue #155).
+	_check(stage.menu_key_leaves(), "on the results screen, M leaves for the menu without the pause menu")
+	_check("M for the menu" in stage._results.text and not "Tab" in stage._results.text, "and the results screen names the key alone (%s)" % stage._results.text.replace("\\n", " / "))
+	# Down, with the level unfinished or not: the same.
+	stage.debug_key(KEY_R)
+	stage.tick()
+	_check(not stage.menu_key_leaves(), "after starting over, M needs the pause menu again")
+	stage.players[0].state = Fighter.State.DEAD
+	stage.tick()
+	_check(stage.menu_key_leaves() and "M for the menu" in stage._message.text, "when everyone is down, M leaves for the menu and the screen says so (%s)" % stage._message.text)

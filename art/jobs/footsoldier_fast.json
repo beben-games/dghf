@@ -1,0 +1,156 @@
+{
+ "concept": "footsoldier_fast",
+ "note": "Issue #4: the fast small fry (data/enemies/fast.tres): half the plain one's health, nearly twice his walking speed, the same jab; a yellow rectangle until now. Ben on 2026-12-30, from three directions (a light knife man, one of the kept stills, a war dog): 'Light knife man'. Six stills for his pick, all new designs with the Pro image model, Jeanne's still lending its rendering and height, as for the warrior and the plain one. He has to read apart from the two in the game (a kettle hat, a green padded jack and a shield; a dark hood and a rust-brown padded jack) by build and posture: slight, unpadded, bare arms or shirt sleeves, crouched and leaning forward. What varies: the head (bare, coif cap, scarf over the mouth, felt cap, shaved), the clothes, the blade (a long dagger, a baselard, a knife in each hand) and the colour. Five carry an ochre-yellow touch, the colour of the rectangle playtesters know as the fast one; F is pale linen and blue-grey with none, to judge the colour against. Claude's calls: the brief's 'faceless' is kept without a helmet by a bowed head, a low cap or a scarf; the blade is held point forward, never reversed (docs/art-rules.md, rule 11); nothing hangs (rule 9) and the belt is bare (rule 5); no word for speed is in a prompt (rule 17), the body is described instead.",
+ "calls": [
+  {
+   "id": "styled_a_dagger_jerkin",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "An anonymous English light infantryman of 1430, a grown man of slight wiry build with narrow shoulders and lean limbs, a common camp soldier wearing plain worn clothes of cloth and leather, his bare head with cropped dark hair bowed so his eyes are in shadow, wearing a linen shirt with the sleeves rolled to the elbows under a sleeveless ochre-yellow wool jerkin belted at the waist and ending at the hip, plain dark wool hose and worn leather ankle boots, a long plain dagger with a straight narrow blade in his right hand, his left hand empty, every surface plain and unmarked, his belt bare, side view facing right, crouched low on bent knees with his feet wide apart, his chest leaning forward over his front knee, the dagger held forward at chest height with its point toward the enemy and his empty left hand open in front of his chest. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1450,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "styled_b_dagger_coif",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "An anonymous English light infantryman of 1430, a grown man of slight wiry build with narrow shoulders and lean limbs, a common camp soldier wearing plain worn clothes of cloth and leather, a close-fitting undyed linen coif cap tied under his chin, his head bowed so his eyes are in shadow, wearing a short ochre-yellow wool tunic with the sleeves cut off at the shoulders, his arms bare, belted at the waist and ending at the hip, plain grey-brown wool hose and worn leather ankle boots, a long plain dagger with a straight narrow blade in his right hand, his left hand empty, every surface plain and unmarked, his belt bare, side view facing right, crouched low on bent knees with his feet wide apart, his chest leaning forward over his front knee, the dagger held forward at chest height with its point toward the enemy and his empty left hand open in front of his chest. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1451,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "styled_c_baselard_scarf",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "An anonymous English light infantryman of 1430, a grown man of slight wiry build with narrow shoulders and lean limbs, a common camp soldier wearing plain worn clothes of cloth and leather, his bare head with cropped brown hair and a dull ochre-yellow cloth scarf wrapped tight over his nose and mouth and tucked into his collar, wearing an undyed linen shirt with the sleeves rolled to the elbows, tucked in at a plain leather belt, plain dark brown wool hose and worn leather ankle boots, a plain baselard, a short sword-dagger with a straight blade as long as his forearm, in his right hand, his left hand empty, every surface plain and unmarked, his belt bare, side view facing right, crouched low on bent knees with his feet wide apart, his chest leaning forward over his front knee, the baselard held forward at chest height with its point toward the enemy and his empty left hand open in front of his chest. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1452,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "styled_d_two_knives_cap",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "An anonymous English light infantryman of 1430, a grown man of slight wiry build with narrow shoulders and lean limbs, a common camp soldier wearing plain worn clothes of cloth and leather, a round dark felt cap pulled low so his eyes are in shadow, wearing a linen shirt with the sleeves rolled to the elbows under a sleeveless ochre-yellow wool jerkin belted at the waist and ending at the hip, plain dark wool hose and worn leather ankle boots, a plain straight knife in each hand, every surface plain and unmarked, his belt bare, side view facing right, crouched low on bent knees with his feet wide apart, his chest leaning forward over his front knee, the right knife held forward at chest height with its point toward the enemy and the left knife held low beside his hip with its point forward. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1453,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "styled_e_dagger_shaved",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "An anonymous English light infantryman of 1430, a grown man of slight wiry build with narrow shoulders and lean limbs, a common camp soldier wearing plain worn clothes of cloth and leather, his shaved head bowed so his eyes are in shadow, wearing a sleeveless dark leather jerkin laced at the front over his bare chest and bare arms, belted at the waist and ending at the hip, with a plain ochre-yellow cloth wrap bound flat around each forearm, plain ochre-brown wool hose and worn leather ankle boots, a long plain dagger with a straight narrow blade in his right hand, his left hand empty, every surface plain and unmarked, his belt bare, side view facing right, crouched low on bent knees with his feet wide apart, his chest leaning forward over his front knee, the dagger held forward at chest height with its point toward the enemy and his empty left hand open in front of his chest. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1454,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "styled_f_dagger_pale",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "An anonymous English light infantryman of 1430, a grown man of slight wiry build with narrow shoulders and lean limbs, a common camp soldier wearing plain worn clothes of cloth and leather, his bare head with cropped fair hair bowed so his eyes are in shadow, wearing a pale undyed linen shirt with the sleeves rolled to the elbows, tucked in at a plain leather belt, plain dull blue-grey wool hose and worn leather ankle boots, a long plain dagger with a straight narrow blade in his right hand, his left hand empty, every surface plain and unmarked, his belt bare, side view facing right, crouched low on bent knees with his feet wide apart, his chest leaning forward over his front knee, the dagger held forward at chest height with its point toward the enemy and his empty left hand open in front of his chest. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1455,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  }
+ ]
+}

@@ -2541,6 +2541,50 @@
                 },
                 "seed": 4
             }
+        },
+        {
+            "id": "auburn_lys__light_3_8e0dc6",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/light_3_first.png",
+                    "kind": "subject"
+                },
+                "description": "a strike in two parts with her feet planted: first she draws the spear straight back along her side until the butt end of the shaft pokes out behind her hip, her head turned to look over her shoulder; then she swings the blade level across in front of her at chest height with her arm extended, the point reaching far in front of her shield; then she returns to her stance; the spear point stays toward the front in every frame; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/light_3_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "auburn_lys__light_3_c777d1",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/light_3_first.png",
+                    "kind": "subject"
+                },
+                "description": "a strike in two parts with her feet planted and the spear held level at hip height the whole time: first she slides the level spear straight backward through her hand until the rear end of the shaft sticks out far behind her back, the point still in front of her shield; then she pushes the level spear straight forward to full arm extension, the point reaching far in front of her shield; then she returns to her stance; the spear never tilts upward and its point stays toward the front in every frame; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/light_3_last.png",
+                    "kind": "subject"
+                }
+            }
         }
     ]
 }

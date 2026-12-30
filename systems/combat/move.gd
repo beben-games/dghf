@@ -32,6 +32,10 @@ enum Special { NONE, MOTION, NEUTRAL, SIDE, DOWN }
 @export var air: bool = false
 ## A follow-up never starts on its own, only as a cancel from another move.
 @export var follow_up: bool = false
+## The move ends its string (issue #142): a landed hit of it frees the fighter into
+## movement (a jump, a hop, a dash), not into another move and not into walking off.
+## Moves go through its cancel windows, as after a whiff.
+@export var ends_string: bool = false
 ## A running attack: only starts during a dash (issue #80, spike).
 @export var from_dash: bool = false
 ## Telegraphed (issue #67): the wind-up before the first hit frame shows a tell, for the player to read.

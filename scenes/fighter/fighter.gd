@@ -72,6 +72,8 @@ var _turning: int = 0  # ticks the other way has been held
 ## The way the current dodge goes: 1 right, -1 left; and whether it was the neutral step back.
 var dodge_direction: int = 1
 var _dodge_back: bool = false
+## Ticks since the swing being played landed, frozen ones included; 0 until it has.
+var _landed_ticks: int = 0
 
 
 func setup(player_input: PlayerInput, lanes: PackedFloat32Array, start_lane: int, start_x: float) -> void:
@@ -104,6 +106,7 @@ func can_guard() -> bool:
 ## trickles back after a quiet moment, frozen or not.
 func tick() -> void:
 	input.tick()
+	_landed_ticks = _landed_ticks + 1 if swing_landed else 0
 	_quiet_ticks += 1
 	mana_short_ticks = maxi(mana_short_ticks - 1, 0)
 	if max_guard > 0 and _quiet_ticks > guard_regen_delay and _quiet_ticks % guard_regen_every == 0:
@@ -285,8 +288,12 @@ func _tick_attack() -> void:
 	# A landed hit frees you (issue #80, spike): once the swing has landed, anything can
 	# follow. A whiff keeps to the move's own cancel windows, and so does a blocked swing
 	# (issue #105): it has touched, which opens the windows that ask for a hit, not landed.
+	# A move that ends its string (issue #142) keeps that freedom to movement: its landed
+	# hit opens the jump, the dash and the hop, while moves stay with its windows and
+	# walking off waits for its end, or a light pressed while walking would follow at once.
 	var free: bool = swing_landed
-	if _try_moves(false, free):
+	var free_to_attack: bool = free and not move.ends_string
+	if _try_moves(false, free_to_attack):
 		return
 	if _wants_jump() and (free or move.can_cancel_into_id(Move.JUMP, move_frame, _swing_touched())):
 		move = null
@@ -306,7 +313,8 @@ func _tick_attack() -> void:
 			move = null
 			start_lane_change(lane + 1)
 			return
-		if int(input.held(Buttons.RIGHT)) - int(input.held(Buttons.LEFT)) != 0:
+		var walk: int = int(input.held(Buttons.RIGHT)) - int(input.held(Buttons.LEFT))
+		if free_to_attack and walk != 0 and (not _string_goes_on() or _pressed_since_landing(Buttons.RIGHT if walk > 0 else Buttons.LEFT)):
 			move = null
 			_enter(State.WALK)
 			return
@@ -395,7 +403,7 @@ func start_move(candidate: Move) -> bool:
 		return false
 	if state != State.IDLE and state != State.WALK and state != State.ATTACK and state != State.CROUCH:
 		return false
-	var free: bool = state == State.ATTACK and swing_landed
+	var free: bool = state == State.ATTACK and swing_landed and not (move != null and move.ends_string)
 	if not _can_start(candidate, free):
 		return false
 	var chosen: Move = _affordable(candidate, free)
@@ -499,10 +507,31 @@ func _start_jump(direction: int) -> void:
 	_enter(State.JUMP)
 
 
+## Whether the move being played could still be followed by the next move of its string:
+## a follow-up in her list that one of its cancel windows lets start on this frame.
+func _string_goes_on() -> bool:
+	for candidate in moves:
+		if candidate.follow_up and move.can_cancel_into(candidate, move_frame, _swing_touched()):
+			return true
+	return false
+
+
+## Whether the direction on `bit` went down after the swing landed. While a string can go
+## on, only such a press walks her off the landed hit (issue #142): a stick held toward
+## the enemy since before the hit means the fight goes on, and must not end the string
+## on the first free tick, before the next press of light has a chance.
+func _pressed_since_landing(bit: int) -> bool:
+	return input.press_age(bit) < _landed_ticks
+
+
+## Whether `candidate` can start now. `free` is the freedom of a landed hit (issue #80):
+## any move, outside the windows. A follow-up never has it (issue #142): it only starts
+## through a cancel window of the move being played, so it follows the move before it in
+## its string and never itself.
 func _can_start(candidate: Move, free: bool = false) -> bool:
 	if move == null:
 		return not candidate.follow_up
-	if free:
+	if free and not candidate.follow_up:
 		return true
 	return move.can_cancel_into(candidate, move_frame, _swing_touched())
 

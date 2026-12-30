@@ -197,7 +197,7 @@ func _describe() -> String:
 	lines.append("%s   (%d of %d: %s)%s" % [move.id, index + 1, paths.size(), paths[index], "   playing" if playing else ""])
 	lines.append("frame %d of %d   %s   animation \"%s\"%s%s" % [
 		frame, move.total_frames, phase(), move.animation,
-		"   air move" if move.air else "", "   follow-up" if move.follow_up else "",
+		"   air move" if move.air else "", ("   follow-up" if move.follow_up else "") + ("   ends its string" if move.ends_string else ""),
 	])
 	for box in move.hit_boxes:
 		lines.append("hit on frames %d to %d: damage %d, hitstun %d, hitstop %d, knockback %s, launch %s, shake %s" % [

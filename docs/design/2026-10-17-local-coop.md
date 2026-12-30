@@ -13,7 +13,7 @@
 - **A health bar each**, side by side at the top left in the player's colour, with its tag. The combo counter shows the best combo going, in the colour of the player who has it.
 - **The crowd fights everyone.** Each small fry picks the nearest living player and keeps to it, switching only when another player is clearly nearer. Attack tokens are counted per player: up to three may swing at each player at once, so two players face up to six swings between them. When a player goes down the crowd turns to the others; when all are down it stands still, as before. The big dummies' brains pick the nearest living player the same way.
 - **No friendly fire.** Every player is team 1, and hits and projectiles only land on another team, as they always have. A player's fireball counts toward that player's combo, not the first player's.
-- **The fight ends when the last player is down**: DOWN and R to start over, which puts everyone who joined back on their feet, spread around the middle of the screen.
+- **The fight ends when the last player is down**: DOWN and R to start over (or M for the menu, since #155), which puts everyone who joined back on their feet, spread around the middle of the screen.
 
 | Key | What |
 |---|---|

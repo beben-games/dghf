@@ -465,6 +465,17 @@ func _leader() -> Fighter:
 	return _fighter
 
 
+## The fight has ended: the level is cleared, everyone is down, or the boss is.
+func fight_over() -> bool:
+	return _arenas.done or not _anyone_alive() or (boss != null and boss.state == Fighter.State.DEAD)
+
+
+## Whether M goes to the menu now: under the pause menu, so that a stray press in a fight
+## does not quit it, and on an end screen, where there is no fight to lose (issue #155).
+func menu_key_leaves() -> bool:
+	return _paused or fight_over()
+
+
 func _anyone_alive() -> bool:
 	for player in players:
 		if player.state != Fighter.State.DEAD:
@@ -725,7 +736,7 @@ func debug_key(keycode: Key, replayed: bool = false) -> void:
 			_pause_label.visible = false
 			_pause_back.visible = false
 		KEY_M:
-			if _paused:
+			if menu_key_leaves():
 				get_tree().change_scene_to_file(MENU)
 		KEY_F1:
 			var on: bool = not views[0].show_boxes
@@ -1001,9 +1012,9 @@ func _update_combo() -> void:
 	var boss_down: bool = boss != null and boss.state == Fighter.State.DEAD
 	_intro_ticks = maxi(_intro_ticks - 1, 0)
 	if all_down:
-		_message.text = "DOWN    R to start over"
+		_message.text = "DOWN    R to start over    M for the menu"
 	elif boss_down:
-		_message.text = "K.O.    R for a rematch"
+		_message.text = "K.O.    R for a rematch    M for the menu"
 	elif _arenas.done:
 		_message.text = "LEVEL CLEAR"
 	elif _intro_ticks > 0:
@@ -1034,7 +1045,7 @@ func _results_text() -> String:
 		taken += ("P%d %d" % [players[i].input.player, hits[i]]) if players.size() > 1 else str(hits[i])
 		if i < hits.size() - 1:
 			taken += ", "
-	return "time %d:%02d        hits taken %s        best combo %d\n\nR to go again        Tab, then M for the menu" % [seconds / 60, seconds % 60, taken, r["best_combo"]]
+	return "time %d:%02d        hits taken %s        best combo %d\n\nR to go again        M for the menu" % [seconds / 60, seconds % 60, taken, r["best_combo"]]
 
 
 func _update_readout() -> void:

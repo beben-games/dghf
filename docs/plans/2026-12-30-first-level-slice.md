@@ -1,0 +1,84 @@
+# Plan: the first level slice
+
+**Date:** 2026-12-30. **Written by:** Ben's Claude, from a review of the roadmap with Ben the same day (issue #149). **Status: proposed.** Ben set the goal and made the three choices quoted below; everything else is Claude's call, marked as such. The team can change it at the weekly meeting. Each step is an issue; a fresh session picks the first open one in order.
+
+## The goal
+
+Ben, 2026-12-30: "I'd like to deliver a first vertical slice with a playable single level (no story, just fighting and advancing) with AI generated visuals for all spells attacks, weapons, and enemies."
+
+His three choices in the review:
+
+- **"Crowd only."** The level does not end on a boss. The Captain has no art, and a boss sheet is the largest single art job left.
+- **"T and E first."** The slice is delivered as a build for T and E to play, not as a public release. The finish line is a zip that runs on Windows.
+- **"Build first, then steps."** A Windows build of today's `main` comes first, since it is the one part never tried. Then one step at a time, each on its own issue and pull request, played by Ben before the next.
+
+Why this and why now: the level already plays. "The camp" (`data/levels/melee.tres`) is two arenas and four waves, 43 small fry on a stage three screens wide, with its road and backdrop as art and a results screen. What stands between today's `main` and the goal is art and wiring, not a new system. And nobody but Ben has played anything since the first proof of concept: a build with real art is what the first meeting can be held around.
+
+## What is in
+
+From Ben's words:
+
+- **The level:** the camp from the first wave to the results screen. No story, no boss.
+- **Jeanne:** every attack and all seven spells drawn from generated art, with the spear she carries now. ("Weapons" is read as the weapon in her hands, not a choice of weapons. Claude's reading.)
+- **Enemies:** all four kinds as footsoldiers, the thrower's rock included.
+
+Claude's calls on what Ben did not name, shown to him on 2026-12-30 and not objected to:
+
+- **The running attacks get their own animations.** They replay the standing light and heavy today.
+- **A spell gets its own casting pose** where the fireball's does not fit: a blast around her and a fireball thrown forward should not look the same.
+- **Enemies die with the effects Ben picked:** the blood death, and the burning deaths already in the axe man's sheet when fire kills.
+- **Barrels and potions get art.** They sit in the middle of the fight.
+- **The bars stay drawn by code**, tidied, not generated.
+- **Solo first.** Co-op keeps working, with every player as Jeanne.
+
+## What is out
+
+The Captain and any boss. The other two characters. Story. A second level. A choice of weapons, and the fire and light versions of the spear. A left-facing set: Jeanne stays mirrored when she turns. A generated interface. The real sounds and music, which are E's list (#87): the placeholder sound stays. A public release.
+
+## Where it stands on 2026-12-30
+
+| Part | In `main` | Missing |
+|---|---|---|
+| The level | Two arenas, four waves, the camp's road, tents and far valley, the results screen | Nothing required. Its length and pacing are unplayed since the art went in |
+| Jeanne's attacks | Light, light 2, light 3, heavy, both air attacks, the thrust's steel streak (18 animations in `assets/sprites/jeanne/auburn_lys/`) | The running light and heavy reuse the standing ones |
+| Spells | All seven work as move data | All seven play the one `fireball` pose, and `systems/combat/projectiles.gd` draws them as circles and arcs. The ten effects Ben picked are in `assets/vfx/`, unwired |
+| Hits and deaths | Hit sparks in code; the thrust's streak | The blood, block, fire and light impacts, the blood death and the burning deaths are made and not played |
+| Enemies | The plain one (`footsoldier/hood`) and the shielded one (`footsoldier/axe`) | The fast one and the thrower are rectangles; the rock is a circle. A broken shield still shows |
+| Props | Barrels in three states, potions | Both drawn as rectangles (`scenes/props/prop.gd`) |
+| A build | `scripts/build.sh`, export presets that leave the working folders out (#134) | Not run since #134; never tried on a real Windows machine |
+
+## The steps, in order
+
+Sizes are in sessions, as in the earlier plans: a day with Ben at the keyboard playing and picking. Ben's way of working holds: a step is built on a branch with a proposed spec and tests, Ben plays it there and says what is off, the fix lands on the same pull request, then he asks for the merge. Art follows `docs/art-rules.md`, and is checked in a fight before it is called done.
+
+| # | Step | Issue | Size | Needs |
+|---|---|---|---|---|
+| 0 | **Ben plays `main`.** The nine changes of 2026-12-20, the two strings, the footsoldiers and the camp are unplayed. His notes decide what gets tuned, and go on each issue. | the list in `docs/STATUS.md` | Ben's | nothing |
+| 1 | **A Windows build of today's `main`**, run on Ben's Windows PC, with the default skin showing and a pad working. What breaks is fixed here. `scripts/build.sh` empties the folders in `builds/`, so it runs on Ben's say only. | to open | 0.5 | Ben's Windows PC |
+| 2 | **The effects wired in.** The sun on both blasts, the sword of flame as the fireball, the super's swords, the light darts as the missiles, the four impacts where a hit lands, the taunt's aura, the blood death. No generation. | #63 | 1 | nothing |
+| 3 | **The fast one:** his look from a short brainstorm with Ben, stills, a sheet, drawn on the `fast` kind. | #4 | 1 | Ben's picks |
+| 4 | **The thrower and his rock**, drawn on the `thrower` kind, and his numbers while he is being played: he backs off less, within Jeanne's reach. | #4, #97 | 1 | Ben's picks |
+| 5 | **Jeanne's missing animations:** the running light and heavy, and casting poses for the blast, the missiles and the super where the fireball's does not fit. | #104 | 0.5 to 1 | step 2, to see which poses do not fit |
+| 6 | **Deaths and props:** the burning deaths played when fire kills, a broken shield that looks broken, barrels and potions as art. | #63, #64 | 0.5 to 1 | step 2 |
+| 7 | **The level pass:** wave sizes, length and how it ends, from Ben's play with everything drawn; the bars tidied. | #62 | 0.5 to 1 | steps 2 to 6 |
+| 8 | **The slice's build for T and E:** the Windows zip, a short list of what to try, sent with the tour. | to open | 0.5 | step 7 |
+
+About six to eight sessions. Steps 3 and 4 need nothing from step 2 and can go first when Ben wants an art day.
+
+**Timeline, Claude's estimate:** at two sessions a week, late January 2027. The pace is set by how fast Ben can play and pick, not by generation or code.
+
+**Art budget:** PixelLab's period runs to 2027-01-27 with 10,721 generations, none spent on 2026-12-30. Claude's estimate for the slice is 1,500 to 2,500 (an enemy took 150 to 300 with its stills; an animation is 2 for 12 frames; the camp took 795). The budget is not the limit, and what the slice leaves unspent expires.
+
+## Risks
+
+- **The Windows build.** Never tried; a skin's lookup in a built game is untested off a Mac. Step 1 exists for this.
+- **Sheet size.** The axe man's sheet is 2,304 by 3,584 pixels and grows with every animation. Older graphics hardware is safe up to 4,096 a side, and `tools/art/skin.py` does not check it yet. Jeanne's sheet gets the new animations of step 5.
+- **Draw calls with four sheets.** A lane's bodies are not grouped by sheet: with two sheets and two kinds of figure, 500 bodies took 679 draw calls. Four sheets are measured with `crowd_draw_bench.gd --mixed` in steps 3 and 4, at the level's real sizes and at 200.
+- **T's and E's machines** are unmeasured (#3). The slice's build is the first chance to measure them.
+- **GitHub's test runs** have stayed queued since 2026-12-30 (#147, an outage on GitHub's side). Until it clears, `scripts/test.sh` on our own machines is the only check.
+
+## What goes to the meeting, not into the plan
+
+- **The order of the milestones.** The game bible proposes three characters and co-op (Milestone 3) before one complete level with art (Milestone 4). This slice puts a level with art first. Both are proposed; the team says which.
+- **The licence and how the use of AI tools is disclosed**, before anything is released publicly. Not needed for a build sent to T and E.
+- Everything already on the agenda in `docs/STATUS.md`: the fourth button (#96), a limit on ground combos (#112), the combat feel (#80), who the three characters are (#33, #98).

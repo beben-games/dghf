@@ -2,15 +2,13 @@ class_name EffectSheet
 extends RefCounted
 ## The art of an effect: equal frames in one row (a skin's own, named in its
 ## skin.json, issue #104) or in a grid (the game's, read by Vfx from PixelLab's
-## data, issue #63). Effects plays one once; a projectile may loop one.
+## data, issue #63). Effects plays one once; Projectiles shows one over and over.
 
 var texture: Texture2D
 var cell: Vector2 = Vector2.ZERO
 var frames: int = 1
 ## Frames in a row of the sheet. 0 means every frame is in one row.
 var columns: int = 0
-## A looping sheet starts again after its last frame; another holds it.
-var loop: bool = false
 ## Ticks each frame stays.
 var ticks: int = 3
 ## The point of a frame that sits where the effect is started, for an effect that points right.
@@ -72,8 +70,7 @@ func region(frame: int) -> Rect2:
 	return Rect2(Vector2((frame % per_row) * cell.x, (frame / per_row) * cell.y), cell)
 
 
-## The frame shown `age` ticks after the start.
+## The frame shown `age` ticks after the start, for a sheet played once: it holds its last.
 func frame_at(age: int) -> int:
 	@warning_ignore("integer_division")
-	var frame: int = age / ticks
-	return frame % frames if loop else mini(frame, frames - 1)
+	return mini(age / ticks, frames - 1)

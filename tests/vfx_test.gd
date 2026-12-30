@@ -2,8 +2,8 @@ extends SceneTree
 ## Checks the effects wired into the game (issue #63,
 ## docs/design/2026-12-30-effects-wired.md): a sheet is read from PixelLab's own
 ## grid data, a projectile is drawn from the art its move names and as before
-## when it names none, a hit plays its impact, and the tank's guard shows its
-## aura. Nothing here changes the fight: these are all about what is drawn.
+## when it names none, and a hit plays its impact. Nothing here changes the
+## fight: these are all about what is drawn.
 ## Run: godot --headless --path . -s tests/vfx_test.gd
 ## Exits with 1 if any check fails.
 
@@ -26,7 +26,7 @@ func _initialize() -> void:
 	_test_a_sheet_is_read_from_the_grid_data()
 	_test_an_unknown_name_is_nothing()
 	_test_a_one_row_sheet_reads_as_before()
-	_test_a_sheet_loops_or_holds_its_last_frame()
+	_test_a_sheet_holds_its_last_frame()
 	_test_an_effect_is_drawn_from_its_frame()
 	_test_a_projectile_is_drawn_from_the_art_its_move_names()
 	_test_a_fireball_loops_and_a_burst_plays_once_over_its_life()
@@ -40,6 +40,7 @@ func _initialize() -> void:
 	_test_a_barrel_does_not_bleed()
 	_test_a_fight_with_no_impacts_keeps_its_sparks()
 	_test_a_full_pool_drops_the_impact()
+	_test_a_body_bowled_over_bleeds_and_one_killed_by_it_dies_in_blood()
 	_end_fight()
 	_test_jeannes_spells_name_their_art()
 	_test_the_enemies_projectiles_name_none()
@@ -89,14 +90,12 @@ func _test_a_one_row_sheet_reads_as_before() -> void:
 	_check(sheet.region(2) == Rect2(128.0, 0.0, 64.0, 32.0), "a sheet with no columns is one row (%s)" % sheet.region(2))
 
 
-func _test_a_sheet_loops_or_holds_its_last_frame() -> void:
+func _test_a_sheet_holds_its_last_frame() -> void:
 	var sheet := EffectSheet.new()
 	sheet.frames = 4
 	sheet.ticks = 3
 	_check(sheet.frame_at(0) == 0 and sheet.frame_at(5) == 1 and sheet.frame_at(11) == 3, "a frame stays its ticks")
 	_check(sheet.frame_at(40) == 3, "played once, it holds its last frame")
-	sheet.loop = true
-	_check(sheet.frame_at(12) == 0 and sheet.frame_at(16) == 1, "looping, it starts again")
 
 
 func _test_an_effect_is_drawn_from_its_frame() -> void:
@@ -135,9 +134,17 @@ func _test_a_projectile_is_drawn_from_the_art_its_move_names() -> void:
 	projectiles.spawn_from(big, Vector2(400.0, 700.0), 1, 0, 1, 0.9)
 	var rects: Array[Rect2] = projectiles.art_rects(3)
 	_check(rects[0].size.is_equal_approx(sword.cell * 1.8) and rects[0].get_center().is_equal_approx(Vector2(400.0, 700.0)), "the move's art scale times the lane's depth sizes it (%s)" % [rects])
-	# Removing one keeps each one's art with it.
+	projectiles.free()
+	# Removing one keeps each of the others' art and size with it: the last takes the hole.
+	projectiles = Projectiles.new()
+	var dart: Move = _spell(&"jeanne_light_dart")
+	dart.projectile_art_scale = 3.0
+	projectiles.spawn_from(_spell(&"jeanne_flame_sword"), Vector2(400.0, 700.0), 1, 0, 1, 1.0)
+	projectiles.spawn_from(_spell(&""), Vector2(400.0, 700.0), 1, 0, 1, 1.0)
+	projectiles.spawn_from(dart, Vector2(400.0, 700.0), 1, 0, 1, 1.0)
 	projectiles.remove(0)
-	_check(projectiles.art_of(0) == Vfx.sheet(&"jeanne_flame_sword") and projectiles.art_of(1) == null and projectiles.count() == 3, "a projectile keeps its art when another goes")
+	_check(projectiles.count() == 2 and projectiles.art_of(0) == Vfx.sheet(&"jeanne_light_dart") and projectiles.art_of(1) == null, "a projectile keeps its art when another goes")
+	_check(projectiles.art_rects(0)[0].size.is_equal_approx(Vfx.sheet(&"jeanne_light_dart").cell * 3.0), "and its size (%s)" % projectiles.art_rects(0)[0].size)
 	projectiles.free()
 
 
@@ -350,6 +357,42 @@ func _test_a_fight_with_no_impacts_keeps_its_sparks() -> void:
 	_check(_sparks.count() == 2, "and so is a blocked one")
 
 
+## A small fry of the crowd's team in the middle lane at `x`, with `health` left.
+func _small_fry(x: float, health: int) -> CrowdBody:
+	var body := CrowdBody.new()
+	body.team = 1
+	body.bounds = Vector2(-1.0e9, 1.0e9)
+	body.revive(LANES, SCALES, 1, x, -1, load("res://data/enemies/small_fry.tres"))
+	body.health = health
+	_combat.fighters.append(body)
+	_made.append(body)
+	return body
+
+
+func _test_a_body_bowled_over_bleeds_and_one_killed_by_it_dies_in_blood() -> void:
+	for dies: bool in [false, true]:
+		_fight()
+		var flier: CrowdBody = _small_fry(700.0, 1000)
+		# The carry does a jab's damage, 5.
+		var bowled: CrowdBody = _small_fry(790.0, 5 if dies else 1000)
+		var launcher: HitBox = _blow(1)
+		launcher.launch = 14.0
+		launcher.knockback = 16.0
+		_strike(flier, launcher)
+		# The flier may bowl its neighbour over in the very tick it is launched.
+		_check(_impacts.count() >= 1 and _impacts.sheet_of(0) == Vfx.sheet(Combat.HIT_ART), "the launching blow bleeds (%d)" % _impacts.count())
+		for i in 40:
+			if not flier.carried.is_empty():
+				break
+			flier.tick()
+			bowled.tick()
+			_combat.resolve()
+		_check(flier.carried.has(bowled), "the flier bowled the body ahead over")
+		var last: EffectSheet = _impacts.sheet_of(_impacts.count() - 1) if _impacts.count() > 0 else null
+		_check(_impacts.count() == 2 and last == Vfx.sheet(Combat.DEATH_ART if dies else Combat.HIT_ART), "a body bowled over %s (%d)" % ["and killed by it dies in blood" if dies else "bleeds", _impacts.count()])
+		_check(_sparks.count() == 0, "with no drawn spark")
+
+
 func _test_a_full_pool_drops_the_impact() -> void:
 	_fight()
 	var blood: EffectSheet = Vfx.sheet(Combat.HIT_ART)
@@ -425,5 +468,11 @@ func _test_the_stage_wires_the_effects() -> void:
 	_check(stage._projectiles.lane_ys == stage.lanes() and stage._projectiles.lane_scales == stage.scales(), "its projectiles know the lanes (%s)" % stage._projectiles.lane_ys)
 	stage.debug_key(KEY_F2)
 	_check(stage._projectiles.lane_ys == stage.lanes() and stage._projectiles.lane_scales == stage.scales(), "and follow them when the depth preset changes (%s)" % stage._projectiles.lane_ys)
+	# The boss fight has lanes of its own, set after the stage is built.
+	PocStage.mode = PocStage.Mode.BOSS_FIGHT
+	var boss_stage: PocStage = (load("res://scenes/levels/poc_stage/poc_stage.tscn") as PackedScene).instantiate()
+	root.add_child(boss_stage)
+	_made.append(boss_stage)
+	_check(boss_stage._projectiles.lane_ys == boss_stage.lanes() and boss_stage._projectiles.lane_scales == boss_stage.scales(), "the boss fight's projectiles know its lanes (%s against %s)" % [boss_stage._projectiles.lane_ys, boss_stage.lanes()])
 	for name: StringName in [&"jeanne_sun", &"jeanne_flame_sword", &"jeanne_super_sword", &"jeanne_light_dart", &"jeanne_fire_hit", &"jeanne_light_hit", Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART]:
 		_check(Vfx.is_read(name), "the stage has read %s before the fight starts" % name)

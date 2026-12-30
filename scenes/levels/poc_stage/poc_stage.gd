@@ -219,8 +219,6 @@ func _ready() -> void:
 
 	_projectiles = Projectiles.new()
 	_projectiles.bounds = Vector2(0.0, SCREEN.x)
-	_projectiles.lane_ys = lanes()
-	_projectiles.lane_scales = scales()
 	_projectiles.z_index = 3
 	add_child(_projectiles)
 
@@ -558,6 +556,7 @@ func _apply_mode() -> void:
 		dummy.set_lanes(lanes(), scales())
 	crowd.set_lanes(lanes(), scales())
 	props.set_lanes(lanes(), scales())
+	_give_projectiles_the_lanes()
 	art.setup(width, lanes())
 	art.follow(camera.x, _tick)
 	queue_redraw()
@@ -756,8 +755,7 @@ func debug_key(keycode: Key, replayed: bool = false) -> void:
 			crowd.set_lanes(lanes(), scales())
 			props.set_lanes(lanes(), scales())
 			art.set_lanes(lanes())
-			_projectiles.lane_ys = lanes()
-			_projectiles.lane_scales = scales()
+			_give_projectiles_the_lanes()
 			queue_redraw()
 		KEY_F3:
 			_shading = not _shading
@@ -941,6 +939,13 @@ func _brain(dummy: Fighter) -> InputSource:
 	brain.fighter = dummy
 	brain.targets = _party
 	return brain
+
+
+## The projectiles draw what hits in every lane once on each (issue #63), so they are told
+## the lanes whenever these change: a fight's own preset, and F2.
+func _give_projectiles_the_lanes() -> void:
+	_projectiles.lane_ys = lanes()
+	_projectiles.lane_scales = scales()
 
 
 ## The three lanes' screen y, back to front, in the preset being tried.

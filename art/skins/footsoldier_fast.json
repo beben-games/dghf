@@ -1,0 +1,128 @@
+{
+    "name": "footsoldier_fast",
+    "note": "The fast small fry (issue #4, data/enemies/fast.tres): half the plain one's health, nearly twice his walking speed, the same jab. Ben on 2026-12-30: 'Light knife man' of three directions, then 'A, the ochre jerkin' of six stills (art/jobs/footsoldier_fast.json). A new still, not an edit of the axe man's, so he has his own recipe and his own feet point: the middle of his two boots is at x 118, six pixels left of the other two's, and his soles were drawn one row low, which `shift` lifts. He bakes beside them, in assets/sprites/footsoldier/knife/. His stance already holds the dagger out at arm's length, 128 pixels in front of his feet, and the jab's box reaches 150: the stab asks for `room`, so the frames have empty canvas to lunge into (docs/art-rules.md, rule 13). He moves at nearly twice the others' speed, so his `walk` is tried as a run as well as a walk; three takes of it and of the stab are kept as hidden entries, `walk` and `jab` taking their frames `from` one of them. Which take is Claude's call until Ben names one. The moves folder is the whole crowd's: `shield_bash`, `rock` and `carry` belong to other kinds. No word for speed or force is in a motion (rule 17).",
+    "moves": [
+        "data/moves/crowd"
+    ],
+    "canvas": 256,
+    "feet": [
+        118,
+        245
+    ],
+    "faces": "right",
+    "direction": "east",
+    "view": "side",
+    "out": "assets/sprites/footsoldier",
+    "stance": "crouched low facing right on bent knees with his feet wide apart, his chest leaning forward over his front knee, the dagger held forward at chest height in his right hand with its point toward the enemy, his open left hand in front of his chest",
+    "versions": {
+        "knife": {
+            "still": "art/raw/footsoldier_fast/styled_a_dagger_jerkin/00.png",
+            "shift": [
+                0,
+                -1
+            ],
+            "weapon": "dagger",
+            "subject": "a slight medieval camp soldier with cropped dark hair, in a sleeveless ochre-yellow jerkin over a linen shirt with rolled sleeves and dark hose, a long dagger in his right hand, his left hand empty"
+        }
+    },
+    "animations": {
+        "idle": {
+            "frames": 8,
+            "use": "1:",
+            "loop": true,
+            "ticks": 7,
+            "end": "still",
+            "drift_threshold": 0,
+            "motion": "holding his crouched stance: slow breathing, the shoulders rising and settling slightly, the {weapon} and his open left hand steady, feet planted"
+        },
+        "_walk_a": {
+            "frames": 8,
+            "motion": "walking forward in place with short steps, a two-step walk cycle, staying crouched with his chest leaning forward, the {weapon} held forward at chest height and his open left hand in front of his chest, each boot coming back down onto the same ground line, the upper body steady"
+        },
+        "_run_a": {
+            "frames": 8,
+            "motion": "a run cycle in place, two strides: his knees lift high and his legs reach long, his chest stays leaning forward and his head stays level, the dagger held forward at chest height and his open left hand in front of his chest; each boot comes back down onto the same ground line; every frame drawn crisp and sharp"
+        },
+        "_run_b": {
+            "frames": 8,
+            "motion": "a run cycle in place, two strides: his knees lift high and his legs reach long, his chest stays leaning forward and his head stays level, the dagger held forward at chest height and his open left hand in front of his chest; each boot comes back down onto the same ground line; every frame drawn crisp and sharp",
+            "seed": 2
+        },
+        "_jab_a": {
+            "frames": 12,
+            "end": "still",
+            "room": 40,
+            "motion": "a short stab: he bends his elbow and draws the dagger back beside his ribs, then pushes it straight forward at chest height, his arm straightening fully and his chest leaning further over his front knee, the dagger's point far in front of him; he holds it there, then draws it back to his stance; his open left hand stays in front of his chest and his back foot stays planted; every frame drawn crisp and sharp"
+        },
+        "_jab_b": {
+            "frames": 12,
+            "end": "still",
+            "room": 40,
+            "motion": "a short stab: he bends his elbow and draws the dagger back beside his ribs, then pushes it straight forward at chest height, his arm straightening fully and his chest leaning further over his front knee, the dagger's point far in front of him; he holds it there, then draws it back to his stance; his open left hand stays in front of his chest and his back foot stays planted; every frame drawn crisp and sharp",
+            "seed": 2
+        },
+        "_jab_c": {
+            "frames": 8,
+            "end": "still",
+            "room": 40,
+            "motion": "a short stab: he bends his elbow and draws the dagger back beside his ribs, then pushes it straight forward at chest height, his arm straightening fully and his chest leaning further over his front knee, the dagger's point far in front of him; he holds it there, then draws it back to his stance; his open left hand stays in front of his chest and his back foot stays planted; every frame drawn crisp and sharp"
+        },
+        "walk": {
+            "from": {
+                "anim": "_run_a",
+                "use": "1:8"
+            },
+            "loop": true,
+            "ticks": 4
+        },
+        "jab": {
+            "from": {
+                "anim": "_jab_b",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit": "reach"
+        },
+        "hurt": {
+            "frames": 8,
+            "use": "1:",
+            "loop": false,
+            "ticks": 3,
+            "end": "still",
+            "motion": "he is pushed back: his head tips back and his torso straightens and leans backward, his weight shifting onto his back foot, then he steadies and returns to his crouched stance; only his body moves"
+        },
+        "_knock": {
+            "frames": 16,
+            "motion": "he is thrown backward off his feet: his body leaves the ground and flies backward on his back with his legs trailing, then he lands flat on his back on the ground and lies still, still holding his {weapon}; only his body moves"
+        },
+        "launched": {
+            "from": {
+                "anim": "_knock",
+                "use": "air"
+            },
+            "loop": false,
+            "ticks": 4
+        },
+        "knockdown": {
+            "from": {
+                "anim": "_knock",
+                "use": "down"
+            },
+            "loop": false,
+            "ticks": 8
+        },
+        "getup": {
+            "frames": 12,
+            "use": "1:",
+            "loop": false,
+            "ticks": 4,
+            "end": "still",
+            "start": {
+                "anim": "_knock",
+                "frame": -1
+            },
+            "pose": "lying flat on his back on the ground",
+            "motion": "gets up from lying on his back: rolls onto one knee, pushes up with his free hand, and rises into his crouched stance"
+        }
+    }
+}

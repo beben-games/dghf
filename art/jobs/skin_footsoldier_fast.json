@@ -1,0 +1,213 @@
+{
+    "concept": "skin_footsoldier_fast",
+    "note": "Written by tools/art/skin.py from art/skins/footsoldier_fast.json: one call per animation and version; an id carries the hash of its inputs.",
+    "calls": [
+        {
+            "id": "knife__idle_e622a1",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_fast/knife/idle_first.png",
+                    "kind": "subject"
+                },
+                "description": "holding his crouched stance: slow breathing, the shoulders rising and settling slightly, the dagger and his open left hand steady, feet planted",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a slight medieval camp soldier with cropped dark hair, in a sleeveless ochre-yellow jerkin over a linen shirt with rolled sleeves and dark hose, a long dagger in his right hand, his left hand empty",
+                "initial_pose": "crouched low facing right on bent knees with his feet wide apart, his chest leaning forward over his front knee, the dagger held forward at chest height in his right hand with its point toward the enemy, his open left hand in front of his chest",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier_fast/knife/idle_last.png",
+                    "kind": "subject"
+                },
+                "drift_threshold": 0
+            }
+        },
+        {
+            "id": "knife___walk_a_f75622",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_fast/knife/_walk_a_first.png",
+                    "kind": "subject"
+                },
+                "description": "walking forward in place with short steps, a two-step walk cycle, staying crouched with his chest leaning forward, the dagger held forward at chest height and his open left hand in front of his chest, each boot coming back down onto the same ground line, the upper body steady",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a slight medieval camp soldier with cropped dark hair, in a sleeveless ochre-yellow jerkin over a linen shirt with rolled sleeves and dark hose, a long dagger in his right hand, his left hand empty",
+                "initial_pose": "crouched low facing right on bent knees with his feet wide apart, his chest leaning forward over his front knee, the dagger held forward at chest height in his right hand with its point toward the enemy, his open left hand in front of his chest"
+            }
+        },
+        {
+            "id": "knife___run_a_ed190b",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_fast/knife/_run_a_first.png",
+                    "kind": "subject"
+                },
+                "description": "a run cycle in place, two strides: his knees lift high and his legs reach long, his chest stays leaning forward and his head stays level, the dagger held forward at chest height and his open left hand in front of his chest; each boot comes back down onto the same ground line; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a slight medieval camp soldier with cropped dark hair, in a sleeveless ochre-yellow jerkin over a linen shirt with rolled sleeves and dark hose, a long dagger in his right hand, his left hand empty",
+                "initial_pose": "crouched low facing right on bent knees with his feet wide apart, his chest leaning forward over his front knee, the dagger held forward at chest height in his right hand with its point toward the enemy, his open left hand in front of his chest"
+            }
+        },
+        {
+            "id": "knife___run_b_69e447",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_fast/knife/_run_b_first.png",
+                    "kind": "subject"
+                },
+                "description": "a run cycle in place, two strides: his knees lift high and his legs reach long, his chest stays leaning forward and his head stays level, the dagger held forward at chest height and his open left hand in front of his chest; each boot comes back down onto the same ground line; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a slight medieval camp soldier with cropped dark hair, in a sleeveless ochre-yellow jerkin over a linen shirt with rolled sleeves and dark hose, a long dagger in his right hand, his left hand empty",
+                "initial_pose": "crouched low facing right on bent knees with his feet wide apart, his chest leaning forward over his front knee, the dagger held forward at chest height in his right hand with its point toward the enemy, his open left hand in front of his chest",
+                "seed": 2
+            }
+        },
+        {
+            "id": "knife___jab_a_14d7d4",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_fast/knife/_jab_a_first.png",
+                    "kind": "subject"
+                },
+                "description": "a short stab: he bends his elbow and draws the dagger back beside his ribs, then pushes it straight forward at chest height, his arm straightening fully and his chest leaning further over his front knee, the dagger's point far in front of him; he holds it there, then draws it back to his stance; his open left hand stays in front of his chest and his back foot stays planted; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a slight medieval camp soldier with cropped dark hair, in a sleeveless ochre-yellow jerkin over a linen shirt with rolled sleeves and dark hose, a long dagger in his right hand, his left hand empty",
+                "initial_pose": "crouched low facing right on bent knees with his feet wide apart, his chest leaning forward over his front knee, the dagger held forward at chest height in his right hand with its point toward the enemy, his open left hand in front of his chest",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier_fast/knife/_jab_a_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "knife___jab_b_72b1dc",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_fast/knife/_jab_b_first.png",
+                    "kind": "subject"
+                },
+                "description": "a short stab: he bends his elbow and draws the dagger back beside his ribs, then pushes it straight forward at chest height, his arm straightening fully and his chest leaning further over his front knee, the dagger's point far in front of him; he holds it there, then draws it back to his stance; his open left hand stays in front of his chest and his back foot stays planted; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a slight medieval camp soldier with cropped dark hair, in a sleeveless ochre-yellow jerkin over a linen shirt with rolled sleeves and dark hose, a long dagger in his right hand, his left hand empty",
+                "initial_pose": "crouched low facing right on bent knees with his feet wide apart, his chest leaning forward over his front knee, the dagger held forward at chest height in his right hand with its point toward the enemy, his open left hand in front of his chest",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier_fast/knife/_jab_b_last.png",
+                    "kind": "subject"
+                },
+                "seed": 2
+            }
+        },
+        {
+            "id": "knife___jab_c_45029a",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_fast/knife/_jab_c_first.png",
+                    "kind": "subject"
+                },
+                "description": "a short stab: he bends his elbow and draws the dagger back beside his ribs, then pushes it straight forward at chest height, his arm straightening fully and his chest leaning further over his front knee, the dagger's point far in front of him; he holds it there, then draws it back to his stance; his open left hand stays in front of his chest and his back foot stays planted; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a slight medieval camp soldier with cropped dark hair, in a sleeveless ochre-yellow jerkin over a linen shirt with rolled sleeves and dark hose, a long dagger in his right hand, his left hand empty",
+                "initial_pose": "crouched low facing right on bent knees with his feet wide apart, his chest leaning forward over his front knee, the dagger held forward at chest height in his right hand with its point toward the enemy, his open left hand in front of his chest",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier_fast/knife/_jab_c_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "knife__hurt_60506d",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_fast/knife/hurt_first.png",
+                    "kind": "subject"
+                },
+                "description": "he is pushed back: his head tips back and his torso straightens and leans backward, his weight shifting onto his back foot, then he steadies and returns to his crouched stance; only his body moves",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a slight medieval camp soldier with cropped dark hair, in a sleeveless ochre-yellow jerkin over a linen shirt with rolled sleeves and dark hose, a long dagger in his right hand, his left hand empty",
+                "initial_pose": "crouched low facing right on bent knees with his feet wide apart, his chest leaning forward over his front knee, the dagger held forward at chest height in his right hand with its point toward the enemy, his open left hand in front of his chest",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier_fast/knife/hurt_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "knife___knock_fb1ac9",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_fast/knife/_knock_first.png",
+                    "kind": "subject"
+                },
+                "description": "he is thrown backward off his feet: his body leaves the ground and flies backward on his back with his legs trailing, then he lands flat on his back on the ground and lies still, still holding his dagger; only his body moves",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a slight medieval camp soldier with cropped dark hair, in a sleeveless ochre-yellow jerkin over a linen shirt with rolled sleeves and dark hose, a long dagger in his right hand, his left hand empty",
+                "initial_pose": "crouched low facing right on bent knees with his feet wide apart, his chest leaning forward over his front knee, the dagger held forward at chest height in his right hand with its point toward the enemy, his open left hand in front of his chest"
+            }
+        },
+        {
+            "id": "knife__getup_a966c9",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_fast/knife/getup_first.png",
+                    "kind": "subject"
+                },
+                "description": "gets up from lying on his back: rolls onto one knee, pushes up with his free hand, and rises into his crouched stance",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a slight medieval camp soldier with cropped dark hair, in a sleeveless ochre-yellow jerkin over a linen shirt with rolled sleeves and dark hose, a long dagger in his right hand, his left hand empty",
+                "initial_pose": "lying flat on his back on the ground",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier_fast/knife/getup_last.png",
+                    "kind": "subject"
+                }
+            }
+        }
+    ]
+}

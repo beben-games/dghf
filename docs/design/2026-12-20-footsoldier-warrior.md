@@ -100,7 +100,7 @@ Ben then asked for a standing burning death in take 6's look. Four `stand_` take
 
 - **The wiring** is done in issue #132 (`docs/design/2026-12-20-crowd-sheet-renderer.md`, proposed): one renderer per lane, one shared texture per kind, measured with up to 500 bodies. Only the shielded kind wears him (Ben, 2026-12-20); the plain kind has his own sheet, below.
 - **Ben's pick of a burning death**, standing and flying off, then its frames in his sheet or under `assets/vfx/` with #63, and how the game chooses between them (what killed the body, and whether it was launched): code, Ben's.
-- **The fast one and the thrower**, once T and E have reacted to the warrior. The five stills not picked for the plain kind (a falchion, a maul, a sword and a polearm among them) are on Ben's Mac in `art/raw/footsoldier_plain/` beside the first round's.
+- **The thrower**, and the fast one's notes from Ben (the fast one has his sheet since 2026-12-30, below). Ben moved them ahead of T's and E's reactions with the first level slice (`docs/plans/2026-12-30-first-level-slice.md`). The five stills not picked for the plain kind (a falchion, a maul, a sword and a polearm among them) are on Ben's Mac in `art/raw/footsoldier_plain/` beside the first round's.
 - **The walk's 4 to 5 pixels** above the feet line: a reroll, or the bake snapping a ground animation's lowest pixel to the line.
 
 ## The plain one (2026-12-20, evening)
@@ -124,3 +124,32 @@ Ben, after choosing that only the shielded kind wears the axe man: "Make the pla
 **In the game:** `small_fry.tres` names the folder, as `shielded.tres` names the warrior's. With two sheets in a lane the crowd's draw calls grow a little faster than with one (measured with `crowd_draw_bench.gd --mixed`: 68 at 48 bodies, 679 at 500, 14.5 ms a frame); grouping a lane's bodies by sheet is not built.
 
 **Not made for him:** the burning deaths (#63), which the game does not ask for yet.
+
+## The fast one (2026-12-30)
+
+Step 3 of the first level slice. The `fast` kind (`data/enemies/fast.tres`) has half the plain one's health, nearly twice his walking speed and the same jab, and was a yellow rectangle.
+
+**His look, Ben's:** of three directions (a light knife man; one of the stills kept from the earlier rounds; a war dog), "Light knife man". Claude's reason for recommending it: the kept stills all have the warrior's build and a padded jack, so they would be hard to tell from the plain one in a crowd, and he has to read apart by build and posture. Of six stills (`art/jobs/footsoldier_fast.json`, 60 generations; new designs steered by Jeanne's still, as before), "A, the ochre jerkin": a bare head with cropped dark hair, a sleeveless ochre jerkin over a linen shirt, dark hose, a long dagger held out at arm's length, crouched and leaning forward. The ochre is the colour of the rectangle playtesters knew as the fast one. The five others are on Ben's Mac in `art/raw/footsoldier_fast/`: a coif cap, a scarf over the mouth with a short sword, two knives, a shaved head, and a pale one without ochre.
+
+**Where this departs from the brief:** his face shows. The brief's "faceless under a plain helmet" was kept in the prompt by a bowed head, and the still came back with his eyes visible. Ben picked it knowing that; still C (the scarf) is the faceless one.
+
+**His sheet:** `python3 tools/art/skin.py build art/skins/footsoldier_fast.json`, 14 generations, baked to `assets/sprites/footsoldier/knife/`: seven animations and 58 frames on a 296 by 256 cell. He is a new still, not an edit of the axe man's, so he has his own feet point (118, 245; the others' is 124, 245).
+
+| Animation | Frames | From | Faults named |
+|---|---|---|---|
+| `idle` | 8 | its own call | very little moves |
+| `walk` | 7, at 4 ticks each | `_run_a` of three takes, a run | his dagger arm stays held out stiff while he runs. `_run_b` tangles the legs on one frame; `_walk_a` is a short-stepped walk, too slow a look for his speed |
+| `jab` | 34, one per tick | `_jab_b` of three takes | in the wind-up the blade is raised point up beside his shoulder, not toward the enemy (rule 11); it reads as a tell. `_jab_a` tucks the blade point down along his body. All three reach 176 pixels in front of the feet, past the box's 150 |
+| `hurt` | 8 | its own call | he straightens and his face shows fully |
+| `launched` | 8 | `_knock`, the frames in the air | the dagger points up as he flies |
+| `knockdown` | 2 | `_knock`, the frames lying down | none measured |
+| `getup` | 12 | its own call, from the knock-back's last frame | the last four frames are nearly the stance held |
+
+`skin.py check` measured nothing against the rules. The stab was generated with 40 pixels of `room`, since his stance already reaches 128 pixels in front of his feet; that is why his cell is wider than the canvas.
+
+**In the game:** `fast.tres` names the folder. Nothing else changes: his numbers are as they were, and he is still drawn at 0.88 of the others' size, as the rectangle was. With three sheets in a lane the drawing cost is what it was with two (`crowd_draw_bench.gd --mixed` on an Apple M4: 68 draw calls and 3.2 ms a frame at 48 bodies, 261 and 4.6 ms at 200, 679 and 14.3 ms at 500).
+
+**For Ben to judge:** the takes above, which are Claude's calls and switch for free in the recipe; his size, since at 0.88 he is clearly the smallest figure on the stage; the run with a stiff arm; whether his face showing matters.
+
+**Not made for him:** the burning deaths (#63).
+

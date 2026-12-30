@@ -33,4 +33,4 @@ projectile_pierce = true
 mana_cost = 30
 fallback = &"fireball"
 projectile_art = &"jeanne_flame_sword"
-projectile_art_scale = 1.8
+projectile_art_scale = 1.5

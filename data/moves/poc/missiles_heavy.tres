@@ -40,4 +40,4 @@ projectile_homing_delay = 10
 mana_cost = 30
 fallback = &"missiles_light"
 projectile_art = &"jeanne_light_dart"
-projectile_art_scale = 2.5
+projectile_art_scale = 2.0

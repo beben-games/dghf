@@ -263,6 +263,8 @@ func _ready() -> void:
 	_combat.projectiles = _projectiles
 	_combat.sparks = _sparks
 	_combat.impacts = _effects  # a hit's art (issue #63); the sparks stay for what has none
+	# Read now, not at the first cast: the sun alone takes longer than a frame to read.
+	Vfx.warm(Vfx.names_of(_player_moves) + ([Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART] as Array[StringName]))
 
 	var layer: CanvasLayer = _layer
 	_label = Label.new()

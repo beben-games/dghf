@@ -43,6 +43,7 @@ func _initialize() -> void:
 	_end_fight()
 	_test_jeannes_spells_name_their_art()
 	_test_the_enemies_projectiles_name_none()
+	_test_the_sheets_a_set_of_moves_can_show()
 	_stage_tests()
 
 
@@ -396,7 +397,26 @@ func _test_the_enemies_projectiles_name_none() -> void:
 		_check(move.projectile_frame >= 0 and move.projectile_art == &"" and move.projectile_hit.impact_art == &"", "%s keeps its plain shape until it has art of its own" % path.get_file())
 
 
+func _test_the_sheets_a_set_of_moves_can_show() -> void:
+	var moves: Array[Move] = [load("res://data/moves/poc/fireball.tres"), load("res://data/moves/poc/fireball_heavy.tres"),
+			load("res://data/moves/poc/missiles_light.tres"), load("res://data/moves/poc/light.tres")]
+	var swing := Move.new()
+	var box := HitBox.new()
+	box.impact_art = &"hit_block"
+	swing.hit_boxes = [box]
+	moves.append(swing)
+	# As text: names of this kind do not sort by their letters.
+	var names: Array[String] = []
+	for name in Vfx.names_of(moves):
+		names.append(String(name))
+	names.sort()
+	_check(names == ["hit_block", "jeanne_fire_hit", "jeanne_flame_sword", "jeanne_light_dart", "jeanne_light_hit"], "the projectiles' art and the hits' impacts, a swing's included, each once (%s)" % [names])
+
+
 func _test_the_stage_wires_the_effects() -> void:
+	# Read at the start, not at the first cast: the sun alone takes over a frame to read.
+	Vfx.forget()
+	_check(not Vfx.is_read(&"jeanne_sun"), "forgotten, no sheet is kept")
 	PocStage.mode = PocStage.Mode.MELEE
 	var stage: PocStage = (load("res://scenes/levels/poc_stage/poc_stage.tscn") as PackedScene).instantiate()
 	root.add_child(stage)
@@ -405,3 +425,5 @@ func _test_the_stage_wires_the_effects() -> void:
 	_check(stage._projectiles.lane_ys == stage.lanes() and stage._projectiles.lane_scales == stage.scales(), "its projectiles know the lanes (%s)" % stage._projectiles.lane_ys)
 	stage.debug_key(KEY_F2)
 	_check(stage._projectiles.lane_ys == stage.lanes() and stage._projectiles.lane_scales == stage.scales(), "and follow them when the depth preset changes (%s)" % stage._projectiles.lane_ys)
+	for name: StringName in [&"jeanne_sun", &"jeanne_flame_sword", &"jeanne_super_sword", &"jeanne_light_dart", &"jeanne_fire_hit", &"jeanne_light_hit", Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART]:
+		_check(Vfx.is_read(name), "the stage has read %s before the fight starts" % name)

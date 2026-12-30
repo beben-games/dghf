@@ -48,7 +48,7 @@ Eight candidates (`art/jobs/vfx_jeanne2.json`, 64 generations); Ben's words are 
 
 1. Ben picks a variant of each effect from the contact sheets and GIFs (`art/raw/vfx_jeanne/`, git-ignored), or tweaks one on the website first.
 2. The chosen sheets are in `assets/vfx/` as the API's spritesheet strip with its JSON (frame durations, pivot, and a `source` block with the effect id, the call and the canvas), named `<subject>_<action>.png` as `CLAUDE.md` asks; the prompts are in the job files and the ledger.
-3. Wiring (a later pull request on #63): the projectile and spark systems draw the sheets instead of circles, one shared drawing site per kind as `docs/architecture.md` section 7 asks; the sun scaled by the move's size; the blink and the taunt streaks in code; the death bursts picked by what killed the body.
+3. **Done on 2026-12-30 for nine of the ten** (`2026-12-30-effects-wired.md`, proposed): every effect but the taunt's aura plays in the game. The aura's sheet has the knight it was generated around drawn into every frame, so it waits for a new one made around Jeanne. As planned then: wiring (a later pull request on #63): the projectile and spark systems draw the sheets instead of circles, one shared drawing site per kind as `docs/architecture.md` section 7 asks; the sun scaled by the move's size; the blink and the taunt streaks in code; the death bursts picked by what killed the body.
 4. The effects need a size check on the real stage next to the plain figure before they are called done: a 512 sun at screen-wide is a 4x upscale, which may want a bigger generation or a shader.
 
 ## A design note that fell out of the brainstorm, for #96

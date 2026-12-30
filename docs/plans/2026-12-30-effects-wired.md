@@ -55,6 +55,8 @@
 
 ### Task 4: the taunt's aura
 
+**Not done (ruling, 2026-12-30).** The aura's sheet has a knight drawn into every frame, so it can't be shown behind Jeanne; the spec's "What the build changed" has the reason. No code for it was written. The rest of this task is kept as it was planned, for when a new aura exists.
+
 **Files:** modify `scenes/fighter/fighter_view.gd`; test `tests/vfx_test.gd`.
 
 **Interfaces, produces:** `FighterView.aura: EffectSheet`, `FighterView.aura_rect() -> Rect2` (in the view's space, the sheet's anchor on the feet), `FighterView.shows_aura() -> bool`.
@@ -68,6 +70,8 @@
 **Does:** the stage gives `Combat` its `Effects`, gives `Projectiles` the lanes, and gives the tank its aura. The fireballs name `jeanne_flame_sword` with `jeanne_fire_hit`, the super `jeanne_super_sword` with `jeanne_fire_hit`, the missiles `jeanne_light_dart` with `jeanne_light_hit`, the blasts `jeanne_sun` with `jeanne_fire_hit`.
 
 **Tests:** every move in `data/moves/poc/` with a projectile names art that loads and an impact that loads; `rock.tres` and `boss_shot.tres` name none; the stage's combat has its impacts and its tank's view has its aura.
+
+**Rulings while building:** a kill by a hit with its own impact plays that impact and the blood death (the spec had the death replace the burst; a fire kill would have shown no death). Added: `Projectiles.lane_scales`, so each lane's sword is its lane's size; `Vfx.names_of`, `warm`, `is_read` and `forget`, and the stage reading its sheets when built, since the sun takes 25 ms to read; `Effects.CAPACITY` 128. No aura on the tank's view (Task 4).
 
 ### Task 6: sizes on the stage, captures, frame cost
 

@@ -46,7 +46,7 @@ Ben approved the first with the design.
   - A burst's sheet plays once, its frames spread over the burst's life, at full size from the first tick.
   - A fireball that hits every lane (the super) draws its sheet once per lane.
 - **`HitBox.impact_art`**: the sheet played where this hit lands. Unnamed, a landed blow on a body that fights plays the blood burst, a blocked one the block clang, and the blow that kills the blood death in place of the burst. A hit on something that does not fight (a barrel) keeps the code's spark. The impacts play through `Effects`, the pool that plays the thrust's streak.
-- **The aura** is drawn by the fighter's own view at its feet, behind it, looping while `taunting()` is true. The stage gives it to the fighter it makes a tank.
+- **The aura** is drawn by the fighter's own view at its feet, behind it, looping while `taunting()` is true. The stage gives it to the fighter it makes a tank. (Not built: see "What the build changed".)
 - **Data:** Jeanne's seven spell moves name their sheets and impacts. Sizes are set by eye from captures of a fight.
 
 ## Claude's calls, for Ben to correct in play
@@ -58,3 +58,25 @@ Ben approved the first with the design.
 ## Left to the builder
 
 Names and signatures inside the two systems, the tests, and the art sizes, which are tuned on the stage and reported with captures.
+
+## What the build changed (2026-12-30)
+
+Built on `code/63-effects-wired`. Nine of the ten effects play. Where the build left the design above, it says so here.
+
+- **The aura is not wired.** Its sheet has the knight it was generated around drawn into every frame (the effect was made on 2026-10-25, when the player was the knight), so behind Jeanne it would show a grey knight with a sword. Nothing can be cut out of it: the pixels behind the knight were never drawn. It needs a new aura generated around Jeanne's own guard frame, which is also where Ben's two notes on it get fixed (a perfect circle, off the player's centre). `assets/vfx/jeanne_taunt_aura.png` stays in the repository, unused. `FighterView` is unchanged.
+- **A kill by a hit with its own impact shows both**, the fire or the light and the blood death. The design said the death takes the burst's place; that holds for a hit that names nothing. Until the burning deaths (step 6 of the slice), a kill by fire would otherwise show no death at all.
+- **The super's three swords are each the size of their lane** (`Projectiles.lane_scales`), like the bodies there.
+- **The sheets are read when the stage is built** (`Vfx.warm`), not at the first cast: the sun takes 25 ms to read, longer than a frame.
+- **`Effects` holds 128 at once**, up from 64: a blast into a full crowd showed 73.
+
+**Sizes**, set from captures in the sandbox (the factor on the sheet's own pixels, before the lane's depth): the sword of flame 1.0 and 1.5 for the heavy one, the super's swords 1.0, the darts 1.5 and 2.0, the sun 1.0 for the shove and 1.5 for the heavy blast, which puts its last ring on the blast's reach. Jeanne's own sheet is drawn at 1.0, so anything above that has coarser pixels than she does.
+
+**Cost**, with `scenes/stress_test/stage_draw_bench.gd` changed to cast a spell every half second into 48 bodies (Apple M4): 3.1 ms a frame with the art and 3.3 ms with the plain shapes, 188 draw calls against 230. The art costs nothing over what it replaces.
+
+**Faults for Ben to judge in play:**
+
+- The sun grows over its own frames and reaches its full ring about two thirds through, while the blast hits at its full reach from its first ticks (the shove at once, the heavy blast after 10 of its 28). Bodies fly before the ring reaches them.
+- The fire impact is 96 pixels on a body about 230 tall. It reads, and it is small.
+- A blast or the super lands its impacts in a level row, since each is drawn where the spell's box and the body overlap.
+- A kill by fire shows blood, until the burning deaths.
+- The rock and the Captain's shot are still plain shapes (steps 4 and later).

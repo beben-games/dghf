@@ -105,6 +105,12 @@ enum Special { NONE, MOTION, NEUTRAL, SIDE, DOWN }
 ## Ticks a burst takes to reach its full size: 1 is full from its first tick (a shove, issue #94).
 ## 0 means over the first 60 percent of its life, as the blasts grew before.
 @export var projectile_grow: int = 0
+## The sheet in assets/vfx it is drawn from (issue #63), read by Vfx. None, or one that is not
+## there, draws the plain shape of its kind.
+@export var projectile_art: StringName = &""
+## How large that sheet is drawn, against its own pixels, before the lane's depth. Its own
+## number, apart from `projectile_size`, which is how far the projectile reaches.
+@export var projectile_art_scale: float = 1.0
 
 
 ## Where the stick is for the Special button, from a numpad direction relative to the

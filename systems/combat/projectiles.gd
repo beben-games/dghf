@@ -11,6 +11,9 @@ const CAPACITY: int = 64
 const RADIUS: float = 34.0
 
 var bounds: Vector2 = Vector2(0.0, 1920.0)  # they die outside this x range
+## The screen y of each lane, from the stage: a fireball that hits in every lane is drawn once
+## on each (issue #63). Empty draws it once, where it flies.
+var lane_ys: PackedFloat32Array = PackedFloat32Array()
 
 var _count: int = 0
 var _kind: PackedInt32Array = PackedInt32Array()
@@ -32,13 +35,16 @@ var _grow: PackedInt32Array = PackedInt32Array()  # ticks a burst takes to reach
 var _target: Array[Body] = []  # what a missile homes on
 var _owner: Array[Body] = []  # who sent it, for the combo count; null for nobody in particular
 var _already_hit: Array[PackedInt64Array] = []  # the bodies a piercing one has hit, by instance id
+var _art: Array[EffectSheet] = []  # the sheet it is drawn from (issue #63); null draws the plain shape
+var _art_scale: PackedFloat32Array = PackedFloat32Array()  # how large the sheet is drawn, the lane's depth included
 
 
 func _init() -> void:
 	for arr in [_kind, _age, _life, _lane, _team, _homing_from, _grow]:
 		arr.resize(CAPACITY)
-	for arr in [_x, _y, _vx, _vy, _scale, _homing]:
+	for arr in [_x, _y, _vx, _vy, _scale, _homing, _art_scale]:
 		arr.resize(CAPACITY)
+	_art.resize(CAPACITY)
 	_hit.resize(CAPACITY)
 	_target.resize(CAPACITY)
 	_owner.resize(CAPACITY)
@@ -62,13 +68,16 @@ func spawn_from(move: Move, at: Vector2, lane: int, team: int, facing: int, dept
 	var vy: float = (index - (n - 1) / 2.0) * move.projectile_spread
 	spawn(at, move.projectile_speed * facing, lane, team, move.projectile_hit, depth * move.projectile_size,
 			move.projectile_pierce, move.projectile_kind, move.projectile_lifetime, move.projectile_all_lanes,
-			move.projectile_homing, vy, move.projectile_homing_delay, owner, move.projectile_grow)
+			move.projectile_homing, vy, move.projectile_homing_delay, owner, move.projectile_grow,
+			Vfx.sheet(move.projectile_art), move.projectile_art_scale * depth)
 
 
-## `hit` is what it does to a target of another team in its lane, or null for none.
+## `hit` is what it does to a target of another team in its lane, or null for none. `art` is
+## the sheet it is drawn from, at `art_scale` times its own pixels; null draws the plain shape.
 func spawn(at: Vector2, velocity_x: float, in_lane: int = 0, of_team: int = 0, hit: HitBox = null, size: float = 1.0,
 		pierce: bool = false, kind: Kind = Kind.FIREBALL, life: int = 0, all_lanes: bool = false, homing: float = 0.0,
-		velocity_y: float = 0.0, homing_delay: int = 0, owner: Body = null, grow: int = 0) -> void:
+		velocity_y: float = 0.0, homing_delay: int = 0, owner: Body = null, grow: int = 0,
+		art: EffectSheet = null, art_scale: float = 1.0) -> void:
 	if _count == CAPACITY:
 		return
 	_kind[_count] = kind
@@ -90,6 +99,8 @@ func spawn(at: Vector2, velocity_x: float, in_lane: int = 0, of_team: int = 0, h
 	_target[_count] = null
 	_owner[_count] = owner
 	_already_hit[_count] = PackedInt64Array()
+	_art[_count] = art
+	_art_scale[_count] = art_scale
 	_count += 1
 
 
@@ -222,8 +233,10 @@ func remove(i: int) -> void:
 	_count -= 1
 	for arr in [_kind, _age, _life, _lane, _team, _homing_from, _grow]:
 		arr[i] = arr[_count]
-	for arr in [_x, _y, _vx, _vy, _scale, _homing]:
+	for arr in [_x, _y, _vx, _vy, _scale, _homing, _art_scale]:
 		arr[i] = arr[_count]
+	_art[i] = _art[_count]
+	_art[_count] = null
 	_hit[i] = _hit[_count]
 	_hit[_count] = null
 	_target[i] = _target[_count]
@@ -237,10 +250,73 @@ func remove(i: int) -> void:
 	queue_redraw()
 
 
-## Placeholder looks until the team's effects arrive: a fireball with a short
-## tail, a burst as a growing ring, a missile as a dart with a tail.
+## The sheet projectile `i` is drawn from, or null for the plain shape.
+func art_of(i: int) -> EffectSheet:
+	return _art[i]
+
+
+## The frame of its sheet projectile `i` shows now. A burst's frames are spread over its
+## life, so the sheet ends as the burst does; what flies shows its sheet over and over.
+func art_frame(i: int) -> int:
+	var sheet: EffectSheet = _art[i]
+	if _kind[i] == Kind.BURST and _life[i] > 0:
+		@warning_ignore("integer_division")
+		return mini(_age[i] * sheet.frames / _life[i], sheet.frames - 1)
+	@warning_ignore("integer_division")
+	return (_age[i] / sheet.ticks) % sheet.frames
+
+
+## How far a missile's sheet is turned, so it points along its flight; 0 for the rest. One
+## flying left is mirrored first and turned from there, so it is never upside down.
+func art_angle(i: int) -> float:
+	if _kind[i] != Kind.MISSILE:
+		return 0.0
+	var v := Vector2(_vx[i], _vy[i])
+	if v.is_zero_approx():
+		return 0.0
+	return v.angle() if _vx[i] >= 0.0 else (-v).angle()
+
+
+## Where projectile `i`'s sheet is drawn, its anchor on the projectile: once, or once per lane
+## for a fireball that hits in every lane. A negative width is a mirrored draw, for one that
+## flies left. A missile's is around the origin: the drawing moves there and turns.
+func art_rects(i: int) -> Array[Rect2]:
+	var sheet: EffectSheet = _art[i]
+	var s: float = _art_scale[i]
+	var size: Vector2 = sheet.cell * s
+	var local := Rect2(-sheet.anchor * s, size)
+	if _vx[i] < 0.0:
+		local = Rect2(Vector2(-(sheet.cell.x - sheet.anchor.x) * s, -sheet.anchor.y * s), Vector2(-size.x, size.y))
+	var rects: Array[Rect2] = []
+	if _kind[i] == Kind.MISSILE:
+		rects.append(local)
+	elif _kind[i] == Kind.FIREBALL and _all_lanes[i] == 1 and _lane[i] >= 0 and _lane[i] < lane_ys.size():
+		for lane_y in lane_ys:
+			rects.append(Rect2(local.position + Vector2(_x[i], _y[i] + lane_y - lane_ys[_lane[i]]), local.size))
+	else:
+		rects.append(Rect2(local.position + Vector2(_x[i], _y[i]), local.size))
+	return rects
+
+
+func _draw_art(i: int) -> void:
+	var sheet: EffectSheet = _art[i]
+	var region: Rect2 = sheet.region(art_frame(i))
+	if _kind[i] == Kind.MISSILE:
+		draw_set_transform(Vector2(_x[i], _y[i]), art_angle(i))
+	for target in art_rects(i):
+		draw_texture_rect_region(sheet.texture, target, region)
+	if _kind[i] == Kind.MISSILE:
+		draw_set_transform(Vector2.ZERO)
+
+
+## One drawing site for everything a move sends out. A projectile with a sheet is drawn from
+## it; one without keeps the plain shape of its kind: a fireball with a short tail, a burst as
+## a growing ring, a missile as a dart with a tail.
 func _draw() -> void:
 	for i in _count:
+		if _art[i] != null:
+			_draw_art(i)
+			continue
 		var centre := Vector2(_x[i], _y[i])
 		match _kind[i]:
 			Kind.FIREBALL:

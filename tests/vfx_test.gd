@@ -19,6 +19,11 @@ func _initialize() -> void:
 	_test_a_one_row_sheet_reads_as_before()
 	_test_a_sheet_loops_or_holds_its_last_frame()
 	_test_an_effect_is_drawn_from_its_frame()
+	_test_a_projectile_is_drawn_from_the_art_its_move_names()
+	_test_a_fireball_loops_and_a_burst_plays_once_over_its_life()
+	_test_a_fireball_flying_left_is_mirrored()
+	_test_an_every_lane_fireball_is_drawn_once_per_lane()
+	_test_a_missile_is_turned_along_its_flight()
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
 
@@ -76,3 +81,99 @@ func _test_an_effect_is_drawn_from_its_frame() -> void:
 	_check(effects.region_of(0) == blood.region(4) and blood.region(4).position.y > 0.0, "and later a frame from a lower row (%s)" % effects.region_of(0))
 	_check(effects.rect_of(0) == Rect2(Vector2(500.0, 300.0) - blood.anchor, blood.cell), "drawn with its anchor where it was started")
 	effects.free()
+
+
+func _spell(art: StringName, kind: Projectiles.Kind = Projectiles.Kind.FIREBALL) -> Move:
+	var move := Move.new()
+	move.projectile_frame = 0
+	move.projectile_speed = 10.0
+	move.projectile_kind = kind
+	move.projectile_art = art
+	return move
+
+
+func _test_a_projectile_is_drawn_from_the_art_its_move_names() -> void:
+	var projectiles := Projectiles.new()
+	projectiles.spawn_from(_spell(&"jeanne_flame_sword"), Vector2(400.0, 700.0), 1, 0, 1, 1.0)
+	projectiles.spawn_from(_spell(&""), Vector2(400.0, 700.0), 1, 0, 1, 1.0)
+	projectiles.spawn_from(_spell(&"no_such_effect"), Vector2(400.0, 700.0), 1, 0, 1, 1.0)
+	_check(projectiles.art_of(0) == Vfx.sheet(&"jeanne_flame_sword"), "a move that names the sword of flame sends one out")
+	_check(projectiles.art_of(1) == null, "a move that names nothing sends out the plain shape, as the rock does")
+	_check(projectiles.art_of(2) == null, "and so does one that names art that is not there")
+	var sword: EffectSheet = Vfx.sheet(&"jeanne_flame_sword")
+	_check(projectiles.art_rects(0) == [Rect2(Vector2(400.0, 700.0) - sword.anchor, sword.cell)], "at scale 1 the sheet is drawn at its own size, its anchor on the projectile (%s)" % [projectiles.art_rects(0)])
+	var big: Move = _spell(&"jeanne_flame_sword")
+	big.projectile_art_scale = 2.0
+	projectiles.spawn_from(big, Vector2(400.0, 700.0), 1, 0, 1, 0.9)
+	var rects: Array[Rect2] = projectiles.art_rects(3)
+	_check(rects[0].size.is_equal_approx(sword.cell * 1.8) and rects[0].get_center().is_equal_approx(Vector2(400.0, 700.0)), "the move's art scale times the lane's depth sizes it (%s)" % [rects])
+	# Removing one keeps each one's art with it.
+	projectiles.remove(0)
+	_check(projectiles.art_of(0) == Vfx.sheet(&"jeanne_flame_sword") and projectiles.art_of(1) == null and projectiles.count() == 3, "a projectile keeps its art when another goes")
+	projectiles.free()
+
+
+func _test_a_fireball_loops_and_a_burst_plays_once_over_its_life() -> void:
+	var projectiles := Projectiles.new()
+	projectiles.bounds = Vector2(-100000.0, 100000.0)
+	var sword: EffectSheet = Vfx.sheet(&"jeanne_flame_sword")
+	projectiles.spawn_from(_spell(&"jeanne_flame_sword"), Vector2(400.0, 700.0), 1, 0, 1, 1.0)
+	var burst: Move = _spell(&"jeanne_sun", Projectiles.Kind.BURST)
+	burst.projectile_speed = 0.0
+	burst.projectile_lifetime = 24
+	projectiles.spawn_from(burst, Vector2(400.0, 700.0), 1, 0, 1, 1.0)
+	_check(projectiles.art_frame(0) == 0 and projectiles.art_frame(1) == 0, "both start on their first frame")
+	for i in 12:
+		projectiles.tick()
+	_check(projectiles.art_frame(0) == 12 / sword.ticks, "the sword's frames follow its ticks (%d)" % projectiles.art_frame(0))
+	_check(projectiles.art_frame(1) == 8, "halfway through its life the sun is halfway through its 16 frames (%d)" % projectiles.art_frame(1))
+	for i in 11:
+		projectiles.tick()
+	_check(projectiles.art_frame(1) == 15, "on its last tick the sun is on its last frame (%d)" % projectiles.art_frame(1))
+	for i in sword.duration():
+		projectiles.tick()
+	_check(projectiles.count() == 1 and projectiles.art_frame(0) == ((23 + sword.duration()) / sword.ticks) % sword.frames, "the sword's sheet starts again as it flies on (%d)" % projectiles.art_frame(0))
+	projectiles.free()
+
+
+func _test_a_fireball_flying_left_is_mirrored() -> void:
+	var projectiles := Projectiles.new()
+	var sword: EffectSheet = Vfx.sheet(&"jeanne_super_sword")
+	projectiles.spawn_from(_spell(&"jeanne_super_sword"), Vector2(900.0, 700.0), 1, 0, -1, 1.0)
+	var rect: Rect2 = projectiles.art_rects(0)[0]
+	_check(rect.size == Vector2(-sword.cell.x, sword.cell.y), "flying left, its rectangle has a negative width, which draws it mirrored (%s)" % rect.size)
+	_check(rect.position == Vector2(900.0 - (sword.cell.x - sword.anchor.x), 700.0 - sword.anchor.y), "around the same point (%s)" % rect.position)
+	projectiles.free()
+
+
+func _test_an_every_lane_fireball_is_drawn_once_per_lane() -> void:
+	var projectiles := Projectiles.new()
+	var sword: EffectSheet = Vfx.sheet(&"jeanne_super_sword")
+	var move: Move = _spell(&"jeanne_super_sword")
+	move.projectile_all_lanes = true
+	projectiles.spawn_from(move, Vector2(900.0, 800.0), 1, 0, 1, 1.0)
+	_check(projectiles.art_rects(0).size() == 1, "without the stage's lanes it is drawn once")
+	projectiles.lane_ys = PackedFloat32Array([900.0, 950.0, 1000.0])
+	var rects: Array[Rect2] = projectiles.art_rects(0)
+	_check(rects.size() == 3, "with them, once per lane (%d)" % rects.size())
+	_check(rects.size() == 3 and rects[0].position.y == 750.0 - sword.anchor.y and rects[1].position.y == 800.0 - sword.anchor.y and rects[2].position.y == 850.0 - sword.anchor.y, "each as far from its own lane as the one it was cast in (%s)" % [rects])
+	# A missile hits in every lane too, and is one dart.
+	var dart: Move = _spell(&"jeanne_light_dart", Projectiles.Kind.MISSILE)
+	dart.projectile_all_lanes = true
+	projectiles.spawn_from(dart, Vector2(900.0, 800.0), 1, 0, 1, 1.0)
+	_check(projectiles.art_rects(1).size() == 1, "a missile is drawn once however many lanes it reaches")
+	projectiles.free()
+
+
+func _test_a_missile_is_turned_along_its_flight() -> void:
+	var projectiles := Projectiles.new()
+	var dart: EffectSheet = Vfx.sheet(&"jeanne_light_dart")
+	projectiles.spawn(Vector2(500.0, 500.0), 10.0, 1, 0, null, 1.0, false, Projectiles.Kind.MISSILE, 0, false, 0.0, -10.0, 0, null, 0, dart)
+	projectiles.spawn(Vector2(500.0, 500.0), -10.0, 1, 0, null, 1.0, false, Projectiles.Kind.MISSILE, 0, false, 0.0, -10.0, 0, null, 0, dart)
+	projectiles.spawn(Vector2(500.0, 500.0), 10.0, 1, 0, null, 1.0, false, Projectiles.Kind.FIREBALL, 0, false, 0.0, -10.0, 0, null, 0, dart)
+	_check(is_equal_approx(projectiles.art_angle(0), -PI / 4.0), "flying up and right, it is turned an eighth of a turn up (%f)" % projectiles.art_angle(0))
+	_check(is_equal_approx(projectiles.art_angle(1), PI / 4.0) and projectiles.art_rects(1)[0].size.x < 0.0, "flying up and left, it is mirrored and turned the other way, so it is never upside down (%f)" % projectiles.art_angle(1))
+	_check(projectiles.art_angle(2) == 0.0, "a fireball is never turned")
+	# Turned art is drawn around the projectile itself.
+	_check(projectiles.art_rects(0)[0] == Rect2(-dart.anchor, dart.cell), "a turned sheet's rectangle is around the origin, which the drawing moves to the dart (%s)" % [projectiles.art_rects(0)])
+	projectiles.free()

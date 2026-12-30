@@ -19,7 +19,7 @@ The ten effects Ben picked sit in `assets/vfx/` and only the thrust's streak pla
 | Blood burst | `hit_blood` | A landed blow |
 | Block clang | `hit_block` | A blocked hit |
 | Blood death | `death_blood` | A death |
-| Taunt aura | `jeanne_taunt_aura` | On Jeanne while her guard taunts |
+| Taunt aura | `jeanne_taunt_aura_behind`, `jeanne_taunt_aura_front` | On Jeanne while her guard taunts |
 
 ## Goals, and what it must not do
 
@@ -46,7 +46,7 @@ Ben approved the first with the design.
   - A burst's sheet plays once, its frames spread over the burst's life, at full size from the first tick.
   - A fireball that hits every lane (the super) draws its sheet once per lane.
 - **`HitBox.impact_art`**: the sheet played where this hit lands. Unnamed, a landed blow on a body that fights plays the blood burst, a blocked one the block clang, and the blow that kills the blood death in place of the burst. A hit on something that does not fight (a barrel) keeps the code's spark. The impacts play through `Effects`, the pool that plays the thrust's streak.
-- **The aura** is drawn by the fighter's own view at its feet, behind it, looping while `taunting()` is true. The stage gives it to the fighter it makes a tank. (Not built: see "What the build changed".)
+- **The aura** is drawn by the fighter's own view at its feet, behind it, looping while `taunting()` is true. The stage gives it to the fighter it makes a tank. (Built in a second pull request: see "The aura, wired after all".)
 - **Data:** Jeanne's seven spell moves name their sheets and impacts. Sizes are set by eye from captures of a fight.
 
 ## Claude's calls, for Ben to correct in play
@@ -63,7 +63,7 @@ Names and signatures inside the two systems, the tests, and the art sizes, which
 
 Built on `code/63-effects-wired`. Nine of the ten effects play. Where the build left the design above, it says so here.
 
-- **The aura is not wired.** Its sheet has the knight it was generated around drawn into every frame (the effect was made on 2026-10-25, when the player was the knight), so behind Jeanne it would show a grey knight with a sword. Nothing can be cut out of it: the pixels behind the knight were never drawn. It needs a new aura generated around Jeanne's own guard frame, which is also where Ben's two notes on it get fixed (a perfect circle, off the player's centre). `assets/vfx/jeanne_taunt_aura.png` stays in the repository, unused. `FighterView` is unchanged.
+- **The aura was not wired in the first pull request (#157).** The sheet then in `assets/vfx/` had the knight it was generated around drawn into every frame (the effect was made on 2026-10-25, when the player was the knight), so behind Jeanne it would have shown a grey knight with a sword. What this note first said next was wrong: that nothing could be cut out of it and a new aura had to be generated. See "The aura, wired after all" below.
 - **A kill by a hit with its own impact shows both**, the fire or the light and the blood death. The design said the death takes the burst's place; that holds for a hit that names nothing. Until the burning deaths (step 6 of the slice), a kill by fire would otherwise show no death at all.
 - **The super's three swords are each the size of their lane** (`Projectiles.lane_scales`), like the bodies there.
 - **The sheets are read when the stage is built** (`Vfx.warm`), not at the first cast: the sun takes 25 ms to read, longer than a frame.
@@ -82,3 +82,13 @@ Built on `code/63-effects-wired`. Nine of the ten effects play. Where the build 
 - The rock and the Captain's shot are still plain shapes (steps 4 and later).
 
 **From the review of the branch** (a second, independent pass on 2026-12-30). Fixed: in the boss fight, which has lanes of its own, the super's swords were drawn on the melee's lanes; the stage now tells the projectiles the lanes wherever they change. Tests added for a projectile keeping its art when another goes, and for a body bowled over that bleeds or dies. Left as they are, and small: `EffectSheet.from_vfx` trusts the shape of PixelLab's JSON (a file with a frame that has no rectangle is a script error, not a quiet nothing); the stage reads only the players' sheets up front, so the day the rock or the Captain's shot names art, the crowd's moves join that list.
+
+## The aura, wired after all (2026-12-30, second pull request)
+
+Ben asked for a new aura to be generated. Looking at how the first was made showed that none was needed: an effect PixelLab builds around a figure comes with a game pack, and the pack has the effect alone. For aura C, the one Ben picked ("unhinged, but lowkey good"), the pack holds `whole-with-sprite` (what had been committed), `whole`, and the same effect cut in two layers, `behind` and `front`, with the note "draw behind, then your own character, then front". No generation was spent.
+
+- **Assets:** `jeanne_taunt_aura_behind` (the flames, the rings and the ground disc) and `jeanne_taunt_aura_front` (the sparks) replace `jeanne_taunt_aura`, each with data in the shape `Vfx` reads, made from the pack's manifest. A test counts steel-grey pixels in both and wants none, so a sheet with a figure in it can't come back unnoticed.
+- **Where it sits:** the anchor is placed by hand on the centre of the aura's ground disc (x 165 of the layer's 334), not on the pack's own anchor (x 200), which was a point of the knight's canvas to the right of his body. That is Ben's note of 2026-10-25 that the aura sat off the player's centre. Jeanne's feet are on the disc's centre.
+- **Drawing:** the fighter's own view draws the behind layer after its shadow and before the fighter, and the front layer after, while `taunting()` is true: no extra node. The aura runs from its first frame each time the guard is raised, a frame every 5 ticks, twelve frames a second round. It is mirrored with a fighter facing left. The stage gives both sheets to the view of every player whose guard taunts, and reads them when it is built.
+- **Faults for Ben to judge:** it is still a perfect circle (his other note of 2026-10-25, which only a change on PixelLab or a new generation answers); the aura's ground disc covers Jeanne's own shadow; the front layer's sparks are few and small; a second player's colour tint and the white flash of a hit colour the aura with the fighter, since it is drawn by the same view.
+

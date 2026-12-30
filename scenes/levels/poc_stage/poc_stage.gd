@@ -51,6 +51,9 @@ const PRESETS: Array[Dictionary] = [
 	{"spacing": 35.0, "scales": [0.72, 1.0, 1.28]},
 ]
 const MARGIN: float = 120.0
+## The aura of a guard that taunts (issue #63), in assets/vfx: drawn behind the fighter, and in front.
+const AURA_BEHIND: StringName = &"jeanne_taunt_aura_behind"
+const AURA_FRONT: StringName = &"jeanne_taunt_aura_front"
 ## Co-op (issue #59): how many may play, their colours, and where they stand.
 const MAX_PLAYERS: int = 3
 const PLAYER_COLORS: Array[Color] = [Color(0.35, 0.55, 0.85), Color(0.35, 0.75, 0.4), Color(0.9, 0.75, 0.3)]
@@ -262,7 +265,7 @@ func _ready() -> void:
 	_combat.sparks = _sparks
 	_combat.impacts = _effects  # a hit's art (issue #63); the sparks stay for what has none
 	# Read now, not at the first cast: the sun alone takes longer than a frame to read.
-	Vfx.warm(Vfx.names_of(_player_moves) + ([Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART] as Array[StringName]))
+	Vfx.warm(Vfx.names_of(_player_moves) + ([Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART, AURA_BEHIND, AURA_FRONT] as Array[StringName]))
 
 	var layer: CanvasLayer = _layer
 	_label = Label.new()
@@ -373,6 +376,9 @@ func _add_player(input: PlayerInput, fighter: Fighter, index: int, start_x: floa
 	var view := FighterView.new()
 	view.skin = _skin
 	view.effects = _effects
+	if fighter.taunts:
+		view.aura_behind = Vfx.sheet(AURA_BEHIND)
+		view.aura_front = Vfx.sheet(AURA_FRONT)
 	view.body_color = color
 	view.tint = Color.WHITE if index == 1 else Color.WHITE.lerp(color, SKIN_TINT)
 	view.show_boxes = views[0].show_boxes if not views.is_empty() else false

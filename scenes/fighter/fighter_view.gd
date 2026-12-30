@@ -28,6 +28,12 @@ var tint: Color = Color.WHITE
 var tag: String = ""
 ## Where the skin's one-shot effects are played (issue #104). Null plays none.
 var effects: Effects
+## The aura of a guard that taunts (issue #63): two sheets shown over and over at the feet
+## while the guard is held, one drawn behind the fighter and one in front. Null draws none.
+var aura_behind: EffectSheet
+var aura_front: EffectSheet
+
+var _aura_ticks: int = 0  # how long the aura has been showing
 
 var _effect_move: Move  # the swing whose effect was last looked at, and the frame it was on
 var _effect_frame: int = -1
@@ -51,6 +57,7 @@ func _physics_process(_delta: float) -> void:
 	var t: Color = tint if skin != null else Color.WHITE
 	modulate = Color(t.r * shade, t.g * shade, t.b * shade, 0.45 if _fighter.is_invincible() else 1.0)
 	_start_effect()
+	tick_aura()
 	queue_redraw()
 
 
@@ -80,13 +87,44 @@ func _start_effect() -> void:
 	effects.spawn(skin.effects[spec["name"]], _fighter.position + Vector2(forward * way, float(spec["at"][1])) * _fighter.depth_scale, way, _fighter.depth_scale)
 
 
+## Whether the aura is drawn now: the fighter's guard taunts, and there is a sheet to draw.
+func shows_aura() -> bool:
+	return _fighter.taunting() and (aura_behind != null or aura_front != null)
+
+
+## One tick of the aura: it runs while it shows, and a guard raised again starts it again.
+func tick_aura() -> void:
+	_aura_ticks = _aura_ticks + 1 if shows_aura() else 0
+
+
+## The frame of `sheet` the aura shows now.
+func aura_frame(sheet: EffectSheet) -> int:
+	@warning_ignore("integer_division")
+	return (_aura_ticks / sheet.ticks) % sheet.frames
+
+
+## Where `sheet` is drawn, in this view's space: its anchor on the feet, mirrored about them
+## for a fighter facing left (a negative width is a mirrored draw).
+func aura_rect(sheet: EffectSheet) -> Rect2:
+	if _fighter.facing < 0:
+		return Rect2(Vector2(-(sheet.cell.x - sheet.anchor.x), -sheet.anchor.y), Vector2(-sheet.cell.x, sheet.cell.y))
+	return Rect2(-sheet.anchor, sheet.cell)
+
+
+func _draw_aura(sheet: EffectSheet) -> void:
+	if sheet != null and shows_aura():
+		draw_texture_rect_region(sheet.texture, aura_rect(sheet), sheet.region(aura_frame(sheet)))
+
+
 func _draw() -> void:
 	_draw_shadow()
+	_draw_aura(aura_behind)
 	if skin != null and skin.has(_animation()):
 		_draw_skin()
 	else:
 		_draw_figure()
 	draw_set_transform(Vector2.ZERO)
+	_draw_aura(aura_front)
 	if _fighter.telegraphing():
 		# The tell of a telegraphed move (issue #67): a red mark over the head.
 		draw_colored_polygon(PackedVector2Array([Vector2(-18.0, -340.0), Vector2(18.0, -340.0), Vector2(0.0, -304.0)]), Color(1.0, 0.25, 0.2))

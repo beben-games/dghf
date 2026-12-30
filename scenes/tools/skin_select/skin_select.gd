@@ -32,11 +32,13 @@ var _caption: Label
 
 
 ## Every folder under `root` that holds a skin.json, sorted, down to `depth` folders.
+## A root that is not there holds none: the working folders are git-ignored, so a fresh
+## clone has neither of them.
 static func folders_in(root: String, depth: int = DEPTH) -> PackedStringArray:
 	var found: PackedStringArray = []
 	if FileAccess.file_exists(root.path_join("skin.json")):
 		found.append(root)
-	elif depth > 0:
+	elif depth > 0 and DirAccess.dir_exists_absolute(root):
 		var names: PackedStringArray = DirAccess.get_directories_at(root)
 		names.sort()
 		for folder in names:

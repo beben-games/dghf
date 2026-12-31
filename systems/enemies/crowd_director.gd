@@ -22,7 +22,8 @@ const COUNT_RIGHT: int = 1
 const COUNT_LEFT: int = 2
 const COUNT_TOKEN: int = 4
 const COUNT_ROUND: int = 8
-const COUNT_LANE: int = 16
+const COUNT_THROWER: int = 16
+const COUNT_LANE: int = 32
 
 ## How many bodies the pool holds. Never more than this on stage.
 @export var capacity: int = 48
@@ -30,6 +31,8 @@ const COUNT_LANE: int = 16
 @export var think_every: int = 6
 ## How many may attack the same player at the same time.
 @export var attack_tokens: int = 3
+## How many of those may be throwers' (issue #97): the rest stay for the bodies that come close.
+@export var thrower_tokens: int = 1
 ## How close a body walks before it stops and waits, in pixels.
 @export var reach: float = 170.0
 ## The gap bodies keep between each other along a lane.
@@ -96,6 +99,7 @@ var _near: PackedInt32Array = PackedInt32Array()  # per target and lane: bodies 
 var _right: PackedInt32Array = PackedInt32Array()  # per target: of those in its lane, on its right
 var _left: PackedInt32Array = PackedInt32Array()  # and on its left
 var _tokens: PackedInt32Array = PackedInt32Array()  # per target: tokens held on it, and swings at it
+var _throwers: PackedInt32Array = PackedInt32Array()  # per target: of those, the throwers'
 var _going_round: int = 0
 var _counted_as: PackedInt32Array = PackedInt32Array()  # per body and target: what it is counted as
 var _counted_to: int = 0  # the bodies before this one are counted as they are now
@@ -248,6 +252,7 @@ func _think(body: CrowdBody) -> void:
 	if body.state != Body.State.IDLE and body.state != Body.State.WALK:
 		return
 	body.wanted_direction = 0
+	body.backing_off = false
 	body.wants_attack = false
 	var target: Body = _pick_target(body)
 	if target == null:
@@ -323,12 +328,13 @@ func _think(body: CrowdBody) -> void:
 	if absf(gap) > body.reach():
 		body.wanted_direction = 1 if gap > 0.0 else -1
 		return
-	if body.keep_away() > 0.0 and absf(gap) < body.keep_away() and _room(target, here):
-		# A thrower keeps its distance.
+	if body.keep_away() > 0.0 and absf(gap) < body.keep_away() and body.may_back_off() and _room(target, here):
+		# A thrower keeps its distance, a step at a time (issue #97).
 		body.wanted_direction = here
+		body.backing_off = true
 		return
 	body.facing = 1 if gap > 0.0 else -1
-	if body.rest == 0 and not body.has_token and _tokens_on(target) < attack_tokens and target.can_be_hit():
+	if body.rest == 0 and not body.has_token and _tokens_on(target) < attack_tokens and (not body.throws() or _throwers_on(target) < thrower_tokens) and target.can_be_hit():
 		body.has_token = true
 		body.wants_attack = true
 		# Now and then the kind's special instead of its usual swing (the shield bash).
@@ -484,6 +490,21 @@ func _tokens_on(target: Body) -> int:
 	return n
 
 
+## How many of those are throwers.
+func _throwers_on(target: Body) -> int:
+	var n: int = 0
+	if _counts_serve(target):
+		var me: CrowdBody = _alive[_thinker]
+		n = _throwers[_asked_slot]
+		if me.target == target and (me.has_token or me.state == Body.State.ATTACK) and me.throws():
+			n += 1
+		return n
+	for body in _alive:
+		if body.target == target and (body.has_token or body.state == Body.State.ATTACK) and body.throws():
+			n += 1
+	return n
+
+
 ## How many bodies stand on `side` of the target in its lane, near it.
 func _on_side(target: Body, side: int) -> int:
 	var n: int = 0
@@ -544,12 +565,14 @@ func _count_crowd() -> void:
 		_right.resize(slots)
 		_left.resize(slots)
 		_tokens.resize(slots)
+		_throwers.resize(slots)
 		_target_x.resize(slots)
 		_target_lane.resize(slots)
 	_near.fill(0)
 	_right.fill(0)
 	_left.fill(0)
 	_tokens.fill(0)
+	_throwers.fill(0)
 	_going_round = 0
 	for slot in slots:
 		_target_x[slot] = targets[slot].x
@@ -570,6 +593,7 @@ func _recount(up_to: int) -> void:
 		var x: float = body.x
 		var lane: int = body.lane
 		var token: bool = body.has_token or body.state == Body.State.ATTACK
+		var thrower: bool = token and body.throws()
 		var going_round: bool = body.flank_lane >= 0 and body.flank_dist == flank_past
 		for slot in slots:
 			var now: int = 0
@@ -584,6 +608,8 @@ func _recount(up_to: int) -> void:
 						now |= COUNT_LEFT
 			if token and body.target == targets[slot]:
 				now |= COUNT_TOKEN
+				if thrower:
+					now |= COUNT_THROWER
 			if going_round and slot == 0:
 				now |= COUNT_ROUND
 			var before: int = _counted_as[i * slots + slot]
@@ -607,6 +633,8 @@ func _count(slot: int, counted: int, by: int) -> void:
 		_left[slot] += by
 	if counted & COUNT_TOKEN != 0:
 		_tokens[slot] += by
+	if counted & COUNT_THROWER != 0:
+		_throwers[slot] += by
 	if counted & COUNT_ROUND != 0:
 		_going_round += by
 

@@ -17,7 +17,9 @@ The first three (2026-12-31, issue #188) are the sessions of the first person ot
 | File | Length | What it holds |
 |---|---|---|
 | `melee_first_seconds.json` | 17 s | The first seconds of a first play of the level: walking, jabs, a jump and four heavies. Saved with F10 from the session below, so it is that session's start: it adds no fight of its own, and fails first when something early changes. |
-| `melee_clear_heavies.json` | 147 s | That session whole: a start over (R) after 24 seconds, then the level cleared with the light string, heavies and lane changes, no spell. |
+| `melee_clear_heavies.json` | 147 s | That session whole: a start over (R) after 24 seconds, then the level fought with the light string, heavies and lane changes, no spell. It cleared the level when recorded. Since the throwers changed (issue #97, below) the same buttons leave the last man, a shield bearer, standing. |
 | `melee_clear_spells.json` | 77 s | The level cleared with the light string, air lights and six light spells. |
 
 A blessed file keeps the system it was recorded on in its `machine` line, with checks from the machine that blessed it.
+
+**Blessed on 2026-12-31 for issue #97** (the throwers give a short, slow step back, and one winds up at a time), on a Mac: `melee_clear_heavies.json`, which differed from tick 7920, and `melee_clear_spells.json`, from tick 900. Played headless afterwards, the spells session still clears the level; the heavies session ends with the second arena's last man at 30 health, so it no longer shows a clear. It is kept as 147 seconds of fight to check; a new recording of a level cleared with heavies should take its place.

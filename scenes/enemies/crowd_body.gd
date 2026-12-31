@@ -29,6 +29,12 @@ var projectiles: Projectiles
 ## Set by the director each think: where to walk (0 to stand), and whether to swing, and with what.
 var wanted_direction: int = 0
 var wants_attack: bool = false
+## Set with `wanted_direction` when the walk is a thrower giving ground (issue #97): it goes at
+## its back-off speed and counts against its step.
+var backing_off: bool = false
+## The ground given in this step back, and the ticks since it last gave any.
+var backed: float = 0.0
+var stood: int = 0
 var use_special: bool = false
 ## True while the director has handed it an attack token.
 var has_token: bool = false
@@ -76,6 +82,16 @@ func keep_away() -> float:
 	return kind.keep_away if kind != null else 0.0
 
 
+## Whether it may give ground now: a kind with a step gives that much, then holds it for its rest.
+func may_back_off() -> bool:
+	return kind == null or kind.back_off_step <= 0.0 or backed < kind.back_off_step
+
+
+## Its usual attack is thrown: it counts against the director's thrower tokens.
+func throws() -> bool:
+	return attack != null and attack.projectile_frame >= 0
+
+
 ## Brings a pooled body back to life on a lane, as `new_kind` (null for the plain small fry).
 func revive(lanes: PackedFloat32Array, scales: PackedFloat32Array, start_lane: int, start_x: float, face: int, new_kind: CrowdKind = null) -> void:
 	apply_kind(new_kind)
@@ -97,6 +113,9 @@ func revive(lanes: PackedFloat32Array, scales: PackedFloat32Array, start_lane: i
 	wants_attack = false
 	use_special = false
 	wanted_direction = 0
+	backing_off = false
+	backed = 0.0
+	stood = 0
 	off_lane_ticks = 0
 	side = 0
 	flank_lane = -1
@@ -174,6 +193,12 @@ func telegraphing() -> bool:
 
 func _tick_state() -> void:
 	rest = maxi(rest - 1, 0)
+	if backed > 0.0:
+		# Ground held for the kind's rest gives it a whole step again.
+		stood += 1
+		if kind == null or stood >= kind.back_off_rest:
+			backed = 0.0
+			stood = 0
 	match state:
 		State.IDLE, State.WALK:
 			if wants_attack and attack != null:
@@ -186,7 +211,10 @@ func _tick_state() -> void:
 				Sounds.play(&"fireball" if move.projectile_frame >= 0 else &"swing")
 			elif wanted_direction != 0:
 				facing = wanted_direction
-				x = clampf(x + wanted_direction * walk_speed, bounds.x, bounds.y)
+				# Its pace first: the last tick of a step back clears `wanted_direction`.
+				var way: int = wanted_direction
+				var pace: float = _back_off() if backing_off else walk_speed
+				x = clampf(x + way * pace, bounds.x, bounds.y)
 				if state != State.WALK:
 					_enter(State.WALK)
 			elif state != State.IDLE:
@@ -203,6 +231,24 @@ func _tick_state() -> void:
 				_enter(State.IDLE)
 		_:
 			super()
+
+
+## How far it backs off this tick: its back-off speed, and no further than what is left of its
+## step. The tick that gives the last of the step is the last it walks.
+func _back_off() -> float:
+	var pace: float = walk_speed
+	if kind == null:
+		return pace
+	if kind.back_off_speed > 0.0:
+		pace = kind.back_off_speed
+	if kind.back_off_step > 0.0:
+		pace = minf(pace, kind.back_off_step - backed)
+		backed += pace
+		stood = 0
+		if backed >= kind.back_off_step:
+			wanted_direction = 0
+			backing_off = false
+	return pace
 
 
 ## Darkens the figure, for back lanes. 1 is unchanged.

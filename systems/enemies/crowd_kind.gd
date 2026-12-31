@@ -30,6 +30,14 @@ enum Look { PLAIN, FAST, SHIELD, THROWER }
 @export var reach: float = 170.0
 ## A thrower backs off when the target is nearer than this. 0 never backs off.
 @export var keep_away: float = 0.0
+## How fast it backs off, in pixels a tick. 0: at its walk speed.
+@export var back_off_speed: float = 0.0
+## The most ground it gives before it holds it, in pixels (issue #97). 0: no limit, it backs
+## off for as long as the target comes on.
+@export var back_off_step: float = 0.0
+## Ticks it holds its ground once the step is given, before it may give another. As many
+## ticks without backing off give it a whole step again.
+@export var back_off_rest: int = 0
 ## A shield that stops hits from the front, drained by their damage until it breaks. 0 none.
 @export var shield: int = 0
 ## The kind a body of this kind becomes when its shield breaks (issue #167): its moves, speed,

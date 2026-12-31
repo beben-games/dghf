@@ -265,7 +265,13 @@ func _ready() -> void:
 	_combat.sparks = _sparks
 	_combat.impacts = _effects  # a hit's art (issue #63); the sparks stay for what has none
 	# Read now, not at the first cast: the sun alone takes longer than a frame to read.
-	Vfx.warm(Vfx.names_of(_player_moves) + ([Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART, AURA_BEHIND, AURA_FRONT] as Array[StringName]))
+	# The small fry's own moves name art too: the thrower's rock.
+	var crowd_moves: Array[Move] = []
+	for kind: CrowdKind in [KIND_FAST, KIND_SHIELDED, KIND_THROWER]:
+		for move: Move in [kind.attack, kind.special]:
+			if move != null:
+				crowd_moves.append(move)
+	Vfx.warm(Vfx.names_of(_player_moves) + Vfx.names_of(crowd_moves) + ([Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART, AURA_BEHIND, AURA_FRONT] as Array[StringName]))
 
 	var layer: CanvasLayer = _layer
 	_label = Label.new()

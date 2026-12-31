@@ -10,6 +10,7 @@ max_health = 20
 walk_speed = 3.5
 body_color = Color(0.4, 0.5, 0.32, 1)
 look = 3
+skin = "res://assets/sprites/footsoldier/stone"
 attack = ExtResource("2_rock")
 reach = 520.0
 keep_away = 320.0

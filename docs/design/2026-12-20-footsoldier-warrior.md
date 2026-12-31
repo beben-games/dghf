@@ -100,7 +100,7 @@ Ben then asked for a standing burning death in take 6's look. Four `stand_` take
 
 - **The wiring** is done in issue #132 (`docs/design/2026-12-20-crowd-sheet-renderer.md`, proposed): one renderer per lane, one shared texture per kind, measured with up to 500 bodies. Only the shielded kind wears him (Ben, 2026-12-20); the plain kind has his own sheet, below.
 - **Ben's pick of a burning death**, standing and flying off, then its frames in his sheet or under `assets/vfx/` with #63, and how the game chooses between them (what killed the body, and whether it was launched): code, Ben's.
-- **The thrower**, and the fast one's notes from Ben (the fast one has his sheet since 2026-12-30, below). Ben moved them ahead of T's and E's reactions with the first level slice (`docs/plans/2026-12-30-first-level-slice.md`). The five stills not picked for the plain kind (a falchion, a maul, a sword and a polearm among them) are on Ben's Mac in `art/raw/footsoldier_plain/` beside the first round's.
+- **Ben's notes on the fast one and the thrower** (both have their sheets since 2026-12-30, below), and the thrower's numbers (#97). Ben moved them ahead of T's and E's reactions with the first level slice (`docs/plans/2026-12-30-first-level-slice.md`). The five stills not picked for the plain kind (a falchion, a maul, a sword and a polearm among them) are on Ben's Mac in `art/raw/footsoldier_plain/` beside the first round's.
 - **The walk's 4 to 5 pixels** above the feet line: a reroll, or the bake snapping a ground animation's lowest pixel to the line.
 
 ## The plain one (2026-12-20, evening)
@@ -152,4 +152,36 @@ Step 3 of the first level slice. The `fast` kind (`data/enemies/fast.tres`) has 
 **For Ben to judge:** the takes above, which are Claude's calls and switch for free in the recipe; his size, since at 0.88 he is clearly the smallest figure on the stage; the run with a stiff arm; whether his face showing matters.
 
 **Not made for him:** the burning deaths (#63).
+
+## The thrower (2026-12-30)
+
+Step 4 of the first level slice. The `thrower` kind (`data/enemies/thrower.tres`) is slow and weak, stops 520 pixels away, throws a rock and backs off when the player comes close. He was an olive rectangle and his rock a circle.
+
+**His look, Ben's:** of three directions (a stone thrower by hand; an English longbowman; a slinger), "Stone thrower by hand". Claude's reasons for recommending it: it matches the rock he throws today, and an overhand throw animates reliably, where a bow and string are thin parts the animation model bends and a hanging sling is what rule 9 asks to avoid; and archers are a class Ben named for later. Of six stills (`art/jobs/footsoldier_thrower.json`, 60 generations), "A, the blue-grey tunic": a camp hand in a linen coif cap and a blue-grey tunic, a satchel at his hip, a stone raised beside his ear. The blue-grey is a colour none of the other three wear; the rectangle's olive was too near the warrior's green. The five others are on Ben's Mac in `art/raw/footsoldier_thrower/`.
+
+**His sheet:** `python3 tools/art/skin.py build art/skins/footsoldier_thrower.json`, 14 generations, baked to `assets/sprites/footsoldier/stone/`: seven animations and 58 frames on a 296 by 256 cell, his feet on the others' feet point.
+
+| Animation | Frames | From | Faults named |
+|---|---|---|---|
+| `idle` | 8 | its own call | very little moves |
+| `walk` | 8, at 5 ticks each | `_walk_a` of two takes | the satchel swings a little; the two takes are alike |
+| `rock` | 44, one per tick | `_rock_b` of three takes | he turns his back to the view as the arm goes overhead. `_rock_a` drew pale streaks beside his hand at the release (rule 17), and its arm and `_rock_c`'s reach the canvas edge |
+| `hurt` | 8 | its own call | a small lean back |
+| `launched` | 8 | `_knock`, the frames in the air | none measured |
+| `knockdown` | 1 | `_knock`, the last frame | one lying frame |
+| `getup` | 12 | its own call, from the knock-back's last frame | he picks a stone up from the ground as he rises; the last three frames are nearly the stance held |
+
+`skin.py check` measured nothing against the rules. No frame shows a stone in the air: the stone is in his fist until the arm comes forward, and gone after.
+
+**The throw's timing.** The move has no hit box, so until now the bake had nothing to time a throw by and would have spread its frames evenly. `tools/art/skin.py` now times a move that throws by `projectile_frame`, the tick the projectile leaves: the frame at full reach is the release, shown from tick 20 of 44. No other recipe has such an entry, so no other sheet changes.
+
+**The rock:** two tries with the effects artist (`art/jobs/vfx_rock.json`, 14 generations), a stone turning in place on a 32 pixel canvas, 8 frames. A, the grey chipped one, is `assets/vfx/rock`; B came out looking like a potato. `rock.tres` names it, drawn at one and a half times so the stone fills the rock's box (about 37 pixels across): larger than the stone in his fist, so it can be seen coming.
+
+**One thing changes in the fight.** The rock used to appear 50 pixels in front of his feet and 160 up, which with the sheet is beside his ear while his open hand is 158 pixels out. `projectile_offset` is now (150, -175), his hand in the release frame. The rock starts 100 pixels nearer its target, so from where he stops it lands about 11 ticks sooner (41 ticks in the air, not 52). Claude's call, one line to put back, and part of his numbers that #97 tunes with Ben at the keyboard.
+
+**In the game:** `thrower.tres` names the folder, and the stage reads the small fry's own effect sheets with the players' when it is built. Every kind is drawn from a sheet now, so a lane's draw calls fall (`crowd_draw_bench.gd --mixed` on an Apple M4: 53 and 3.4 ms a frame at 48 bodies, 219 and 4.2 ms at 200, 531 and 11.8 ms at 500; with the thrower a plain figure they were 68, 261 and 679, and 14.3 ms at 500).
+
+**For Ben to judge:** the takes above; the rock's size; the rock leaving from his hand and landing sooner; his face, which shows under the coif.
+
+**Not made for him:** the burning deaths (#63). **Not done:** his numbers (#97): how far he keeps away and how he backs off.
 

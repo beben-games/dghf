@@ -9,7 +9,7 @@ extends SceneTree
 ## Exits with 1 if any check fails.
 
 const NAMES: Array[StringName] = [&"death_blood", &"hit_block", &"hit_blood", &"jeanne_fire_hit", &"jeanne_flame_sword",
-		&"jeanne_light_dart", &"jeanne_light_hit", &"jeanne_sun", &"jeanne_super_sword", &"jeanne_taunt_aura_behind", &"jeanne_taunt_aura_front"]
+		&"jeanne_light_dart", &"jeanne_light_hit", &"jeanne_sun", &"jeanne_super_sword", &"jeanne_taunt_aura_behind", &"jeanne_taunt_aura_front", &"rock"]
 
 const LANES: PackedFloat32Array = [900.0, 950.0, 1000.0]
 const SCALES: PackedFloat32Array = [0.9, 0.95, 1.0]
@@ -44,7 +44,7 @@ func _initialize() -> void:
 	_test_a_body_bowled_over_bleeds_and_one_killed_by_it_dies_in_blood()
 	_end_fight()
 	_test_jeannes_spells_name_their_art()
-	_test_the_enemies_projectiles_name_none()
+	_test_the_thrower_s_rock_is_drawn()
 	_test_the_sheets_a_set_of_moves_can_show()
 	_test_the_aura_has_no_figure_in_it()
 	_test_a_guard_that_taunts_shows_its_aura()
@@ -128,7 +128,7 @@ func _test_a_projectile_is_drawn_from_the_art_its_move_names() -> void:
 	projectiles.spawn_from(_spell(&""), Vector2(400.0, 700.0), 1, 0, 1, 1.0)
 	projectiles.spawn_from(_spell(&"no_such_effect"), Vector2(400.0, 700.0), 1, 0, 1, 1.0)
 	_check(projectiles.art_of(0) == Vfx.sheet(&"jeanne_flame_sword"), "a move that names the sword of flame sends one out")
-	_check(projectiles.art_of(1) == null, "a move that names nothing sends out the plain shape, as the rock does")
+	_check(projectiles.art_of(1) == null, "a move that names nothing sends out the plain shape")
 	_check(projectiles.art_of(2) == null, "and so does one that names art that is not there")
 	var sword: EffectSheet = Vfx.sheet(&"jeanne_flame_sword")
 	_check(projectiles.art_rects(0) == [Rect2(Vector2(400.0, 700.0) - sword.anchor, sword.cell)], "at scale 1 the sheet is drawn at its own size, its anchor on the projectile (%s)" % [projectiles.art_rects(0)])
@@ -437,10 +437,28 @@ func _test_jeannes_spells_name_their_art() -> void:
 	_check(heavy.projectile_art_scale > light.projectile_art_scale, "and the heavy blast's sun the larger one")
 
 
-func _test_the_enemies_projectiles_name_none() -> void:
-	for path: String in ["res://data/moves/crowd/rock.tres", "res://data/moves/boss/boss_shot.tres"]:
-		var move: Move = load(path)
-		_check(move.projectile_frame >= 0 and move.projectile_art == &"" and move.projectile_hit.impact_art == &"", "%s keeps its plain shape until it has art of its own" % path.get_file())
+## The thrower's rock has a sprite of its own (issue #4): a grey stone turning as it flies. It names
+## no impact, so it bleeds like any blow. The boss's shot still has none.
+func _test_the_thrower_s_rock_is_drawn() -> void:
+	var shot: Move = load("res://data/moves/boss/boss_shot.tres")
+	_check(shot.projectile_frame >= 0 and shot.projectile_art == &"" and shot.projectile_hit.impact_art == &"", "the boss's shot keeps its plain shape until it has art of its own")
+	var rock: Move = load("res://data/moves/crowd/rock.tres")
+	_check(rock.projectile_art == &"rock" and rock.projectile_hit.impact_art == &"", "the rock names its sprite and no impact of its own")
+	var sheet: EffectSheet = Vfx.sheet(&"rock")
+	_check(sheet != null and sheet.frames == 8 and sheet.columns == 3 and sheet.cell == Vector2(32.0, 32.0) and sheet.ticks == 5, "the rock is 8 frames of 32 by 32 in rows of 3, 83 ms each")
+	_check(sheet != null and sheet.anchor == Vector2(16.0, 16.0), "anchored on its middle")
+	# Its box is 0.55 of a projectile's 34 pixel radius, about 37 across; the stone is drawn 26 across.
+	_check(is_equal_approx(rock.projectile_art_scale, 1.5), "drawn at one and a half times, so the stone fills its box (%s)" % rock.projectile_art_scale)
+	# In the frame the bake shows on that tick his open hand is 158 pixels in front of his feet and 175 above.
+	_check(rock.projectile_frame == 20 and rock.projectile_offset == Vector2(150.0, -175.0), "it leaves from his open hand, on the tick his arm is out (%s)" % rock.projectile_offset)
+	var projectiles := Projectiles.new()
+	projectiles.spawn_from(rock, Vector2(400.0, 700.0), 1, 0, 1, 1.0)
+	_check(projectiles.art_of(0) == sheet, "a thrown rock is drawn from it")
+	_check(projectiles.art_frame(0) == 0, "from its first frame")
+	for i in sheet.ticks * 9:
+		projectiles.tick([])
+	_check(projectiles.count() == 1 and projectiles.art_frame(0) == 1, "and it turns round and round for as long as it flies (%d)" % projectiles.art_frame(0))
+	projectiles.free()
 
 
 func _test_the_sheets_a_set_of_moves_can_show() -> void:
@@ -545,5 +563,5 @@ func _test_the_stage_wires_the_effects() -> void:
 	_check(boss_stage._projectiles.lane_ys == boss_stage.lanes() and boss_stage._projectiles.lane_scales == boss_stage.scales(), "the boss fight's projectiles know its lanes (%s against %s)" % [boss_stage._projectiles.lane_ys, boss_stage.lanes()])
 	var view: FighterView = stage.views[0]
 	_check(stage.players[0].taunts and view.aura_behind == Vfx.sheet(PocStage.AURA_BEHIND) and view.aura_front == Vfx.sheet(PocStage.AURA_FRONT) and view.aura_behind != null and view.aura_front != null, "the stage gives the view of a player whose guard taunts its aura")
-	for name: StringName in [&"jeanne_sun", &"jeanne_flame_sword", &"jeanne_super_sword", &"jeanne_light_dart", &"jeanne_fire_hit", &"jeanne_light_hit", Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART, PocStage.AURA_BEHIND, PocStage.AURA_FRONT]:
+	for name: StringName in [&"jeanne_sun", &"jeanne_flame_sword", &"jeanne_super_sword", &"jeanne_light_dart", &"jeanne_fire_hit", &"jeanne_light_hit", Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART, PocStage.AURA_BEHIND, PocStage.AURA_FRONT, &"rock"]:
 		_check(Vfx.is_read(name), "the stage has read %s before the fight starts" % name)

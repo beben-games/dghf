@@ -1,0 +1,120 @@
+{
+    "name": "footsoldier_thrower",
+    "note": "The thrower (issue #4, data/enemies/thrower.tres): slow and weak, he stops 520 pixels away, throws a rock (data/moves/crowd/rock.tres) and backs off when the player comes close. Ben on 2026-12-30: 'Stone thrower by hand' of three directions, then 'A, the blue-grey tunic' of six stills (art/jobs/footsoldier_thrower.json). A new still whose feet fall on the others' feet point. He bakes beside them, in assets/sprites/footsoldier/stone/. His one attack is the throw, the move's `rock` animation: the move has no hit box, so the bake times it by `projectile_frame`, the tick the rock leaves (20 of 44), and the frame at full reach is the release. The throw asks for `room`, so his arm has empty canvas to come forward into (docs/art-rules.md, rule 13). The game draws the rock itself from that tick, so a frame that shows a stone in the air after the release is a fault. Three takes of the throw and two of the walk are kept as hidden entries, `rock` and `walk` taking their frames `from` one of them; which take is Claude's call until Ben names one. The moves folder is the whole crowd's: `jab`, `shield_bash` and `carry` belong to other kinds. No word for force is in a motion (rule 17).",
+    "moves": [
+        "data/moves/crowd"
+    ],
+    "canvas": 256,
+    "feet": [
+        124,
+        245
+    ],
+    "faces": "right",
+    "direction": "east",
+    "view": "side",
+    "out": "assets/sprites/footsoldier",
+    "stance": "standing side-on facing right with his feet apart and his knees slightly bent, his right arm bent with a fist-sized grey stone held up beside his ear in his right hand, his open left hand held forward at chest height",
+    "versions": {
+        "stone": {
+            "still": "art/raw/footsoldier_thrower/styled_a_coif_blue_raised/00.png",
+            "weapon": "stone",
+            "subject": "a stocky medieval camp labourer in a linen coif cap and a blue-grey tunic with rolled sleeves, a leather satchel at his left hip, a grey stone in his right hand, his left hand empty"
+        }
+    },
+    "animations": {
+        "idle": {
+            "frames": 8,
+            "use": "1:",
+            "loop": true,
+            "ticks": 7,
+            "end": "still",
+            "drift_threshold": 0,
+            "motion": "holding his stance: slow breathing, the shoulders rising and settling slightly, the {weapon} beside his ear and his open left hand steady, feet planted"
+        },
+        "_walk_a": {
+            "frames": 8,
+            "motion": "walking forward in place with steady steps, a two-step walk cycle: his body stays turned side-on to the right with the stone held up beside his ear and his open left hand forward at chest height, knees bent, each boot coming back down onto the same ground line, the upper body steady"
+        },
+        "_walk_b": {
+            "frames": 8,
+            "motion": "walking forward in place with steady steps, a two-step walk cycle: his body stays turned side-on to the right with the stone held up beside his ear and his open left hand forward at chest height, knees bent, each boot coming back down onto the same ground line, the upper body steady",
+            "seed": 2
+        },
+        "_rock_a": {
+            "frames": 12,
+            "end": "still",
+            "room": 40,
+            "motion": "an overhand throw: he leans back onto his rear foot and draws the stone further back behind his head; then he steps onto his front foot and brings his right arm forward over his shoulder, his arm straightening far in front of him at head height with his right hand open and empty, while his left hand drops to the satchel at his hip; he holds there, then lifts a new stone out of the satchel and raises it beside his ear, returning to his stance; every frame drawn crisp and sharp"
+        },
+        "_rock_b": {
+            "frames": 12,
+            "end": "still",
+            "room": 40,
+            "motion": "an overhand throw: he leans back onto his rear foot and draws the stone further back behind his head; then he steps onto his front foot and brings his right arm forward over his shoulder, his arm straightening far in front of him at head height with his right hand open and empty, while his left hand drops to the satchel at his hip; he holds there, then lifts a new stone out of the satchel and raises it beside his ear, returning to his stance; every frame drawn crisp and sharp",
+            "seed": 2
+        },
+        "_rock_c": {
+            "frames": 16,
+            "end": "still",
+            "room": 40,
+            "motion": "an overhand throw: he leans back onto his rear foot and draws the stone further back behind his head; then he steps onto his front foot and brings his right arm forward over his shoulder, his arm straightening far in front of him at head height with his right hand open and empty, while his left hand drops to the satchel at his hip; he holds there, then lifts a new stone out of the satchel and raises it beside his ear, returning to his stance; every frame drawn crisp and sharp"
+        },
+        "walk": {
+            "from": {
+                "anim": "_walk_a",
+                "use": "1:"
+            },
+            "loop": true,
+            "ticks": 5
+        },
+        "rock": {
+            "from": {
+                "anim": "_rock_b",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit": "reach"
+        },
+        "hurt": {
+            "frames": 8,
+            "use": "1:",
+            "loop": false,
+            "ticks": 3,
+            "end": "still",
+            "motion": "he is pushed back: his head tips back and his torso leans backward, his weight shifting onto his back foot, then he steadies and returns to his stance; only his body moves"
+        },
+        "_knock": {
+            "frames": 16,
+            "motion": "he is thrown backward off his feet: his body leaves the ground and flies backward on his back with his legs trailing, then he lands flat on his back on the ground and lies still; only his body moves"
+        },
+        "launched": {
+            "from": {
+                "anim": "_knock",
+                "use": "air"
+            },
+            "loop": false,
+            "ticks": 4
+        },
+        "knockdown": {
+            "from": {
+                "anim": "_knock",
+                "use": "down"
+            },
+            "loop": false,
+            "ticks": 8
+        },
+        "getup": {
+            "frames": 12,
+            "use": "1:",
+            "loop": false,
+            "ticks": 4,
+            "end": "still",
+            "start": {
+                "anim": "_knock",
+                "frame": -1
+            },
+            "pose": "lying flat on his back on the ground",
+            "motion": "gets up from lying on his back: rolls onto one knee, pushes up with his free hand, and rises into his stance with a stone raised beside his ear"
+        }
+    }
+}

@@ -1,0 +1,195 @@
+{
+    "concept": "skin_footsoldier_thrower",
+    "note": "Written by tools/art/skin.py from art/skins/footsoldier_thrower.json: one call per animation and version; an id carries the hash of its inputs.",
+    "calls": [
+        {
+            "id": "stone__idle_384b42",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_thrower/stone/idle_first.png",
+                    "kind": "subject"
+                },
+                "description": "holding his stance: slow breathing, the shoulders rising and settling slightly, the stone beside his ear and his open left hand steady, feet planted",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a stocky medieval camp labourer in a linen coif cap and a blue-grey tunic with rolled sleeves, a leather satchel at his left hip, a grey stone in his right hand, his left hand empty",
+                "initial_pose": "standing side-on facing right with his feet apart and his knees slightly bent, his right arm bent with a fist-sized grey stone held up beside his ear in his right hand, his open left hand held forward at chest height",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier_thrower/stone/idle_last.png",
+                    "kind": "subject"
+                },
+                "drift_threshold": 0
+            }
+        },
+        {
+            "id": "stone___walk_a_76c28a",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_thrower/stone/_walk_a_first.png",
+                    "kind": "subject"
+                },
+                "description": "walking forward in place with steady steps, a two-step walk cycle: his body stays turned side-on to the right with the stone held up beside his ear and his open left hand forward at chest height, knees bent, each boot coming back down onto the same ground line, the upper body steady",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a stocky medieval camp labourer in a linen coif cap and a blue-grey tunic with rolled sleeves, a leather satchel at his left hip, a grey stone in his right hand, his left hand empty",
+                "initial_pose": "standing side-on facing right with his feet apart and his knees slightly bent, his right arm bent with a fist-sized grey stone held up beside his ear in his right hand, his open left hand held forward at chest height"
+            }
+        },
+        {
+            "id": "stone___walk_b_9394da",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_thrower/stone/_walk_b_first.png",
+                    "kind": "subject"
+                },
+                "description": "walking forward in place with steady steps, a two-step walk cycle: his body stays turned side-on to the right with the stone held up beside his ear and his open left hand forward at chest height, knees bent, each boot coming back down onto the same ground line, the upper body steady",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a stocky medieval camp labourer in a linen coif cap and a blue-grey tunic with rolled sleeves, a leather satchel at his left hip, a grey stone in his right hand, his left hand empty",
+                "initial_pose": "standing side-on facing right with his feet apart and his knees slightly bent, his right arm bent with a fist-sized grey stone held up beside his ear in his right hand, his open left hand held forward at chest height",
+                "seed": 2
+            }
+        },
+        {
+            "id": "stone___rock_a_d73c28",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_thrower/stone/_rock_a_first.png",
+                    "kind": "subject"
+                },
+                "description": "an overhand throw: he leans back onto his rear foot and draws the stone further back behind his head; then he steps onto his front foot and brings his right arm forward over his shoulder, his arm straightening far in front of him at head height with his right hand open and empty, while his left hand drops to the satchel at his hip; he holds there, then lifts a new stone out of the satchel and raises it beside his ear, returning to his stance; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a stocky medieval camp labourer in a linen coif cap and a blue-grey tunic with rolled sleeves, a leather satchel at his left hip, a grey stone in his right hand, his left hand empty",
+                "initial_pose": "standing side-on facing right with his feet apart and his knees slightly bent, his right arm bent with a fist-sized grey stone held up beside his ear in his right hand, his open left hand held forward at chest height",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier_thrower/stone/_rock_a_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "stone___rock_b_c26b11",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_thrower/stone/_rock_b_first.png",
+                    "kind": "subject"
+                },
+                "description": "an overhand throw: he leans back onto his rear foot and draws the stone further back behind his head; then he steps onto his front foot and brings his right arm forward over his shoulder, his arm straightening far in front of him at head height with his right hand open and empty, while his left hand drops to the satchel at his hip; he holds there, then lifts a new stone out of the satchel and raises it beside his ear, returning to his stance; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a stocky medieval camp labourer in a linen coif cap and a blue-grey tunic with rolled sleeves, a leather satchel at his left hip, a grey stone in his right hand, his left hand empty",
+                "initial_pose": "standing side-on facing right with his feet apart and his knees slightly bent, his right arm bent with a fist-sized grey stone held up beside his ear in his right hand, his open left hand held forward at chest height",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier_thrower/stone/_rock_b_last.png",
+                    "kind": "subject"
+                },
+                "seed": 2
+            }
+        },
+        {
+            "id": "stone___rock_c_2c7b9c",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_thrower/stone/_rock_c_first.png",
+                    "kind": "subject"
+                },
+                "description": "an overhand throw: he leans back onto his rear foot and draws the stone further back behind his head; then he steps onto his front foot and brings his right arm forward over his shoulder, his arm straightening far in front of him at head height with his right hand open and empty, while his left hand drops to the satchel at his hip; he holds there, then lifts a new stone out of the satchel and raises it beside his ear, returning to his stance; every frame drawn crisp and sharp",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a stocky medieval camp labourer in a linen coif cap and a blue-grey tunic with rolled sleeves, a leather satchel at his left hip, a grey stone in his right hand, his left hand empty",
+                "initial_pose": "standing side-on facing right with his feet apart and his knees slightly bent, his right arm bent with a fist-sized grey stone held up beside his ear in his right hand, his open left hand held forward at chest height",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier_thrower/stone/_rock_c_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "stone__hurt_838bfe",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_thrower/stone/hurt_first.png",
+                    "kind": "subject"
+                },
+                "description": "he is pushed back: his head tips back and his torso leans backward, his weight shifting onto his back foot, then he steadies and returns to his stance; only his body moves",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a stocky medieval camp labourer in a linen coif cap and a blue-grey tunic with rolled sleeves, a leather satchel at his left hip, a grey stone in his right hand, his left hand empty",
+                "initial_pose": "standing side-on facing right with his feet apart and his knees slightly bent, his right arm bent with a fist-sized grey stone held up beside his ear in his right hand, his open left hand held forward at chest height",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier_thrower/stone/hurt_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "stone___knock_f80deb",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_thrower/stone/_knock_first.png",
+                    "kind": "subject"
+                },
+                "description": "he is thrown backward off his feet: his body leaves the ground and flies backward on his back with his legs trailing, then he lands flat on his back on the ground and lies still; only his body moves",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a stocky medieval camp labourer in a linen coif cap and a blue-grey tunic with rolled sleeves, a leather satchel at his left hip, a grey stone in his right hand, his left hand empty",
+                "initial_pose": "standing side-on facing right with his feet apart and his knees slightly bent, his right arm bent with a fist-sized grey stone held up beside his ear in his right hand, his open left hand held forward at chest height"
+            }
+        },
+        {
+            "id": "stone__getup_f24582",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_thrower/stone/getup_first.png",
+                    "kind": "subject"
+                },
+                "description": "gets up from lying on his back: rolls onto one knee, pushes up with his free hand, and rises into his stance with a stone raised beside his ear",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a stocky medieval camp labourer in a linen coif cap and a blue-grey tunic with rolled sleeves, a leather satchel at his left hip, a grey stone in his right hand, his left hand empty",
+                "initial_pose": "lying flat on his back on the ground",
+                "last_frame": {
+                    "file": "art/work/skin_footsoldier_thrower/stone/getup_last.png",
+                    "kind": "subject"
+                }
+            }
+        }
+    ]
+}

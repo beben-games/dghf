@@ -9,7 +9,7 @@
 - **A level is data** (`data/levels/melee.tres`, "The camp"): three screens wide, two arenas. Arena one, 0 to 2,400: a wave of 8 plain and 2 fast, then 6 plain, 2 fast, a shielded one and a thrower. Arena two, 3,360 to 5,760: 6 plain, 3 fast and a thrower, then 8 plain, 3 fast, 2 shielded and 2 throwers. A wave's kinds are spread through it, rarest first, so the thrower and the shield never arrive last or sorted.
 - **Clear, walk on, as before:** the camera locks in an arena until its waves are beaten, GO points on, the next arena locks.
 - **A results screen** when the last arena is beaten: **LEVEL CLEAR**, then the time (the clock runs while someone is alive and stops on the clear), the hits each player took (blocked hits don't count), the best combo seen, and the keys: R to go again, Tab then M for the menu. Going down shows DOWN as before, with no results.
-- The menu's Melee starts it. F6 still adds a sandbox wave of ten with its own mix.
+- The menu's Melee starts it (since 2026-12-30 the menu's first choice, selected when it opens, under the name Ben gave it: "Test Level 1 - Domrémy"). F6 still adds a sandbox wave of ten with its own mix.
 
 ## How it is built
 

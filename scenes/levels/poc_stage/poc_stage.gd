@@ -21,6 +21,13 @@ static var mode: Mode = Mode.BOSS_FIGHT
 ## the plain figure, or "" when nothing was picked and the usual skin is used.
 static var skin_choice: String = ""
 const NO_SKIN: String = "none"
+## Whether a run writes its log and is added to the profile (issue #172): the menu says so
+## when it starts one. A stage that a test, a capture or a bench starts writes nothing, and
+## neither does a replay being played back.
+static var log_runs: bool = false
+## Where the logs and the profile go: the player's folder, or a test's own.
+static var log_folder: String = RunLog.FOLDER
+static var profile_path: String = Profile.PATH
 
 const SCREEN := Vector2(1920.0, 1080.0)
 ## The melee and the sandbox are this wide; the boss fight stays one screen
@@ -106,6 +113,8 @@ F4: the big dummies guard       F5: every enemy fights back, or stands still    
 F7: refill mana      F8: a tank's guard bar for player 1, three times bigger      F9: mute      F10: save a replay of this session
 P: freeze the fight, or let it go      N: play one tick, with what you hold      H: show what the game read from each player, and for how many ticks
 1: a small fry in front of you          2: a big dummy          3: a fast one          4: a shielded one          5: a thrower          6: a barrel
+O: open the folder of this game's logs. A run from the menu writes one: what happened in the fight, the frame rate, and this
+machine's system, processor and graphics card. No name and nothing typed. It stays on this machine until you send it.
 Barrels break in two hits and drop a bowl of gruel that heals 25: walk over it. The melee's arenas have a few.
 Small fry: the fast one is weak and quick. The shielded one blocks from the front until the shield breaks (two heavies),
 and winds up a shield bash with a red mark over its head that breaks your guard: dodge it. Without his shield he blocks nothing,
@@ -202,6 +211,16 @@ var _results: Label
 var _level_ticks: int = 0
 var _best_combo: int = 0
 var _pause_label: Label
+## The log of the run being played, or null: nobody asked for one, or it could not be written.
+var run_log: RunLog
+var _log_told: bool = false
+## What the log has been told of the level so far: the arena that locked, the arenas cleared,
+## and for each player the move they were in and its frame, to see a new one start.
+var _logged_arena: int = -1
+var _logged_cleared: int = 0
+var _moves_seen: Dictionary[Fighter, Array] = {}
+## The folder the players' skin came from, for the log.
+var _skin_folder: String = ""
 var _pause_back: ColorRect
 var _paused: bool = false
 
@@ -387,6 +406,9 @@ func _ready() -> void:
 	_pause_label.visible = false
 	layer.add_child(_pause_label)
 	_pause_back.size = Vector2(SCREEN.x - 160.0, _pause_label.get_minimum_size().y + 40.0)
+	_combat.settled.connect(_log_hit)
+	props.picked_up.connect(_log_pickup)
+	_begin_run()
 
 
 ## A fighter for player `index`, driven by `input`, on `start_lane` at `start_x`:
@@ -425,6 +447,8 @@ func _add_player(input: PlayerInput, fighter: Fighter, index: int, start_x: floa
 	# With company, everyone wears a tag.
 	for i in views.size():
 		views[i].tag = "P%d" % players[i].input.player if players.size() > 1 else ""
+	if run_log != null:
+		_log_player(fighter)
 	return fighter
 
 
@@ -529,7 +553,9 @@ func _anyone_alive() -> bool:
 func _find_skin() -> FighterSkin:
 	if OS.has_feature("template"):
 		var beside: FighterSkin = FighterSkin.load_from(OS.get_executable_path().get_base_dir().path_join(BUILD_SKIN))
+		_skin_folder = BUILD_SKIN if beside != null else DEFAULT_SKIN
 		return beside if beside != null else FighterSkin.shared(DEFAULT_SKIN)
+	_skin_folder = ""
 	if skin_choice == NO_SKIN:
 		return null
 	var asked: String = skin_choice if skin_choice != "" else skin_folder(OS.get_cmdline_user_args())
@@ -538,7 +564,9 @@ func _find_skin() -> FighterSkin:
 		if skin == null:
 			push_warning("No skin in %s: the default one is used." % asked)
 		else:
+			_skin_folder = asked
 			return skin
+	_skin_folder = DEFAULT_SKIN
 	return FighterSkin.shared(DEFAULT_SKIN)
 
 
@@ -662,6 +690,22 @@ func _physics_process(_delta: float) -> void:
 	tick()
 
 
+## A frame drawn while the fight runs, for the log's frame rate.
+func _process(delta: float) -> void:
+	if run_log != null and not _paused and not frozen:
+		run_log.frame(delta)
+
+
+## The window is closed, or the stage is left: the run ends there.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		end_run("quit")
+
+
+func _exit_tree() -> void:
+	end_run("quit")
+
+
 ## One tick of the fight, in a fixed order: pads join, everyone moves, hits
 ## land, the camera follows and the arenas lock it or let it go.
 func tick() -> void:
@@ -673,6 +717,8 @@ func tick() -> void:
 				join(input)
 	for player in players:
 		player.tick()
+	if run_log != null:
+		_log_moves()
 	for dummy in _dummies:
 		dummy.tick()
 	crowd.tick()
@@ -704,6 +750,8 @@ func tick() -> void:
 	_update_shake()
 	_update_combo()
 	session.after_tick(_tick)
+	if run_log != null:
+		_log_level()
 	strip.tick(players)
 	_update_readout()
 
@@ -749,6 +797,11 @@ func debug_key(keycode: Key, replayed: bool = false) -> void:
 	if FIGHT_KEYS.has(keycode):
 		if session.playing and not replayed:
 			return
+		if keycode == KEY_R:
+			# Before the key is recorded: the run's replay ends here, and plays back to here.
+			end_run("again")
+		elif run_log != null:
+			run_log.key(_tick, OS.get_keycode_string(keycode))
 		session.key(_tick, keycode)
 	match keycode:
 		KEY_F10:
@@ -778,7 +831,13 @@ func debug_key(keycode: Key, replayed: bool = false) -> void:
 			_pause_back.visible = false
 		KEY_M:
 			if menu_key_leaves():
+				end_run("menu")
 				get_tree().change_scene_to_file(MENU)
+		KEY_O:
+			var where: String = logs_folder_to_open()
+			if where != "" and DisplayServer.get_name() != "headless":
+				DirAccess.make_dir_recursive_absolute(where)
+				OS.shell_show_in_file_manager(where, true)
 		KEY_F1:
 			var on: bool = not views[0].show_boxes
 			for view in views:
@@ -833,6 +892,181 @@ func debug_key(keycode: Key, replayed: bool = false) -> void:
 			props.spawn(Prop.Kind.BARREL, _leader().lane, _in_front())
 		KEY_R:
 			_start_over()
+			_begin_run()
+
+
+## The folder O opens: the logs', under the pause menu; "" in a fight, where O does nothing.
+func logs_folder_to_open() -> String:
+	return ProjectSettings.globalize_path(log_folder) if _paused else ""
+
+
+## Starts the log of a run, if one was asked for (issue #172). Called when the stage is ready
+## and after R.
+func _begin_run() -> void:
+	run_log = null
+	if not log_runs or session.playing:
+		return
+	var stamp: String = Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_")
+	run_log = RunLog.start(log_folder, stamp, _tick, {
+		"mode": Replay.MODES[mode], "level": _level_key(), "title": _level_title(), "seed": session.replay.random_seed,
+		"build": RunLog.build(), "engine": Engine.get_version_info()["string"], "system": RunLog.system(),
+	})
+	if run_log == null:
+		if not _log_told:
+			_log_told = true
+			session.say("This run's log could not be written", _tick)
+		return
+	_logged_arena = -1
+	_logged_cleared = 0
+	_moves_seen.clear()
+	for player in players:
+		_log_player(player)
+
+
+## Ends the run being logged: `how` is clear, down, again, menu or quit. The session's replay
+## goes beside the log, and the run is added to the profile. Nothing happens twice.
+func end_run(how: String) -> void:
+	if run_log == null or run_log.ended:
+		return
+	var r: Dictionary = results()
+	var summary: Dictionary = run_log.finish(_tick, how, {"ticks": r["ticks"], "hits_taken": Array(r["hits_taken"]), "best_combo": r["best_combo"]}, _player_states())
+	recorded().save(run_log.replay_path())
+	summary["file"] = run_log.path.get_file()
+	summary["mode"] = Replay.MODES[mode]
+	summary["level"] = _level_key()
+	summary["build"] = RunLog.build()
+	Profile.record(profile_path, summary, Time.get_datetime_string_from_system())
+
+
+## What a level is known by in the logs: its data file, which a new title does not change.
+func _level_key() -> String:
+	match mode:
+		Mode.MELEE:
+			return MELEE_LEVEL.resource_path
+		Mode.BOSS_FIGHT:
+			return BOSS.resource_path
+	return Replay.MODES[mode]
+
+
+func _level_title() -> String:
+	match mode:
+		Mode.MELEE:
+			return MELEE_LEVEL.title
+		Mode.BOSS_FIGHT:
+			return BOSS.title
+	return "Sandbox"
+
+
+## A player's number, or 0 for anybody else.
+func _player_number(body: Body) -> int:
+	return (body as Fighter).input.player if body is Fighter and players.has(body) else 0
+
+
+## What a body is called in the log: an enemy by the kind it arrived as, the boss by its file.
+func _kind_name(body: Body) -> String:
+	if body == null:
+		return ""
+	if body is CrowdBody:
+		var crowd_body: CrowdBody = body
+		var kind: CrowdKind = crowd_body.arrived_as if crowd_body.arrived_as != null else crowd_body.kind
+		return String(kind.id) if kind != null else ""
+	if body == boss:
+		return BOSS.resource_path.get_file().get_basename()
+	if _player_number(body) > 0:
+		return "player"
+	return "dummy" if _dummies.has(body) else ""
+
+
+## Where each player stands now, for the end of a stretch.
+func _player_states() -> Array[Dictionary]:
+	var states: Array[Dictionary] = []
+	for player in players:
+		states.append({"player": player.input.player, "health": player.health, "mana": player.mana, "guard": player.guard})
+	return states
+
+
+func _log_player(fighter: Fighter) -> void:
+	var number: int = fighter.input.player
+	run_log.player(_tick, number, "keyboard or pad 1" if number == 1 else "pad %d" % number, _skin_folder.get_file())
+
+
+## A player in a move that is not the one seen a tick ago, or the same one from an earlier
+## frame, has started one.
+func _log_moves() -> void:
+	for player in players:
+		var seen: Array = _moves_seen.get(player, [null, 0])
+		var move: Move = player.move if player.is_attacking() else null
+		if move != null and (move != seen[0] or player.move_frame < int(seen[1])):
+			run_log.started(player.input.player, String(move.id))
+		_moves_seen[player] = [move, player.move_frame]
+
+
+## What the tick did to the level: an arena locked or cleared, and the run's end.
+func _log_level() -> void:
+	_log_arena()
+	if _arenas.cleared > _logged_cleared:
+		_logged_cleared = _arenas.cleared
+		run_log.arena_clear(_tick, _arenas.cleared, _player_states())
+	if _arenas.done or (boss != null and boss.state == Fighter.State.DEAD):
+		end_run("clear")
+	elif not _anyone_alive():
+		end_run("down")
+
+
+func _log_arena() -> void:
+	if _arenas.locked and _arenas.index != _logged_arena:
+		_logged_arena = _arenas.index
+		run_log.arena(_tick, _arenas.index + 1, _arenas.arenas.size())
+
+
+## A wave is about to arrive: its number in the level, its enemies by kind, who still stands.
+func _log_wave(what: Variant) -> void:
+	_log_arena()
+	var number: int = _arenas.waves_sent + 1
+	var total: int = 0
+	for i in _arenas.arenas.size():
+		var waves: int = (_arenas.arenas[i]["waves"] as Array).size()
+		if i < _arenas.index:
+			number += waves
+		total += waves
+	var kinds: Dictionary = {}
+	if what is WaveData:
+		var wave: WaveData = what
+		for i in wave.kinds.size():
+			kinds[String(wave.kinds[i].id)] = wave.counts[i]
+	else:
+		kinds[String(crowd.default_kind.id)] = int(what)
+	run_log.wave(_tick, number, total, kinds, crowd.count(), _player_states())
+
+
+## A hit was settled (Combat.settled): counted, and a line for what it broke or killed.
+func _log_hit(target: Body, attacker: Body, cause: StringName, landed: bool, damage: int, killed: bool, broke: bool) -> void:
+	if run_log == null or run_log.ended:
+		return
+	var by: int = _player_number(attacker)
+	var on: int = _player_number(target)
+	if target is Prop:
+		if landed and (target as Prop).broken():
+			run_log.barrel(_tick, by)
+		return
+	run_log.hit(by if target.fights() else 0, on, landed, damage)
+	if not landed:
+		return
+	if broke:
+		if on > 0:
+			run_log.guard_broken(_tick, on, _kind_name(attacker), String(cause))
+		else:
+			run_log.shield_broken(_tick, _kind_name(target), String(cause), by)
+	if killed:
+		if on > 0:
+			run_log.down(_tick, on, _kind_name(attacker), String(cause), target.x, target.lane)
+		else:
+			run_log.kill(_tick, _kind_name(target), String(cause), target.is_burning(), by)
+
+
+func _log_pickup(player: Fighter, before: int, after: int) -> void:
+	if run_log != null:
+		run_log.pickup(_tick, _player_number(player), before, after)
 
 
 ## The session so far as a replay, as F10 saves it. The session goes on.
@@ -900,6 +1134,8 @@ func _in_front() -> float:
 
 ## What the arenas send: a level's wave, or a plain count of small fry.
 func _spawn_level_wave(what: Variant) -> void:
+	if run_log != null:
+		_log_wave(what)
 	if what is WaveData:
 		spawn_wave((what as WaveData).total(), what)
 	else:

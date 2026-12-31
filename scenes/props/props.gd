@@ -12,6 +12,9 @@ extends Node2D
 ## How near along the lane a player has to be to pick a potion up.
 @export var pickup_reach: float = 70.0
 
+## A player took a pickup, with their health before and after: for a run's log (issue #172).
+signal picked_up(player: Fighter, before: int, after: int)
+
 var lane_y: PackedFloat32Array = PackedFloat32Array()
 var lane_scale: PackedFloat32Array = PackedFloat32Array()
 
@@ -86,8 +89,10 @@ func tick(players: Array[Fighter]) -> void:
 			continue
 		for player in players:
 			if player.state != Body.State.DEAD and player.lane == prop.lane and absf(player.x - prop.x) <= pickup_reach:
+				var before: int = player.health
 				player.health = mini(player.health + heal, player.max_health)
 				prop.taken = true
+				picked_up.emit(player, before, player.health)
 				Sounds.play(&"pickup")
 				break
 	var i: int = _alive.size() - 1

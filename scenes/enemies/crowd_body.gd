@@ -18,6 +18,9 @@ const SHIELD_BREAK_LAUNCH: float = 18.0
 
 ## What this body is right now. Null means the plain small fry with the values above.
 var kind: CrowdKind
+## The kind it arrived as: a man whose shield broke is of another kind, and still counts as this
+## one in a run's log (issue #172). Nothing in the fight reads it.
+var arrived_as: CrowdKind
 ## The shield left: blocks hits from the front while it is more than their damage.
 var shield: int = 0
 ## Where a thrower's rocks go. Set by the director.
@@ -76,6 +79,7 @@ func keep_away() -> float:
 ## Brings a pooled body back to life on a lane, as `new_kind` (null for the plain small fry).
 func revive(lanes: PackedFloat32Array, scales: PackedFloat32Array, start_lane: int, start_x: float, face: int, new_kind: CrowdKind = null) -> void:
 	apply_kind(new_kind)
+	arrived_as = kind
 	state = State.IDLE
 	previous_state = State.IDLE
 	state_ticks = 0

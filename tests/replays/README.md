@@ -12,7 +12,7 @@ A replay records buttons, not names or anything about the machine beyond the eng
 
 ## The replays kept
 
-The first three (2026-12-31, issue #188) are the sessions of the first person other than Ben to play, on Windows with build `7b1e64b` (issue #152). They were recorded on Windows and matched on a Mac on every check.
+The first three (2026-12-31, issue #188) are the sessions of the first person other than Ben to play, on Windows with build `7b1e64b` (issue #152). They were recorded on Windows and matched on a Mac and on GitHub's Linux runner on every check (pull request #189).
 
 | File | Length | What it holds |
 |---|---|---|

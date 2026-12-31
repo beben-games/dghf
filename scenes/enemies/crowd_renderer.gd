@@ -63,18 +63,13 @@ static func shadow_texture() -> Texture2D:
 
 
 ## The art a body draws from: its kind's, shared by every body of the kind. Null for the plain figure.
-## A body whose shield has broken draws from the kind's second sheet where that has the animation.
 static func skin_of(body: CrowdBody) -> FighterSkin:
 	if body.kind == null:
 		return null
-	var whole: FighterSkin = FighterSkin.shared(body.kind.skin)
-	if body.kind.skin_broken == "":
-		return whole
-	# Asked for beside the whole one, so it is loaded before the first shield breaks.
-	var broken: FighterSkin = FighterSkin.shared(body.kind.skin_broken)
-	if broken != null and body.kind.shield > 0 and body.shield <= 0 and broken.has(animation_of(body)):
-		return broken
-	return whole
+	if body.kind.broken != null:
+		# The kind it becomes when its shield breaks: asked for now, so that break loads nothing.
+		FighterSkin.shared(body.kind.broken.skin)
+	return FighterSkin.shared(body.kind.skin)
 
 
 ## The name of the animation a body shows, as a skin.json names them.

@@ -197,12 +197,12 @@ Step 6 of the first level slice, issue #63. Until now a shielded man whose shiel
 - A version's `without` names the animations it does not have. It is baked without them, and only the takes its own animations use are generated for it, not every take the first version tried.
 - The frames an animation uses (`use`) can be a table by version: another still's take of the same motion has its moments on other frames.
 
-**In the game:** a kind names a second sheet, `CrowdKind.skin_broken`, drawn for a body of the kind once its shield is gone. Where the second sheet lacks the animation asked for, the first is drawn. It is loaded with the first, so the first shield to break loads nothing. Only drawing: the fight is the same.
+**In the game:** at first a kind named a second sheet, `CrowdKind.skin_broken`, and only the drawing changed. Since issue #167 the same day, a body whose shield breaks becomes another kind with its own art and moves (`docs/design/2026-12-30-broken-shield-moveset.md`), and that field is gone. His sheet is still loaded with the first, so the first shield to break loads nothing.
 
 **`axe_bare`**, in `assets/sprites/footsoldier/axe_bare/`: 76 frames, 10 animations, the axe man's cell and feet, so the swap moves nothing. From the still made on 2026-12-20 as a candidate for the plain kind (`edit_axe_bare_arm`: the axe man with the shield removed and his left fist raised). 35 generations: 24 for his eight animations and 11 for three rerolls.
 
 - He has no `block` and no `burn_stand`.
-- **His `shield_bash` is a two-handed overhead chop. Claude's call, to change.** The game still plays that move one swing in three once the shield is gone, with its red mark and its guard break, and a bash with no shield would be nothing to look at. The other way is a rule: no second move without the shield. That changes the fight, so it is Ben's and the team's.
+- **His second move is a two-handed overhead chop.** At first it was the shield bash drawn another way; since issue #167 it is a move of its own, `overhead_chop`, that a guard holds, and the animation in his sheet has that name.
 - Rerolled: the chop and the overhead chop each came back with a motion arc drawn into a frame and landed at knee height; the burning death showed him in his unburnt colours for two frames before the ash. The second chop lands at chest height with no arc. The second overhead chop still has a slash crescent on one wind-up frame, so his animation starts after it, on the axe already raised.
 
 **Faults for Ben to judge in play:**

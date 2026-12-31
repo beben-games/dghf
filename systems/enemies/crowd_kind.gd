@@ -18,14 +18,12 @@ enum Look { PLAIN, FAST, SHIELD, THROWER }
 ## Every body of the kind draws from it. Empty, or without the animation asked for, the plain
 ## figure is drawn.
 @export_dir var skin: String = ""
-## The folder of the same art without the shield, for a body of this kind whose shield has broken
-## (issue #63): the same cell and feet. Empty, or without the animation asked for, `skin` is drawn.
-@export_dir var skin_broken: String = ""
 
 @export_group("Fighting")
 ## The usual swing.
 @export var attack: Move
 ## An occasional second move, used one swing in `special_one_in` (0 never): the shield bash.
+## A red mark shows over its wind-up when its hit breaks a guard.
 @export var special: Move
 @export var special_one_in: int = 0
 ## How close it walks before it stops and swings. A thrower's is long.
@@ -34,3 +32,6 @@ enum Look { PLAIN, FAST, SHIELD, THROWER }
 @export var keep_away: float = 0.0
 ## A shield that stops hits from the front, drained by their damage until it breaks. 0 none.
 @export var shield: int = 0
+## The kind a body of this kind becomes when its shield breaks (issue #167): its moves, speed,
+## reach and art from then on. The body keeps its health and its place. Null: it stays this kind.
+@export var broken: CrowdKind

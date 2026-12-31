@@ -1,6 +1,6 @@
 # A man whose shield is broken fights without it
 
-**Date:** 2026-12-30. **Issue:** #167. **Status: proposed.** Written by Ben's Claude from Ben's pick; nothing is built yet. The enemy kinds it changes (`docs/design/2026-10-17-enemy-kinds.md`) are themselves proposed, so this is Ben's call as a proposal, not a team decision.
+**Date:** 2026-12-30. **Issue:** #167. **Status: proposed.** Written by Ben's Claude from Ben's pick; Ben approved the design on 2026-12-30 and it is built (see the end). Ben has not played it. The enemy kinds it changes (`docs/design/2026-10-17-enemy-kinds.md`) are themselves proposed, so this is Ben's call as a proposal, not a team decision.
 
 ## Why
 
@@ -66,7 +66,12 @@ Three were put to Ben; he picked the first ("Two chops").
 
 Then the whole suite, and the crowd's drawing bench with shields broken in it.
 
-## Left to the builder
+## As built (2026-12-30)
 
-- Whether the animation in his sheet is renamed from `shield_bash` to `overhead_chop` (a rebake, no generations).
-- Where the swap is done, as long as it is in the fight's own tick, so replays hold.
+- The change of kind is in `CrowdBody.take_hit`, on the hit that breaks the shield: inside the fight's own tick, so replays hold.
+- The animation in his sheet is renamed `overhead_chop` and he has no `shield_bash`; the axe man with his shield has no `overhead_chop`. A rebake of his sheet's list of animations: the picture is unchanged, and no generations.
+- `scenes/stress_test/crowd_draw_bench.gd` takes `--broken`, which adds men whose shield is already broken to the mix.
+
+**Checked:** the tests above, each watched failing first; the whole suite, 28 scripts, passes. A sandbox capture shows him thrown without his shield, then winding up the overhead chop with no mark. The crowd's drawing bench, Apple M4, the four kinds mixed, without and with the broken men: 4.13 and 4.18 ms a frame at 200 bodies, 11.94 and 12.02 ms at 500.
+
+**Not checked:** nobody has played it. The capture's player did not guard, so the guard holding the chop is checked by its test only. The numbers are the bash's and are not tuned.

@@ -213,46 +213,44 @@ func _test_a_burning_body_shows_its_burning_death() -> void:
 	crowd.free()
 
 
-## A kind can name a second sheet for its bodies whose shield has broken (issue #63): the same
-## man without it, on the same cell and feet, so the swap moves nothing.
+## A body whose shield has broken is another kind (issue #167), with its own art: the same man
+## without the shield, on the same cell and feet, so the change moves nothing (issue #63).
 func _test_a_broken_shield_shows_the_man_without_it() -> void:
-	_check(_kind("shielded").skin_broken == AXE_BARE, "the shielded kind names the axe man without his shield")
-	_check(_kind("small_fry").skin_broken == "", "a kind with no shield names no second sheet")
+	var broken: CrowdKind = _kind("shielded").broken
+	_check(broken != null and broken.skin == AXE_BARE, "the kind a shielded man becomes wears the axe man without his shield")
 	var whole: FighterSkin = FighterSkin.shared(AXE)
 	var bare: FighterSkin = FighterSkin.shared(AXE_BARE)
 	_check(bare != null, "his sheet loads")
-	if bare == null:
+	if bare == null or broken == null:
 		return
 	_check(bare.cell == whole.cell and bare.feet == whole.feet, "on the same cell and feet as the one with the shield")
-	for animation: String in whole.animations:
-		if animation != "block" and animation != "burn_stand":
-			_check(bare.has(animation), "he has %s" % animation)
-	_check(not bare.has(&"block"), "and no block: there is nothing to block with")
+	for animation: StringName in [&"idle", &"walk", &"jab", &"overhead_chop", &"hurt", &"launched", &"knockdown", &"getup", &"burn_launched", &"burn_down"]:
+		_check(bare.has(animation), "he has %s" % animation)
+	_check(not bare.has(&"block") and not bare.has(&"shield_bash"), "and no block or bash: there is nothing to do them with")
+	_check(broken.special.animation == &"overhead_chop", "his second move plays the overhead chop")
 	var crowd: CrowdDirector = _one("shielded")
 	var body: CrowdBody = crowd.alive()[0]
+	FighterSkin._shared.erase(AXE_BARE)
 	_check(CrowdRenderer.skin_of(body) == whole, "with his shield he is drawn with it")
-	body.shield = 0
-	_check(CrowdRenderer.skin_of(body) == bare, "once it is broken he is drawn without it")
-	body.state = Body.State.LAUNCHED
-	_check(CrowdRenderer.skin_of(body) == bare and CrowdRenderer.region_of(body, bare).has_area(), "thrown by the blow that broke it, too")
+	_check(FighterSkin._shared.has(AXE_BARE), "and drawing him loads the sheet without it, before any shield breaks")
+	bare = FighterSkin.shared(AXE_BARE)
+	var heavy: HitBox = load("res://data/moves/poc/heavy.tres").hit_boxes[0].duplicate()
+	heavy.damage = 50
+	body.health = 400
+	body.take_hit(heavy, -body.facing)
+	_check(body.state == Body.State.LAUNCHED and CrowdRenderer.skin_of(body) == bare and CrowdRenderer.region_of(body, bare).has_area(), "thrown by the blow that broke it, he is drawn without it")
 	body.burn_ticks = 0
-	_check(CrowdRenderer.skin_of(body) == bare and CrowdRenderer.animation_of(body) == &"burn_launched", "and burning")
+	_check(CrowdRenderer.animation_of(body) == &"burn_launched" and CrowdRenderer.region_of(body, bare).has_area(), "and burning")
 	body.burn_ticks = -1
-	body.state = Body.State.ATTACK
-	body.move = load("res://data/moves/crowd/shield_bash.tres")
-	_check(CrowdRenderer.skin_of(body) == bare, "his second move is drawn from his own sheet")
-	crowd.free()
-	# An animation the second sheet lacks is drawn from the first, never as nothing.
-	var odd: CrowdKind = _kind("shielded").duplicate()
-	odd.skin_broken = HOOD
-	crowd = CrowdDirector.new()
-	crowd.setup(LANES, SCALES, Vector2(0.0, 1920.0))
-	body = crowd.spawn(1, 960.0, 1, odd)
-	body.shield = 0
-	_check(CrowdRenderer.skin_of(body) == FighterSkin.shared(HOOD), "another second sheet is used where it has the animation")
-	body.state = Body.State.ATTACK
-	body.move = load("res://data/moves/crowd/shield_bash.tres")
-	_check(CrowdRenderer.skin_of(body) == whole, "and the first sheet where it has not")
+	for state: Body.State in [Body.State.IDLE, Body.State.WALK, Body.State.HITSTUN, Body.State.KNOCKDOWN, Body.State.GETUP]:
+		body.state = state
+		body.height = 0.0
+		_check(CrowdRenderer.region_of(body, bare).has_area(), "drawn from his sheet in %s" % Body.STATE_NAMES[state])
+	for move: Move in [broken.attack, broken.special]:
+		body.state = Body.State.ATTACK
+		body.move = move
+		body.move_frame = move.hit_boxes[0].first_frame
+		_check(CrowdRenderer.skin_of(body) == bare and CrowdRenderer.region_of(body, bare).has_area(), "his %s is drawn from his sheet" % move.id)
 	crowd.free()
 	crowd = _one("small_fry")
 	_check(CrowdRenderer.skin_of(crowd.alive()[0]) == FighterSkin.shared(HOOD), "a kind that never had a shield keeps its one sheet")

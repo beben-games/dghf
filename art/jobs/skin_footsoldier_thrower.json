@@ -190,6 +190,43 @@
                     "kind": "subject"
                 }
             }
+        },
+        {
+            "id": "stone___burn_fly_a_20e9c3",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_thrower/stone/_burn_fly_a_first.png",
+                    "kind": "subject"
+                },
+                "description": "a bright outline of fire wraps his whole body and he is thrown backward off his feet: his burning body leaves the ground and flies backward on his back with his legs trailing, his figure darkening to a charred black shape inside the fire as he flies; then he lands flat on his back on the ground, where the charred shape breaks apart into a small smoking heap of ash",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a stocky medieval camp labourer in a linen coif cap and a blue-grey tunic with rolled sleeves, a leather satchel at his left hip, a grey stone in his right hand, his left hand empty",
+                "initial_pose": "standing side-on facing right with his feet apart and his knees slightly bent, his right arm bent with a fist-sized grey stone held up beside his ear in his right hand, his open left hand held forward at chest height"
+            }
+        },
+        {
+            "id": "stone___burn_fly_b_e8e8c0",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_thrower/stone/_burn_fly_b_first.png",
+                    "kind": "subject"
+                },
+                "description": "a bright outline of fire wraps his whole body and he is thrown backward off his feet: his burning body leaves the ground and flies backward on his back with his legs trailing, his figure darkening to a charred black shape inside the fire as he flies; then he lands flat on his back on the ground, where the charred shape breaks apart into a small smoking heap of ash",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a stocky medieval camp labourer in a linen coif cap and a blue-grey tunic with rolled sleeves, a leather satchel at his left hip, a grey stone in his right hand, his left hand empty",
+                "initial_pose": "standing side-on facing right with his feet apart and his knees slightly bent, his right arm bent with a fist-sized grey stone held up beside his ear in his right hand, his open left hand held forward at chest height",
+                "seed": 2
+            }
         }
     ]
 }

@@ -208,6 +208,43 @@
                     "kind": "subject"
                 }
             }
+        },
+        {
+            "id": "hood___burn_fly_a_a99f69",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_plain/hood/_burn_fly_a_first.png",
+                    "kind": "subject"
+                },
+                "description": "a bright outline of fire wraps his whole body and he is thrown backward off his feet: his burning body leaves the ground and flies backward on his back with his legs trailing, his figure darkening to a charred black shape inside the fire as he flies; then he lands flat on his back on the ground, where the charred shape breaks apart into a small smoking heap of ash",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a rust-brown padded jack and a dark wool hood, a hand axe in his right hand, his left hand an empty fist",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, his empty left fist raised in front of his chest as a guard, the hand axe held ready at his side in his right hand"
+            }
+        },
+        {
+            "id": "hood___burn_fly_b_a74e0f",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_plain/hood/_burn_fly_b_first.png",
+                    "kind": "subject"
+                },
+                "description": "a bright outline of fire wraps his whole body and he is thrown backward off his feet: his burning body leaves the ground and flies backward on his back with his legs trailing, his figure darkening to a charred black shape inside the fire as he flies; then he lands flat on his back on the ground, where the charred shape breaks apart into a small smoking heap of ash",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a medieval footsoldier in a rust-brown padded jack and a dark wool hood, a hand axe in his right hand, his left hand an empty fist",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, knees bent, his empty left fist raised in front of his chest as a guard, the hand axe held ready at his side in his right hand",
+                "seed": 2
+            }
         }
     ]
 }

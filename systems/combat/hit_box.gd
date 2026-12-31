@@ -15,6 +15,9 @@ extends Resource
 ## The sheet in assets/vfx played where this hit lands (issue #63), read by Vfx: a sword of
 ## flame's fire, a dart's light. None plays the blood burst on a body that fights.
 @export var impact_art: StringName = &""
+## A hit of fire (issue #63): a body it kills, or reaches already dying, dies its burning death
+## if its art has one. A kill by it then shows no blood death.
+@export var burns: bool = false
 @export var damage: int = 0
 @export var hitstun: int = 0  # ticks
 @export var hitstop: int = 0  # ticks

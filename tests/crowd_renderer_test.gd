@@ -21,6 +21,8 @@ func _initialize() -> void:
 	_test_a_skin_is_loaded_once()
 	_test_the_kinds_name_their_skins()
 	_test_the_animation_follows_the_state()
+	_test_every_kind_has_a_burning_death()
+	_test_a_burning_body_shows_its_burning_death()
 	_test_a_kind_without_art_keeps_the_figure()
 	_test_one_renderer_per_lane()
 	_test_the_fade()
@@ -159,6 +161,53 @@ func _test_the_animation_follows_the_state() -> void:
 	body.move_frame = 36
 	_check(CrowdRenderer.animation_of(body) == &"shield_bash", "the bash shows the bash")
 	_check(CrowdRenderer.region_of(body, skin) == _cell(37), "on the bash's hit tick the shield is out")
+	crowd.free()
+
+
+## Each of the four kinds burns in its own frames (issue #63): thrown back in the fire, then a
+## heap of ash on the ground.
+func _test_every_kind_has_a_burning_death() -> void:
+	for id: String in ["small_fry", "fast", "shielded", "thrower"]:
+		var skin: FighterSkin = FighterSkin.shared(_kind(id).skin)
+		for animation: StringName in [&"burn_launched", &"burn_down"]:
+			_check(skin.has(animation), "%s has %s" % [id, animation])
+			if skin.has(animation):
+				_check(not skin.animations[String(animation)].get("loop", true), "%s's %s plays once" % [id, animation])
+		if skin.has(&"burn_down"):
+			var crowd: CrowdDirector = _one(id)
+			_check(skin.duration(&"burn_down") <= crowd.alive()[0].knockdown_ticks, "%s is ash before a body that lies there dies" % id)
+			crowd.free()
+
+
+## The frame of `skin`'s sheet that is number `index` of `animation`.
+func _frame(skin: FighterSkin, animation: StringName, index: int) -> Rect2:
+	var frames: Array = skin.animations[String(animation)]["frames"]
+	var number: int = int(frames[index])
+	@warning_ignore("integer_division")
+	return Rect2(Vector2(number % skin.columns, number / skin.columns) * skin.cell, skin.cell)
+
+
+## A body on fire flies and lies in its burning frames. The fire runs on its own ticks, so a
+## second hit in the air does not light it again.
+func _test_a_burning_body_shows_its_burning_death() -> void:
+	var crowd: CrowdDirector = _one("small_fry")
+	var body: CrowdBody = crowd.alive()[0]
+	var skin: FighterSkin = CrowdRenderer.skin_of(body)
+	body.state = Body.State.LAUNCHED
+	_check(CrowdRenderer.animation_of(body) == &"launched", "thrown and not on fire, it is launched")
+	body.burn_ticks = 0
+	_check(CrowdRenderer.animation_of(body) == &"burn_launched", "thrown on fire, it flies burning")
+	_check(CrowdRenderer.region_of(body, skin) == _frame(skin, &"burn_launched", 0), "from the frame it catches fire on")
+	body.burn_ticks = 500
+	body.state_ticks = 0
+	_check(CrowdRenderer.region_of(body, skin) == _frame(skin, &"burn_launched", -1), "hit again in the air it stays the charred shape: the fire is not lit twice")
+	body.state = Body.State.KNOCKDOWN
+	_check(CrowdRenderer.animation_of(body) == &"burn_down", "on the ground it burns down")
+	_check(CrowdRenderer.region_of(body, skin) == _frame(skin, &"burn_down", 0), "from the frame it lands on")
+	body.state = Body.State.DEAD
+	body.state_ticks = 0
+	_check(CrowdRenderer.animation_of(body) == &"burn_down", "dead, it is still the burning death")
+	_check(CrowdRenderer.region_of(body, skin) == _frame(skin, &"burn_down", -1), "and is the heap of ash from its first dead tick, not the fall again")
 	crowd.free()
 
 

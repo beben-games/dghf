@@ -12,6 +12,7 @@ hitstop = 6
 blockstun = 10
 knockback = 10.0
 impact_art = &"jeanne_fire_hit"
+burns = true
 
 [resource]
 script = ExtResource("2_ovmg1")

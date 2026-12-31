@@ -63,6 +63,10 @@ var move: Move
 var move_frame: int = 0
 ## Ticks spent in the current state, for animation.
 var state_ticks: int = 0
+## Ticks since a hit of fire killed this body or reached it dying (issue #63), for its burning
+## death; -1 not on fire. Its own count, so a hit on the burning body in the air does not light it again.
+## Only drawing reads it.
+var burn_ticks: int = -1
 var vertical_speed: float = 0.0
 
 ## Ticks left frozen by a hit, given or taken.
@@ -147,6 +151,8 @@ func tick() -> void:
 		_tick_frozen()
 		return
 	state_ticks += 1
+	if burn_ticks >= 0:
+		burn_ticks += 1
 	_tick_state()
 	_place()
 
@@ -195,6 +201,16 @@ func is_jumping() -> bool:
 ## Out of health: it falls on the next knockdown and stays down.
 func is_dying() -> bool:
 	return max_health > 0 and health <= 0
+
+
+## Killed by fire and shown burning (issue #63).
+func is_burning() -> bool:
+	return burn_ticks >= 0
+
+
+## Whether this body has a burning death to show. Without one a kill by fire is the blood death.
+func can_burn() -> bool:
+	return false
 
 
 ## Whether the current move has touched `target` with a box of `group` already, blocked or not.
@@ -299,6 +315,10 @@ func take_hit(hit: HitBox, direction: int) -> void:
 	hits_taken += 1
 	if max_health > 0:
 		health = maxi(health - hit.damage, 0)
+	if hit.burns and is_dying() and not is_burning() and can_burn():
+		# Also a body killed a moment before: in a crowd the first one the fire kills is thrown
+		# into the next and kills it before the fire gets there.
+		burn_ticks = 0
 	hitstop = hit.hitstop
 	flash_ticks = hit.hitstop + 2
 	facing = -direction

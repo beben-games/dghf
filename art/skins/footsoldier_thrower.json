@@ -115,6 +115,31 @@
             },
             "pose": "lying flat on his back on the ground",
             "motion": "gets up from lying on his back: rolls onto one knee, pushes up with his free hand, and rises into his stance with a stone raised beside his ear"
+        },
+        "_burn_fly_a": {
+            "frames": 16,
+            "motion": "a bright outline of fire wraps his whole body and he is thrown backward off his feet: his burning body leaves the ground and flies backward on his back with his legs trailing, his figure darkening to a charred black shape inside the fire as he flies; then he lands flat on his back on the ground, where the charred shape breaks apart into a small smoking heap of ash"
+        },
+        "_burn_fly_b": {
+            "frames": 16,
+            "seed": 2,
+            "motion": "a bright outline of fire wraps his whole body and he is thrown backward off his feet: his burning body leaves the ground and flies backward on his back with his legs trailing, his figure darkening to a charred black shape inside the fire as he flies; then he lands flat on his back on the ground, where the charred shape breaks apart into a small smoking heap of ash"
+        },
+        "burn_launched": {
+            "from": {
+                "anim": "_burn_fly_a",
+                "use": "4:11"
+            },
+            "loop": false,
+            "ticks": 4
+        },
+        "burn_down": {
+            "from": {
+                "anim": "_burn_fly_a",
+                "use": "11:"
+            },
+            "loop": false,
+            "ticks": 5
         }
     }
 }

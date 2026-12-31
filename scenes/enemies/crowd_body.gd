@@ -78,6 +78,7 @@ func revive(lanes: PackedFloat32Array, scales: PackedFloat32Array, start_lane: i
 	state = State.IDLE
 	previous_state = State.IDLE
 	state_ticks = 0
+	burn_ticks = -1
 	height = 0.0
 	vertical_speed = 0.0
 	hitstop = 0
@@ -106,6 +107,12 @@ func revive(lanes: PackedFloat32Array, scales: PackedFloat32Array, start_lane: i
 	place_on(lanes, start_lane, start_x)
 	set_lanes(lanes, scales)
 	visible = true
+
+
+## Its kind's art has the two halves of a burning death: thrown back in the fire, then ash.
+func can_burn() -> bool:
+	var skin: FighterSkin = FighterSkin.shared(kind.skin) if kind != null else null
+	return skin != null and skin.has(&"burn_launched") and skin.has(&"burn_down")
 
 
 ## Dead and finished lying there: the director can take it back.

@@ -82,9 +82,9 @@ static func animation_of(body: CrowdBody) -> StringName:
 		Body.State.HITSTUN:
 			return &"hurt"
 		Body.State.LAUNCHED:
-			return &"launched"
+			return &"burn_launched" if body.is_burning() else &"launched"
 		Body.State.KNOCKDOWN, Body.State.DEAD:
-			return &"knockdown"
+			return &"burn_down" if body.is_burning() else &"knockdown"
 		Body.State.GETUP:
 			return &"getup"
 	return &"idle"
@@ -104,6 +104,10 @@ static func region_of(body: CrowdBody, skin: FighterSkin) -> Rect2:
 				return skin.region(animation, 0, (body.move_frame + 0.5) / body.move.total_frames)
 		Body.State.GETUP:
 			return skin.region(animation, 0, float(body.state_ticks) / maxi(body.getup_ticks, 1))
+		Body.State.LAUNCHED:
+			if body.is_burning():
+				# On the fire's own ticks: a hit in the air starts the state's again.
+				return skin.region(animation, body.burn_ticks)
 		Body.State.DEAD:
 			# Its ticks started again when it died: hold the end, don't fall twice.
 			return skin.region(animation, HELD)

@@ -1,14 +1,25 @@
 class_name Prop
 extends Body
 ## A thing on the stage that is not a fighter (issue #64): a barrel that
-## breaks in three states under anyone's hits, or the health potion it drops.
+## breaks in three states under anyone's hits, or the health pickup it drops.
 ## A Body of team 3, so hits from either side land on it, with no health of
-## its own: a barrel counts hits, a potion can't be hit. Pooled by Props.
+## its own: a barrel counts hits, a pickup can't be hit. Pooled by Props.
 
 enum Kind { BARREL, HEALTH }
 
 ## Ticks a broken barrel lies there before it goes.
 const GONE_AFTER: int = 90
+
+## The barrel's art: a cell a state in a row (whole, cracked, broken), each standing on the
+## same pixel of its cell. Made by tools/art/prop_sheet.py.
+const BARREL_SHEET: String = "res://assets/sprites/props/barrel_states.png"
+const BARREL_CELL: Vector2 = Vector2(128.0, 128.0)
+const BARREL_FEET: Vector2 = Vector2(64.0, 120.0)
+
+## The pickup's art: a bowl of gruel, one cell (Ben, 2026-12-30: food in place of potions).
+const PICKUP_SHEET: String = "res://assets/sprites/props/gruel_bowl.png"
+const PICKUP_CELL: Vector2 = Vector2(64.0, 64.0)
+const PICKUP_FEET: Vector2 = Vector2(32.0, 62.0)
 
 ## Hits a barrel takes: whole, cracked, broken.
 @export var barrel_hits: int = 2
@@ -16,14 +27,23 @@ const GONE_AFTER: int = 90
 var kind: Kind = Kind.BARREL
 ## Hits left before a barrel breaks.
 var hits_left: int = 0
-## Whether this barrel has dropped its potion yet.
+## Whether this barrel has dropped its pickup yet.
 var dropped: bool = false
-## Whether a player has taken this potion.
+## Whether a player has taken this pickup.
 var taken: bool = false
 ## Ticks since the barrel broke.
 var broken_ticks: int = 0
 
 static var _flash_shader: Shader
+static var _barrel_sheet: Texture2D
+static var _pickup_sheet: Texture2D
+
+
+## The barrel's sheet, loaded once for every barrel.
+static func barrel_sheet() -> Texture2D:
+	if _barrel_sheet == null:
+		_barrel_sheet = load(BARREL_SHEET)
+	return _barrel_sheet
 
 
 func _ready() -> void:
@@ -66,7 +86,27 @@ func broken() -> bool:
 	return is_barrel() and state == State.DEAD
 
 
-## A barrel that has lain broken long enough, or a potion that was taken: the pool takes it back.
+## The pickup's sheet, loaded once for every pickup.
+static func pickup_sheet() -> Texture2D:
+	if _pickup_sheet == null:
+		_pickup_sheet = load(PICKUP_SHEET)
+	return _pickup_sheet
+
+
+## The sheet this prop is drawn from.
+func art_sheet() -> Texture2D:
+	return barrel_sheet() if is_barrel() else pickup_sheet()
+
+
+## The cell of its sheet this prop shows: the barrel's state, or the pickup's one cell.
+func art_region() -> Rect2:
+	if not is_barrel():
+		return Rect2(Vector2.ZERO, PICKUP_CELL)
+	var number: int = 2 if broken() else (1 if hits_left < barrel_hits else 0)
+	return Rect2(Vector2(BARREL_CELL.x * number, 0.0), BARREL_CELL)
+
+
+## A barrel that has lain broken long enough, or a pickup that was taken: the pool takes it back.
 func is_done() -> bool:
 	if is_barrel():
 		return broken() and broken_ticks >= GONE_AFTER
@@ -109,44 +149,15 @@ func _physics_process(_delta: float) -> void:
 	queue_redraw()
 
 
-## Placeholder looks until T and E draw them (docs/art.md: a destructible prop
-## in three states, and a pickup): a barrel with bands that cracks, then lies
-## in planks; a red potion that bobs.
+## The prop from its sheet, on a shadow. The pickup bobs a little above the ground.
 func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.3))
 	draw_circle(Vector2.ZERO, 46.0 if is_barrel() else 22.0, Color(0.0, 0.0, 0.0, 0.3))
 	draw_set_transform(Vector2.ZERO)
-	var wood := Color(0.5, 0.36, 0.22)
-	var band := Color(0.3, 0.3, 0.32)
 	if not is_barrel():
 		var bob: float = sin(state_ticks * 0.1) * 4.0
-		draw_rect(Rect2(-14.0, -44.0 + bob, 28.0, 36.0), Color(0.85, 0.2, 0.25))
-		draw_rect(Rect2(-7.0, -58.0 + bob, 14.0, 16.0), Color(0.75, 0.7, 0.6))
-		draw_rect(Rect2(-9.0, -40.0 + bob, 6.0, 20.0), Color(1.0, 0.6, 0.65))
+		draw_texture_rect_region(pickup_sheet(), Rect2(-PICKUP_FEET + Vector2(0.0, bob - 6.0), PICKUP_CELL), art_region())
 		return
 	if broken():
-		var fade: float = clampf(1.0 - float(broken_ticks - GONE_AFTER / 2) / (GONE_AFTER / 2.0), 0.0, 1.0)
-		modulate.a = fade
-		# Planks on the ground, and the bands.
-		draw_set_transform(Vector2(-30.0, -8.0), -0.15)
-		draw_rect(Rect2(0.0, -10.0, 60.0, 12.0), wood)
-		draw_set_transform(Vector2(10.0, -6.0), 0.25)
-		draw_rect(Rect2(0.0, -10.0, 56.0, 12.0), wood.darkened(0.15))
-		draw_set_transform(Vector2(-20.0, -14.0), 0.05)
-		draw_rect(Rect2(0.0, -14.0, 40.0, 8.0), band)
-		draw_set_transform(Vector2.ZERO)
-		return
-	var cracked: bool = hits_left < barrel_hits
-	var body_color: Color = wood.darkened(0.2) if cracked else wood
-	draw_rect(Rect2(-36.0, -104.0, 72.0, 104.0), body_color)
-	draw_rect(Rect2(-40.0, -98.0, 80.0, 92.0), body_color)
-	draw_rect(Rect2(-40.0, -84.0, 80.0, 8.0), band)
-	draw_rect(Rect2(-40.0, -30.0, 80.0, 8.0), band)
-	draw_rect(Rect2(-6.0, -98.0, 4.0, 92.0), body_color.darkened(0.25))
-	draw_rect(Rect2(14.0, -98.0, 4.0, 92.0), body_color.darkened(0.25))
-	if cracked:
-		# A crack down the side, and a stave sprung loose.
-		draw_polyline(PackedVector2Array([Vector2(-12.0, -98.0), Vector2(-2.0, -70.0), Vector2(-14.0, -48.0), Vector2(-4.0, -12.0)]), Color(0.12, 0.08, 0.05), 4.0)
-		draw_set_transform(Vector2(30.0, -90.0), 0.3)
-		draw_rect(Rect2(0.0, 0.0, 10.0, 60.0), wood)
-		draw_set_transform(Vector2.ZERO)
+		modulate.a = clampf(1.0 - float(broken_ticks - GONE_AFTER / 2) / (GONE_AFTER / 2.0), 0.0, 1.0)
+	draw_texture_rect_region(barrel_sheet(), Rect2(-BARREL_FEET, BARREL_CELL), art_region())

@@ -44,7 +44,7 @@ The Captain and any boss. The other two characters. Story. A second level. A cho
 | Spells | All seven work as move data and, since 2026-12-30 (step 2), are drawn from the effects Ben picked: the sun, the sword of flame, the super's swords, the light darts | Nothing since 2026-12-30: the blast, the missiles and the super have poses of their own (step 5), and the two fireballs share theirs |
 | Hits and deaths | Hit sparks in code; the thrust's streak; since 2026-12-30 (step 2) the blood, block, fire and light impacts, the blood death and the taunt's aura | Since step 6 the burning deaths play when fire kills, for all four footsoldiers |
 | Enemies | The plain one (`footsoldier/hood`), the shielded one (`footsoldier/axe`) and, since 2026-12-30, the fast one (`footsoldier/knife`) and the thrower (`footsoldier/stone`) with his rock | A broken shield still shows |
-| Props | Barrels in three states, potions | Both drawn as rectangles (`scenes/props/prop.gd`) |
+| Props | Barrels in three states, potions | Since step 6 the barrel is drawn from art (Ben's pick, A1); the pickup is a bowl of gruel (Ben, 2026-12-30: food in place of potions) |
 | A build | `scripts/build.sh`, export presets that leave the working folders out (#134) | Run on Ben's Windows PC on 2026-12-30 (#151). A pad and the frame rate there are not tried (#152) |
 
 ## The steps, in order
@@ -59,7 +59,7 @@ Sizes are in sessions, as in the earlier plans: a day with Ben at the keyboard p
 | 3 | **The fast one:** his look from a short brainstorm with Ben, stills, a sheet, drawn on the `fast` kind. **Built on 2026-12-30:** a light knife man (`docs/design/2026-12-20-footsoldier-warrior.md`, section "The fast one"). | #4 | 1 | Ben's picks |
 | 4 | **The thrower and his rock**, drawn on the `thrower` kind, and his numbers while he is being played: he backs off less, within Jeanne's reach. **Drawn on 2026-12-30:** a stone thrower by hand and a grey rock (`docs/design/2026-12-20-footsoldier-warrior.md`, last section). His numbers are still to tune with Ben at the keyboard. | #4, #97 | 1 | Ben's picks |
 | 5 | **Jeanne's missing animations:** the running light and heavy, and casting poses for the blast, the missiles and the super where the fireball's does not fit. **Built on 2026-12-30:** Ben's picks of four poses, seven animations (`docs/design/2026-11-09-jeanne-paladin-and-generated-skins.md`, section "The running attacks and three casting poses"). | #104 | 0.5 to 1 | step 2, to see which poses do not fit |
-| 6 | **Deaths and props:** the burning deaths played when fire kills (**built 2026-12-30**), a broken shield that looks broken, barrels and potions as art. | #63, #64 | 0.5 to 1 | step 2 |
+| 6 | **Deaths and props:** the burning deaths played when fire kills (**built 2026-12-30**), a broken shield that looks broken, barrels and potions as art (**the barrel and a bowl of gruel built 2026-12-30**; the shield is left). | #63, #64 | 0.5 to 1 | step 2 |
 | 7 | **The level pass:** wave sizes, length and how it ends, from Ben's play with everything drawn; the bars tidied. | #62 | 0.5 to 1 | steps 2 to 6 |
 | 8 | **The slice's build for T and E:** the Windows zip, a short list of what to try, sent with the tour. | #152 | 0.5 | step 7 |
 

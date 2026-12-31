@@ -1,0 +1,227 @@
+{
+    "concept": "props_barrel",
+    "note": "Issue #64, step 6 of the first level slice: the barrel and the health potion, drawn as rectangles in scenes/props/prop.gd until now. Ben on 2026-12-30: 'Generate, a red potion'. Candidates for his pick: three whole barrels (two designs from words, the first again steered by Jeanne's still for the pixel size and outline) and three potions. The barrel in the game is 80 by 104 pixels and the potion about 50 tall (docs/art.md: a prop at 128, a pickup at 64), so they are asked for at that size on those canvases, at the characters' pixel size. The cracked and the broken barrel are edits of the one he picks, so the three states stay one barrel. Ben on 2026-12-30, after the candidates: 'A1 for barrels, but let's replace health potions with food. Low end health recovery item could be gruel or soup.' So the potions are set aside; the states are edits of barrel_a/00.png, and the pickup is a bowl of gruel or of soup. The potions on a 64 canvas came out with a thicker outline than the characters, so one soup is also asked for small on a 128 canvas, to compare.",
+    "calls": [
+        {
+            "id": "barrel_a",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "body": {
+                "description": "One wooden barrel of an English army camp of 1430, seen from the side and very slightly from above, so a thin ellipse of its top shows, standing upright on the bottom edge of the image and centred: a stout oak cask of pale brown staves, bulging at the middle, bound by four dark iron hoops, with a flat wooden lid. Plain and unmarked, weathered. The barrel is about 105 pixels tall and 80 wide and nothing else is in the image. Detailed pixel art for a 1080p side-scrolling beat 'em up whose characters are 230 pixels tall, clean cel shading, dark selective outline, light from the top left, no shadow on the ground, no background",
+                "image_size": {
+                    "width": 128,
+                    "height": 128
+                },
+                "seed": 6401,
+                "no_background": true
+            },
+            "no_refs_reason": "no approved image of a prop exists yet; from words alone, beside the take steered by Jeanne's still, to see which gives a prop in the game's look"
+        },
+        {
+            "id": "barrel_b_styled",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "body": {
+                "description": "One wooden barrel of an English army camp of 1430, seen from the side and very slightly from above, so a thin ellipse of its top shows, standing upright on the bottom edge of the image and centred: a stout oak cask of pale brown staves, bulging at the middle, bound by four dark iron hoops, with a flat wooden lid. Plain and unmarked, weathered. The barrel is about 105 pixels tall and 80 wide and nothing else is in the image. Detailed pixel art for a 1080p side-scrolling beat 'em up whose characters are 230 pixels tall, clean cel shading, dark selective outline, light from the top left, no shadow on the ground, no background",
+                "image_size": {
+                    "width": 128,
+                    "height": 128
+                },
+                "seed": 6401,
+                "no_background": true,
+                "style_image": {
+                    "ref": "jeanne_black_lys",
+                    "as": "reference",
+                    "usage": "the pixel size, outline, detail and shading to match; not the character, her armour, her spear or her emblems"
+                },
+                "style_options": {
+                    "color_palette": false,
+                    "outline": true,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "barrel_c",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "body": {
+                "description": "One wooden barrel of an English army camp of 1430, seen from the side and very slightly from above, so a thin ellipse of its top shows, standing upright on the bottom edge of the image and centred: a tall, narrower cask of dark tarred staves, slightly bulging, bound by bands of pale split willow near the top and the bottom, with a round wooden bung in its side. Plain and unmarked, weathered. The barrel is about 110 pixels tall and 70 wide and nothing else is in the image. Detailed pixel art for a 1080p side-scrolling beat 'em up whose characters are 230 pixels tall, clean cel shading, dark selective outline, light from the top left, no shadow on the ground, no background",
+                "image_size": {
+                    "width": 128,
+                    "height": 128
+                },
+                "seed": 6403,
+                "no_background": true
+            },
+            "no_refs_reason": "no approved image of a prop exists yet; from words alone, beside the take steered by Jeanne's still, to see which gives a prop in the game's look"
+        },
+        {
+            "id": "potion_a",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "body": {
+                "description": "One healing potion, a pickup in a video game, seen from the side, upright and centred: a small round-bellied flask of clear glass, full of bright red liquid, with a short neck and a brown cork, and one white highlight on the glass. The flask is about 48 pixels tall and nothing else is in the image. Detailed pixel art for a 1080p side-scrolling beat 'em up whose characters are 230 pixels tall, clean cel shading, dark selective outline, light from the top left, no shadow on the ground, no background",
+                "image_size": {
+                    "width": 64,
+                    "height": 64
+                },
+                "seed": 6411,
+                "no_background": true
+            },
+            "no_refs_reason": "no approved image of a prop exists yet; from words alone, beside the take steered by Jeanne's still, to see which gives a prop in the game's look"
+        },
+        {
+            "id": "potion_b",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "body": {
+                "description": "One healing potion, a pickup in a video game, seen from the side, upright and centred: a small tall bottle of greenish glass with square shoulders, three quarters full of bright red liquid, closed with a cork tied down with twine, and one white highlight on the glass. The bottle is about 50 pixels tall and nothing else is in the image. Detailed pixel art for a 1080p side-scrolling beat 'em up whose characters are 230 pixels tall, clean cel shading, dark selective outline, light from the top left, no shadow on the ground, no background",
+                "image_size": {
+                    "width": 64,
+                    "height": 64
+                },
+                "seed": 6412,
+                "no_background": true
+            },
+            "no_refs_reason": "no approved image of a prop exists yet; from words alone, beside the take steered by Jeanne's still, to see which gives a prop in the game's look"
+        },
+        {
+            "id": "potion_c_styled",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "body": {
+                "description": "One healing potion, a pickup in a video game, seen from the side, upright and centred: a small round-bellied flask of clear glass, full of bright red liquid, with a short neck and a brown cork, and one white highlight on the glass. The flask is about 48 pixels tall and nothing else is in the image. Detailed pixel art for a 1080p side-scrolling beat 'em up whose characters are 230 pixels tall, clean cel shading, dark selective outline, light from the top left, no shadow on the ground, no background",
+                "image_size": {
+                    "width": 64,
+                    "height": 64
+                },
+                "seed": 6411,
+                "no_background": true,
+                "style_image": {
+                    "ref": "jeanne_black_lys",
+                    "as": "reference",
+                    "usage": "the pixel size, outline, detail and shading to match; not the character, her armour, her spear or her emblems"
+                },
+                "style_options": {
+                    "color_palette": false,
+                    "outline": true,
+                    "detail": true,
+                    "shading": true
+                }
+            }
+        },
+        {
+            "id": "a1_cracked",
+            "endpoint": "/edit-images-v2",
+            "estimate": 10,
+            "no_refs_reason": "an edit of the barrel Ben picked (A1), so the three states stay one barrel; the picked image is the subject",
+            "body": {
+                "method": "edit_with_text",
+                "edit_images": [
+                    {
+                        "file": "art/raw/props_barrel/barrel_a/00.png",
+                        "kind": "subject",
+                        "as": "flat"
+                    }
+                ],
+                "image_size": {
+                    "width": 128,
+                    "height": 128
+                },
+                "description": "The same barrel, damaged: two of its front staves are split by long dark jagged cracks, one stave is stove in near the middle leaving a dark hole, and the top iron hoop has snapped and hangs loose on one side. Keep the barrel's shape, size, position, colours and its other hoops exactly.",
+                "no_background": true
+            }
+        },
+        {
+            "id": "a1_broken_heap",
+            "endpoint": "/edit-images-v2",
+            "estimate": 10,
+            "no_refs_reason": "an edit of the barrel Ben picked (A1), so the three states stay one barrel; the picked image is the subject",
+            "body": {
+                "method": "edit_with_text",
+                "edit_images": [
+                    {
+                        "file": "art/raw/props_barrel/barrel_a/00.png",
+                        "kind": "subject",
+                        "as": "flat"
+                    }
+                ],
+                "image_size": {
+                    "width": 128,
+                    "height": 128
+                },
+                "description": "The same barrel smashed to pieces: a low heap of its broken pale oak staves lying flat and crossed on the ground with two bent dark iron hoops among them and the round lid lying on top. The heap is as wide as the barrel was and a quarter of its height, resting on the same ground line at the bottom. Keep the wood's and the iron's colours exactly.",
+                "no_background": true
+            }
+        },
+        {
+            "id": "a1_broken_stump",
+            "endpoint": "/edit-images-v2",
+            "estimate": 10,
+            "no_refs_reason": "an edit of the barrel Ben picked (A1), so the three states stay one barrel; the picked image is the subject",
+            "body": {
+                "method": "edit_with_text",
+                "edit_images": [
+                    {
+                        "file": "art/raw/props_barrel/barrel_a/00.png",
+                        "kind": "subject",
+                        "as": "flat"
+                    }
+                ],
+                "image_size": {
+                    "width": 128,
+                    "height": 128
+                },
+                "description": "The same barrel smashed open: only its bottom third still stands, a ring of short splintered staves with jagged tops held by the lowest iron hoop, with a few broken staves and one bent hoop lying on the ground beside it. Nothing remains above the bottom third. Keep its position on the ground, the wood's and the iron's colours exactly.",
+                "no_background": true
+            }
+        },
+        {
+            "id": "food_gruel",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "no_refs_reason": "no approved image of a pickup exists yet; from words alone",
+            "body": {
+                "description": "One bowl of gruel, a food pickup in a video game set in an army camp of 1430, seen from the side and slightly from above so the food shows: a plain turned wooden bowl full of thick pale oat gruel with a wooden spoon standing in it. Upright and centred. The bowl is about 52 pixels wide and nothing else is in the image. Detailed pixel art for a 1080p side-scrolling beat 'em up whose characters are 230 pixels tall, clean cel shading, dark selective outline, light from the top left, no shadow on the ground, no background",
+                "image_size": {
+                    "width": 64,
+                    "height": 64
+                },
+                "seed": 6421,
+                "no_background": true
+            }
+        },
+        {
+            "id": "food_soup",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "no_refs_reason": "no approved image of a pickup exists yet; from words alone",
+            "body": {
+                "description": "One bowl of soup, a food pickup in a video game set in an army camp of 1430, seen from the side and slightly from above so the food shows: a plain brown earthenware bowl full of orange-brown vegetable pottage with pieces of carrot and leek in it. Upright and centred. The bowl is about 52 pixels wide and nothing else is in the image. Detailed pixel art for a 1080p side-scrolling beat 'em up whose characters are 230 pixels tall, clean cel shading, dark selective outline, light from the top left, no shadow on the ground, no background",
+                "image_size": {
+                    "width": 64,
+                    "height": 64
+                },
+                "seed": 6422,
+                "no_background": true
+            }
+        },
+        {
+            "id": "food_soup_128",
+            "endpoint": "/generate-image-v2",
+            "estimate": 10,
+            "no_refs_reason": "no approved image of a pickup exists yet; from words alone",
+            "body": {
+                "description": "One bowl of soup, a food pickup in a video game set in an army camp of 1430, seen from the side and slightly from above so the food shows: a plain turned wooden bowl full of orange-brown vegetable pottage with pieces of carrot and leek in it, small in the middle of the image with empty space all around it. The bowl is about 52 pixels wide and 34 tall and nothing else is in the image. Detailed pixel art for a 1080p side-scrolling beat 'em up whose characters are 230 pixels tall, clean cel shading, dark selective outline, light from the top left, no shadow on the ground, no background",
+                "image_size": {
+                    "width": 128,
+                    "height": 128
+                },
+                "seed": 6423,
+                "no_background": true
+            }
+        }
+    ]
+}

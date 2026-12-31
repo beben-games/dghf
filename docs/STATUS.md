@@ -57,7 +57,7 @@ Ben played both slices end to end on 2026-10-18 (issue #92; his words are quoted
 
 Only #97 is left, numbers only; the review suggests looking at more than the numbers, which is Ben's call. For the meeting, not the plan: every character must work solo, so the knight's crowd control or the caster next (#98, with #33); the spell economy after step 2; the boss's strength after #90.
 
-What is known to be missing or pending: Ben's play of the nine changes of 2026-12-20, and of what was merged on 2026-12-30 (the effects, the aura, the knife man, the thrower); a pad and the frame rate on Windows (#152); a broken shield that looks broken, and barrels and potions as art (step 6 of the slice); the real sounds (E, #87); any play by T or E since the first proof of concept; the weekly meeting with its agenda below.
+What is known to be missing or pending: Ben's play of the nine changes of 2026-12-20, and of what was merged on 2026-12-30 (the effects, the aura, the knife man, the thrower); a pad and the frame rate on Windows (#152); a broken shield that looks broken (step 6 of the slice; the barrel and the bowl of gruel it drops have their art); the real sounds (E, #87); any play by T or E since the first proof of concept; the weekly meeting with its agenda below.
 
 ## What runs today
 
@@ -142,7 +142,7 @@ This is not decided, and it pulls against two things the game bible has as decid
 | #60 Mana, #72 Guard bar and taunt | Hits pay, heavy spells cost and fall back to light when short; a guard bar drained by blocked hits, refilled by hits landed, breaking into a launch at zero, a tank preset on F8; the knight's guard taunts the crowd into its lane, converging with stragglers, lingering after. |
 | #75 Crowd walls and flanks, #61 Enemy kinds | Players are walls in their lane; the crowd goes round through the side lanes, a couple at a time; four kinds as data (plain, fast, shielded with a telegraphed guard-breaking bash, thrower). |
 | #80 Combat feel | A landed hit frees you into anything, a whiff commits you; Shift held runs, with a running light and heavy; lights step forward, eased. Ben: "much better"; his quirks are not listed yet. |
-| #64 Barrels and potions, #65 Placeholder sound | Barrels in three states that drop a potion; ten synthesized cues and a loop through one pool, F9 mutes. |
+| #64 Barrels and potions, #65 Placeholder sound | Barrels in three states that drop a potion (since 2026-12-30 the barrel is drawn from generated art and the pickup is a bowl of gruel: Ben, "let's replace health potions with food"); ten synthesized cues and a loop through one pool, F9 mutes. |
 | #66 The boss camera, #67 The boss | Zoom and pan on the pair, pulling out as they separate; the Captain with strings by name, tells, a grab that holds then throws, two phases, a named bar, an intro and K.O. |
 | #54 Sandbox menu, #17 1080p proof of concept | The menu's three scenes and the pause menu; the depth presets (F2) and shading (F3), played by all three. |
 

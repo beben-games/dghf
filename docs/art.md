@@ -67,6 +67,7 @@ Ported from `beben-games/2d-game` (`tools/art/`). Python 3 with Pillow. The Pixe
 | `tools/art/concept_review.py <concept>` | A review page of a concept's stills, characters and animations (as GIFs), grouped by look. |
 | `tools/art/skin.py plan` / `build` / `bake` / `review art/skins/<name>.json [version ...]` | A character's skins from a recipe and the game's data: generates the animations that are missing or changed (one PixMiniMax call each, from the version's still), bakes `sheet.png` and `skin.json` into `assets/sprites/<name>/<version>/`, and writes a page of every animation at game speed. |
 | `tools/art/palette.py fit` / `extract` / `extend` | How well images hold to a palette; a palette drawn from approved images. |
+| `tools/art/prop_sheet.py <out.png> --cell 128 --feet 64,120 <still.png> ...` | A prop's states joined into one sheet, a cell a state, each standing on the same pixel. |
 
 A job file names the concept, and each call's endpoint, body and estimate. Claude writes them; the person approves the concept and its range.
 

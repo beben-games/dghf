@@ -134,6 +134,42 @@ Ben played `auburn_lys` in the melee through the debug skin select screen (`scen
 - **Ben's pick (2026-12-20):** "Streak is good now. Keep steel by default but save fire for later. Eventually we want to be able to equip weapons, and for Jeanne weapons can be plain (steel), fire, or light." So the recipe has `effect_sets`: `steel`, which every spear version names and bakes with, and `fire`, kept and still playable as `auburn_lys_streak_fire`. The sword version has no streak: its attacks are cuts. There is no `light` set yet; the unused thin gold candidate (`thrust_light_a`) is a place to start. The select screen's preview and the review page do not show effects yet.
 - **Towards equipping weapons (Ben's direction, for the team; nothing built).** A weapon would be two things the pipeline already keeps apart: the still that shows it in her hand, which decides the sheet, and its kind (steel, fire or light), which decides the effect set. Whether a kind also changes what a hit does is open, as is where the player equips. Still open from the same play: a left-facing set so she keeps her spear hand when she turns, and what guard does from a crouch.
 
+## The running attacks and three casting poses (2026-12-30, proposed)
+
+Step 5 of the first level slice (`docs/plans/2026-12-30-first-level-slice.md`). Both running attacks played the standing ones, and all seven spells played the fireball's pose: the spear raised, then pointed forward.
+
+**The poses are Ben's**, picked on 2026-12-30 from two or three described for each:
+
+| Move | His pick | The others offered |
+|---|---|---|
+| The blast (the sun around her) | "Arms thrown wide" | the shield raised to the sky (Claude's recommendation); the spear planted upright, which breaks rule 11 |
+| The missiles (the light darts) | "Spear pointed up and forward" | a javelin pose; keeping the fireball's |
+| The super (three swords of flame) | "Its own long wind-up" | keeping the fireball's |
+| The running heavy | "Rising thrust" | a long level lunge; a shield ram |
+
+The running light is a level thrust at a full stride, Claude's call. The two fireballs keep the fireball's pose: it points where the sword of flame goes.
+
+**A skin's own animation for a move.** A move names its animation, and several moves share one: the running light names `light`. Changing the move files would have left every other skin (the four other Jeannes, a skin beside a built game) showing the plain figure for those moves. So the view asks the skin first for an animation named like the move itself (`dash_light`, `blast_heavy`) and shows the one the move names when there is none (`FighterView.move_animation`). No move file changed; a skin changes only what is drawn, as before. `tools/art/skin.py` times such an animation against its own move.
+
+**The takes** (`art/skins/jeanne.json`, 14 takes, 42 generations; the tool's estimate was 26). Each of the seven is cut from one take:
+
+| Animation | Take | Timed so that | Faults named |
+|---|---|---|---|
+| `dash_light` | `_dash_light_a` of two | the spear is out on tick 4, when the hit box is | a few stray pixels by the point were cleaned off. In `_dash_light_b` the blade leaves the canvas |
+| `dash_heavy` | `_dash_heavy_c` of three | the spear is up on tick 8 | she turns her back to the view as it rises; it has no streak, so the drawn point is about 100 pixels short of the hit box. Flecks of orange drawn by the point were cleaned off. In the first two takes she drops to one knee and the spear goes up at 60 degrees |
+| `blast_heavy` | `_blast_d` of five | her arms are open on tick 12, as the sun appears | the shield shows its dark inside. In `_blast_a` the spear points at the ground behind her; in `_blast_b` her arms stay in; in `_blast_c` the spear changes hands. `_blast_e` is close, with the shield edge on |
+| `blast_light` | the same take, from the open pose | she is open from the first tick, since its sun is out at once | she does not wind up at all |
+| `missiles_light`, `missiles_heavy` | `_missiles_a` of two | the spear is up on the tick the darts leave (12, and 18) | she stands in her stance for the first 6 to 9 ticks. In `_missiles_b` the shaft crosses her face |
+| `super_fireball` | `_super_a` of two | the lunge is out on tick 28, as the swords leave | the lunge itself looks like her other thrusts; the wind-up is what is its own |
+
+For the takes whose moment is not their furthest reach forward (a spear raised, arms opened), the recipe names the frame that goes on the tick (`hit_frame`).
+
+**In the game the sun covers her.** The blast's sun is drawn over Jeanne, so most of the open pose is hidden while it shows: the shield and her legs are what is seen. That is true of any pose under that effect, and it is for Ben to judge whether the pose earns its place, or the sun should sit higher or behind her.
+
+**The sheet.** With seven more animations, at its old width of eight cells, the sheet would have been 2,432 by 6,400 pixels. It was already 4,608 tall, past the 4,096 a side that older graphics hardware is safe up to, which nobody had measured for Jeanne. The bake now stores a cell once however many animations show it (the blast's two share one take, and so do the missiles'), a recipe sets its sheet's width in cells (`columns`, 13 for Jeanne), and the bake says so when a side passes 4,096. Jeanne's sheet is 3,952 by 4,096: 198 cells of the 208 that fit. The eighteen animations she had are the same frames, pixel for pixel, checked against the sheet from before. **Ten cells are left**: the next animations (a left-facing set, more characters' worth of moves) need a second sheet or a smaller cell, which is not built.
+
+**Not done:** casting poses for the other versions of Jeanne (they show the fireball's pose, as before); a streak for the rising thrust; Ben's play.
+
 ## Goals, non-goals, anti-goals
 
 - **Goal:** Jeanne playable in the melee with a generated skin, every animation the game asks for, feet steady on the ground. Then the small fry, the effects of #63 wired in, and the rest of the slice in that order.
@@ -177,7 +213,7 @@ Each step is its own issue and pull request. The cost is small beside the allowa
 - **The 256 canvas for the 1080p screen**, matching the knight's size (about 230 pixels tall). The sprite size and the resolution are proposed and for the meeting; the slice commits art to that direction.
 - **PixelLab's low top-down view, east rotation** as the in-game sprite: October's probe found it gives the three-quarter look, where the strict side view is a flat profile.
 - **One recipe file per character** rather than prompts in the move files: the moves stay pure gameplay data, and two characters can share a move with different art.
-- **The cast animation shared by every spell**, as today (`fireball`), until a spell wants its own.
+- **The cast animation shared by every spell**, as today (`fireball`), until a spell wants its own. Since 2026-12-30 the blast, the missiles and the super have theirs (the section below); the two fireballs keep it.
 
 ## What is left to the builder
 

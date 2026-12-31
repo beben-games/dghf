@@ -2585,6 +2585,320 @@
                     "kind": "subject"
                 }
             }
+        },
+        {
+            "id": "auburn_lys___dash_light_a_98bec3",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_dash_light_a_first.png",
+                    "kind": "subject"
+                },
+                "description": "a thrust at a run: she takes one long stride forward onto her front foot, her body leaning far forward over it, and pushes the spear straight forward at chest height until her arm is fully extended, the point reaching far in front of her shield; then she pulls the spear straight back and straightens into her stance; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_dash_light_a_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "auburn_lys___dash_light_b_4f09a9",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_dash_light_b_first.png",
+                    "kind": "subject"
+                },
+                "description": "a thrust at a run: she takes one long stride forward onto her front foot, her body leaning far forward over it, and pushes the spear straight forward at chest height until her arm is fully extended, the point reaching far in front of her shield; then she pulls the spear straight back and straightens into her stance; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_dash_light_b_last.png",
+                    "kind": "subject"
+                },
+                "seed": 2
+            }
+        },
+        {
+            "id": "auburn_lys___dash_heavy_a_b142fc",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_dash_heavy_a_first.png",
+                    "kind": "subject"
+                },
+                "description": "a rising thrust at a run: she takes a long stride forward and sinks low on her front knee with the spear drawn back at hip height; then she drives the spear forward and upward until her arm is fully extended, the point ending far in front of her at the height of her head; then she lowers the spear and steps back into her stance; the point stays toward the front in every frame; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_dash_heavy_a_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "auburn_lys___dash_heavy_b_65939e",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_dash_heavy_b_first.png",
+                    "kind": "subject"
+                },
+                "description": "a rising thrust at a run: she takes a long stride forward and sinks low on her front knee with the spear drawn back at hip height; then she drives the spear forward and upward until her arm is fully extended, the point ending far in front of her at the height of her head; then she lowers the spear and steps back into her stance; the point stays toward the front in every frame; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_dash_heavy_b_last.png",
+                    "kind": "subject"
+                },
+                "seed": 2
+            }
+        },
+        {
+            "id": "auburn_lys___blast_a_a5994b",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_blast_a_first.png",
+                    "kind": "subject"
+                },
+                "description": "she throws her head back and her chest out and flings both arms wide open, the shield arm out in front of her and the spear arm out behind her, the spear held level with its point still toward the front; she holds that open pose for a moment; then she brings her arms back in and returns to her stance; only her body, her shield and her spear move; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_blast_a_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "auburn_lys___blast_b_2de9c1",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_blast_b_first.png",
+                    "kind": "subject"
+                },
+                "description": "she throws her head back and her chest out and flings both arms wide open, the shield arm out in front of her and the spear arm out behind her, the spear held level with its point still toward the front; she holds that open pose for a moment; then she brings her arms back in and returns to her stance; only her body, her shield and her spear move; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_blast_b_last.png",
+                    "kind": "subject"
+                },
+                "seed": 2
+            }
+        },
+        {
+            "id": "auburn_lys___blast_c_e4c4bb",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_blast_c_first.png",
+                    "kind": "subject"
+                },
+                "description": "she lifts her face to the sky and opens her chest, spreading her arms as wide as they go, the shield swung out to one side and the spear swung out to the other with its point still toward the front; she holds that open pose for a moment; then she brings her arms back in and returns to her stance; only her body, her shield and her spear move; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_blast_c_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "auburn_lys___missiles_a_685a1a",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_missiles_a_first.png",
+                    "kind": "subject"
+                },
+                "description": "she swings her spear up until it points up and forward at a shallow angle, her arm stretched out in front of her at the height of her shoulder and the point level with the top of her head; she holds that pose for a moment with her shield low in front of her; then she lowers the spear and returns to her stance; only her body, her shield and her spear move; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_missiles_a_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "auburn_lys___missiles_b_79aa2d",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_missiles_b_first.png",
+                    "kind": "subject"
+                },
+                "description": "she swings her spear up until it points up and forward at a shallow angle, her arm stretched out in front of her at the height of her shoulder and the point level with the top of her head; she holds that pose for a moment with her shield low in front of her; then she lowers the spear and returns to her stance; only her body, her shield and her spear move; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_missiles_b_last.png",
+                    "kind": "subject"
+                },
+                "seed": 2
+            }
+        },
+        {
+            "id": "auburn_lys___super_a_e701f2",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_super_a_first.png",
+                    "kind": "subject"
+                },
+                "description": "a long wind-up and a deep lunge: she sinks low on bent knees and draws the spear far back at hip height, her shield held forward, and holds that coiled pose for a moment; then she takes a long step forward and drives the spear straight forward at chest height until her arm is fully extended, the point reaching far in front of her shield, and holds the lunge for a moment; then she steps back into her stance; every frame drawn crisp and sharp",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_super_a_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "auburn_lys___super_b_5dc6aa",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_super_b_first.png",
+                    "kind": "subject"
+                },
+                "description": "a long wind-up and a deep lunge: she sinks low on bent knees and draws the spear far back at hip height, her shield held forward, and holds that coiled pose for a moment; then she takes a long step forward and drives the spear straight forward at chest height until her arm is fully extended, the point reaching far in front of her shield, and holds the lunge for a moment; then she steps back into her stance; every frame drawn crisp and sharp",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_super_b_last.png",
+                    "kind": "subject"
+                },
+                "seed": 2
+            }
+        },
+        {
+            "id": "auburn_lys___blast_d_320ebf",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_blast_d_first.png",
+                    "kind": "subject"
+                },
+                "description": "she turns her chest toward the viewer, lifts her face to the sky and spreads her arms wide: her right hand keeps its grip on the spear and swings far out behind her, so the spear lies level across her body at waist height with its point toward the front, and her shield arm swings far out in front of her with the shield held away from her body; she holds that open pose for a moment; then she brings her arms back in and returns to her stance; the spear stays in her right hand in every frame; only her body, her shield and her spear move; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_blast_d_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "auburn_lys___blast_e_b3e5d1",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_blast_e_first.png",
+                    "kind": "subject"
+                },
+                "description": "she turns her chest toward the viewer, lifts her face to the sky and spreads her arms wide: her right hand keeps its grip on the spear and swings far out behind her, so the spear lies level across her body at waist height with its point toward the front, and her shield arm swings far out in front of her with the shield held away from her body; she holds that open pose for a moment; then she brings her arms back in and returns to her stance; the spear stays in her right hand in every frame; only her body, her shield and her spear move; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_blast_e_last.png",
+                    "kind": "subject"
+                },
+                "seed": 2
+            }
+        },
+        {
+            "id": "auburn_lys___dash_heavy_c_61fa88",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_dash_heavy_c_first.png",
+                    "kind": "subject"
+                },
+                "description": "a rising thrust at a run: she takes a long stride forward and stays on her feet with both knees bent, the spear drawn back low at hip height; then she drives the spear forward and upward at a shallow angle until her arm is fully extended, the point ending far in front of her at the height of her head; then she lowers the spear and straightens into her stance; she stays standing and the point stays toward the front in every frame; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young woman knight with an auburn ponytail in plate armour, a spear in her right hand and a shield on her left arm",
+                "initial_pose": "a ready fighting stance facing right, feet wide apart, shield forward on the left arm, the spear levelled in the right hand with its point forward",
+                "last_frame": {
+                    "file": "art/work/skin_jeanne/auburn_lys/_dash_heavy_c_last.png",
+                    "kind": "subject"
+                }
+            }
         }
     ]
 }

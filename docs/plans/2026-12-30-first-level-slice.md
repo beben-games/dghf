@@ -40,8 +40,8 @@ The Captain and any boss. The other two characters. Story. A second level. A cho
 | Part | In `main` | Missing |
 |---|---|---|
 | The level | Two arenas, four waves, the camp's road, tents and far valley, the results screen | Nothing required. Its length and pacing are unplayed since the art went in |
-| Jeanne's attacks | Light, light 2, light 3, heavy, both air attacks, the thrust's steel streak (18 animations in `assets/sprites/jeanne/auburn_lys/`) | The running light and heavy reuse the standing ones |
-| Spells | All seven work as move data and, since 2026-12-30 (step 2), are drawn from the effects Ben picked: the sun, the sword of flame, the super's swords, the light darts | All seven play the one `fireball` pose (step 5) |
+| Jeanne's attacks | Light, light 2, light 3, heavy, both air attacks, the thrust's steel streak (18 animations in `assets/sprites/jeanne/auburn_lys/`) | Nothing since 2026-12-30: the running light and heavy have their own (step 5) |
+| Spells | All seven work as move data and, since 2026-12-30 (step 2), are drawn from the effects Ben picked: the sun, the sword of flame, the super's swords, the light darts | Nothing since 2026-12-30: the blast, the missiles and the super have poses of their own (step 5), and the two fireballs share theirs |
 | Hits and deaths | Hit sparks in code; the thrust's streak; since 2026-12-30 (step 2) the blood, block, fire and light impacts, the blood death and the taunt's aura | The burning deaths are made and not played (step 6) |
 | Enemies | The plain one (`footsoldier/hood`), the shielded one (`footsoldier/axe`) and, since 2026-12-30, the fast one (`footsoldier/knife`) and the thrower (`footsoldier/stone`) with his rock | A broken shield still shows |
 | Props | Barrels in three states, potions | Both drawn as rectangles (`scenes/props/prop.gd`) |
@@ -58,7 +58,7 @@ Sizes are in sessions, as in the earlier plans: a day with Ben at the keyboard p
 | 2 | **The effects wired in.** The sun on both blasts, the sword of flame as the fireball, the super's swords, the light darts as the missiles, the four impacts where a hit lands, the taunt's aura, the blood death. No generation. **Built on 2026-12-30** (`docs/design/2026-12-30-effects-wired.md`): nine in pull request #157, and the aura in a second one, from the layers of PixelLab's pack that hold it without the knight. | #63 | 1 | nothing |
 | 3 | **The fast one:** his look from a short brainstorm with Ben, stills, a sheet, drawn on the `fast` kind. **Built on 2026-12-30:** a light knife man (`docs/design/2026-12-20-footsoldier-warrior.md`, section "The fast one"). | #4 | 1 | Ben's picks |
 | 4 | **The thrower and his rock**, drawn on the `thrower` kind, and his numbers while he is being played: he backs off less, within Jeanne's reach. **Drawn on 2026-12-30:** a stone thrower by hand and a grey rock (`docs/design/2026-12-20-footsoldier-warrior.md`, last section). His numbers are still to tune with Ben at the keyboard. | #4, #97 | 1 | Ben's picks |
-| 5 | **Jeanne's missing animations:** the running light and heavy, and casting poses for the blast, the missiles and the super where the fireball's does not fit. | #104 | 0.5 to 1 | step 2, to see which poses do not fit |
+| 5 | **Jeanne's missing animations:** the running light and heavy, and casting poses for the blast, the missiles and the super where the fireball's does not fit. **Built on 2026-12-30:** Ben's picks of four poses, seven animations (`docs/design/2026-11-09-jeanne-paladin-and-generated-skins.md`, section "The running attacks and three casting poses"). | #104 | 0.5 to 1 | step 2, to see which poses do not fit |
 | 6 | **Deaths and props:** the burning deaths played when fire kills, a broken shield that looks broken, barrels and potions as art. | #63, #64 | 0.5 to 1 | step 2 |
 | 7 | **The level pass:** wave sizes, length and how it ends, from Ben's play with everything drawn; the bars tidied. | #62 | 0.5 to 1 | steps 2 to 6 |
 | 8 | **The slice's build for T and E:** the Windows zip, a short list of what to try, sent with the tour. | #152 | 0.5 | step 7 |
@@ -72,7 +72,7 @@ About six to eight sessions. Steps 3 and 4 need nothing from step 2 and can go f
 ## Risks
 
 - **The Windows build.** Tried on 2026-12-30 (#151): it runs and shows the default skin. A pad and the frame rate on Windows are still unmeasured (#152).
-- **Sheet size.** The axe man's sheet is 2,304 by 3,584 pixels and grows with every animation. Older graphics hardware is safe up to 4,096 a side, and `tools/art/skin.py` does not check it yet. Jeanne's sheet gets the new animations of step 5.
+- **Sheet size.** The axe man's sheet is 2,304 by 3,584 pixels and grows with every animation. Older graphics hardware is safe up to 4,096 a side, and the bake reports it since step 5. Jeanne's sheet was already 4,608 tall; it is 3,952 by 4,096 with step 5's animations in, since a frame is stored once and the sheet is 13 cells wide, with ten cells left.
 - **Draw calls with four sheets.** A lane's bodies are not grouped by sheet: with two sheets and two kinds of figure, 500 bodies took 679 draw calls. Measured on 2026-12-30 with all four kinds on sheets (`crowd_draw_bench.gd --mixed`, Apple M4): 53 draw calls and 3.4 ms a frame at 48 bodies, 219 and 4.2 ms at 200, 531 and 11.8 ms at 500. Fewer than before, since no kind is a plain figure any more.
 - **T's and E's machines** are unmeasured (#3). The slice's build is the first chance to measure them.
 - **GitHub's test runs** stayed queued for about five hours on 2026-12-30 (#147, an outage on GitHub's side, closed): they pass again. `scripts/test.sh` on our own machines stays the check that is always there.

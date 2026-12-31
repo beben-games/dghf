@@ -2,13 +2,12 @@ extends SceneTree
 ## Checks the recorder and the replays (issue #120): a session saved as text and
 ## read back, a fight in each mode recorded from scripted players and played
 ## again to the same state on every check, a changed input caught and placed, the
-## sandbox's debug keys and its random lane, and every replay kept in
-## tests/replays/.
+## sandbox's debug keys and its random lane. The replays kept in tests/replays/
+## are not played here: scripts/test.sh plays each one, with a line of its own.
 ## Run: godot --headless --path . -s tests/replay_test.gd
 ## Exits with 1 if any check fails.
 
 const STAGE: String = "res://scenes/levels/poc_stage/poc_stage.tscn"
-const GOLDENS: String = "res://tests/replays"
 
 const L: int = Buttons.LEFT
 const R: int = Buttons.RIGHT
@@ -40,7 +39,6 @@ func _stage_tests() -> void:
 	_test_the_sandbox_replays_with_its_keys()
 	_test_a_replay_ignores_the_keyboard()
 	_test_the_game_saves_a_session()
-	_test_the_kept_replays()
 	PocStage.replay = null
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
@@ -330,19 +328,3 @@ func _test_the_game_saves_a_session() -> void:
 	_check(later.ticks == 400 and ReplayRunner.run(later, root).diverged_at == -1, "and the session went on being recorded after the save")
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(folder)
-
-
-## Every replay kept in tests/replays/ still plays to the state it recorded.
-func _test_the_kept_replays() -> void:
-	if not DirAccess.dir_exists_absolute(GOLDENS):
-		return
-	for file in DirAccess.get_files_at(GOLDENS):
-		if file.get_extension() != "json":
-			continue
-		var why: Array = []
-		var replay: Replay = Replay.load_from(GOLDENS.path_join(file), why)
-		_check(replay != null, "%s is a replay (%s)" % [file, why])
-		if replay == null:
-			continue
-		var session: ReplaySession = ReplayRunner.run(replay, root)
-		_check(session.diverged_at == -1, "%s: the fight stopped matching the recording by tick %d of %d" % [file, session.diverged_at, replay.ticks])

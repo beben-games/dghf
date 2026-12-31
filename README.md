@@ -51,7 +51,7 @@ The fight records itself as it goes (issue #120, being tried). **F10** in a figh
 
 - `scripts/replay.sh <file>` plays it back in a window. The players are driven by the file; the keyboard's debug keys that change the fight do nothing while it plays.
 - `scripts/replay.sh --check <file> ...` plays it without a window, as fast as it goes, and says whether the fight still matches the recording: the file holds what the fight looked like every second, and the first second that differs is named. Attach the file to a bug report and anyone can see the bug happen.
-- A replay copied into `tests/replays/` is played by `tests/replay_test.gd` from then on: a play session becomes a test. When the fight is changed on purpose, such a replay differs by design; `scripts/replay.sh --bless <file>` rewrites its checks from the new game, once you have watched it and it still shows what it was kept for.
+- A replay copied into `tests/replays/` is played by `scripts/test.sh` from then on, with a line of its own: a play session becomes a test. When the fight is changed on purpose, such a replay differs by design; `scripts/replay.sh --bless <file>` rewrites its checks from the new game, once you have watched it and it still shows what it was kept for.
 
 P, N and H work while a replay plays, so a recorded fight can be read tick by tick with its inputs beside it.
 
@@ -63,7 +63,7 @@ All three are Bash scripts (on Windows, use Git Bash) and need Godot 4.7.2 on th
 
 ### Running the tests
 
-`scripts/test.sh` runs every test in `tests/` without a window and prints one line for each, pass or fail, with the lines that failed it; `scripts/test.sh mana way_out` runs only those two. It ends with an error if any test fails. Every pull request runs the same script on GitHub (`.github/workflows/tests.yml`), so run it before you push.
+`scripts/test.sh` runs every test in `tests/` without a window, then plays every replay kept in `tests/replays/`, and prints one line for each, pass or fail, with the lines that failed it; `scripts/test.sh mana way_out` runs only those two tests. It ends with an error if a test or a replay fails. A replay that fails means the fight no longer plays out as recorded: `tests/replays/README.md` says what to do. Every pull request runs the same script on GitHub (`.github/workflows/tests.yml`), so run it before you push.
 
 ## Controls
 

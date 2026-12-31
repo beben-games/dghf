@@ -44,7 +44,7 @@ The Captain and any boss. The other two characters. Story. A second level. A cho
 | Spells | All seven work as move data and, since 2026-12-30 (step 2), are drawn from the effects Ben picked: the sun, the sword of flame, the super's swords, the light darts | Nothing since 2026-12-30: the blast, the missiles and the super have poses of their own (step 5), and the two fireballs share theirs |
 | Hits and deaths | Hit sparks in code; the thrust's streak; since 2026-12-30 (step 2) the blood, block, fire and light impacts, the blood death and the taunt's aura | Since step 6 the burning deaths play when fire kills, for all four footsoldiers |
 | Enemies | The plain one (`footsoldier/hood`), the shielded one (`footsoldier/axe`) and, since 2026-12-30, the fast one (`footsoldier/knife`) and the thrower (`footsoldier/stone`) with his rock | A broken shield still shows |
-| Props | Barrels in three states, potions | Both drawn as rectangles (`scenes/props/prop.gd`) |
+| Props | Barrels in three states, potions | Since step 6 the barrel is drawn from art (Ben's pick, A1); the pickup is still a drawn potion and becomes food (Ben, 2026-12-30) |
 | A build | `scripts/build.sh`, export presets that leave the working folders out (#134) | Run on Ben's Windows PC on 2026-12-30 (#151). A pad and the frame rate there are not tried (#152) |
 
 ## The steps, in order

@@ -24,6 +24,7 @@ func _initialize() -> void:
 	_test_two_hits_break_a_barrel_and_drop_a_potion()
 	_test_the_potion_heals_the_player_who_walks_over_it()
 	_test_a_broken_barrel_goes_back_to_the_pool()
+	_test_the_barrel_is_drawn_from_its_sheet()
 	_stage_tests()
 
 
@@ -136,6 +137,36 @@ func _test_a_broken_barrel_goes_back_to_the_pool() -> void:
 	for i in 30:
 		_props.spawn(Prop.Kind.BARREL, 1, 300.0 + 40.0 * i)
 	_check(_props.count() == _props.capacity, "the pool never gives out more than it holds")
+
+
+## The barrel has art (issue #64): a sheet of three cells, whole, cracked and broken, each
+## standing on the same pixel of its cell so a hit does not move it.
+func _test_the_barrel_is_drawn_from_its_sheet() -> void:
+	var sheet: Texture2D = Prop.barrel_sheet()
+	_check(sheet != null and sheet.get_size() == Vector2(Prop.BARREL_CELL.x * 3.0, Prop.BARREL_CELL.y), "the barrel's sheet is three cells in a row")
+	if sheet == null:
+		return
+	_fight(600.0)
+	var barrel: Prop = _props.spawn(Prop.Kind.BARREL, 1, 800.0)
+	_check(barrel.art_region() == Rect2(Vector2.ZERO, Prop.BARREL_CELL), "a whole barrel is the first cell")
+	barrel.take_hit(HitBox.new(), 1)
+	_check(barrel.art_region() == Rect2(Vector2(Prop.BARREL_CELL.x, 0.0), Prop.BARREL_CELL), "a cracked one the second")
+	barrel.take_hit(HitBox.new(), 1)
+	_check(barrel.broken() and barrel.art_region() == Rect2(Vector2(Prop.BARREL_CELL.x * 2.0, 0.0), Prop.BARREL_CELL), "a broken one the third")
+	var pickup: Prop = _props.spawn(Prop.Kind.HEALTH, 1, 900.0)
+	_check(not pickup.art_region().has_area(), "the pickup has no cell in the barrel's sheet")
+	# Every cell stands on the feet line, centred on the feet's column.
+	var image: Image = sheet.get_image()
+	var cell: Vector2i = Vector2i(Prop.BARREL_CELL)
+	var bounds: Array[Rect2i] = []
+	for number in 3:
+		var drawn: Rect2i = image.get_region(Rect2i(Vector2i(cell.x * number, 0), cell)).get_used_rect()
+		bounds.append(drawn)
+		_check(drawn.has_area() and drawn.end.y == int(Prop.BARREL_FEET.y), "cell %d stands on the feet line (%d)" % [number, drawn.end.y])
+		_check(absi(drawn.position.x + drawn.end.x - 2 * int(Prop.BARREL_FEET.x)) <= 2, "cell %d is centred on the feet (%d to %d)" % [number, drawn.position.x, drawn.end.x])
+	_check(bounds[0] == bounds[1], "the cracked barrel fills the whole one's outline")
+	_check(bounds[2].size.y < bounds[0].size.y / 2, "the broken one lies low")
+	_check(bounds[0].size.x <= int(barrel.hurt_box.size.x) + 8 and absi(bounds[0].size.y - int(barrel.hurt_box.size.y)) <= 8, "the whole barrel is the size of the box hits land on (%s)" % bounds[0].size)
 
 
 func _test_the_melee_has_barrels() -> void:

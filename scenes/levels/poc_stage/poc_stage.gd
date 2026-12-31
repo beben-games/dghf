@@ -26,7 +26,7 @@ const NO_SKIN: String = "none"
 ## neither does a replay being played back.
 static var log_runs: bool = false
 ## Where the logs and the profile go: the player's folder, or a test's own.
-static var log_folder: String = RunLog.FOLDER
+static var log_folder: String = RunLog.folder()
 static var profile_path: String = Profile.PATH
 ## A level entered from the character select has its story (issue #176): its intro before the
 ## first tick, its victory line at the clear. A stage made any other way says nothing.
@@ -89,9 +89,9 @@ const DEFAULT_SKIN: String = "res://assets/sprites/jeanne/auburn_lys"
 ## A built game looks for a skin in this folder beside its executable before the default,
 ## so other art can be tried in a build without being packed into it.
 const BUILD_SKIN: String = "skins/player"
-const HELP: String = "Tab: pause menu, with every control and key"
+const HELP: String = "Tab or (Start): pause menu, with every control and key"
 const JOIN_HELP: String = "        Any button on another pad joins, up to 3 players"
-const PAUSE_HELP: String = """PAUSED        Tab or Esc: back to the fight        M: main menu
+const PAUSE_HELP: String = """PAUSED        Tab, Esc or (Start): back to the fight        M or (Back): main menu
 
 Move: A, D or the stick         Jump: W, Space or (A)         Crouch: S         Change lane: Q, E or the shoulders
 Light attack: J or (X)          Heavy attack, a launcher: L or (Y)          Both work in a jump
@@ -898,12 +898,30 @@ func _update_bounds() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	_note_device(event)
 	if talking():
 		_dialogue_input(event)
 		return
 	# A debug key, read directly on purpose: it is not a player's input.
 	if event is InputEventKey and event.pressed and not event.echo:
 		debug_key(event.keycode)
+	elif event is InputEventJoypadButton and event.pressed:
+		var key: Key = pad_key((event as InputEventJoypadButton).button_index)
+		if key != KEY_NONE:
+			debug_key(key)
+
+
+## The key a pad's button stands for around a fight (issue #181), on any pad: Start is the
+## pause menu's Tab, or R on an end screen, where there is nothing to pause (a pause menu the
+## keyboard opened there, it still closes); Back is M, which only leaves from the pause menu
+## or an end screen. Neither is one of a fighter's buttons.
+func pad_key(button: JoyButton) -> Key:
+	match button:
+		JOY_BUTTON_START:
+			return KEY_R if fight_over() and not _paused else KEY_TAB
+		JOY_BUTTON_BACK:
+			return KEY_M
+	return KEY_NONE
 
 
 ## What a debug key does. One that changes the fight is recorded with the session; while a
@@ -1008,6 +1026,35 @@ func debug_key(keycode: Key, replayed: bool = false) -> void:
 		KEY_R:
 			_start_over()
 			_begin_run()
+
+
+## How far the left stick leans to count as held, for the log.
+const STICK_HELD: float = 0.5
+
+
+## Tells the run's log what a player holds (issue #185): the keyboard, which is player 1's, or
+## the pad of that number, when it presses one of a fighter's buttons. Only what is held is
+## noted, never which button: the fight's inputs are the replay's.
+func _note_device(event: InputEvent) -> void:
+	if run_log == null or run_log.ended:
+		return
+	var player: int = 1
+	var device: String = "keyboard"
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		player = event.device + 1
+		device = "pad"
+	elif not event is InputEventKey:
+		return
+	# The left stick is asked directly: it need not be among the actions (issue #182).
+	var stick: InputEventJoypadMotion = event as InputEventJoypadMotion
+	if stick != null and stick.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y] and absf(stick.axis_value) >= STICK_HELD:
+		run_log.used(player, device)
+		return
+	for bit: int in Buttons.NAMES:
+		var action: String = "p%d_%s" % [player, Buttons.NAMES[bit]]
+		if InputMap.has_action(action) and event.is_action_pressed(action):
+			run_log.used(player, device)
+			return
 
 
 ## The folder O opens: the logs', under the pause menu; "" in a fight, where O does nothing.
@@ -1417,9 +1464,9 @@ func _update_combo() -> void:
 	var boss_down: bool = boss != null and boss.state == Fighter.State.DEAD
 	_intro_ticks = maxi(_intro_ticks - 1, 0)
 	if all_down:
-		_message.text = "DOWN    R to start over    M for the menu"
+		_message.text = "DOWN    R or (Start) to start over    M or (Back) for the menu"
 	elif boss_down:
-		_message.text = "K.O.    R for a rematch    M for the menu"
+		_message.text = "K.O.    R or (Start) for a rematch    M or (Back) for the menu"
 	elif _arenas.done:
 		_message.text = "LEVEL CLEAR"
 	elif _intro_ticks > 0:
@@ -1450,7 +1497,7 @@ func _results_text() -> String:
 		taken += ("P%d %d" % [players[i].input.player, hits[i]]) if players.size() > 1 else str(hits[i])
 		if i < hits.size() - 1:
 			taken += ", "
-	return "time %d:%02d        hits taken %s        best combo %d\n\nR to go again        M for the menu" % [seconds / 60, seconds % 60, taken, r["best_combo"]]
+	return "time %d:%02d        hits taken %s        best combo %d\n\nR or (Start) to go again        M or (Back) for the menu" % [seconds / 60, seconds % 60, taken, r["best_combo"]]
 
 
 ## The wave being fought, counted through the whole level: "Wave 3 of 4". Empty when no arena

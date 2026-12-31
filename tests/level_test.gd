@@ -141,11 +141,11 @@ func _test_the_level_plays_through_to_the_results() -> void:
 	_check(stage._message.visible and stage._message.text == "LEVEL CLEAR" and stage._results.visible and "best combo" in stage._results.text, "and the results screen shows (%s)" % stage._results.text.replace("\\n", " / "))
 	# The level is over: M goes to the menu at once, and the screen says so (issue #155).
 	_check(stage.menu_key_leaves(), "on the results screen, M leaves for the menu without the pause menu")
-	_check("M for the menu" in stage._results.text and not "Tab" in stage._results.text, "and the results screen names the key alone (%s)" % stage._results.text.replace("\\n", " / "))
+	_check("M or (Back) for the menu" in stage._results.text and not "Tab" in stage._results.text, "and the results screen names the key alone (%s)" % stage._results.text.replace("\\n", " / "))
 	# Down, with the level unfinished or not: the same.
 	stage.debug_key(KEY_R)
 	stage.tick()
 	_check(not stage.menu_key_leaves(), "after starting over, M needs the pause menu again")
 	stage.players[0].state = Fighter.State.DEAD
 	stage.tick()
-	_check(stage.menu_key_leaves() and "M for the menu" in stage._message.text, "when everyone is down, M leaves for the menu and the screen says so (%s)" % stage._message.text)
+	_check(stage.menu_key_leaves() and "M or (Back) for the menu" in stage._message.text, "when everyone is down, M leaves for the menu and the screen says so (%s)" % stage._message.text)

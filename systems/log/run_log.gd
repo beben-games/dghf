@@ -34,6 +34,8 @@ var _run: Dictionary[int, Dictionary] = {}
 ## The players seen, by number: player 1 and the third pad are two players.
 var _players_seen: Dictionary[int, bool] = {}
 var _kills: Dictionary = {}
+## What each player held during the run, by number: {"keyboard": true, "pad": true}.
+var _devices: Dictionary[int, Dictionary] = {}
 var _tally: Dictionary = {"shields_broken": 0, "guards_broken": 0, "barrels": 0, "pickups": 0, "downs": 0}
 ## The frames drawn: [frames, seconds, lowest one-second reading or -1] of the stretch and of
 ## the run, and the second being counted.
@@ -77,6 +79,55 @@ static func build_in(folder: String) -> String:
 		return "dev"
 	var text: String = FileAccess.get_file_as_string(at).strip_edges()
 	return text if text != "" else "dev"
+
+
+## Where a game whose executable is in `beside` keeps its runs (issue #185). A built game
+## keeps them in a `runs` folder beside itself, made at once so that it is there to be found;
+## one that cannot write there (a read-only folder), one started from the temporary folder,
+## and a game run from the project, keep them in the game's own data folder.
+static func folder_in(beside: String, built: bool, temp: String = OS.get_temp_dir()) -> String:
+	# In the temporary folder, `temp`, the game was started from inside its zip (Windows
+	# unpacks the executable alone there) and what it writes beside itself is cleared.
+	if not built or _inside(beside, temp):
+		return FOLDER
+	var runs: String = beside.path_join("runs")
+	if not DirAccess.dir_exists_absolute(runs):
+		# Asked of the folder itself, which answers without an engine error when it cannot.
+		var game: DirAccess = DirAccess.open(beside) if DirAccess.dir_exists_absolute(beside) else null
+		if game == null or FileAccess.file_exists(runs) or game.make_dir("runs") != OK:
+			return FOLDER
+	# A folder that is there is not yet one that takes a file.
+	var probe: String = runs.path_join(".write_check")
+	var file: FileAccess = FileAccess.open(probe, FileAccess.WRITE)
+	if file == null:
+		return FOLDER
+	file = null  # closes it
+	DirAccess.remove_absolute(probe)
+	return runs
+
+
+## Whether `folder` is `of` or under it, however the system spells either.
+static func _inside(folder: String, of: String) -> bool:
+	var outer: String = _spelled(of)
+	return outer != "/" and _spelled(folder).begins_with(outer)
+
+
+static func _spelled(path: String) -> String:
+	return path.replace("\\", "/").simplify_path().trim_suffix("/").to_lower() + "/"
+
+
+static func folder() -> String:
+	return folder_in(OS.get_executable_path().get_base_dir(), OS.has_feature("template"))
+
+
+## A player's `device` ("keyboard" or "pad") gave a fighter's button during the run. Kept,
+## not written: the run's last line names each player's devices.
+func used(number: int, device: String) -> void:
+	if ended:
+		return
+	if not _devices.has(number):
+		_devices[number] = {}
+	_devices[number][device] = true
 
 
 static func build() -> String:
@@ -213,6 +264,10 @@ func finish(tick: int, how: String, results: Dictionary, players: Array[Dictiona
 	var stretch: Dictionary = _close_stretch(tick, players)
 	var summary: Dictionary = {"how": how, "test_key": test_key, "ticks": tick - _start_tick, "results": results}
 	summary["players"] = _player_lines(_run, players)
+	for line: Dictionary in summary["players"]:
+		var held: Array = (_devices.get(int(line.get("player", 0)), {}) as Dictionary).keys()
+		held.sort()
+		line["devices"] = held
 	summary["players_most"] = _players_seen.size()
 	summary["kills"] = _kills
 	summary.merge(_tally)

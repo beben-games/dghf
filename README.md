@@ -12,7 +12,7 @@ A 2D side-scrolling beat 'em up set in a Hundred Years' War with magic: huge cro
 
 What there is to play today, in about fifteen minutes. If you work with Claude, ask it to "show me around the game": it follows the same tour from `docs/STATUS.md` and runs the commands for you.
 
-1. **Run the game:** `scripts/run.sh`. A menu offers three scenes: **Boss fight** (the Captain, a placeholder boss with strings, telegraphed heavies, an unblockable grab and a second phase at half health, under a fighting-game camera that zooms on the two of you, with the lanes closer), **Melee** (the first level: two arenas of waves of mixed small fry along a stage three screens wide; beat the waves, walk on, and see your time, hits taken and best combo at the end) and **Sandbox** (an empty stage that scrolls freely: 1 adds a small fry in front of you, 2 a big dummy, as many as you like, and they all stand still until F5 tells them to fight). Pick with up, down and Enter. A character select comes next: six portraits, of which only Jeanne can be picked for now; press Enter again. The level opens on a few lines of dialogue (J or Space for the next line, Esc to skip them all) and shows one more at its clear; these lines are drafts. Without a skin your character is a plain blue figure: that is expected. In a fight, Tab opens the pause menu, which lists every control and key below.
+1. **Run the game:** `scripts/run.sh`. A menu offers three scenes: **Boss fight** (the Captain, a placeholder boss with strings, telegraphed heavies, an unblockable grab and a second phase at half health, under a fighting-game camera that zooms on the two of you, with the lanes closer), **Melee** (the first level: two arenas of waves of mixed small fry along a stage three screens wide; beat the waves, walk on, and see your time, hits taken and best combo at the end) and **Sandbox** (an empty stage that scrolls freely: 1 adds a small fry in front of you, 2 a big dummy, as many as you like, and they all stand still until F5 tells them to fight). Pick with up, down and Enter, or on a pad with the d-pad or the stick and A (issue #181). A character select comes next: six portraits, of which only Jeanne can be picked for now; press Enter again. The level opens on a few lines of dialogue (J or Space for the next line, Esc to skip them all) and shows one more at its clear; these lines are drafts. Without a skin your character is a plain blue figure: that is expected. In a fight, Tab opens the pause menu, which lists every control and key below.
 2. **Move around:** walk, jump, crouch, and change lane with Q and E. The controls are in the table below.
 3. **Hit the dummy:** light (J), heavy (L), and a fireball from a distance. Press F1 to see the hitboxes.
 4. **Do the combo:** stand next to the dummy and press J, J, L, each press after the hit before lands. As the L lands, hold W to jump after the dummy, then press J and L in the air. That is five hits.
@@ -22,7 +22,7 @@ What there is to play today, in about fifteen minutes. If you work with Claude, 
 8. **Fight a crowd:** press F6 a few times for ten small fry at a time (up to 48). They surround you and jab; you have a health bar now, and R starts over when you go down.
 9. **Bring a friend:** in the melee or the sandbox, press any button on a second gamepad. A green player 2 appears beside you with a health bar of its own; the screen's edges hold you together, and the crowd fights you both. A third pad adds a gold player 3.
 10. **Say what you think:** which parts felt good and which felt off. Comment on the issue for that part (the list is in `docs/STATUS.md`), or tell Ben.
-11. **Send your logs:** every run from the menu writes a small file of what happened in the fight (waves, kills, hits, the frame rate, your machine's system, processor and graphics card; no name, nothing typed). Under the pause menu (Tab), O opens the folder. Attach the files in `runs/` to your comment, or send them to Ben. They stay on your machine until you do.
+11. **Send your logs:** every run from the menu writes a small file of what happened in the fight (waves, kills, hits, the frame rate, your machine's system, processor and graphics card; no name, nothing typed). A built game keeps them in a `runs` folder beside the game (issue #185); run from the project, they are in the game's own data folder. Under the pause menu (Tab), O opens the folder. Attach the files in `runs/` to your comment, or send them to Ben. They stay on your machine until you do.
 
 ## Tuning a move without code
 
@@ -93,8 +93,10 @@ The game is a sandbox for now: one character against the big dummy on one screen
 | Guard bar | Blocking drains the white bar by the hit's damage; hits you land refill it, a quiet moment slowly. At zero the guard breaks and the hit launches you; below a quarter it can't be raised | |
 | Taunt | The knight is a tank: while you hold the guard, small fry within half a screen fight you, converge on your lane one after another (a few dawdle) and pile on from their side | |
 | Combo | Light, light, heavy: each press after the hit before lands. Then hold up to jump after the target, and light, heavy in the air | The same |
-| Pause menu, with every control and key | Tab (Esc closes it) | |
-| Back to the main menu, from the pause menu | M | |
+| The menus and the character select | Arrows or W, A, S, D to move, Enter or Space to pick, Esc to go back | The d-pad or the left stick to move, A or Start to pick, B to go back, on any pad |
+| Pause menu, with every control and key | Tab (Esc closes it) | Start (and Start again closes it) |
+| Go again, on an end screen | R | Start |
+| Back to the main menu, from the pause menu or an end screen | M | Back |
 | Show hitboxes and hurtboxes | F1 | |
 | Try another lane spacing and depth (fighters smaller further back) | F2 | |
 | Shade the back lanes | F3 | |

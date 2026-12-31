@@ -101,14 +101,15 @@ At zero the guard breaks: the hit launches you. Below a quarter the guard can't 
 The knight is a tank: holding the guard taunts, and small fry nearby converge on your lane, a few dawdling, and pile on from their side.
 Combo: J, J, L, then hold W to jump after the launch, then J and L in the air
 
-F1: hitboxes and hurtboxes      F2: lane spacing and depth      F3: shade the back lanes
+F1: hitboxes and hurtboxes      F2: lane spacing and depth      F3: shade the back lanes      F12: the test readout
 F4: the big dummies guard       F5: every enemy fights back, or stands still       F6: ten more small fry      R: start over
 F7: refill mana      F8: a tank's guard bar for player 1, three times bigger      F9: mute      F10: save a replay of this session
 P: freeze the fight, or let it go      N: play one tick, with what you hold      H: show what the game read from each player, and for how many ticks
 1: a small fry in front of you          2: a big dummy          3: a fast one          4: a shielded one          5: a thrower          6: a barrel
-Barrels break in two hits and drop a potion that heals 25: walk over it. The melee's arenas have a few.
+Barrels break in two hits and drop a bowl of gruel that heals 25: walk over it. The melee's arenas have a few.
 Small fry: the fast one is weak and quick. The shielded one blocks from the front until the shield breaks (two heavies),
-and winds up a shield bash with a red mark over its head that breaks your guard: dodge it. The thrower keeps back and throws rocks.
+and winds up a shield bash with a red mark over its head that breaks your guard: dodge it. Without his shield he blocks nothing,
+and his overhead chop has no mark: guard it. The thrower keeps back and throws rocks.
 Co-op (melee and sandbox): any button on a second or third pad joins. The screen's edges hold the players together."""
 
 ## The players in the fight, player 1 first, and a view each. Everyone is team 1.
@@ -173,13 +174,26 @@ var _boss_phase: ColorRect
 ## Ticks left of the intro banner at the start of a boss fight.
 var _intro_ticks: int = 0
 const INTRO_TICKS: int = 120
-## A health bar per player, in its colour, with its tag, and a mana bar under it.
+## A player's bars, full: what is left of each is this wide times its share.
+const BAR_WIDTH: float = 396.0
+## Where the first player's frame sits, under the line of help, and the step to the next player's.
+const BARS_AT: Vector2 = Vector2(24.0, 60.0)
+const BARS_STEP: float = 440.0
+## A dark frame per player in the top corner (issue #62), holding its three bars: health, the
+## tall one in the player's colour, then mana, then the guard. The tag is inside the health bar.
+var bar_frames: Array[ColorRect] = []
 var health_bars: Array[ColorRect] = []
 var mana_bars: Array[ColorRect] = []
 var guard_bars: Array[ColorRect] = []
 ## Whether player 1 has the tank's guard bar (F8).
 var _tank: bool = false
 var _health_tags: Array[Label] = []
+## The test readout: the first player's state, move, lane and position, the frame rate and what
+## the enemies are told to do. Hidden in a level and the boss fight, shown in the sandbox; F12.
+var readout_shown: bool = false
+var _readout: Label
+## The level's wave count, under the bars, while an arena is locked.
+var _wave_label: Label
 var _layer: CanvasLayer
 ## The big line in the middle: DOWN, or LEVEL CLEAR, and the results under it.
 var _message: Label
@@ -280,6 +294,21 @@ func _ready() -> void:
 	_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_label.add_theme_constant_override("outline_size", 8)
 	layer.add_child(_label)
+	_wave_label = Label.new()
+	_wave_label.position = Vector2(BARS_AT.x, 124.0)
+	_wave_label.add_theme_font_size_override("font_size", 26)
+	_wave_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_wave_label.add_theme_constant_override("outline_size", 8)
+	_wave_label.visible = false
+	layer.add_child(_wave_label)
+	_readout = Label.new()
+	_readout.position = Vector2(BARS_AT.x, 164.0)
+	_readout.add_theme_font_size_override("font_size", 26)
+	_readout.add_theme_color_override("font_outline_color", Color.BLACK)
+	_readout.add_theme_constant_override("outline_size", 8)
+	readout_shown = mode == Mode.SANDBOX
+	_readout.visible = readout_shown
+	layer.add_child(_readout)
 	_combo_label = Label.new()
 	_combo_label.position = Vector2(SCREEN.x - 520.0, 180.0)
 	_combo_label.add_theme_font_size_override("font_size", 96)
@@ -408,47 +437,40 @@ func _starting_mana(fighter: Fighter) -> int:
 ## Player `slot`'s health bar (0 first), side by side at the top left, in `color`, with its tag,
 ## and its mana bar below.
 func _add_health_bar(slot: int, color: Color) -> void:
-	var left: float = 24.0 + 440.0 * slot
-	var back := ColorRect.new()
-	back.position = Vector2(left, 196.0)
-	back.size = Vector2(400.0, 22.0)
-	back.color = Color(0.1, 0.1, 0.12, 0.8)
-	_layer.add_child(back)
+	var left: float = BARS_AT.x + BARS_STEP * slot
+	var top: float = BARS_AT.y
+	var frame := ColorRect.new()
+	frame.position = Vector2(left, top)
+	frame.size = Vector2(BAR_WIDTH + 4.0, 60.0)
+	frame.color = Color(0.1, 0.1, 0.12, 0.8)
+	_layer.add_child(frame)
+	bar_frames.append(frame)
 	var bar := ColorRect.new()
-	bar.position = Vector2(left + 2.0, 198.0)
-	bar.size = Vector2(396.0, 18.0)
+	bar.position = Vector2(left + 2.0, top + 2.0)
+	bar.size = Vector2(BAR_WIDTH, 24.0)
 	bar.color = color
 	_layer.add_child(bar)
 	health_bars.append(bar)
-	var mana_back := ColorRect.new()
-	mana_back.position = Vector2(left, 222.0)
-	mana_back.size = Vector2(400.0, 14.0)
-	mana_back.color = Color(0.1, 0.1, 0.12, 0.8)
-	_layer.add_child(mana_back)
 	var mana_bar := ColorRect.new()
-	mana_bar.position = Vector2(left + 2.0, 224.0)
-	mana_bar.size = Vector2(396.0, 10.0)
+	mana_bar.position = Vector2(left + 2.0, top + 30.0)
+	mana_bar.size = Vector2(BAR_WIDTH, 12.0)
 	mana_bar.color = MANA_COLOR
 	_layer.add_child(mana_bar)
 	mana_bars.append(mana_bar)
-	var guard_back := ColorRect.new()
-	guard_back.position = Vector2(left, 240.0)
-	guard_back.size = Vector2(400.0, 14.0)
-	guard_back.color = Color(0.1, 0.1, 0.12, 0.8)
-	_layer.add_child(guard_back)
 	var guard_bar := ColorRect.new()
-	guard_bar.position = Vector2(left + 2.0, 242.0)
-	guard_bar.size = Vector2(396.0, 10.0)
+	guard_bar.position = Vector2(left + 2.0, top + 46.0)
+	guard_bar.size = Vector2(BAR_WIDTH, 12.0)
 	guard_bar.color = GUARD_COLOR
 	_layer.add_child(guard_bar)
 	guard_bars.append(guard_bar)
+	# The tag, over the health bar's left end: only when there is more than one player.
 	var tag := Label.new()
-	tag.position = Vector2(left, 160.0)
+	tag.position = Vector2(left + 8.0, top + 2.0)
 	tag.text = "P%d" % players[slot].input.player
-	tag.add_theme_font_size_override("font_size", 26)
-	tag.add_theme_color_override("font_color", color.lightened(0.3))
+	tag.add_theme_font_size_override("font_size", 16)
+	tag.add_theme_color_override("font_color", Color.WHITE)
 	tag.add_theme_color_override("font_outline_color", Color.BLACK)
-	tag.add_theme_constant_override("outline_size", 8)
+	tag.add_theme_constant_override("outline_size", 6)
 	tag.visible = players.size() > 1
 	_layer.add_child(tag)
 	_health_tags.append(tag)
@@ -743,6 +765,9 @@ func debug_key(keycode: Key, replayed: bool = false) -> void:
 		KEY_H:
 			strip.visible = not strip.visible
 			strip.queue_redraw()
+		KEY_F12:
+			readout_shown = not readout_shown
+			_update_readout()
 		KEY_TAB:
 			_paused = not _paused
 			_pause_label.visible = _paused
@@ -1016,13 +1041,13 @@ func _update_combo() -> void:
 	var hits: int = 0
 	var best: int = 0
 	for i in players.size():
-		health_bars[i].size.x = 396.0 * float(players[i].health) / players[i].max_health
-		mana_bars[i].size.x = 396.0 * float(players[i].mana) / players[i].max_mana
+		health_bars[i].size.x = BAR_WIDTH * float(players[i].health) / players[i].max_health
+		mana_bars[i].size.x = BAR_WIDTH * float(players[i].mana) / players[i].max_mana
 		if players[i].mana_short_ticks > 0:
 			mana_bars[i].color = MANA_SHORT_COLOR
 		else:
 			mana_bars[i].color = MANA_FULL_COLOR if players[i].mana >= players[i].max_mana else MANA_COLOR
-		guard_bars[i].size.x = 396.0 * float(players[i].guard) / players[i].max_guard
+		guard_bars[i].size.x = BAR_WIDTH * float(players[i].guard) / players[i].max_guard
 		guard_bars[i].color = GUARD_COLOR if players[i].can_guard() else GUARD_LOW_COLOR
 		var combo: int = _combat.combo_of(players[i])
 		if combo > hits:
@@ -1072,6 +1097,22 @@ func _results_text() -> String:
 	return "time %d:%02d        hits taken %s        best combo %d\n\nR to go again        M for the menu" % [seconds / 60, seconds % 60, taken, r["best_combo"]]
 
 
+## The wave being fought, counted through the whole level: "Wave 3 of 4". Empty when no arena
+## is locked, or before its first wave: between arenas GO points on, and the sandbox has no
+## waves to count.
+func wave_line() -> String:
+	if not _arenas.locked or _arenas.waves_sent == 0:
+		return ""
+	var before: int = 0
+	var total: int = 0
+	for i in _arenas.arenas.size():
+		var waves: int = (_arenas.arenas[i]["waves"] as Array).size()
+		total += waves
+		if i < _arenas.index:
+			before += waves
+	return "Wave %d of %d" % [before + _arenas.waves_sent, total]
+
+
 func _update_readout() -> void:
 	for body in _combat.fighters:
 		# The back lane is darkest: a cheap depth cue that keeps pixel art sharp.
@@ -1084,7 +1125,8 @@ func _update_readout() -> void:
 			views[players.find(body)].shade = shade
 		else:
 			_dummy_views[_dummies.find(body)].shade = shade
-	# The readout: what the player is doing, who is on the stage, and the frame rate.
+	# The top line is help, or a notice. The readout under the bars is for testing: what the
+	# player is doing, who is on the stage, and the frame rate.
 	var move_text: String = ""
 	if _fighter.move != null:
 		move_text = " %s %d/%d" % [_fighter.move.id, _fighter.move_frame, _fighter.move.total_frames]
@@ -1092,7 +1134,7 @@ func _update_readout() -> void:
 	if _fighter.mana_short_ticks > 0:
 		where = "no mana for the heavy   " + where
 	if _arenas.locked:
-		where += "   arena %d of %d, wave %d of %d" % [_arenas.index + 1, _arenas.arenas.size(), _arenas.waves_sent, _arenas.wave_count()]
+		where += "   arena %d of %d" % [_arenas.index + 1, _arenas.arenas.size()]
 	elif _arenas.between():
 		where += "   walk on"
 	var help: String = HELP + (JOIN_HELP if mode != Mode.BOSS_FIGHT and players.size() < MAX_PLAYERS else "")
@@ -1100,7 +1142,11 @@ func _update_readout() -> void:
 		help = session.notice(_tick)
 	if frozen:
 		help = "FROZEN on tick %d        N: one tick        P: go on%s" % [_tick, "        " + session.notice(_tick) if session.playing else ""]
-	_label.text = "%s\n%s%s   lane %d   mana %d   guard %d/%d   %s   %d fps   enemies %s   players %d" % [
-		help, Fighter.STATE_NAMES[_fighter.state], move_text, _fighter.lane + 1, _fighter.mana, _fighter.guard, _fighter.max_guard, where, Engine.get_frames_per_second(),
+	_label.text = help
+	_wave_label.text = wave_line()
+	_wave_label.visible = _wave_label.text != ""
+	_readout.visible = readout_shown
+	_readout.text = "%s%s   lane %d   mana %d   guard %d/%d   %s   %d fps   enemies %s   players %d" % [
+		Fighter.STATE_NAMES[_fighter.state], move_text, _fighter.lane + 1, _fighter.mana, _fighter.guard, _fighter.max_guard, where, Engine.get_frames_per_second(),
 		"fighting back" if _fighting else "guarding" if _dummy_guards else "standing still", players.size(),
 	]

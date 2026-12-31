@@ -6,6 +6,7 @@ extends SceneTree
 ## Exits with 1 if any check fails.
 
 const AXE: String = "res://assets/sprites/footsoldier/axe"
+const AXE_BARE: String = "res://assets/sprites/footsoldier/axe_bare"
 const HOOD: String = "res://assets/sprites/footsoldier/hood"
 const KNIFE: String = "res://assets/sprites/footsoldier/knife"
 const STONE: String = "res://assets/sprites/footsoldier/stone"
@@ -23,6 +24,7 @@ func _initialize() -> void:
 	_test_the_animation_follows_the_state()
 	_test_every_kind_has_a_burning_death()
 	_test_a_burning_body_shows_its_burning_death()
+	_test_a_broken_shield_shows_the_man_without_it()
 	_test_a_kind_without_art_keeps_the_figure()
 	_test_one_renderer_per_lane()
 	_test_the_fade()
@@ -208,6 +210,52 @@ func _test_a_burning_body_shows_its_burning_death() -> void:
 	body.state_ticks = 0
 	_check(CrowdRenderer.animation_of(body) == &"burn_down", "dead, it is still the burning death")
 	_check(CrowdRenderer.region_of(body, skin) == _frame(skin, &"burn_down", -1), "and is the heap of ash from its first dead tick, not the fall again")
+	crowd.free()
+
+
+## A kind can name a second sheet for its bodies whose shield has broken (issue #63): the same
+## man without it, on the same cell and feet, so the swap moves nothing.
+func _test_a_broken_shield_shows_the_man_without_it() -> void:
+	_check(_kind("shielded").skin_broken == AXE_BARE, "the shielded kind names the axe man without his shield")
+	_check(_kind("small_fry").skin_broken == "", "a kind with no shield names no second sheet")
+	var whole: FighterSkin = FighterSkin.shared(AXE)
+	var bare: FighterSkin = FighterSkin.shared(AXE_BARE)
+	_check(bare != null, "his sheet loads")
+	if bare == null:
+		return
+	_check(bare.cell == whole.cell and bare.feet == whole.feet, "on the same cell and feet as the one with the shield")
+	for animation: String in whole.animations:
+		if animation != "block" and animation != "burn_stand":
+			_check(bare.has(animation), "he has %s" % animation)
+	_check(not bare.has(&"block"), "and no block: there is nothing to block with")
+	var crowd: CrowdDirector = _one("shielded")
+	var body: CrowdBody = crowd.alive()[0]
+	_check(CrowdRenderer.skin_of(body) == whole, "with his shield he is drawn with it")
+	body.shield = 0
+	_check(CrowdRenderer.skin_of(body) == bare, "once it is broken he is drawn without it")
+	body.state = Body.State.LAUNCHED
+	_check(CrowdRenderer.skin_of(body) == bare and CrowdRenderer.region_of(body, bare).has_area(), "thrown by the blow that broke it, too")
+	body.burn_ticks = 0
+	_check(CrowdRenderer.skin_of(body) == bare and CrowdRenderer.animation_of(body) == &"burn_launched", "and burning")
+	body.burn_ticks = -1
+	body.state = Body.State.ATTACK
+	body.move = load("res://data/moves/crowd/shield_bash.tres")
+	_check(CrowdRenderer.skin_of(body) == bare, "his second move is drawn from his own sheet")
+	crowd.free()
+	# An animation the second sheet lacks is drawn from the first, never as nothing.
+	var odd: CrowdKind = _kind("shielded").duplicate()
+	odd.skin_broken = HOOD
+	crowd = CrowdDirector.new()
+	crowd.setup(LANES, SCALES, Vector2(0.0, 1920.0))
+	body = crowd.spawn(1, 960.0, 1, odd)
+	body.shield = 0
+	_check(CrowdRenderer.skin_of(body) == FighterSkin.shared(HOOD), "another second sheet is used where it has the animation")
+	body.state = Body.State.ATTACK
+	body.move = load("res://data/moves/crowd/shield_bash.tres")
+	_check(CrowdRenderer.skin_of(body) == whole, "and the first sheet where it has not")
+	crowd.free()
+	crowd = _one("small_fry")
+	_check(CrowdRenderer.skin_of(crowd.alive()[0]) == FighterSkin.shared(HOOD), "a kind that never had a shield keeps its one sheet")
 	crowd.free()
 
 

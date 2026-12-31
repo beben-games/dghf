@@ -111,10 +111,10 @@ Combo: J, J, L, then hold W to jump after the launch, then J and L in the air
 F1: hitboxes and hurtboxes      F2: lane spacing and depth      F3: shade the back lanes      F12: the test readout
 F4: the big dummies guard       F5: every enemy fights back, or stands still       F6: ten more small fry      R: start over
 F7: refill mana      F8: a tank's guard bar for player 1, three times bigger      F9: mute      F10: save a replay of this session
-P: freeze the fight, or let it go      N: play one tick, with what you hold      H: show what the game read from each player, and for how many ticks
-1: a small fry in front of you          2: a big dummy          3: a fast one          4: a shielded one          5: a thrower          6: a barrel
 O: open the folder of this game's logs. A run from the menu writes one: what happened in the fight, the frame rate, and this
 machine's system, processor and graphics card. No name and nothing typed. It stays on this machine until you send it.
+P: freeze the fight, or let it go      N: play one tick, with what you hold      H: show what the game read from each player, and for how many ticks
+1: a small fry in front of you          2: a big dummy          3: a fast one          4: a shielded one          5: a thrower          6: a barrel
 Barrels break in two hits and drop a bowl of gruel that heals 25: walk over it. The melee's arenas have a few.
 Small fry: the fast one is weak and quick. The shielded one blocks from the front until the shield breaks (two heavies),
 and winds up a shield bash with a red mark over its head that breaks your guard: dodge it. Without his shield he blocks nothing,

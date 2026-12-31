@@ -52,6 +52,8 @@ func spawn(kind: Prop.Kind, spawn_lane: int, at_x: float) -> Prop:
 		return null
 	var prop: Prop = _pool.pop_back()
 	prop.revive(lane_y, lane_scale, spawn_lane, at_x, kind)
+	# The newest is drawn over the others in its lane: a pickup over the barrel it dropped from.
+	move_child(prop, -1)
 	_alive.append(prop)
 	return prop
 

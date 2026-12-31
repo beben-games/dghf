@@ -25,6 +25,7 @@ func _initialize() -> void:
 	_test_the_potion_heals_the_player_who_walks_over_it()
 	_test_a_broken_barrel_goes_back_to_the_pool()
 	_test_the_barrel_is_drawn_from_its_sheet()
+	_test_the_pickup_is_a_bowl_of_gruel()
 	_stage_tests()
 
 
@@ -107,6 +108,7 @@ func _test_two_hits_break_a_barrel_and_drop_a_potion() -> void:
 		if not prop.is_barrel():
 			potion = prop
 	_check(potion != null and potion.x == 800.0 and potion.lane == 1, "and a potion drops where it stood")
+	_check(potion != null and potion.get_index() > barrel.get_index(), "drawn over the broken barrel, not under it")
 	_check(not barrel.can_be_hit(), "a broken barrel can't be hit")
 
 
@@ -153,8 +155,7 @@ func _test_the_barrel_is_drawn_from_its_sheet() -> void:
 	_check(barrel.art_region() == Rect2(Vector2(Prop.BARREL_CELL.x, 0.0), Prop.BARREL_CELL), "a cracked one the second")
 	barrel.take_hit(HitBox.new(), 1)
 	_check(barrel.broken() and barrel.art_region() == Rect2(Vector2(Prop.BARREL_CELL.x * 2.0, 0.0), Prop.BARREL_CELL), "a broken one the third")
-	var pickup: Prop = _props.spawn(Prop.Kind.HEALTH, 1, 900.0)
-	_check(not pickup.art_region().has_area(), "the pickup has no cell in the barrel's sheet")
+	_check(barrel.art_sheet() == sheet, "a barrel is drawn from the barrel's sheet")
 	# Every cell stands on the feet line, centred on the feet's column.
 	var image: Image = sheet.get_image()
 	var cell: Vector2i = Vector2i(Prop.BARREL_CELL)
@@ -167,6 +168,23 @@ func _test_the_barrel_is_drawn_from_its_sheet() -> void:
 	_check(bounds[0] == bounds[1], "the cracked barrel fills the whole one's outline")
 	_check(bounds[2].size.y < bounds[0].size.y / 2, "the broken one lies low")
 	_check(bounds[0].size.x <= int(barrel.hurt_box.size.x) + 8 and absi(bounds[0].size.y - int(barrel.hurt_box.size.y)) <= 8, "the whole barrel is the size of the box hits land on (%s)" % bounds[0].size)
+
+
+## The pickup is food (Ben, 2026-12-30): a bowl of gruel from its own small sheet, standing on
+## its feet pixel.
+func _test_the_pickup_is_a_bowl_of_gruel() -> void:
+	var sheet: Texture2D = Prop.pickup_sheet()
+	_check(sheet != null and sheet.get_size() == Prop.PICKUP_CELL, "the pickup's sheet is one cell")
+	if sheet == null:
+		return
+	_fight(600.0)
+	var pickup: Prop = _props.spawn(Prop.Kind.HEALTH, 1, 900.0)
+	_check(pickup.art_sheet() == sheet and pickup.art_sheet() != Prop.barrel_sheet(), "the pickup is drawn from its own sheet")
+	_check(pickup.art_region() == Rect2(Vector2.ZERO, Prop.PICKUP_CELL), "all of it")
+	var drawn: Rect2i = sheet.get_image().get_used_rect()
+	_check(drawn.end.y == int(Prop.PICKUP_FEET.y), "the bowl stands on the feet line (%d)" % drawn.end.y)
+	_check(absi(drawn.position.x + drawn.end.x - 2 * int(Prop.PICKUP_FEET.x)) <= 2, "centred on the feet (%d to %d)" % [drawn.position.x, drawn.end.x])
+	_check(drawn.size.x >= 40 and drawn.size.x <= 64, "and is a pickup's size (%d wide)" % drawn.size.x)
 
 
 func _test_the_melee_has_barrels() -> void:

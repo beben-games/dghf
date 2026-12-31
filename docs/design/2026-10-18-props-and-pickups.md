@@ -45,11 +45,14 @@ Step 6 of the first level slice. Ben on 2026-12-30: the barrel and its pickup ar
 - **Set aside:** the barrels steered by Jeanne's still (they filled the canvas, up to 102 by 126), the tarred ones with willow bands, and all 48 potions.
 - `assets/sprites/props/` is a new folder, for props that are not a character, an enemy or an effect.
 
-**The pickup is not replaced yet.** It is still the drawn red potion. Candidates for Ben's pick, on his Mac: sixteen bowls of gruel with a spoon and sixteen bowls of soup, 50 to 60 pixels wide on a 64 canvas. On a 128 canvas the bowl fills it (about 100 wide) whatever size the words ask for, so the small canvas is the path for pickups; its outline is thicker than the characters'.
+**The pickup is a bowl of gruel** (Ben's pick on 2026-12-30, G6 of sixteen: a dark wooden bowl of grey-brown gruel with a spoon standing in it), drawn from `assets/sprites/props/gruel_bowl.png`, one cell of 64 with the bowl standing on (32, 62). It is 52 by 56 pixels and bobs a little above the ground, as the drawn potion did. Made with `generate-image-v2` on a 64 canvas from words alone (`food_gruel` in the same job, its sixth image). The older text above still says potion: the thing is the same, a pickup that heals 25. Set aside on Ben's Mac: the other gruels and sixteen bowls of soup. On a 128 canvas the bowl fills it (about 100 wide) whatever size the words ask for, so the small canvas is the path for pickups; its outline is thicker than the characters'.
+
+**The newest prop is drawn over the others in its lane** (`Props.spawn`). The pool handed out its props from the end, so a pickup was drawn under the barrel it dropped from, and the heap, wider than the planks drawn in code before, hid the bowl until it faded.
 
 **Faults for Ben to judge in play:**
 
-- The heap is 114 pixels wide and the pickup drops where the barrel stood, so the heap covers most of the pickup until it fades (a second and a half).
+- The bowl is brown on a brown floor. It reads by its pale gruel and its bob, less than the red potion did.
+- A bowl of gruel floating and bobbing is a pickup's habit, and odd for a bowl. It could sit on the ground.
 - The barrel's shadow is the round one drawn in code, the same under all three states.
 
 **Open, for Ben and the team:** food in tiers (gruel or soup at the low end, and what above it), and what each heals; today there is one pickup and it heals 25.

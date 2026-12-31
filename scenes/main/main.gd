@@ -61,6 +61,8 @@ func _start() -> void:
 	PocStage.mode = [PocStage.Mode.BOSS_FIGHT, PocStage.Mode.MELEE, PocStage.Mode.SANDBOX][_choice] as PocStage.Mode
 	# With skins to choose from, the debug select screen comes first (issue #104).
 	get_tree().change_scene_to_file(STAGE if SkinSelect.folders().is_empty() else SKIN_SELECT)
+	# A run started here writes its log and counts in the profile (issue #172).
+	PocStage.log_runs = true
 
 
 func _show_choice() -> void:

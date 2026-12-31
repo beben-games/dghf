@@ -29,6 +29,7 @@ func _stage_tests() -> void:
 	_test_a_second_player_has_a_line()
 	_test_the_key_that_opens_the_folder()
 	_test_a_folder_that_cannot_be_written()
+	await _test_the_menu_asks_for_a_log()
 	PocStage.log_runs = false
 	PocStage.log_folder = RunLog.FOLDER
 	PocStage.profile_path = Profile.PATH
@@ -362,3 +363,20 @@ func _test_a_folder_that_cannot_be_written() -> void:
 	_check(stage._arenas.locked, "and the run plays on")
 	stage.free()
 	_check(not FileAccess.file_exists(PocStage.profile_path), "with no log there is no line in the profile")
+
+
+## Last, since it leaves the menu: the scene the menu goes to is closed once it has opened.
+func _test_the_menu_asks_for_a_log() -> void:
+	PocStage.log_runs = false
+	PocStage.log_folder = _folder.path_join("menu")
+	PocStage.profile_path = _folder.path_join("menu_save/profile.json")
+	var menu: Node = (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	_check(not PocStage.log_runs, "showing the menu asks for nothing")
+	menu.call("_start")
+	_check(PocStage.log_runs, "a run started from the menu is logged")
+	menu.free()
+	await process_frame
+	await process_frame
+	if current_scene != null:
+		current_scene.free()

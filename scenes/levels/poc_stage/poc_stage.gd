@@ -921,6 +921,9 @@ func _begin_run() -> void:
 	_moves_seen.clear()
 	for player in players:
 		_log_player(player)
+	if _tank:
+		# The one thing a test key changes that R does not put back: this run has it from its start.
+		run_log.key(_tick, OS.get_keycode_string(KEY_F8))
 
 
 ## Ends the run being logged: `how` is clear, down, again, menu or quit. The session's replay
@@ -1007,10 +1010,11 @@ func _log_level() -> void:
 	if _arenas.cleared > _logged_cleared:
 		_logged_cleared = _arenas.cleared
 		run_log.arena_clear(_tick, _arenas.cleared, _player_states())
-	if _arenas.done or (boss != null and boss.state == Fighter.State.DEAD):
-		end_run("clear")
-	elif not _anyone_alive():
+	# In the screen's order: everyone down is DOWN, even on the tick the boss falls.
+	if not _anyone_alive():
 		end_run("down")
+	elif _arenas.done or (boss != null and boss.state == Fighter.State.DEAD):
+		end_run("clear")
 
 
 func _log_arena() -> void:

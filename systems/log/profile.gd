@@ -14,16 +14,19 @@ const PATH: String = "user://save/profile.json"
 const KEEP: int = 200
 ## A mode whose runs are listed but count in no total and set no best.
 const UNCOUNTED: String = "sandbox"
+## What the profile being written is called until it takes the old one's place.
+const NEW: String = ".new"
 
 
 ## The profile at `path`, with whole numbers as whole numbers. Empty when there is none or
 ## it cannot be read.
 static func read(path: String) -> Dictionary:
-	if not FileAccess.file_exists(path):
+	var at: String = _where(path)
+	if at == "":
 		return {}
 	# Parsed this way, a file that is not JSON is an answer, not an error on the console.
 	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
+	if json.parse(FileAccess.get_file_as_string(at)) != OK or not json.data is Dictionary:
 		return {}
 	return _whole(json.data)
 
@@ -33,7 +36,7 @@ static func read(path: String) -> Dictionary:
 ## profile of this version is left as it is, and the run is not added.
 static func record(path: String, run: Dictionary, now: String) -> Error:
 	var profile: Dictionary = {"version": VERSION, "made": now, "changed": now, "totals": {}, "bests": {}, "runs": []}
-	if FileAccess.file_exists(path):
+	if _where(path) != "":
 		profile = read(path)
 		if profile.get("version") != VERSION or not (profile.get("totals") is Dictionary and profile.get("bests") is Dictionary and profile.get("runs") is Array):
 			return ERR_FILE_UNRECOGNIZED
@@ -56,6 +59,14 @@ static func record(path: String, run: Dictionary, now: String) -> Error:
 		if not run.get("test_key", false):
 			_set_bests(_in(_in(profile["bests"], run.get("level", mode)), str(int(run.get("players_most", 1)))), run, hits_taken)
 	return _save(path, profile)
+
+
+## The file the profile is in: `path`, or the one written beside it when a save was stopped
+## after the old profile was taken away and before the new one took its place. "" for none.
+static func _where(path: String) -> String:
+	if FileAccess.file_exists(path):
+		return path
+	return path + NEW if FileAccess.file_exists(path + NEW) else ""
 
 
 static func _in(of: Dictionary, key: String) -> Dictionary:
@@ -90,10 +101,11 @@ static func _set_bests(bests: Dictionary, run: Dictionary, hits_taken: int) -> v
 
 
 ## Written beside the profile first, then put in its place: a write that is cut short leaves
-## the profile as it was.
+## the profile as it was, and a save stopped between the two steps leaves the new one beside,
+## where the next read finds it.
 static func _save(path: String, profile: Dictionary) -> Error:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-	var beside: String = path + ".new"
+	var beside: String = path + NEW
 	var file: FileAccess = FileAccess.open(beside, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()

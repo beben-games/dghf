@@ -31,7 +31,8 @@ var _start_tick: int = 0
 var _stretch_tick: int = 0
 var _stretch: Dictionary[int, Dictionary] = {}
 var _run: Dictionary[int, Dictionary] = {}
-var _players_most: int = 0
+## The players seen, by number: player 1 and the third pad are two players.
+var _players_seen: Dictionary[int, bool] = {}
 var _kills: Dictionary = {}
 var _tally: Dictionary = {"shields_broken": 0, "guards_broken": 0, "barrels": 0, "pickups": 0, "downs": 0}
 ## The frames drawn: [frames, seconds, lowest one-second reading or -1] of the stretch and of
@@ -100,7 +101,7 @@ func replay_path() -> String:
 
 ## A player is in the fight: at the start, or joining.
 func player(tick: int, number: int, device: String, skin: String) -> void:
-	_players_most = maxi(_players_most, number)
+	_players_seen[number] = true
 	_write(tick, "player", {"player": number, "device": device, "skin": skin})
 
 
@@ -210,8 +211,9 @@ func finish(tick: int, how: String, results: Dictionary, players: Array[Dictiona
 	if ended:
 		return {}
 	var stretch: Dictionary = _close_stretch(tick, players)
-	var summary: Dictionary = {"how": how, "test_key": test_key, "ticks": tick - _start_tick, "results": results, "players_most": _players_most}
+	var summary: Dictionary = {"how": how, "test_key": test_key, "ticks": tick - _start_tick, "results": results}
 	summary["players"] = _player_lines(_run, players)
+	summary["players_most"] = _players_seen.size()
 	summary["kills"] = _kills
 	summary.merge(_tally)
 	_add_frames(summary, _run_frames)
@@ -246,9 +248,9 @@ func _add(number: int, what: String, amount: int) -> void:
 
 ## Each player's line: where they stand now, then what was counted for them.
 func _player_lines(of: Dictionary[int, Dictionary], players: Array[Dictionary]) -> Array:
-	_players_most = maxi(_players_most, players.size())
 	var lines: Array = []
 	for state in players:
+		_players_seen[int(state.get("player", 0))] = true
 		var line: Dictionary = state.duplicate()
 		var counts: Dictionary = _counts(of, int(state.get("player", 0)))
 		for what in COUNTS:

@@ -16,12 +16,14 @@ func _initialize() -> void:
 	_test_a_stretch_counts_what_happened_in_it()
 	_test_the_frame_rate_of_a_stretch()
 	_test_the_end_closes_the_file()
+	_test_the_players_are_counted_not_numbered()
 	_test_a_folder_that_cannot_be_written()
 	_test_the_build_is_read_from_beside_the_game()
 	_test_the_profile_adds_up_the_runs()
 	_test_what_sets_a_best()
 	_test_the_profile_keeps_the_last_runs_only()
 	_test_a_profile_it_cannot_read_is_left_alone()
+	_test_a_profile_left_half_way_is_picked_up()
 	_empty(_folder)
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
@@ -183,6 +185,16 @@ func _test_the_end_closes_the_file() -> void:
 	_check(summary.get("how") == "down" and summary.get("players_most") == 1, "the summary is handed back for the profile")
 
 
+## Player 1 and the third pad are two players, not three.
+func _test_the_players_are_counted_not_numbered() -> void:
+	var run: RunLog = _start("counted")
+	run.player(0, 1, "keyboard or pad 1", "")
+	run.player(40, 3, "pad 3", "")
+	var states: Array[Dictionary] = [{"player": 1, "health": 100, "mana": 0, "guard": 100}, {"player": 3, "health": 100, "mana": 0, "guard": 100}]
+	var summary: Dictionary = run.finish(100, "menu", {}, states)
+	_check(summary.get("players_most") == 2, "the run had two players (%s)" % [summary.get("players_most")])
+
+
 func _test_a_folder_that_cannot_be_written() -> void:
 	# A file stands where the folder should be.
 	DirAccess.make_dir_recursive_absolute(_folder)
@@ -265,3 +277,17 @@ func _test_a_profile_it_cannot_read_is_left_alone() -> void:
 	_check(FileAccess.get_file_as_string(path) == newer, "and is not written over")
 	FileAccess.open(path, FileAccess.WRITE).store_string("not json {")
 	_check(Profile.record(path, _run("clear", 5000), "a") != OK and FileAccess.get_file_as_string(path) == "not json {", "nor is a file that is not a profile")
+
+
+## A save stopped between taking the old profile away and putting the new one in its place
+## leaves only the new one, beside: the next run goes on from it, not from nothing.
+func _test_a_profile_left_half_way_is_picked_up() -> void:
+	var path: String = _folder.path_join("half/profile.json")
+	Profile.record(path, _run("clear", 5000), "a")
+	Profile.record(path, _run("down", 700), "b")
+	DirAccess.rename_absolute(path, path + ".new")
+	_check((Profile.read(path).get("runs", []) as Array).size() == 2, "the profile beside is read when the profile is missing")
+	_check(Profile.record(path, _run("clear", 4000), "c") == OK, "and the next run is added to it")
+	var profile: Dictionary = Profile.read(path)
+	_check(FileAccess.file_exists(path) and not FileAccess.file_exists(path + ".new"), "which puts it back in its place")
+	_check(((profile.get("totals", {}) as Dictionary).get("melee", {}) as Dictionary).get("runs") == 3 and profile.get("made") == "a", "with every run it had (%s)" % [(profile.get("runs", []) as Array).size()])

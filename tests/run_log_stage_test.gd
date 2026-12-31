@@ -26,6 +26,8 @@ func _stage_tests() -> void:
 	_test_r_ends_a_run_and_starts_another()
 	_test_the_boss_knocked_out_is_a_clear()
 	_test_a_test_key_marks_the_run()
+	_test_a_test_key_that_outlives_r_marks_the_next_run()
+	_test_down_with_the_boss_is_down()
 	_test_a_second_player_has_a_line()
 	_test_the_key_that_opens_the_folder()
 	_test_a_folder_that_cannot_be_written()
@@ -314,6 +316,40 @@ func _test_a_test_key_marks_the_run() -> void:
 	_check(run.ended and last["how"] == "down" and last["test_key"] == true and last["downs"] == 1, "everyone down ends the run with `down`, marked for its test keys (%s)" % [last.get("how")])
 	var profile: Dictionary = Profile.read(PocStage.profile_path)
 	_check((profile.get("runs", []) as Array).size() == 1 and (profile.get("totals", {}) as Dictionary).is_empty() and (profile.get("bests", {}) as Dictionary).is_empty(), "the sandbox's run is listed and counts nowhere")
+	stage.free()
+
+
+## F8's triple guard is the one thing a test key changes that R does not put back.
+func _test_a_test_key_that_outlives_r_marks_the_next_run() -> void:
+	var stage: PocStage = _logged(PocStage.Mode.MELEE, "tank")
+	for i in 5:
+		stage.tick()
+	stage.debug_key(KEY_F8)
+	stage.debug_key(KEY_R)
+	var second: RunLog = stage.run_log
+	stage.tick()
+	_check(stage.players[0].max_guard == PocStage.TANK_GUARD, "(after R the guard is still the tank's)")
+	stage.free()
+	if second == null:
+		_check(false, "the second run has a log")
+		return
+	var lines: Array[Dictionary] = _lines(second.path)
+	var keys: Array[Dictionary] = _named(lines, "key")
+	_check(keys.size() == 1 and keys[0]["key"] == "F8" and keys[0]["t"] == lines[0]["t"], "the run after R says the tank's guard is on, from its start (%s)" % [keys])
+	_check(lines[-1]["test_key"] == true, "and is marked")
+
+
+## Both go down on the same tick: the screen says DOWN, and so does the log.
+func _test_down_with_the_boss_is_down() -> void:
+	var stage: PocStage = _logged(PocStage.Mode.BOSS_FIGHT, "trade")
+	var run: RunLog = stage.run_log
+	for i in PocStage.INTRO_TICKS + 5:
+		stage.tick()
+	stage.boss.state = Fighter.State.DEAD
+	stage.players[0].state = Fighter.State.DEAD
+	stage.tick()
+	_check(stage._message.text.begins_with("DOWN"), "(the screen says DOWN: %s)" % stage._message.text)
+	_check(run != null and run.ended and _lines(run.path)[-1]["how"] == "down", "the log says what the screen says")
 	stage.free()
 
 

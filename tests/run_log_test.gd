@@ -208,32 +208,58 @@ func _test_a_folder_that_cannot_be_written() -> void:
 
 ## Issue #185: the logs of a built game are found without a path.
 func _test_a_built_game_keeps_its_logs_beside_itself() -> void:
+	var temp: String = _folder.path_join("Temp")
 	var beside: String = _folder.path_join("built")
 	DirAccess.make_dir_recursive_absolute(beside)
-	var runs: String = RunLog.folder_in(beside, true)
+	var runs: String = RunLog.folder_in(beside, true, temp)
 	_check(runs == beside.path_join("runs"), "a built game's logs go in a runs folder beside it (%s)" % runs)
 	_check(DirAccess.dir_exists_absolute(beside.path_join("runs")), "and the folder is there from the start, to be found")
-	_check(DirAccess.get_files_at(beside.path_join("runs")).is_empty(), "with nothing left in it by the check that it can be written")
+	_check(DirAccess.get_files_at(beside.path_join("runs")).is_empty() and not FileAccess.file_exists(beside.path_join("runs/.write_check")), "with nothing left in it by the check that it can be written")
 	var run: RunLog = RunLog.start(runs, "2026-12-31_10-00-00", 0, {"mode": "melee"})
 	_check(run != null and run.path == beside.path_join("runs/2026-12-31_10-00-00_melee.jsonl"), "and a run's log is written there")
-	_check(RunLog.folder_in(beside, false) == RunLog.FOLDER, "a game run from the project keeps its logs outside the repository (%s)" % RunLog.folder_in(beside, false))
+	_check(RunLog.folder_in(beside, false, temp) == RunLog.FOLDER, "a game run from the project keeps its logs outside the repository (%s)" % RunLog.folder_in(beside, false, temp))
 	# A file stands where the game's folder should be: nothing can be written beside the game.
 	var blocker: String = _folder.path_join("built_not_a_folder")
 	FileAccess.open(blocker, FileAccess.WRITE).store_string("x")
-	_check(RunLog.folder_in(blocker, true) == RunLog.FOLDER, "a built game that cannot write beside itself falls back to its own data folder (%s)" % RunLog.folder_in(blocker, true))
-	if OS.get_name() != "Windows":
+	_check(RunLog.folder_in(blocker, true, temp) == RunLog.FOLDER, "a built game that cannot write beside itself falls back to its own data folder (%s)" % RunLog.folder_in(blocker, true, temp))
+	# A game started from inside its zip: Windows unpacks the executable alone into the
+	# temporary folder, which it clears. Its runs are kept where they will still be.
+	var unpacked: String = temp.path_join("Temp1_dghf.zip")
+	DirAccess.make_dir_recursive_absolute(unpacked)
+	_check(RunLog.folder_in(unpacked, true, temp) == RunLog.FOLDER, "a built game in the temporary folder keeps its runs in its own data folder (%s)" % RunLog.folder_in(unpacked, true, temp))
+	_check(RunLog.folder_in(unpacked, true, temp.to_upper().replace("/", "\\") + "\\") == RunLog.FOLDER, "however Windows spells that folder")
+	_check(not DirAccess.dir_exists_absolute(unpacked.path_join("runs")), "and makes no folder there")
+	var alike: String = _folder.path_join("Temporary")
+	DirAccess.make_dir_recursive_absolute(alike)
+	_check(RunLog.folder_in(alike, true, temp) == alike.path_join("runs"), "a folder whose name only starts the same is not the temporary one (%s)" % RunLog.folder_in(alike, true, temp))
+	if _a_folder_can_be_locked():
 		# A folder that only lets itself be read, as a game put in a system folder is.
 		var locked: String = _folder.path_join("built_read_only")
 		DirAccess.make_dir_recursive_absolute(locked)
 		FileAccess.set_unix_permissions(locked, 0x16d)  # r-x r-x r-x
-		_check(RunLog.folder_in(locked, true) == RunLog.FOLDER, "and so does one in a folder it may only read (%s)" % RunLog.folder_in(locked, true))
+		_check(RunLog.folder_in(locked, true, temp) == RunLog.FOLDER, "and so does one in a folder it may only read (%s)" % RunLog.folder_in(locked, true, temp))
 		FileAccess.set_unix_permissions(locked, 0x1ed)  # rwx r-x r-x, so the test can clear it
 		# The runs folder is there, and nothing can be written in it.
 		var full: String = _folder.path_join("built_runs_read_only")
 		DirAccess.make_dir_recursive_absolute(full.path_join("runs"))
 		FileAccess.set_unix_permissions(full.path_join("runs"), 0x16d)
-		_check(RunLog.folder_in(full, true) == RunLog.FOLDER, "and one whose runs folder takes no file (%s)" % RunLog.folder_in(full, true))
+		_check(RunLog.folder_in(full, true, temp) == RunLog.FOLDER, "and one whose runs folder takes no file (%s)" % RunLog.folder_in(full, true, temp))
 		FileAccess.set_unix_permissions(full.path_join("runs"), 0x1ed)
+
+
+## Whether this machine and this user can be kept from writing in a folder: not on Windows,
+## whose folders take no such permission here, and not as root, whom it does not stop.
+func _a_folder_can_be_locked() -> bool:
+	if OS.get_name() == "Windows":
+		return false
+	var locked: String = _folder.path_join("lock_check")
+	DirAccess.make_dir_recursive_absolute(locked)
+	FileAccess.set_unix_permissions(locked, 0x16d)
+	var file: FileAccess = FileAccess.open(locked.path_join("x"), FileAccess.WRITE)
+	var stopped: bool = file == null
+	file = null
+	FileAccess.set_unix_permissions(locked, 0x1ed)
+	return stopped
 
 
 ## Issue #185: the log says what the player held, which "keyboard or pad 1" could not.

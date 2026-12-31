@@ -83,10 +83,12 @@ static func build_in(folder: String) -> String:
 
 ## Where a game whose executable is in `beside` keeps its runs (issue #185). A built game
 ## keeps them in a `runs` folder beside itself, made at once so that it is there to be found;
-## one that cannot write there (a read-only folder), and a game run from the project, keep
-## them in the game's own data folder.
-static func folder_in(beside: String, built: bool) -> String:
-	if not built:
+## one that cannot write there (a read-only folder), one started from the temporary folder,
+## and a game run from the project, keep them in the game's own data folder.
+static func folder_in(beside: String, built: bool, temp: String = OS.get_temp_dir()) -> String:
+	# In the temporary folder, `temp`, the game was started from inside its zip (Windows
+	# unpacks the executable alone there) and what it writes beside itself is cleared.
+	if not built or _inside(beside, temp):
 		return FOLDER
 	var runs: String = beside.path_join("runs")
 	if not DirAccess.dir_exists_absolute(runs):
@@ -102,6 +104,16 @@ static func folder_in(beside: String, built: bool) -> String:
 	file = null  # closes it
 	DirAccess.remove_absolute(probe)
 	return runs
+
+
+## Whether `folder` is `of` or under it, however the system spells either.
+static func _inside(folder: String, of: String) -> bool:
+	var outer: String = _spelled(of)
+	return outer != "/" and _spelled(folder).begins_with(outer)
+
+
+static func _spelled(path: String) -> String:
+	return path.replace("\\", "/").simplify_path().trim_suffix("/").to_lower() + "/"
 
 
 static func folder() -> String:

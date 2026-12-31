@@ -30,6 +30,7 @@ func _stage_tests() -> void:
 	_test_down_with_the_boss_is_down()
 	_test_a_second_player_has_a_line()
 	_test_the_log_says_what_was_held()
+	_test_the_log_says_what_each_player_held()
 	_test_the_stage_logs_where_the_game_says()
 	_test_the_key_that_opens_the_folder()
 	_test_a_folder_that_cannot_be_written()
@@ -89,37 +90,80 @@ func _stage(mode: PocStage.Mode) -> PocStage:
 	return stage
 
 
+func _pad_button(pad: int, index: JoyButton) -> InputEventJoypadButton:
+	var button := InputEventJoypadButton.new()
+	button.device = pad
+	button.button_index = index
+	button.pressed = true
+	return button
+
+
+func _pad_stick(pad: int, axis: JoyAxis, value: float) -> InputEventJoypadMotion:
+	var stick := InputEventJoypadMotion.new()
+	stick.device = pad
+	stick.axis = axis
+	stick.axis_value = value
+	return stick
+
+
+func _a_key(code: Key) -> InputEventKey:
+	var key := InputEventKey.new()
+	key.physical_keycode = code
+	key.keycode = code
+	key.pressed = true
+	return key
+
+
+## The devices of each player in the `run_end` line of the log at `path`.
+func _held(path: String) -> Array:
+	var ends: Array[Dictionary] = _named(_lines(path), "run_end")
+	if ends.is_empty():
+		return [null]
+	return (ends[0]["players"] as Array).map(func(line: Dictionary) -> Variant: return line.get("devices"))
+
+
 ## Issue #185: the run's last line says whether player 1 held the keyboard, a pad, or both.
 func _test_the_log_says_what_was_held() -> void:
 	var stage: PocStage = _logged(PocStage.Mode.MELEE, "devices")
 	var path: String = stage.run_log.path
-	var key := InputEventKey.new()
-	key.physical_keycode = KEY_J
-	key.keycode = KEY_J
-	key.pressed = true
-	stage._unhandled_input(key)
+	stage._unhandled_input(_a_key(KEY_J))
 	stage.debug_key(KEY_R)
-	var first: Dictionary = _named(_lines(path), "run_end")[0]
-	_check(first["players"][0].get("devices") == ["keyboard"], "a run played on the keyboard says so (%s)" % [first["players"][0].get("devices")])
+	_check(_held(path) == [["keyboard"]], "a run played on the keyboard says so (%s)" % [_held(path)])
 	path = stage.run_log.path
-	var button := InputEventJoypadButton.new()
-	button.device = 0
-	button.button_index = JOY_BUTTON_X
-	button.pressed = true
-	stage._unhandled_input(button)
-	var stick := InputEventJoypadMotion.new()
-	stick.device = 0
-	stick.axis = JOY_AXIS_LEFT_X
-	stick.axis_value = 0.2
-	stage._unhandled_input(stick)
-	var other := InputEventKey.new()
-	other.physical_keycode = KEY_F1
-	other.keycode = KEY_F1
-	other.pressed = true
-	stage._unhandled_input(other)
+	stage._unhandled_input(_pad_button(0, JOY_BUTTON_X))
+	stage._unhandled_input(_a_key(KEY_F1))
+	stage.debug_key(KEY_R)
+	_check(_held(path) == [["pad"]], "the next, played on the pad, names the pad alone: a key that is no fighter's button does not count (%s)" % [_held(path)])
+	path = stage.run_log.path
+	stage._unhandled_input(_pad_stick(0, JOY_AXIS_LEFT_X, 0.2))
+	stage._unhandled_input(_pad_stick(0, JOY_AXIS_RIGHT_X, 0.9))
+	stage._unhandled_input(_pad_button(0, JOY_BUTTON_START))
+	stage._unhandled_input(_pad_button(0, JOY_BUTTON_START))
+	stage.debug_key(KEY_R)
+	_check(_held(path) == [[]], "a stick that barely leans, the right stick and Start are nothing held (%s)" % [_held(path)])
+	path = stage.run_log.path
+	stage._unhandled_input(_pad_stick(0, JOY_AXIS_LEFT_Y, -0.9))
+	stage.debug_key(KEY_R)
+	_check(_held(path) == [["pad"]], "the left stick pushed is the pad (%s)" % [_held(path)])
+	path = stage.run_log.path
+	stage._unhandled_input(_pad_stick(0, JOY_AXIS_TRIGGER_LEFT, 0.9))
+	stage._unhandled_input(_a_key(KEY_A))
 	stage.end_run("menu")
-	var second: Dictionary = _named(_lines(path), "run_end")[0]
-	_check(second["players"][0].get("devices") == ["pad"], "the next run, played on the pad, names the pad alone: a key that is no fighter's button does not count (%s)" % [second["players"][0].get("devices")])
+	_check(_held(path) == [["keyboard", "pad"]], "a trigger and a key are both (%s)" % [_held(path)])
+	stage.free()
+
+
+## Each pad is its own player's: the second pad says nothing of player 1.
+func _test_the_log_says_what_each_player_held() -> void:
+	var stage: PocStage = _logged(PocStage.Mode.MELEE, "devices_two")
+	var path: String = stage.run_log.path
+	stage.join(PlayerInput.new(2, InputSource.new()))
+	stage.tick()
+	stage._unhandled_input(_pad_button(1, JOY_BUTTON_X))
+	stage._unhandled_input(_pad_stick(1, JOY_AXIS_LEFT_X, 0.9))
+	stage._unhandled_input(_pad_button(2, JOY_BUTTON_X))
+	stage.end_run("menu")
+	_check(_held(path) == [[], ["pad"]], "the second pad is player 2's, and a pad nobody plays on is nobody's (%s)" % [_held(path)])
 	stage.free()
 
 

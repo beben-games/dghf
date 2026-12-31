@@ -1011,6 +1011,10 @@ func debug_key(keycode: Key, replayed: bool = false) -> void:
 			_begin_run()
 
 
+## How far the left stick leans to count as held, for the log.
+const STICK_HELD: float = 0.5
+
+
 ## Tells the run's log what a player holds (issue #185): the keyboard, which is player 1's, or
 ## the pad of that number, when it presses one of a fighter's buttons. Only what is held is
 ## noted, never which button: the fight's inputs are the replay's.
@@ -1023,6 +1027,11 @@ func _note_device(event: InputEvent) -> void:
 		player = event.device + 1
 		device = "pad"
 	elif not event is InputEventKey:
+		return
+	# The left stick is asked directly: it need not be among the actions (issue #182).
+	var stick: InputEventJoypadMotion = event as InputEventJoypadMotion
+	if stick != null and stick.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y] and absf(stick.axis_value) >= STICK_HELD:
+		run_log.used(player, device)
 		return
 	for bit: int in Buttons.NAMES:
 		var action: String = "p%d_%s" % [player, Buttons.NAMES[bit]]

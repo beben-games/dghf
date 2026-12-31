@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Dialogue" format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/dialogue.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://systems/characters/character_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://data/characters/jeanne.tres" id="2_jeanne"]
+
+[resource]
+script = ExtResource("1_dialogue")
+note = "A DRAFT by Claude, at Ben's request (2026-12-30, issue #176). The story is the team's to write: rewrite these lines here."
+speakers = Array[ExtResource("1_data")]([ExtResource("2_jeanne")])
+lines = PackedStringArray("That smoke is rising from the village. Domrémy first, then.")

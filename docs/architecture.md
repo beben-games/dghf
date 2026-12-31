@@ -176,6 +176,8 @@ Anything drawn per hit comes from a shared pool. Juggles have no hard height lim
 - `systems/enemies/`: director, pool, attack tokens
 - `systems/replay/`: a session as data, its recorder and player, the state hash (#120, proposed)
 - `systems/log/`: the log of a run and the profile kept from run to run (#172, proposed)
+- `systems/characters/`: who has a name and a face, a fighter of the character select or a speaker of a dialogue (#175, #176, proposed); one file each in `data/characters/`, their portraits in `assets/ui/portraits/`
+- `data/dialogues/`: a level's dialogues as data, who speaks and what they say (#176, proposed); the level's file names the one that opens it and the one that closes it
 - `scenes/fighter/`: the shared fighter body and states
 - `scenes/player/`, `scenes/enemies/`, `scenes/levels/`
 - `data/moves/<character>/`: move resources

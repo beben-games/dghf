@@ -67,3 +67,13 @@ Today the menu goes to a debug screen that lists every skin folder on the machin
 ## Left to the builder
 
 The frame's look, the shake, the scene's layout numbers.
+
+## As built (2026-12-30)
+
+- `scenes/main/character_select/` is the screen, `systems/characters/character_data.gd` the data's class, `data/characters/jeanne.tres` the one fighter. The grid's fighters are the screen's `ROSTER` list, in the order of their cells.
+- Picking Jeanne sets the skin every player wears (`PocStage.skin_choice`) and says the level tells its story (`PocStage.story`, issue #176).
+- The black bust is drawn by `tools/art/unknown_portrait.py`, with a thin lighter rim so it reads on the dark panel.
+- Jeanne's portrait: `art/jobs/portraits.json`, two candidates (an edit of her still, and a new picture styled on the approved reference), 10 generations each.
+- The menu always goes to the grid. The debug skin screen is run by hand: `scripts/run.sh res://scenes/tools/skin_select/skin_select.tscn`.
+- Tests: `tests/character_select_test.gd`.
+- Not tried: a pad (the grid reads none, like the menu); Windows and Linux.

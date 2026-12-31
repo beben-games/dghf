@@ -28,6 +28,9 @@ static var log_runs: bool = false
 ## Where the logs and the profile go: the player's folder, or a test's own.
 static var log_folder: String = RunLog.FOLDER
 static var profile_path: String = Profile.PATH
+## A level entered from the character select has its story (issue #176): its intro before the
+## first tick, its victory line at the clear. A stage made any other way says nothing.
+static var story: bool = false
 
 const SCREEN := Vector2(1920.0, 1080.0)
 ## The melee and the sandbox are this wide; the boss fight stays one screen
@@ -223,6 +226,14 @@ var _moves_seen: Dictionary[Fighter, Array] = {}
 var _skin_folder: String = ""
 var _pause_back: ColorRect
 var _paused: bool = false
+## The box the level's dialogue is read in. While it shows, nothing ticks.
+var dialogue_box: DialogueBox
+var _outro_told: bool = false
+## After the last line, the fight waits for the button that dismissed it to be let go, so
+## the first tick does not read it as an attack or a jump.
+var _await_release: bool = false
+## The buttons that give a dialogue's next line: any player's, read where a debug key is.
+const DIALOGUE_BUTTONS: Array[int] = [Buttons.LIGHT, Buttons.JUMP]
 
 ## Player 1, the node in the scene. The readout and the debug keys speak of it.
 @onready var _fighter: Fighter = $Player
@@ -408,7 +419,16 @@ func _ready() -> void:
 	_pause_back.size = Vector2(SCREEN.x - 160.0, _pause_label.get_minimum_size().y + 40.0)
 	_combat.settled.connect(_log_hit)
 	props.picked_up.connect(_log_pickup)
+	# Over everything else on the screen, the bars included.
+	var talk_layer := CanvasLayer.new()
+	talk_layer.layer = 5
+	add_child(talk_layer)
+	dialogue_box = DialogueBox.new()
+	talk_layer.add_child(dialogue_box)
+	dialogue_box.finished.connect(func() -> void: _await_release = true)
 	_begin_run()
+	if _has_story():
+		dialogue_box.start(MELEE_LEVEL.intro)
 
 
 ## A fighter for player `index`, driven by `input`, on `start_lane` at `start_x`:
@@ -621,6 +641,12 @@ func _apply_mode() -> void:
 	_give_projectiles_the_lanes()
 	art.setup(width, lanes())
 	art.follow(camera.x, _tick)
+	if mode == Mode.MELEE:
+		# Whoever the level's intro finds standing there: real enemies from the first tick, in
+		# every run, with or without the dialogue shown (issue #176).
+		for i in mini(MELEE_LEVEL.greeters.size(), MELEE_LEVEL.greeters_at.size()):
+			var spot: Vector2 = MELEE_LEVEL.greeters_at[i]
+			crowd.spawn(int(spot.y), spot.x, -1, MELEE_LEVEL.greeters[i].stands_as)
 	queue_redraw()
 
 
@@ -685,14 +711,75 @@ func _clear_dummies() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if _paused or frozen:
+	if _paused or frozen or talking():
 		return
+	if _await_release:
+		if _dialogue_button_held():
+			return
+		_await_release = false
 	tick()
+	# The victory line, at the clear: said between two ticks, so it is no part of the fight.
+	if _has_story() and not _outro_told and _arenas.done and _anyone_alive():
+		_outro_told = true
+		dialogue_box.start(MELEE_LEVEL.outro)
+		_results.visible = not talking()
+
+
+## A box of dialogue is showing, and the fight waits.
+func talking() -> bool:
+	return dialogue_box != null and dialogue_box.showing
+
+
+## This stage tells its level's story: the level, entered from the character select, played
+## by someone. A replay being played back shows no dialogue.
+func _has_story() -> bool:
+	return story and mode == Mode.MELEE and not session.playing
+
+
+## What a press does while a box shows: a player's light or jump button, or Enter, gives the
+## next line; Esc, or a pad's Start, dismisses them all. Nothing else is read.
+func _dialogue_input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var key: InputEventKey = event
+		if not key.pressed or key.echo:
+			return
+		if key.keycode == KEY_ESCAPE:
+			dialogue_box.skip()
+			return
+		if key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER:
+			dialogue_box.advance()
+			return
+	if event is InputEventJoypadButton and event.pressed and (event as InputEventJoypadButton).button_index == JOY_BUTTON_START:
+		dialogue_box.skip()
+		return
+	for action in _dialogue_actions():
+		if event.is_action_pressed(action):
+			dialogue_box.advance()
+			return
+
+
+func _dialogue_actions() -> PackedStringArray:
+	var actions: PackedStringArray = []
+	for index in range(1, MAX_PLAYERS + 1):
+		for button in DIALOGUE_BUTTONS:
+			var action: String = "p%d_%s" % [index, Buttons.NAMES[button]]
+			if InputMap.has_action(action):
+				actions.append(action)
+	return actions
+
+
+func _dialogue_button_held() -> bool:
+	if Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER):
+		return true
+	for action in _dialogue_actions():
+		if Input.is_action_pressed(action):
+			return true
+	return false
 
 
 ## A frame drawn while the fight runs, for the log's frame rate.
 func _process(delta: float) -> void:
-	if run_log != null and not _paused and not frozen:
+	if run_log != null and not _paused and not frozen and not talking():
 		run_log.frame(delta)
 
 
@@ -786,6 +873,9 @@ func _update_bounds() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if talking():
+		_dialogue_input(event)
+		return
 	# A debug key, read directly on purpose: it is not a player's input.
 	if event is InputEventKey and event.pressed and not event.echo:
 		debug_key(event.keycode)
@@ -903,6 +993,7 @@ func logs_folder_to_open() -> String:
 ## Starts the log of a run, if one was asked for (issue #172). Called when the stage is ready
 ## and after R.
 func _begin_run() -> void:
+	_outro_told = false
 	run_log = null
 	if not log_runs or session.playing:
 		return

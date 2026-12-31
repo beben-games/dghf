@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://systems/characters/character_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/ui/portraits/jeanne_portrait.png" id="2_face"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"jeanne"
+display_name = "Jeanne"
+portrait = ExtResource("2_face")
+playable = true
+skin = "res://assets/sprites/jeanne/auburn_lys"

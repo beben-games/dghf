@@ -18,7 +18,7 @@ Why this and why now: the level already plays. "The camp" (`data/levels/melee.tr
 
 From Ben's words:
 
-- **The level:** the camp from the first wave to the results screen. No story, no boss.
+- **The level:** the camp from the first wave to the results screen. No story, no boss. (Changed by Ben the same day: a short intro dialogue and a victory line, issue #176, and a character select before the level, issue #175. Still no boss.)
 - **Jeanne:** every attack and all seven spells drawn from generated art, with the spear she carries now. ("Weapons" is read as the weapon in her hands, not a choice of weapons. Claude's reading.)
 - **Enemies:** all four kinds as footsoldiers, the thrower's rock included.
 

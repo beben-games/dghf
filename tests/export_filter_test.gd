@@ -22,7 +22,8 @@ const NEVER: Array[String] = [
 ## Reachable from the game or the docs, so they stay in a build (and `tools/*` must not
 ## take `scenes/tools/` with it).
 const KEPT: Array[String] = [
-	"scenes/main/main.tscn", "scenes/tools/skin_select/skin_select.gd",
+	"scenes/main/main.tscn", "scenes/main/character_select/character_select.tscn", "scenes/tools/skin_select/skin_select.gd",
+	"data/characters/jeanne.tres", "data/dialogues/camp_intro.tres", "assets/ui/portraits/jeanne_portrait.png",
 	"scenes/tools/move_preview/move_preview.tscn", "scenes/stress_test/stress_test.tscn",
 	"assets/sprites/footsoldier/axe/skin.json", "data/enemies/shielded.tres",
 	"systems/combat/effects.gd",

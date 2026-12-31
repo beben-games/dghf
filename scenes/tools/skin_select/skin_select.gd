@@ -3,8 +3,10 @@ extends Node2D
 ## A debug screen to pick the player's skin before a fight (issue #104). It
 ## lists every skin folder found on this machine and plays the chosen one's
 ## animations, so baked skins can be compared and then played without a command
-## line. Not the game's character select: one skin for every player, and keys
-## read directly on purpose, as in the menu.
+## line. Not the game's character select, which is scenes/main/character_select/
+## (issue #175): since then the menu no longer leads here, and this is run by hand,
+## `scripts/run.sh res://scenes/tools/skin_select/skin_select.tscn`. One skin for
+## every player, and keys read directly on purpose, as in the menu.
 
 const STAGE: String = "res://scenes/levels/poc_stage/poc_stage.tscn"
 const MENU: String = "res://scenes/main/main.tscn"

@@ -111,11 +111,15 @@ func _test_the_level_plays_through_to_the_results() -> void:
 	root.add_child(stage)
 	_made.append(stage)
 	stage.players[0].input.source = InputSource.Held.new(Buttons.RIGHT)
+	# The three who greet her stand there before the first tick (issue #176); the wave joins them.
+	var greeters: Array[CrowdBody] = stage.crowd.alive().duplicate()
+	_check(greeters.size() == 3, "three men stand in the level before its first tick (%d)" % greeters.size())
 	stage.tick()
 	var kinds: Dictionary = {}
 	for body in stage.crowd.alive():
-		kinds[body.kind.id] = kinds.get(body.kind.id, 0) + 1
-	_check(kinds.get(&"small_fry", 0) == 8 and kinds.get(&"fast", 0) == 2, "the melee's first wave is the level's: 8 plain and 2 fast (%s)" % [kinds])
+		if not greeters.has(body):
+			kinds[body.kind.id] = kinds.get(body.kind.id, 0) + 1
+	_check(kinds == {&"small_fry": 8, &"fast": 2}, "the melee's first wave is the level's: 8 plain and 2 fast (%s)" % [kinds])
 	_check(not stage.menu_key_leaves(), "in a fight, M alone does not leave for the menu")
 	stage.debug_key(KEY_TAB)
 	_check(stage.menu_key_leaves(), "under the pause menu it does")

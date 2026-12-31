@@ -1,0 +1,194 @@
+{
+ "concept": "portraits",
+ "note": "Dialogue and select portraits (issues #175, #176): for each of Jeanne, the axe man, the brown hood and the knife man, an edit of his still into a close-up and a described portrait styled on the approved reference. Ben picks.",
+ "calls": [
+  {
+   "id": "jeanne_a_edit",
+   "endpoint": "/edit-images-v2",
+   "estimate": 10,
+   "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+     {
+      "file": "art/raw/jeanne_versions/auburn_lys/00.png",
+      "kind": "subject",
+      "as": "flat"
+     }
+    ],
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "description": "Redraw her as a close-up portrait: only her head and shoulders, large, filling the image from the top of her head to her chest, three-quarter view facing right. The same woman: auburn hair tied in a short high ponytail, green eyes, light freckles, the fierce calm face of a grown woman warrior, bare head, the same plate armour with gold trim and the blue tabard with golden fleurs-de-lys at her shoulders and chest. No hands, no spear, no shield, no background.",
+    "no_background": true
+   },
+   "no_refs_reason": "An edit of a still this pipeline made: the still is the subject, and no outside image steers it."
+  },
+  {
+   "id": "jeanne_b_styled",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "Jeanne d'Arc as a paladin knight, a grown woman warrior with auburn hair tied in a short high ponytail, green eyes and light freckles, a fierce calm face, bare head with her face clearly visible, wearing French 15th-century plate armour with gold trim at the shoulders and neck and a royal blue tabard with golden fleurs-de-lys over the breastplate, three-quarter view facing right, looking ahead to the right. A character portrait for a dialogue box in a video game: only the head and the shoulders, large, filling the image from the top of the head to the chest, cut off at the chest by the bottom edge, no hands, no weapon, no shield. Subtle anime style like a 1990s 2D fighting game portrait: expressive face, realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 7701,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "axe_a_edit",
+   "endpoint": "/edit-images-v2",
+   "estimate": 10,
+   "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+     {
+      "file": "art/raw/footsoldier_concepts/styled_d_axe_heater/00.png",
+      "kind": "subject",
+      "as": "flat"
+     }
+    ],
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "description": "Redraw him as a close-up portrait: only his head and shoulders, large, filling the image from the top of his hat to his chest, three-quarter view facing left. The same man: a plain steel kettle hat with a narrow brim over a rough linen coif, his eyes in the shadow of the brim, a hard unshaven jaw, the collar and shoulders of his faded dull green padded jack. No hands, no axe, no shield, no background.",
+    "no_background": true
+   },
+   "no_refs_reason": "An edit of a still this pipeline made: the still is the subject, and no outside image steers it."
+  },
+  {
+   "id": "axe_b_styled",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "An English footsoldier of 1430, a sergeant of a camp guard, a grown man with a hard unshaven jaw and a scowl, his eyes in the shadow of the brim of a plain steel kettle hat worn over a rough linen coif, the collar and shoulders of a thick quilted padded jack in faded dull green, every surface plain and unmarked, three-quarter view facing left, looking ahead to the left. A character portrait for a dialogue box in a video game: only the head and the shoulders, large, filling the image from the top of the head to the chest, cut off at the chest by the bottom edge, no hands, no weapon, no shield. Subtle anime style like a 1990s 2D fighting game portrait: expressive face, realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 7702,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "hood_a_edit",
+   "endpoint": "/edit-images-v2",
+   "estimate": 10,
+   "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+     {
+      "file": "art/raw/footsoldier_plain/edit_axe_brown_hood/00.png",
+      "kind": "subject",
+      "as": "flat"
+     }
+    ],
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "description": "Redraw him as a close-up portrait: only his head and shoulders, large, filling the image from the top of his hood to his chest, three-quarter view facing left. The same man: a plain dark wool hood that keeps the top of his face in shadow, a stubbled chin and a thin mouth showing under it, the shoulders of his dull rust-brown padded jack. No hands, no axe, no background.",
+    "no_background": true
+   },
+   "no_refs_reason": "An edit of a still this pipeline made: the still is the subject, and no outside image steers it."
+  },
+  {
+   "id": "hood_b_styled",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "An English footsoldier of 1430, a common rank-and-file infantryman, a grown man whose eyes are in the shadow of a plain dark wool hood with a short cape over his shoulders, a stubbled chin and a thin unimpressed mouth showing under it, the shoulders of a quilted padded jack in dull rust-brown, every surface plain and unmarked, three-quarter view facing left, looking ahead to the left. A character portrait for a dialogue box in a video game: only the head and the shoulders, large, filling the image from the top of the head to the chest, cut off at the chest by the bottom edge, no hands, no weapon, no shield. Subtle anime style like a 1990s 2D fighting game portrait: expressive face, realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 7703,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "knife_a_edit",
+   "endpoint": "/edit-images-v2",
+   "estimate": 10,
+   "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+     {
+      "file": "art/raw/footsoldier_fast/styled_a_dagger_jerkin/00.png",
+      "kind": "subject",
+      "as": "flat"
+     }
+    ],
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "description": "Redraw him as a close-up portrait: only his head and shoulders, large, filling the image from the top of his head to his chest, three-quarter view facing left. The same man: slight and wiry, bare head with cropped dark hair, his brow lowered so his eyes are in shadow, a thin crooked grin, a linen shirt under a sleeveless ochre-yellow wool jerkin at his narrow shoulders. No hands, no dagger, no background.",
+    "no_background": true
+   },
+   "no_refs_reason": "An edit of a still this pipeline made: the still is the subject, and no outside image steers it."
+  },
+  {
+   "id": "knife_b_styled",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "An English light infantryman of 1430, a camp soldier who fights with a knife, a grown man of slight wiry build with narrow shoulders, bare head with cropped dark hair, his brow lowered so his eyes are in shadow, a thin crooked grin, a linen shirt under a sleeveless ochre-yellow wool jerkin, every surface plain and unmarked, three-quarter view facing left, looking ahead to the left. A character portrait for a dialogue box in a video game: only the head and the shoulders, large, filling the image from the top of the head to the chest, cut off at the chest by the bottom edge, no hands, no weapon, no shield. Subtle anime style like a 1990s 2D fighting game portrait: expressive face, realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 7704,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  }
+ ]
+}

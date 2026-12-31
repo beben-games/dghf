@@ -91,3 +91,15 @@ Three portraits, head and shoulders, 256 by 256, facing **left** (they are drawn
 ## Left to the builder
 
 The box's look and numbers; where exactly the three men stand; how the stage holds the fight, as long as nothing ticks.
+
+## As built (2026-12-30)
+
+- **The box is at the top of the screen, not the bottom** as sketched above. The fighters stand on the lanes, in the bottom third of the screen (feet between y 900 and 1000 of 1080), and a box 296 pixels tall at the bottom covered all of them. It spans the screen's width, so the bars, the help line and the wave's count are under it while it shows.
+- `scenes/levels/dialogue.gd` is a dialogue (speakers and lines side by side, and a `note` that says the lines are a draft), `scenes/levels/dialogue_box.gd` the box, `data/dialogues/camp_intro.tres` and `camp_clear.tres` the lines, `data/characters/camp_sergeant.tres`, `camp_soldier.tres` and `camp_knife_man.tres` the three speakers. The level's file (`data/levels/melee.tres`) names its `intro`, its `outro`, its `greeters` and where each stands (`greeters_at`: x and lane).
+- **Holding the fight:** the stage does not tick while the box shows (`PocStage.talking()`), and reads only the dialogue's buttons then: the pause menu and the test keys wait too. The victory line starts between two ticks. After the last line the fight also waits for the button that dismissed it to be let go, so the first tick does not read it as an attack or a jump.
+- **Next line:** any player's light or jump button, or Enter. **Skip:** Esc, or a pad's Start.
+- **Who has a story:** a level entered from the character select (`PocStage.story`), and not a replay being played back. The intro shows when the level's scene opens, so not after R. The victory line shows at every clear of such a level, after R too.
+- **The three men** stand at x 1300, 1660 and 1500, on the middle, back and front lanes, facing her, and count as part of the crowd: the first wave still arrives on the first tick, and the run's log says "standing 3" on it.
+- **The run's log** counts no frame while a box shows; its ticks never counted them.
+- Tests: `tests/level_dialogue_test.gd`; `tests/level_test.gd` and `tests/run_log_stage_test.gd` now expect the three men.
+- Not tried: a pad's buttons on the box; two or three players (any of them can give the next line); Windows and Linux.

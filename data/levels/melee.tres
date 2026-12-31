@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Level" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="Level" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/level.gd" id="1_level"]
 [ext_resource type="Script" path="res://scenes/levels/arena_data.gd" id="2_arena"]
@@ -8,6 +8,13 @@
 [ext_resource type="Resource" path="res://data/enemies/fast.tres" id="6_fast"]
 [ext_resource type="Resource" path="res://data/enemies/shielded.tres" id="7_shielded"]
 [ext_resource type="Resource" path="res://data/enemies/thrower.tres" id="8_thrower"]
+[ext_resource type="Script" path="res://scenes/levels/dialogue.gd" id="9_dialogue"]
+[ext_resource type="Resource" path="res://data/dialogues/camp_intro.tres" id="10_intro"]
+[ext_resource type="Resource" path="res://data/dialogues/camp_clear.tres" id="11_clear"]
+[ext_resource type="Script" path="res://systems/characters/character_data.gd" id="12_character"]
+[ext_resource type="Resource" path="res://data/characters/camp_sergeant.tres" id="13_sergeant"]
+[ext_resource type="Resource" path="res://data/characters/camp_soldier.tres" id="14_soldier"]
+[ext_resource type="Resource" path="res://data/characters/camp_knife_man.tres" id="15_knife"]
 
 [sub_resource type="Resource" id="Resource_wave_1a"]
 script = ExtResource("3_wave")
@@ -48,3 +55,7 @@ script = ExtResource("1_level")
 title = "The camp"
 stage_width = 5760.0
 arenas = Array[ExtResource("2_arena")]([SubResource("Resource_arena_1"), SubResource("Resource_arena_2")])
+intro = ExtResource("10_intro")
+outro = ExtResource("11_clear")
+greeters = Array[ExtResource("12_character")]([ExtResource("13_sergeant"), ExtResource("14_soldier"), ExtResource("15_knife")])
+greeters_at = Array[Vector2]([Vector2(1300, 1), Vector2(1660, 0), Vector2(1500, 2)])

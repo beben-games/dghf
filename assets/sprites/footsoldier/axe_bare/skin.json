@@ -79,7 +79,7 @@
       "ticks": 1,
       "loop": false
     },
-    "shield_bash": {
+    "overhead_chop": {
       "frames": [
         26,
         26,

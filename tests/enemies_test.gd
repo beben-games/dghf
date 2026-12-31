@@ -26,6 +26,8 @@ func _initialize() -> void:
 	_test_fast_is_quick_and_weak()
 	_test_shield_blocks_from_the_front_until_it_breaks()
 	_test_bash_is_telegraphed_and_breaks_a_guard()
+	_test_a_broken_shield_makes_another_man()
+	_test_the_overhead_chop_can_be_blocked()
 	_test_thrower_keeps_back_and_throws()
 	_stage_tests()
 
@@ -175,6 +177,82 @@ func _test_bash_is_telegraphed_and_breaks_a_guard() -> void:
 	basher = _crowd.spawn(1, 960.0, -1, kind)
 	_run(70)
 	_check(_player.health == 100 or _player.state != Fighter.State.LAUNCHED, "a player who reads the tell and dodges is not broken (health %d, %s)" % [_player.health, Fighter.STATE_NAMES[_player.state]])
+
+
+## Once its shield breaks, a body becomes the kind its kind names (issue #167): for the shielded
+## man, the same man without it, who cannot guard and whose second move breaks no guard.
+func _test_a_broken_shield_makes_another_man() -> void:
+	var whole: CrowdKind = _kind("shielded")
+	var broken: CrowdKind = load("res://data/enemies/shielded_broken.tres")
+	_check(broken != null and whole.broken == broken, "the shielded kind names the kind it becomes")
+	_check(_kind("small_fry").broken == null and _kind("fast").broken == null and _kind("thrower").broken == null, "the kinds without a shield name none")
+	if broken == null:
+		return
+	_check(broken.shield == 0 and broken.broken == null, "the kind it becomes has no shield")
+	_check(broken.attack == whole.attack, "he keeps his chop")
+	_check(broken.special != null and broken.special != whole.special and broken.special_one_in == whole.special_one_in, "and has a second move of his own, as often")
+	var chop: HitBox = broken.special.hit_boxes[0]
+	var bash: HitBox = whole.special.hit_boxes[0]
+	_check(not chop.breaks_guard, "which breaks no guard")
+	_check(chop.damage == bash.damage and chop.first_frame == bash.first_frame and broken.special.total_frames == whole.special.total_frames, "with the bash's wind-up, damage and length (%d, %d, %d)" % [chop.first_frame, chop.damage, broken.special.total_frames])
+	# Two heavies break the shield: from that tick he is the other kind, with the health he had.
+	_fight(600.0, [H] + _repeat(0, 50) + [H])
+	var body: CrowdBody = _crowd.spawn(1, 800.0, -1, whole)
+	_crowd.passive = true
+	_run(30)
+	_check(body.kind == whole, "with his shield he is the shielded kind")
+	var ticks: int = 0
+	while body.state != Body.State.LAUNCHED and ticks < 80:
+		_run(1)
+		ticks += 1
+	_check(body.kind == broken and body.state == Body.State.LAUNCHED and body.health == 18, "the blow that breaks it makes him the other kind, launched, with the health he had (%s, health %d)" % [body.kind.id, body.health])
+	_check(body.attack == broken.attack and body.walk_speed == broken.walk_speed, "with that kind's swing and speed")
+	# Back on his feet he blocks nothing: a hit from the front lands.
+	ticks = 0
+	while body.state != Body.State.IDLE and ticks < 300:
+		_run(1)
+		ticks += 1
+	_check(body.state == Body.State.IDLE, "he gets up")
+	var light: HitBox = load("res://data/moves/poc/light.tres").hit_boxes[0]
+	_check(not body.blocks(1) and not body.blocks_hit(light, 1), "and blocks nothing from the front")
+	body.take_hit(light, 1)
+	_check(body.health == 18 - light.damage and not body.just_broke, "a light from the front lands (health %d)" % body.health)
+	# The pool gives the body back as whatever is asked: shielded again, with shield and bash.
+	body.revive(LANES, SCALES, 1, 800.0, -1, whole)
+	_check(body.kind == whole and body.shield == 40 and body.blocks(1), "revived as the shielded kind, he has his shield again")
+	# A kind that names no other stays what it is when its shield breaks.
+	var lone: CrowdKind = whole.duplicate()
+	lone.broken = null
+	body.revive(LANES, SCALES, 1, 800.0, -1, lone)
+	var heavy: HitBox = load("res://data/moves/poc/heavy.tres").hit_boxes[0].duplicate()
+	heavy.damage = 50
+	body.take_hit(heavy, 1)
+	_check(body.kind == lone and body.shield == 0 and body.just_broke, "a kind that names no other keeps its kind when its shield breaks")
+
+
+## His second move against a raised guard: no red mark over the wind-up, and the guard holds.
+func _test_the_overhead_chop_can_be_blocked() -> void:
+	var source: CrowdKind = load("res://data/enemies/shielded_broken.tres")
+	_check(source != null, "the kind loads")
+	if source == null:
+		return
+	_fight(800.0, _repeat(G, 400), 1)
+	var kind: CrowdKind = source.duplicate()
+	kind.special_one_in = 1
+	var man: CrowdBody = _crowd.spawn(1, 960.0, -1, kind)
+	var saw_tell: int = 0
+	var chopped: bool = false
+	var launched: bool = false
+	for i in 200:
+		_run(1)
+		saw_tell += 1 if man.telegraphing() else 0
+		launched = launched or _player.state == Fighter.State.LAUNCHED
+		if man.state == Body.State.ATTACK and man.move == kind.special and man.move_frame > kind.special.hit_boxes[0].last_frame:
+			chopped = true
+			break
+	_check(chopped, "he plays the overhead chop to the end of its hit")
+	_check(saw_tell == 0, "with no mark over its wind-up: the mark is the sign of a guard breaker (%d ticks)" % saw_tell)
+	_check(not launched and _player.state == Fighter.State.BLOCK and _player.health == 100 and _player.guard == 88, "the raised guard holds it: 12 off the bar, nothing off the health (%s, guard %d, health %d)" % [Fighter.STATE_NAMES[_player.state], _player.guard, _player.health])
 
 
 func _test_thrower_keeps_back_and_throws() -> void:

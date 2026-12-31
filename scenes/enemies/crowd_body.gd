@@ -52,7 +52,8 @@ var target: Body
 var shade: float = 1.0
 
 
-## Makes this body a `new_kind` of small fry: its health, speed, colour and moves.
+## Makes this body a `new_kind` of small fry: its top health, speed, colour and moves. The health
+## it has left is not touched: a body whose shield breaks keeps it (issue #167).
 func apply_kind(new_kind: CrowdKind) -> void:
 	kind = new_kind
 	if kind == null:
@@ -149,6 +150,9 @@ func take_hit(hit: HitBox, direction: int) -> void:
 	if blocks(direction) and not hit.grab and not hit.unblockable:
 		shield = 0
 		just_broke = true
+		if kind != null and kind.broken != null:
+			# From this tick it is the kind without the shield: its moves, its speed, its art.
+			apply_kind(kind.broken)
 		var breaking: HitBox = hit.duplicate()
 		breaking.launch = maxf(hit.launch, SHIELD_BREAK_LAUNCH)
 		super(breaking, direction)
@@ -156,11 +160,12 @@ func take_hit(hit: HitBox, direction: int) -> void:
 	super(hit, direction)
 
 
-## In the telegraph of a special: the wind-up before its first hit frame, for the player to read.
+## In the telegraph of a guard breaker: the wind-up before its first hit frame, for the player to
+## read. A second move that a guard holds shows no mark: the mark means "do not block this".
 func telegraphing() -> bool:
 	if state != State.ATTACK or move == null or move.hit_boxes.is_empty():
 		return false
-	return move != attack and move_frame < move.hit_boxes[0].first_frame
+	return move != attack and move.hit_boxes[0].breaks_guard and move_frame < move.hit_boxes[0].first_frame
 
 
 func _tick_state() -> void:

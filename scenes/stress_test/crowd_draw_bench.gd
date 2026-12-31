@@ -9,7 +9,7 @@ extends SceneTree
 ## After the "--": the body counts to measure (48, 100, 200 and 500 when left out),
 ## --figures to draw every body as the plain figure (no sheets), for comparison,
 ## --mixed for all four kinds as the game draws them today, some from a sheet and some as
-## plain figures,
+## plain figures, --broken to add to them the men whose shield is already broken (issue #167),
 ## --frames=N for how many frames are measured (600), after 120 of warm-up.
 ##
 ## One knight stands in the middle and swings (drawn by nothing: only the crowd is
@@ -30,6 +30,7 @@ var _counts: Array[int] = []
 var _frames: int = 600
 var _figures: bool = false
 var _mixed: bool = false
+var _broken: bool = false
 var _kinds: Array[CrowdKind] = []
 
 var _run: int = -1
@@ -54,6 +55,8 @@ func _initialize() -> void:
 			_figures = true
 		elif arg == "--mixed":
 			_mixed = true
+		elif arg == "--broken":
+			_broken = true
 		elif arg.begins_with("--frames="):
 			_frames = maxi(arg.trim_prefix("--frames=").to_int(), 1)
 		elif arg.is_valid_int():
@@ -69,10 +72,12 @@ func _initialize() -> void:
 			kind = kind.duplicate()
 			kind.skin = "" if _figures else SHEET
 		_kinds.append(kind)
+		if _mixed and _broken and kind.broken != null:
+			_kinds.append(kind.broken)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	print("The crowd's drawing benchmark: %d frames a run, %s, %s, %s" % [
-		_frames, "plain figures" if _figures else ("the four kinds, mixed" if _mixed else "sheets"), OS.get_processor_name(), RenderingServer.get_video_adapter_name(),
+		_frames, "plain figures" if _figures else (("the four kinds and the broken shields, mixed" if _broken else "the four kinds, mixed") if _mixed else "sheets"), OS.get_processor_name(), RenderingServer.get_video_adapter_name(),
 	])
 	print("bodies | frames a second | frame ms | worst frame ms | of a tick | logic ms | draw calls")
 	_next_run()

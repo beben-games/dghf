@@ -21,7 +21,7 @@ A wave of ten is mostly plain, with every sixth from the second fast, every sixt
 - `CrowdBody.revive` takes a kind and applies it; `CrowdDirector.spawn` takes a kind, the plain small fry when left out. The director asks each body its `reach()` and `keep_away()`, rolls the special one swing in `special_one_in` when it hands out a token, and gives bodies the stage's `Projectiles` for their rocks.
 - **The shield** reuses the guard-bar rules on the crowd body: `blocks`, `blocks_hit`, `take_block` (drains, nudges back) and `take_hit` (breaks: the hit lands with at least an 18 launch, and `just_broke` shakes the screen).
 - **The guard breaker** is one flag on hit data, `HitBox.breaks_guard`: no guard or shield stops it, and a raised guard breaks (the fighter's own break rule: bar emptied, launched). The bash has it; nothing else does yet.
-- The telegraph is `CrowdBody.telegraphing()`: the wind-up of a special before its first hit frame. The figure leans back, raises its shield and shows a red mark; a skin can use the same test.
+- The telegraph is `CrowdBody.telegraphing()`: the wind-up of a special before its first hit frame (since issue #167, only of one whose hit breaks a guard). The figure leans back, raises its shield and shows a red mark; a skin can use the same test.
 
 ## Proposed: choices made while building, to confirm or change
 
@@ -29,3 +29,7 @@ A wave of ten is mostly plain, with every sixth from the second fast, every sixt
 - **The bash breaks the guard rather than ignoring it.** A guarding player is launched, as by a guard break; a dodging one is fine; a walking one just takes 12. It travels 6 pixels a tick during its hit so it reaches a player who backs up a little.
 - **Throwers hold a token** like any attacker, so three throwers at range can keep the player busy with no melee pressure. They may need their own count.
 - **Mixing by position in the wave**, not by data: the arena's waves are still counts. #62 (waves as data) can carry a kind list per wave.
+
+## Since then
+
+- **2026-12-30, issue #167 (proposed):** once his shield breaks, a shielded man becomes another kind, `shielded_broken.tres`: he cannot guard, and his second move is an overhead chop that a guard holds, with no red mark. `docs/design/2026-12-30-broken-shield-moveset.md`.

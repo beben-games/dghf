@@ -25,7 +25,8 @@ var _leaning: Dictionary[Vector2i, int] = {}
 
 
 ## The key this event presses, or KEY_NONE: a key going down (not its repeats), a pad's
-## button going down, or the left stick reaching an end from rest.
+## button going down, or the left stick reaching an end, from rest or thrown straight from
+## the other end.
 func key(event: InputEvent) -> Key:
 	if event is InputEventKey:
 		var pressed: InputEventKey = event
@@ -36,6 +37,20 @@ func key(event: InputEvent) -> Key:
 	if event is InputEventJoypadMotion:
 		return _stick(event)
 	return KEY_NONE
+
+
+## A reader starts from where the sticks are, so a stick still pushed when its screen opens
+## (down on the menu, then A) is not taken for a push on its way back to rest.
+func _init() -> void:
+	read_sticks(Input.get_connected_joypads())
+
+
+## Takes each of `pads`' left stick as it is now: pushed to an end, or at rest.
+func read_sticks(pads: Array[int]) -> void:
+	for pad in pads:
+		for axis: JoyAxis in STICK_KEYS:
+			var value: float = Input.get_joy_axis(pad, axis)
+			_leaning[Vector2i(pad, axis)] = 0 if absf(value) < STICK_PRESS else (1 if value > 0.0 else -1)
 
 
 func _stick(motion: InputEventJoypadMotion) -> Key:

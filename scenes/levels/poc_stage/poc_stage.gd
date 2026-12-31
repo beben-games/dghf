@@ -911,12 +911,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## The key a pad's button stands for around a fight (issue #181), on any pad: Start is the
-## pause menu's Tab, or R on an end screen, where there is nothing to pause; Back is M, which
-## only leaves from the pause menu or an end screen. Neither is one of a fighter's buttons.
+## pause menu's Tab, or R on an end screen, where there is nothing to pause (a pause menu the
+## keyboard opened there, it still closes); Back is M, which only leaves from the pause menu
+## or an end screen. Neither is one of a fighter's buttons.
 func pad_key(button: JoyButton) -> Key:
 	match button:
 		JOY_BUTTON_START:
-			return KEY_R if fight_over() else KEY_TAB
+			return KEY_R if fight_over() and not _paused else KEY_TAB
 		JOY_BUTTON_BACK:
 			return KEY_M
 	return KEY_NONE

@@ -25,6 +25,7 @@ func _tests() -> void:
 	_test_a_pad_button_is_a_key()
 	_test_the_stick_presses_once()
 	_test_the_stick_of_each_pad_is_its_own()
+	_test_a_stick_held_from_the_screen_before_does_not_press()
 	_test_the_menu_takes_a_pad()
 	await _test_the_menu_starts_from_a_pad()
 	_test_the_select_takes_a_pad()
@@ -32,6 +33,7 @@ func _tests() -> void:
 	await _test_start_pauses_the_fight()
 	await _test_back_leaves_only_from_the_pause_menu()
 	await _test_start_goes_again_on_an_end_screen()
+	await _test_start_closes_a_pause_menu_opened_on_an_end_screen()
 	_test_the_screens_name_the_pad_buttons()
 	PocStage.log_runs = false
 	PocStage.skin_choice = ""
@@ -123,6 +125,25 @@ func _test_the_stick_presses_once() -> void:
 	_check(input.key(_stick(JOY_AXIS_LEFT_X, 0.9)) == KEY_RIGHT, "pushed right, the right arrow")
 	_check(input.key(_stick(JOY_AXIS_RIGHT_Y, 0.9)) == KEY_NONE, "the right stick is not read")
 	_check(input.key(_stick(JOY_AXIS_TRIGGER_LEFT, 1.0)) == KEY_NONE, "nor a trigger")
+
+
+## A screen opened with the stick still pushed (down on the menu, then A) must not take the
+## stick's way back to rest for a push: the new screen's reader starts from where the stick is.
+func _test_a_stick_held_from_the_screen_before_does_not_press() -> void:
+	Input.parse_input_event(_stick(JOY_AXIS_LEFT_Y, 0.9))
+	Input.flush_buffered_events()
+	var input := MenuInput.new()
+	input.read_sticks([0])
+	_check(input.key(_stick(JOY_AXIS_LEFT_Y, 0.8)) == KEY_NONE, "a stick already pushed when the screen opens presses nothing as it eases")
+	_check(input.key(_stick(JOY_AXIS_LEFT_Y, 0.4)) == KEY_NONE, "nor on its way back")
+	_check(input.key(_stick(JOY_AXIS_LEFT_Y, 0.0)) == KEY_NONE, "nor at rest")
+	_check(input.key(_stick(JOY_AXIS_LEFT_Y, 0.9)) == KEY_DOWN, "and pushed again from rest it presses")
+	_check(input.key(_stick(JOY_AXIS_LEFT_X, 0.9)) == KEY_RIGHT, "the axis that was at rest presses as ever")
+	Input.parse_input_event(_stick(JOY_AXIS_LEFT_Y, 0.0))
+	Input.flush_buffered_events()
+	var rested := MenuInput.new()
+	rested.read_sticks([0])
+	_check(rested.key(_stick(JOY_AXIS_LEFT_Y, 0.9)) == KEY_DOWN, "a reader made with the stick at rest takes its first push")
 
 
 func _test_the_stick_of_each_pad_is_its_own() -> void:
@@ -217,6 +238,21 @@ func _test_start_goes_again_on_an_end_screen() -> void:
 	stage._unhandled_input(_button(JOY_BUTTON_START))
 	_check(not stage.fight_over(), "Start on the end screen starts over")
 	_check(not stage._paused, "and does not open the pause menu")
+	stage.free()
+
+
+## The pause menu says "(Start): back to the fight", on an end screen too (Tab opens it there).
+func _test_start_closes_a_pause_menu_opened_on_an_end_screen() -> void:
+	var stage: PocStage = _stage()
+	await process_frame
+	for player in stage.players:
+		player.health = 0
+		player.state = Fighter.State.DEAD
+	stage.debug_key(KEY_TAB)
+	_check(stage._paused and stage.fight_over(), "Tab opens the pause menu on an end screen")
+	stage._unhandled_input(_button(JOY_BUTTON_START))
+	_check(not stage._paused, "Start closes it")
+	_check(stage.fight_over(), "and does not start over under it")
 	stage.free()
 
 

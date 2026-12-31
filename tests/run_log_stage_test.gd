@@ -29,6 +29,8 @@ func _stage_tests() -> void:
 	_test_a_test_key_that_outlives_r_marks_the_next_run()
 	_test_down_with_the_boss_is_down()
 	_test_a_second_player_has_a_line()
+	_test_the_log_says_what_was_held()
+	_test_the_stage_logs_where_the_game_says()
 	_test_the_key_that_opens_the_folder()
 	_test_a_folder_that_cannot_be_written()
 	await _test_the_menu_asks_for_a_log()
@@ -85,6 +87,47 @@ func _stage(mode: PocStage.Mode) -> PocStage:
 	root.add_child(stage)
 	stage.players[0].input.source = stage.session.source(1, InputSource.new())
 	return stage
+
+
+## Issue #185: the run's last line says whether player 1 held the keyboard, a pad, or both.
+func _test_the_log_says_what_was_held() -> void:
+	var stage: PocStage = _logged(PocStage.Mode.MELEE, "devices")
+	var path: String = stage.run_log.path
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_J
+	key.keycode = KEY_J
+	key.pressed = true
+	stage._unhandled_input(key)
+	stage.debug_key(KEY_R)
+	var first: Dictionary = _named(_lines(path), "run_end")[0]
+	_check(first["players"][0].get("devices") == ["keyboard"], "a run played on the keyboard says so (%s)" % [first["players"][0].get("devices")])
+	path = stage.run_log.path
+	var button := InputEventJoypadButton.new()
+	button.device = 0
+	button.button_index = JOY_BUTTON_X
+	button.pressed = true
+	stage._unhandled_input(button)
+	var stick := InputEventJoypadMotion.new()
+	stick.device = 0
+	stick.axis = JOY_AXIS_LEFT_X
+	stick.axis_value = 0.2
+	stage._unhandled_input(stick)
+	var other := InputEventKey.new()
+	other.physical_keycode = KEY_F1
+	other.keycode = KEY_F1
+	other.pressed = true
+	stage._unhandled_input(other)
+	stage.end_run("menu")
+	var second: Dictionary = _named(_lines(path), "run_end")[0]
+	_check(second["players"][0].get("devices") == ["pad"], "the next run, played on the pad, names the pad alone: a key that is no fighter's button does not count (%s)" % [second["players"][0].get("devices")])
+	stage.free()
+
+
+## Issue #185: the stage takes its folder from the log, which knows a built game from the project.
+func _test_the_stage_logs_where_the_game_says() -> void:
+	_check(RunLog.folder() == RunLog.FOLDER, "run from the project, the logs go outside the repository (%s)" % RunLog.folder())
+	var script: GDScript = load("res://scenes/levels/poc_stage/poc_stage.gd")
+	_check("static var log_folder: String = RunLog.folder()" in script.source_code, "and the stage starts on the folder the log picks")
 
 
 func _test_a_stage_nobody_asked_writes_nothing() -> void:

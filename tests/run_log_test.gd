@@ -18,6 +18,8 @@ func _initialize() -> void:
 	_test_the_end_closes_the_file()
 	_test_the_players_are_counted_not_numbered()
 	_test_a_folder_that_cannot_be_written()
+	_test_a_built_game_keeps_its_logs_beside_itself()
+	_test_the_devices_a_player_used()
 	_test_the_build_is_read_from_beside_the_game()
 	_test_the_profile_adds_up_the_runs()
 	_test_what_sets_a_best()
@@ -202,6 +204,54 @@ func _test_a_folder_that_cannot_be_written() -> void:
 	FileAccess.open(blocker, FileAccess.WRITE).store_string("x")
 	var run: RunLog = RunLog.start(blocker, "2026-12-30_21-05-09", 0, {"mode": "melee"})
 	_check(run == null, "no log, and no error")
+
+
+## Issue #185: the logs of a built game are found without a path.
+func _test_a_built_game_keeps_its_logs_beside_itself() -> void:
+	var beside: String = _folder.path_join("built")
+	DirAccess.make_dir_recursive_absolute(beside)
+	var runs: String = RunLog.folder_in(beside, true)
+	_check(runs == beside.path_join("runs"), "a built game's logs go in a runs folder beside it (%s)" % runs)
+	_check(DirAccess.dir_exists_absolute(beside.path_join("runs")), "and the folder is there from the start, to be found")
+	_check(DirAccess.get_files_at(beside.path_join("runs")).is_empty(), "with nothing left in it by the check that it can be written")
+	var run: RunLog = RunLog.start(runs, "2026-12-31_10-00-00", 0, {"mode": "melee"})
+	_check(run != null and run.path == beside.path_join("runs/2026-12-31_10-00-00_melee.jsonl"), "and a run's log is written there")
+	_check(RunLog.folder_in(beside, false) == RunLog.FOLDER, "a game run from the project keeps its logs outside the repository (%s)" % RunLog.folder_in(beside, false))
+	# A file stands where the game's folder should be: nothing can be written beside the game.
+	var blocker: String = _folder.path_join("built_not_a_folder")
+	FileAccess.open(blocker, FileAccess.WRITE).store_string("x")
+	_check(RunLog.folder_in(blocker, true) == RunLog.FOLDER, "a built game that cannot write beside itself falls back to its own data folder (%s)" % RunLog.folder_in(blocker, true))
+	if OS.get_name() != "Windows":
+		# A folder that only lets itself be read, as a game put in a system folder is.
+		var locked: String = _folder.path_join("built_read_only")
+		DirAccess.make_dir_recursive_absolute(locked)
+		FileAccess.set_unix_permissions(locked, 0x16d)  # r-x r-x r-x
+		_check(RunLog.folder_in(locked, true) == RunLog.FOLDER, "and so does one in a folder it may only read (%s)" % RunLog.folder_in(locked, true))
+		FileAccess.set_unix_permissions(locked, 0x1ed)  # rwx r-x r-x, so the test can clear it
+		# The runs folder is there, and nothing can be written in it.
+		var full: String = _folder.path_join("built_runs_read_only")
+		DirAccess.make_dir_recursive_absolute(full.path_join("runs"))
+		FileAccess.set_unix_permissions(full.path_join("runs"), 0x16d)
+		_check(RunLog.folder_in(full, true) == RunLog.FOLDER, "and one whose runs folder takes no file (%s)" % RunLog.folder_in(full, true))
+		FileAccess.set_unix_permissions(full.path_join("runs"), 0x1ed)
+
+
+## Issue #185: the log says what the player held, which "keyboard or pad 1" could not.
+func _test_the_devices_a_player_used() -> void:
+	var run: RunLog = _start("devices")
+	run.player(0, 1, "keyboard or pad 1", "auburn_lys")
+	run.player(0, 2, "pad 2", "auburn_lys")
+	run.used(1, "pad")
+	run.used(1, "keyboard")
+	run.used(1, "pad")
+	var states: Array[Dictionary] = [{"player": 1, "health": 100, "mana": 0, "guard": 100}, {"player": 2, "health": 100, "mana": 0, "guard": 100}]
+	var summary: Dictionary = run.finish(60, "menu", {}, states)
+	var last: Dictionary = _lines(run.path)[-1]
+	_check(last["players"][0].get("devices") == ["keyboard", "pad"], "the run's last line names what player 1 used, once each, in order (%s)" % [last["players"][0].get("devices")])
+	_check(last["players"][1].get("devices") == [], "and nothing for a player who pressed nothing (%s)" % [last["players"][1].get("devices")])
+	_check(summary["players"][0].get("devices") == ["keyboard", "pad"], "the summary handed back says the same")
+	run.used(1, "pad")
+	_check(_lines(run.path).size() == 4, "nothing is written once the run has ended")
 
 
 func _test_the_build_is_read_from_beside_the_game() -> void:

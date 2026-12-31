@@ -62,6 +62,8 @@ export_one "Linux x64" "builds/linux-x64/$name.x86_64"
 
 for dir in builds/windows-x64 builds/linux-x64; do
   cp CREDITS.md "$dir/"
+  # The build's version, beside the game: a run's log says which build it was (issue #172).
+  echo "$version$suffix" > "$dir/version.txt"
   if [ -n "$skin" ]; then
     mkdir -p "$dir/skins/player"
     cp "$skin/skin.json" "$skin"/*.png "$dir/skins/player/"

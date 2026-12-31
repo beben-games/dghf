@@ -4,6 +4,15 @@ extends RefCounted
 ## they were added, then projectiles (docs/architecture.md, section 7). Call
 ## resolve() after everything has moved this tick.
 
+## A hit was settled, for a run's log (issue #172): who took it, whose it was (null for
+## nobody), what it was (a move's id, a projectile's kind, a thrown body), whether it landed
+## or was blocked, the health it cost, whether it killed, and whether it broke a guard or a
+## shield. Emitted once the fight has dealt with the hit: nothing in the fight listens.
+signal settled(target: Body, attacker: Body, cause: StringName, landed: bool, damage: int, killed: bool, broke: bool)
+## What a hit of a projectile is called there, by Projectiles.Kind.
+const PROJECTILE_CAUSES: Array[StringName] = [&"shot", &"burst", &"missile"]
+const CARRY_CAUSE: StringName = &"thrown_body"
+
 var fighters: Array[Body] = []
 var projectiles: Projectiles
 var sparks: HitSparks
@@ -130,7 +139,9 @@ func _resolve_carries() -> void:
 			hit.knockback = absf(speed) * carry_share
 			target.hit_by = launcher
 			var was_alive: bool = not target.is_dying()
+			var health_before: int = target.health
 			target.take_hit(hit, direction)
+			settled.emit(target, launcher, CARRY_CAUSE, true, health_before - target.health, was_alive and target.is_dying(), false)
 			flier.hitstop = maxi(flier.hitstop, hit.hitstop)
 			shake = maxf(shake, hit.shake)
 			_show_hit(target, hit, box.intersection(hurt).get_center(), was_alive and target.is_dying(), 24.0)
@@ -257,7 +268,9 @@ func _resolve_carries_pairwise() -> void:
 			hit.knockback = absf(speed) * carry_share
 			target.hit_by = launcher
 			var was_alive: bool = not target.is_dying()
+			var health_before: int = target.health
 			target.take_hit(hit, direction)
+			settled.emit(target, launcher, CARRY_CAUSE, true, health_before - target.health, was_alive and target.is_dying(), false)
 			flier.hitstop = maxi(flier.hitstop, hit.hitstop)
 			shake = maxf(shake, hit.shake)
 			_show_hit(target, hit, box.intersection(hurt).get_center(), was_alive and target.is_dying(), 24.0)
@@ -273,6 +286,8 @@ func _resolve_moves() -> void:
 	var targets: Array[Body] = []
 	var hits: Array[HitBox] = []
 	var points: PackedVector2Array = PackedVector2Array()
+	# The move each hit is of, kept now: a body hit first has no move by the time its own lands.
+	var causes: Array[StringName] = []
 	for attacker in fighters:
 		if not attacker.is_attacking():
 			continue
@@ -288,6 +303,7 @@ func _resolve_moves() -> void:
 					targets.append(target)
 					hits.append(box)
 					points.append(impact_point(attacker, box, hurt))
+					causes.append(attacker.move.id)
 					break
 
 	# The attacker freezes once per swing, for the longest hitstop it landed. A
@@ -298,7 +314,7 @@ func _resolve_moves() -> void:
 		var stop: int = targets[i].blocked_hitstop(hits[i]) if targets[i].blocks_hit(hits[i], push_direction(attackers[i], targets[i], hits[i])) else hits[i].hitstop
 		freeze[attackers[i]] = maxi(freeze.get(attackers[i], 0), stop)
 	for i in hits.size():
-		if not _land(targets[i], hits[i], push_direction(attackers[i], targets[i], hits[i]), points[i], attackers[i]):
+		if not _land(targets[i], hits[i], push_direction(attackers[i], targets[i], hits[i]), points[i], attackers[i], causes[i]):
 			continue  # blocked: the swing has touched, not landed (issue #105)
 		attackers[i].swing_landed = true
 		if targets[i].fights():
@@ -333,7 +349,7 @@ func _resolve_projectiles() -> void:
 							if body.team == projectiles.team(i):
 								caster = body
 								break
-					var landed: bool = _land(target, hit, direction, box.intersection(target.hurt_rect()).get_center(), caster)
+					var landed: bool = _land(target, hit, direction, box.intersection(target.hurt_rect()).get_center(), caster, PROJECTILE_CAUSES[projectiles.kind(i)])
 					if landed and target.fights():
 						if caster != null:
 							_count(caster)
@@ -429,13 +445,17 @@ func _can_hit(team: int, lane: int, target: Body) -> bool:
 ## target for the carries' credit; null for nobody. True when the hit landed, false when
 ## the target blocked it. Asked once, here, before the block drains the bar: this answer
 ## is what "landed" means for the pay, the combo count and the free rule (issue #105).
-func _land(target: Body, hit: HitBox, direction: int, at: Vector2, attacker: Body = null) -> bool:
+## `cause` names the hit for a log (see `settled`).
+func _land(target: Body, hit: HitBox, direction: int, at: Vector2, attacker: Body = null, cause: StringName = &"") -> bool:
 	if target.blocks_hit(hit, direction):
 		target.take_block(hit, direction)
 		_show_block(target, at, 20.0 + hit.hitstop * 3.0)
 		Sounds.play(&"block")
+		settled.emit(target, attacker, cause, false, 0, false, false)
 		return false
 	var was_alive: bool = not target.is_dying()
+	var health_before: int = target.health
+	var broke_before: bool = target.just_broke
 	target.hit_by = attacker
 	target.take_hit(hit, direction)
 	shake = maxf(shake, BREAK_SHAKE if target.just_broke else hit.shake)
@@ -447,4 +467,5 @@ func _land(target: Body, hit: HitBox, direction: int, at: Vector2, attacker: Bod
 		Sounds.play(&"hit_heavy" if hit.launch > 0.0 or hit.damage >= 18 else &"hit")
 		if was_alive and target.is_dying():
 			Sounds.play(&"death")
+	settled.emit(target, attacker, cause, true, health_before - target.health, was_alive and target.is_dying(), target.just_broke and not broke_before)
 	return true

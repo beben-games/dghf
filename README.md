@@ -22,6 +22,7 @@ What there is to play today, in about fifteen minutes. If you work with Claude, 
 8. **Fight a crowd:** press F6 a few times for ten small fry at a time (up to 48). They surround you and jab; you have a health bar now, and R starts over when you go down.
 9. **Bring a friend:** in the melee or the sandbox, press any button on a second gamepad. A green player 2 appears beside you with a health bar of its own; the screen's edges hold you together, and the crowd fights you both. A third pad adds a gold player 3.
 10. **Say what you think:** which parts felt good and which felt off. Comment on the issue for that part (the list is in `docs/STATUS.md`), or tell Ben.
+11. **Send your logs:** every run from the menu writes a small file of what happened in the fight (waves, kills, hits, the frame rate, your machine's system, processor and graphics card; no name, nothing typed). Under the pause menu (Tab), O opens the folder. Attach the files in `runs/` to your comment, or send them to Ben. They stay on your machine until you do.
 
 ## Tuning a move without code
 

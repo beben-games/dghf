@@ -17,6 +17,8 @@ func _initialize() -> void:
 	_test_a_quarter_circle_passes_through_its_diagonal()
 	_test_the_stick_is_read_once()
 	_test_a_pad_gives_its_stick_and_its_buttons()
+	_test_each_pad_is_its_own_players()
+	_test_a_walk_keeps_a_straight_band()
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
 
@@ -118,3 +120,41 @@ func _test_a_pad_gives_its_stick_and_its_buttons() -> void:
 	Input.action_press("p1_light")
 	_check(source.sample(1) == Buttons.RIGHT | Buttons.DOWN | Buttons.LIGHT, "with the buttons held (%d)" % source.sample(1))
 	Input.action_release("p1_light")
+
+
+## The pad's own axes, as the engine hands them over: pad 0 is player 1's, pad 1 player 2's,
+## X is left and right, Y up and down, and the right stick is nobody's direction.
+func _push(pad: int, axis: JoyAxis, value: float) -> void:
+	var motion := InputEventJoypadMotion.new()
+	motion.device = pad
+	motion.axis = axis
+	motion.axis_value = value
+	Input.parse_input_event(motion)
+	Input.flush_buffered_events()
+
+
+func _test_each_pad_is_its_own_players() -> void:
+	var one := InputSource.Device.new(1)
+	var two := InputSource.Device.new(2)
+	_push(0, JOY_AXIS_LEFT_X, 0.9)
+	_check(one.sample(1) == Buttons.RIGHT, "the first pad's stick pushed right is player 1's right (%d)" % one.sample(1))
+	_check(two.sample(2) == 0, "and nothing of player 2's (%d)" % two.sample(2))
+	_push(1, JOY_AXIS_LEFT_Y, 0.9)
+	_check(two.sample(2) == Buttons.DOWN, "the second pad's pushed down is player 2's down (%d)" % two.sample(2))
+	_push(0, JOY_AXIS_LEFT_Y, -0.9)
+	_check(one.sample(1) == Buttons.RIGHT | Buttons.UP, "player 1's, pushed up as well, is up and right (%d)" % one.sample(1))
+	_push(0, JOY_AXIS_LEFT_X, 0.0)
+	_push(0, JOY_AXIS_LEFT_Y, 0.0)
+	_push(1, JOY_AXIS_LEFT_Y, 0.0)
+	_push(0, JOY_AXIS_RIGHT_X, 0.9)
+	_check(one.sample(1) == 0, "the right stick gives no direction (%d)" % one.sample(1))
+	_push(0, JOY_AXIS_RIGHT_X, 0.0)
+
+
+## What the eight ways cost: up is jump and down is crouch, so a walk has to stay within 22.5
+## degrees of level, where at full push it had 30. Written down so a change to it is seen.
+func _test_a_walk_keeps_a_straight_band() -> void:
+	_check(_at(20.0) == Buttons.RIGHT and _at(-20.0) == Buttons.RIGHT, "a walk 20 degrees off level, low or high, is still a walk")
+	_check(_at(160.0) == Buttons.LEFT and _at(200.0) == Buttons.LEFT, "to the left as well")
+	_check(_at(25.0) & Buttons.DOWN != 0 and _at(-25.0) & Buttons.UP != 0, "at 25 degrees it crouches or jumps, where it walked before at full push")
+

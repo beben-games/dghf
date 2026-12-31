@@ -57,7 +57,7 @@ Ben played both slices end to end on 2026-10-18 (issue #92; his words are quoted
 
 Only #97 is left, numbers only; the review suggests looking at more than the numbers, which is Ben's call. For the meeting, not the plan: every character must work solo, so the knight's crowd control or the caster next (#98, with #33); the spell economy after step 2; the boss's strength after #90.
 
-What is known to be missing or pending: Ben's play of the nine changes of 2026-12-20, and of what was merged on 2026-12-30 (the effects, the aura, the knife man, the thrower); a pad and the frame rate on Windows (#152); Ben's play of step 6 of the slice (the burning deaths, the barrel and the gruel, the axe man without his shield and his moves once it breaks, #167); the real sounds (E, #87); any play by T or E since the first proof of concept; the weekly meeting with its agenda below.
+What is known to be missing or pending: Ben's play of the nine changes of 2026-12-20, and of what was merged on 2026-12-30 (the effects, the aura, the knife man, the thrower); a pad and the frame rate on Windows (#152); Ben's play of step 6 of the slice (the burning deaths, the barrel and the gruel, the axe man without his shield and his moves once it breaks, #167), and of the level itself, which step 7's wave sizes and ending wait for (the bars are tidied and the test readout is behind F12 since 2026-12-30, #62); the real sounds (E, #87); any play by T or E since the first proof of concept; the weekly meeting with its agenda below.
 
 ## What runs today
 

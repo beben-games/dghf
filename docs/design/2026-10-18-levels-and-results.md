@@ -23,3 +23,27 @@
 - **No rating or score yet.** The three numbers are what the plan asked for; a rank from them is a later choice.
 - **Spawn positions and gaps stay the arenas'**: a wave comes when four or fewer stand, at least two seconds after the last, from off screen.
 - **One level.** The menu goes straight to it; a level select comes with a second level.
+
+## The bars tidied (2026-12-30, proposed)
+
+Step 7 of the first level slice (`docs/plans/2026-12-30-first-level-slice.md`), its second half. Ben, 2026-12-30, on a capture of the melee and this list: "Tidy the bars". The first half (wave sizes, the level's length and its ending) waits for his play of the level and is not started.
+
+**What was on screen:** three bars with no frame, 196 pixels down the screen under two lines of text; and a test readout across the top (the first player's state, lane, mana, guard and position, the frame rate, what the enemies are told to do), which T and E would see in their build. The level's wave count was only inside that readout.
+
+**What is there now:**
+
+- **A frame per player in the top corner**, under the one line of help: health, the tall bar in the player's colour, then mana, then the guard. In co-op the frames sit side by side and the tag (P1, P2) is inside the health bar.
+- **The test readout is hidden in a level and in the boss fight**, and shown in the sandbox. **F12** shows or hides it anywhere. It is not part of a recording.
+- **The wave count is a line of its own** under the bars, counted through the whole level: "Wave 3 of 4". No line between arenas, where GO points on, or in the sandbox.
+- The line of help stays, and still carries the notices and the freeze's line.
+- The pause menu lists F12, says a barrel drops a bowl of gruel, and says what a man without his shield does.
+
+**How:** `PocStage.bar_frames`, `readout_shown`, `wave_line()`; `tests/hud_test.gd`.
+
+**Faults for Ben to judge in play:**
+
+- The bars have no names or icons: the colours alone say which is which.
+- An empty mana bar is as dark as the frame, so at the start of a level it reads as a gap between the other two.
+- The guard bar, cream and at the bottom, can read as the frame's edge.
+- The frame is a flat dark rectangle, drawn by code as the plan said, not art.
+

@@ -72,7 +72,7 @@ The game is a sandbox for now: one character against the big dummy on one screen
 | Action | Keyboard | Gamepad |
 |---|---|---|
 | Join as player 2 or 3 (melee and sandbox) | | Any button on a second or third pad |
-| Walk | A, D or the left and right arrows | Stick or d-pad |
+| Walk | A, D or the left and right arrows | Stick or d-pad. The stick is read eight ways, a diagonal as wide as a straight direction (issue #182) |
 | Jump | W, Space or the up arrow | Up, or A |
 | Crouch | S or the down arrow | Down |
 | Change lane | Q (back), E (front) | Left and right shoulder |

@@ -12,6 +12,14 @@ func sample(_player: int) -> int:
 class Device:
 	extends InputSource
 
+	## How far the left stick leans before it counts, in any direction.
+	const STICK_DEAD_ZONE: float = 0.5
+	## The eight ways, clockwise on the screen from right: an axis' positive end is right, or down.
+	const STICK_WAYS: Array[int] = [
+		Buttons.RIGHT, Buttons.RIGHT | Buttons.DOWN, Buttons.DOWN, Buttons.DOWN | Buttons.LEFT,
+		Buttons.LEFT, Buttons.LEFT | Buttons.UP, Buttons.UP, Buttons.UP | Buttons.RIGHT,
+	]
+
 	func _init(player: int) -> void:
 		_register(player)
 
@@ -20,7 +28,21 @@ class Device:
 		for bit: int in Buttons.NAMES:
 			if Input.is_action_pressed("p%d_%s" % [player, Buttons.NAMES[bit]]):
 				mask |= bit
-		return mask
+		# The stick is read whole, not as four actions: see `stick_bits`.
+		return mask | stick_bits(_stick(player - 1))
+
+	## The directions the left stick gives at `stick_at` (issue #182): none inside the dead
+	## zone, a circle; past it, one of eight ways of 45 degrees each, whatever the push. Read
+	## axis by axis, as it was, a diagonal needed both axes past half: 30 degrees wide at full
+	## push and about 6 at three-quarters, so a motion on the stick could miss its diagonal.
+	static func stick_bits(stick_at: Vector2) -> int:
+		if stick_at.length() < STICK_DEAD_ZONE:
+			return 0
+		return STICK_WAYS[posmod(roundi(stick_at.angle() / (PI / 4.0)), 8)]
+
+	## Where pad `pad`'s left stick is. A test gives its own.
+	func _stick(pad: int) -> Vector2:
+		return Vector2(Input.get_joy_axis(pad, JOY_AXIS_LEFT_X), Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y))
 
 	## Gamepad number player - 1, and for player 1 the keyboard as well.
 	static func _register(player: int) -> void:
@@ -37,11 +59,9 @@ class Device:
 			Buttons.LIGHT: JOY_BUTTON_X, Buttons.HEAVY: JOY_BUTTON_Y, Buttons.GUARD: JOY_BUTTON_B, Buttons.JUMP: JOY_BUTTON_A,
 			Buttons.LANE_UP: JOY_BUTTON_LEFT_SHOULDER, Buttons.LANE_DOWN: JOY_BUTTON_RIGHT_SHOULDER,
 		}
-		# Axes: the left stick's directions, the right trigger for dodge and the left one for Special (issue #96);
-		# the value that counts as pressed.
-		var stick: Dictionary[int, Vector2i] = {
-			Buttons.LEFT: Vector2i(JOY_AXIS_LEFT_X, -1), Buttons.RIGHT: Vector2i(JOY_AXIS_LEFT_X, 1),
-			Buttons.UP: Vector2i(JOY_AXIS_LEFT_Y, -1), Buttons.DOWN: Vector2i(JOY_AXIS_LEFT_Y, 1),
+		# Axes: the right trigger for dodge and the left one for Special (issue #96); the value
+		# that counts as pressed. The left stick is not here: `sample` reads it whole (issue #182).
+		var triggers: Dictionary[int, Vector2i] = {
 			Buttons.DODGE: Vector2i(JOY_AXIS_TRIGGER_RIGHT, 1), Buttons.SPECIAL: Vector2i(JOY_AXIS_TRIGGER_LEFT, 1),
 		}
 		for bit: int in Buttons.NAMES:
@@ -54,11 +74,11 @@ class Device:
 				button.device = pad
 				button.button_index = pad_buttons[bit]
 				InputMap.action_add_event(action, button)
-			if stick.has(bit):
+			if triggers.has(bit):
 				var motion := InputEventJoypadMotion.new()
 				motion.device = pad
-				motion.axis = stick[bit].x as JoyAxis
-				motion.axis_value = stick[bit].y
+				motion.axis = triggers[bit].x as JoyAxis
+				motion.axis_value = triggers[bit].y
 				InputMap.action_add_event(action, motion)
 			if player == 1:
 				for keycode: Key in keys[bit]:

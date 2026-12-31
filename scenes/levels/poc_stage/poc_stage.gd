@@ -89,9 +89,9 @@ const DEFAULT_SKIN: String = "res://assets/sprites/jeanne/auburn_lys"
 ## A built game looks for a skin in this folder beside its executable before the default,
 ## so other art can be tried in a build without being packed into it.
 const BUILD_SKIN: String = "skins/player"
-const HELP: String = "Tab: pause menu, with every control and key"
+const HELP: String = "Tab or (Start): pause menu, with every control and key"
 const JOIN_HELP: String = "        Any button on another pad joins, up to 3 players"
-const PAUSE_HELP: String = """PAUSED        Tab or Esc: back to the fight        M: main menu
+const PAUSE_HELP: String = """PAUSED        Tab, Esc or (Start): back to the fight        M or (Back): main menu
 
 Move: A, D or the stick         Jump: W, Space or (A)         Crouch: S         Change lane: Q, E or the shoulders
 Light attack: J or (X)          Heavy attack, a launcher: L or (Y)          Both work in a jump
@@ -904,6 +904,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	# A debug key, read directly on purpose: it is not a player's input.
 	if event is InputEventKey and event.pressed and not event.echo:
 		debug_key(event.keycode)
+	elif event is InputEventJoypadButton and event.pressed:
+		var key: Key = pad_key((event as InputEventJoypadButton).button_index)
+		if key != KEY_NONE:
+			debug_key(key)
+
+
+## The key a pad's button stands for around a fight (issue #181), on any pad: Start is the
+## pause menu's Tab, or R on an end screen, where there is nothing to pause (a pause menu the
+## keyboard opened there, it still closes); Back is M, which only leaves from the pause menu
+## or an end screen. Neither is one of a fighter's buttons.
+func pad_key(button: JoyButton) -> Key:
+	match button:
+		JOY_BUTTON_START:
+			return KEY_R if fight_over() and not _paused else KEY_TAB
+		JOY_BUTTON_BACK:
+			return KEY_M
+	return KEY_NONE
 
 
 ## What a debug key does. One that changes the fight is recorded with the session; while a
@@ -1417,9 +1434,9 @@ func _update_combo() -> void:
 	var boss_down: bool = boss != null and boss.state == Fighter.State.DEAD
 	_intro_ticks = maxi(_intro_ticks - 1, 0)
 	if all_down:
-		_message.text = "DOWN    R to start over    M for the menu"
+		_message.text = "DOWN    R or (Start) to start over    M or (Back) for the menu"
 	elif boss_down:
-		_message.text = "K.O.    R for a rematch    M for the menu"
+		_message.text = "K.O.    R or (Start) for a rematch    M or (Back) for the menu"
 	elif _arenas.done:
 		_message.text = "LEVEL CLEAR"
 	elif _intro_ticks > 0:
@@ -1450,7 +1467,7 @@ func _results_text() -> String:
 		taken += ("P%d %d" % [players[i].input.player, hits[i]]) if players.size() > 1 else str(hits[i])
 		if i < hits.size() - 1:
 			taken += ", "
-	return "time %d:%02d        hits taken %s        best combo %d\n\nR to go again        M for the menu" % [seconds / 60, seconds % 60, taken, r["best_combo"]]
+	return "time %d:%02d        hits taken %s        best combo %d\n\nR or (Start) to go again        M or (Back) for the menu" % [seconds / 60, seconds % 60, taken, r["best_combo"]]
 
 
 ## The wave being fought, counted through the whole level: "Wave 3 of 4". Empty when no arena

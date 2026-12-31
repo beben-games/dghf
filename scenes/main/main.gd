@@ -12,6 +12,8 @@ const MODES: Array[PocStage.Mode] = [PocStage.Mode.MELEE, PocStage.Mode.BOSS_FIG
 
 var _choice: int = 0  # index into CHOICES
 var _labels: Array[Label] = []
+## Reads the keyboard and any pad as keys (issue #181).
+var _input_read: MenuInput = MenuInput.new()
 
 
 func _ready() -> void:
@@ -23,7 +25,7 @@ func _ready() -> void:
 	for label in _labels:
 		label.size.x = SCREEN.x
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var help := _text(Vector2(0.0, 760.0), 28, "Up and down, then Enter or Space.    In the fight, Tab opens the pause menu with every key.")
+	var help := _text(Vector2(0.0, 760.0), 28, "Up and down, then Enter or Space; on a pad, the d-pad or the stick, then (A).    In the fight, Tab or (Start) opens the pause menu with every key.")
 	help.size.x = SCREEN.x
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var what := _text(Vector2(0.0, 820.0), 24, "Test Level 1: the English camp at Domrémy, two arenas of waves along a stage three screens wide, with results at the end.    Boss fight: the Captain, with strings, tells and a grab, under a fighting-game camera that zooms on the two of you.\nSandbox: an empty stage that scrolls freely; add the enemies you want, and they stand still until told.\nIn the level and the sandbox, any button on a second or third gamepad joins a player.")
@@ -36,10 +38,9 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, SCREEN), Color(0.15, 0.165, 0.21))
 
 
+## A key, or a pad's press read as one (issue #181).
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo):
-		return
-	match event.keycode:
+	match _input_read.key(event):
 		KEY_UP, KEY_W:
 			_choice = posmod(_choice - 1, CHOICES.size())
 			_show_choice()

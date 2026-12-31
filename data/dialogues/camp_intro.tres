@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Dialogue" format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/dialogue.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://systems/characters/character_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://data/characters/camp_sergeant.tres" id="3_sergeant"]
+[ext_resource type="Resource" path="res://data/characters/jeanne.tres" id="2_jeanne"]
+[ext_resource type="Resource" path="res://data/characters/camp_knife_man.tres" id="5_knife"]
+[ext_resource type="Resource" path="res://data/characters/camp_soldier.tres" id="4_soldier"]
+
+[resource]
+script = ExtResource("1_dialogue")
+note = "A DRAFT by Claude, at Ben's request (2026-12-30, issue #176). The story is the team's to write: rewrite these lines here."
+speakers = Array[ExtResource("1_data")]([ExtResource("3_sergeant"), ExtResource("2_jeanne"), ExtResource("5_knife"), ExtResource("2_jeanne"), ExtResource("4_soldier"), ExtResource("2_jeanne")])
+lines = PackedStringArray("Halt. This camp is the King of England's. Name yourself.", "Jeanne. Of Domrémy. You are camped on my father's field.", "A girl in plate. Whose tent did you rob for it?", "I asked for it nicely. I will ask you the same way: leave.", "There are forty of us, lass.", "Then I will be home late.")

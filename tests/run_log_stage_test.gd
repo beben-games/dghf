@@ -122,7 +122,7 @@ func _test_a_level_is_logged_from_its_start_to_its_clear() -> void:
 	_check(system.has("os") and system.has("processor") and system.has("graphics") and system.has("window"), "and the machine: system, processor, graphics card, window (%s)" % [system.keys()])
 	_check(lines[1]["player"] == 1 and lines[1]["device"] == "keyboard or pad 1" and lines[1]["skin"] == "auburn_lys", "player 1, on the keyboard or the first pad, in the default skin (%s)" % lines[1])
 	_check(lines[2]["t"] == 1 and lines[2]["arena"] == 1 and lines[2]["of"] == 2, "arena 1 of 2 locks on the first tick")
-	_check(lines[3]["wave"] == 1 and lines[3]["of"] == 4 and lines[3]["kinds"] == {"small_fry": 8.0, "fast": 2.0} and lines[3]["standing"] == 0, "wave 1 of 4: 8 plain and 2 fast, with nobody standing (%s)" % lines[3])
+	_check(lines[3]["wave"] == 1 and lines[3]["of"] == 4 and lines[3]["kinds"] == {"small_fry": 8.0, "fast": 2.0} and lines[3]["standing"] == 3, "wave 1 of 4: 8 plain and 2 fast, with the three who greet her standing (%s)" % lines[3])
 
 	# A real light on a man with 1 health left: a move started, a hit landed, a kill.
 	stage.crowd.passive = true

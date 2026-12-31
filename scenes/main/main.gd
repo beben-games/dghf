@@ -3,8 +3,7 @@ extends Node2D
 ## opens here, on the level (Ben, 2026-12-30). Keys read directly on purpose: it is a menu,
 ## not a player's input.
 
-const STAGE: String = "res://scenes/levels/poc_stage/poc_stage.tscn"
-const SKIN_SELECT: String = "res://scenes/tools/skin_select/skin_select.tscn"
+const CHARACTER_SELECT: String = "res://scenes/main/character_select/character_select.tscn"
 const SCREEN := Vector2(1920.0, 1080.0)
 
 const CHOICES: Array[String] = ["Test Level 1 - Domrémy", "Boss fight", "Sandbox"]
@@ -62,8 +61,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _start() -> void:
 	PocStage.mode = MODES[_choice]
-	# With skins to choose from, the debug select screen comes first (issue #104).
-	get_tree().change_scene_to_file(STAGE if SkinSelect.folders().is_empty() else SKIN_SELECT)
+	# The character select comes first (issue #175), and starts the fight.
+	get_tree().change_scene_to_file(CHARACTER_SELECT)
 	# A run started here writes its log and counts in the profile (issue #172).
 	PocStage.log_runs = true
 

@@ -81,7 +81,7 @@ Built on `code/63-effects-wired`. Nine of the ten effects play. Where the build 
 - A kill by fire shows blood, until the burning deaths.
 - The rock and the Captain's shot are still plain shapes (steps 4 and later).
 
-**From the review of the branch** (a second, independent pass on 2026-12-30). Fixed: in the boss fight, which has lanes of its own, the super's swords were drawn on the melee's lanes; the stage now tells the projectiles the lanes wherever they change. Tests added for a projectile keeping its art when another goes, and for a body bowled over that bleeds or dies. Left as they are, and small: `EffectSheet.from_vfx` trusts the shape of PixelLab's JSON (a file with a frame that has no rectangle is a script error, not a quiet nothing); the stage reads only the players' sheets up front, so the day the rock or the Captain's shot names art, the crowd's moves join that list.
+**From the review of the branch** (a second, independent pass on 2026-12-30). Fixed: in the boss fight, which has lanes of its own, the super's swords were drawn on the melee's lanes; the stage now tells the projectiles the lanes wherever they change. Tests added for a projectile keeping its art when another goes, and for a body bowled over that bleeds or dies. Left as they are, and small: `EffectSheet.from_vfx` trusts the shape of PixelLab's JSON (a file with a frame that has no rectangle is a script error, not a quiet nothing); the stage read only the players' sheets up front; since the rock got a sprite (2026-12-30, #4) it reads the small fry's moves too, and the Captain's shot joins the day it names art.
 
 ## The aura, wired after all (2026-12-30, second pull request)
 

@@ -1,0 +1,156 @@
+{
+ "concept": "footsoldier_thrower",
+ "note": "Issue #4: the thrower (data/enemies/thrower.tres): slow and weak, he stops 520 pixels away, throws a rock (data/moves/crowd/rock.tres) and backs off when the player comes close; an olive rectangle until now. Ben on 2026-12-30, from three directions (a stone thrower by hand, an English longbowman, a slinger): 'Stone thrower by hand'. Six stills for his pick, all new designs with the Pro image model, Jeanne's still lending its rendering and height, as for the other three. He has to read apart from them (a kettle hat, a green padded jack and a shield; a dark hood and a rust-brown jack; a slight bare-headed man in an ochre jerkin with a dagger) by carrying no weapon, by the stone in his fist and by a heavier build. What varies: the head (coif cap, bald with a beard, wool cap, grey hair, a scarf over the mouth), the clothes and their colour (blue-grey, madder red or pale linen: away from the others' green, rust and ochre, and from the rectangle's olive, which is too near the warrior's green), where his stones are kept (a satchel flat at the hip, a pouch on the belt) and how he holds the one in his hand: raised beside his ear, which reads as a thrower standing still, or low at his hip; D has a second stone in his left hand. Claude's calls: 'faceless' is kept without a helmet by a bowed head, a low cap or a scarf; nothing hangs loose (docs/art-rules.md, rules 4 and 9: the satchel is flat on a short strap, the apron is short); no word for force is in a prompt (rule 17).",
+ "calls": [
+  {
+   "id": "styled_a_coif_blue_raised",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "An anonymous English camp hand of 1430, a grown man of stocky build with broad shoulders and thick forearms, a common labourer of the army wearing plain worn clothes of cloth and leather, a close-fitting undyed linen coif cap tied under his chin, his head bowed so his eyes are in shadow, wearing a short dull blue-grey wool tunic with the sleeves rolled to the elbows, belted at the waist and ending at the hip, plain brown wool hose and worn leather ankle boots, a plain leather satchel worn flat against his left hip on a short strap across his chest, every surface plain and unmarked, side view facing right, standing side-on with his feet apart and his knees slightly bent, his right arm bent with a fist-sized grey stone held up beside his ear in his right hand, ready to throw, and his open left hand held forward at chest height toward the enemy. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1460,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "styled_b_bald_apron_low",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "An anonymous English camp hand of 1430, a grown man of stocky build with broad shoulders and thick forearms, a common labourer of the army wearing plain worn clothes of cloth and leather, his bald head bowed so his eyes are in shadow, with a short dark beard, wearing an undyed linen shirt with the sleeves rolled to the elbows under a short dark leather apron tied at the waist and ending above the knee, plain grey wool hose and worn leather ankle boots, a plain leather pouch full of stones fixed to the front of his belt, every surface plain and unmarked, side view facing right, standing side-on with his feet apart and his knees slightly bent, a fist-sized grey stone held in his right hand beside his hip and his open left hand held forward at chest height toward the enemy. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1461,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "styled_c_cap_red_raised",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "An anonymous English camp hand of 1430, a grown man of stocky build with broad shoulders and thick forearms, a common labourer of the army wearing plain worn clothes of cloth and leather, a round dark wool cap pulled low so his eyes are in shadow, wearing a short dull madder-red wool tunic with the sleeves rolled to the elbows, belted at the waist and ending at the hip, plain dark grey wool hose and worn leather ankle boots, a plain leather satchel worn flat against his left hip on a short strap across his chest, every surface plain and unmarked, side view facing right, standing side-on with his feet apart and his knees slightly bent, his right arm bent with a fist-sized grey stone held up beside his ear in his right hand, ready to throw, and his open left hand held forward at chest height toward the enemy. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1462,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "styled_d_grey_two_stones",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "An anonymous English camp hand of 1430, a grown man of average build with sloping shoulders, a common labourer of the army wearing plain worn clothes of cloth and leather, his bare head with cropped grey hair bowed so his eyes are in shadow, wearing a sleeveless dark slate-blue wool jerkin over an undyed linen shirt with the sleeves rolled to the elbows, belted at the waist and ending at the hip, plain brown wool hose and worn leather ankle boots, a plain leather pouch full of stones fixed to the front of his belt, every surface plain and unmarked, side view facing right, standing side-on with his feet apart and his knees slightly bent, his right arm bent with a fist-sized grey stone held up beside his ear in his right hand, ready to throw, and a second grey stone held in his left hand in front of his chest. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1463,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "styled_e_scarf_pale_raised",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "An anonymous English camp hand of 1430, a grown man of stocky build with broad shoulders and thick forearms, a common labourer of the army wearing plain worn clothes of cloth and leather, a plain undyed cloth cap tied flat over his hair and a dull blue-grey cloth scarf wrapped tight over his nose and mouth and tucked into his collar, wearing a short pale undyed linen tunic with the sleeves rolled to the elbows, belted at the waist and ending at the hip, plain dull blue-grey wool hose and worn leather ankle boots, a plain leather satchel worn flat against his left hip on a short strap across his chest, every surface plain and unmarked, side view facing right, standing side-on with his feet apart and his knees slightly bent, his right arm bent with a fist-sized grey stone held up beside his ear in his right hand, ready to throw, and his open left hand held forward at chest height toward the enemy. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1464,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "styled_f_coif_red_low",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "An anonymous English camp hand of 1430, a grown man of stocky build with broad shoulders and thick forearms, a common labourer of the army wearing plain worn clothes of cloth and leather, a close-fitting undyed linen coif cap tied under his chin, his head bowed so his eyes are in shadow, wearing a short dull madder-red wool tunic with the sleeves cut off at the shoulders, his thick arms bare, belted at the waist and ending at the hip, plain grey-brown wool hose and worn leather ankle boots, a plain leather pouch full of stones fixed to the front of his belt, every surface plain and unmarked, side view facing right, standing side-on with his feet apart and his knees slightly bent, a fist-sized grey stone held in his right hand beside his hip and his open left hand held forward at chest height toward the enemy. Subtle anime style like a 1990s 2D fighting game sprite: realistic adult proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1465,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  }
+ ]
+}

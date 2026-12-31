@@ -1,0 +1,28 @@
+{
+ "concept": "vfx_rock",
+ "note": "Issue #4: the thrower's rock (data/moves/crowd/rock.tres), a plain circle until now. Two tries with the effects artist, whose sheet and JSON are what systems/combat/vfx.gd reads: a small stone turning as it flies, to loop for as long as the rock is in the air. The rock's box is about 37 pixels across (projectile_size 0.55), and a stone the size of the one in his fist would be too small to see coming, so it is drawn at about 28 pixels on a 32 canvas. No trail, streak or glow is asked for (docs/art-rules.md, rule 17): a word for speed comes back drawn.",
+ "calls": [
+  {
+   "id": "rock_a",
+   "endpoint": "/vfx",
+   "estimate": 6,
+   "body": {
+    "name": "thrown rock A",
+    "artist": "pro",
+    "game_pack": true,
+    "description": "A thrown stone seen from the side: one rough grey fist-sized rock with flat chipped faces, turning end over end in place, one full turn over the loop. Only the rock, drawn crisp, filling most of the canvas. Canvas 32 by 32, 8 frames at 12 fps, loops, anchored centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, dark outline, lit from the top left, transparent background."
+   }
+  },
+  {
+   "id": "rock_b",
+   "endpoint": "/vfx",
+   "estimate": 6,
+   "body": {
+    "name": "thrown rock B",
+    "artist": "pro",
+    "game_pack": true,
+    "description": "A thrown stone seen from the side: one lumpy rounded grey-brown river stone with a few darker pits, turning end over end in place, one full turn over the loop. Only the stone, drawn crisp, filling most of the canvas. Canvas 32 by 32, 8 frames at 12 fps, loops, anchored centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, dark outline, lit from the top left, transparent background."
+   }
+  }
+ ]
+}

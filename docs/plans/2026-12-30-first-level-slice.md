@@ -43,7 +43,7 @@ The Captain and any boss. The other two characters. Story. A second level. A cho
 | Jeanne's attacks | Light, light 2, light 3, heavy, both air attacks, the thrust's steel streak (18 animations in `assets/sprites/jeanne/auburn_lys/`) | The running light and heavy reuse the standing ones |
 | Spells | All seven work as move data | All seven play the one `fireball` pose, and `systems/combat/projectiles.gd` draws them as circles and arcs. The ten effects Ben picked are in `assets/vfx/`, unwired |
 | Hits and deaths | Hit sparks in code; the thrust's streak | The blood, block, fire and light impacts, the blood death and the burning deaths are made and not played |
-| Enemies | The plain one (`footsoldier/hood`), the shielded one (`footsoldier/axe`) and, since 2026-12-30, the fast one (`footsoldier/knife`) | The thrower is a rectangle; the rock is a circle. A broken shield still shows |
+| Enemies | The plain one (`footsoldier/hood`), the shielded one (`footsoldier/axe`) and, since 2026-12-30, the fast one (`footsoldier/knife`) and the thrower (`footsoldier/stone`) with his rock | A broken shield still shows |
 | Props | Barrels in three states, potions | Both drawn as rectangles (`scenes/props/prop.gd`) |
 | A build | `scripts/build.sh`, export presets that leave the working folders out (#134) | Not run since #134; never tried on a real Windows machine |
 
@@ -57,7 +57,7 @@ Sizes are in sessions, as in the earlier plans: a day with Ben at the keyboard p
 | 1 | **A Windows build of today's `main`**, run on Ben's Windows PC, with the default skin showing and a pad working. What breaks is fixed here. `scripts/build.sh` replaces `builds/windows-x64`, `builds/linux-x64` and the zips of the same version, so it runs on Ben's say only. | #151 | 0.5 | Ben's Windows PC |
 | 2 | **The effects wired in.** The sun on both blasts, the sword of flame as the fireball, the super's swords, the light darts as the missiles, the four impacts where a hit lands, the taunt's aura, the blood death. No generation. **Built on 2026-12-30** (`docs/design/2026-12-30-effects-wired.md`): nine in pull request #157, and the aura in a second one, from the layers of PixelLab's pack that hold it without the knight. | #63 | 1 | nothing |
 | 3 | **The fast one:** his look from a short brainstorm with Ben, stills, a sheet, drawn on the `fast` kind. **Built on 2026-12-30:** a light knife man (`docs/design/2026-12-20-footsoldier-warrior.md`, last section). | #4 | 1 | Ben's picks |
-| 4 | **The thrower and his rock**, drawn on the `thrower` kind, and his numbers while he is being played: he backs off less, within Jeanne's reach. | #4, #97 | 1 | Ben's picks |
+| 4 | **The thrower and his rock**, drawn on the `thrower` kind, and his numbers while he is being played: he backs off less, within Jeanne's reach. **Drawn on 2026-12-30:** a stone thrower by hand and a grey rock (`docs/design/2026-12-20-footsoldier-warrior.md`, last section). His numbers are still to tune with Ben at the keyboard. | #4, #97 | 1 | Ben's picks |
 | 5 | **Jeanne's missing animations:** the running light and heavy, and casting poses for the blast, the missiles and the super where the fireball's does not fit. | #104 | 0.5 to 1 | step 2, to see which poses do not fit |
 | 6 | **Deaths and props:** the burning deaths played when fire kills, a broken shield that looks broken, barrels and potions as art. | #63, #64 | 0.5 to 1 | step 2 |
 | 7 | **The level pass:** wave sizes, length and how it ends, from Ben's play with everything drawn; the bars tidied. | #62 | 0.5 to 1 | steps 2 to 6 |

@@ -35,7 +35,8 @@ An attack whose entry says `hit: "reach"` is retimed against its move file: the 
 per tick of the move, so the first frame at full reach is on screen on the first tick the hit box is
 out. The game spreads an attack's frames evenly over its move, which no generation is timed for.
 `hit_tick` names that tick for a move whose first hit box is not the one the reach belongs to (a
-strike behind before the thrust).
+strike behind before the thrust). A move with no hit box that throws something is timed by the tick
+its projectile leaves (`projectile_frame`): the frame at full reach is the release.
 
 The bake lays every used frame on one cell (the canvas plus the largest room) with the feet on the
 recipe's feet point, as docs/skins.md asks, and writes the skin.json FighterSkin loads. It writes
@@ -421,8 +422,9 @@ class Skin:
         return found
 
     def move_timing(self) -> dict[str, tuple[int, int]]:
-        """animation name -> its move's length and the first tick a hit box is out. When several moves
-        play one animation, the move named like the animation counts."""
+        """animation name -> its move's length and the first tick a hit box is out (for a move with no
+        box that throws something, the tick the projectile leaves). When several moves play one
+        animation, the move named like the animation counts."""
         found: dict[str, tuple[int, int]] = {}
         for folder in self.recipe.get("moves", []):
             for path in sorted((ROOT / folder).glob("*.tres")):
@@ -431,6 +433,11 @@ class Skin:
                 total = re.search(r"^total_frames = (\d+)", text, re.M)
                 boxes = [int(re.search(r"^first_frame = (\d+)", block, re.M).group(1))
                          for block in text.split("[sub_resource")[1:] if "rect = Rect2" in block and "first_frame" in block]
+                # A move that throws and has no box of its own is timed by the tick its projectile leaves:
+                # the frame at full reach is the release.
+                throw = re.search(r"^projectile_frame = (\d+)", text, re.M)
+                if not boxes and throw:
+                    boxes = [int(throw.group(1))]
                 if anim and total and boxes and (anim.group(1) not in found or path.stem == anim.group(1)):
                     found[anim.group(1)] = (int(total.group(1)), min(boxes))
         return found

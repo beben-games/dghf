@@ -8,6 +8,7 @@ extends SceneTree
 const AXE: String = "res://assets/sprites/footsoldier/axe"
 const HOOD: String = "res://assets/sprites/footsoldier/hood"
 const KNIFE: String = "res://assets/sprites/footsoldier/knife"
+const STONE: String = "res://assets/sprites/footsoldier/stone"
 const LANES: PackedFloat32Array = [900.0, 950.0, 1000.0]
 const SCALES: PackedFloat32Array = [0.8, 1.0, 1.2]
 const CELL := Vector2(288.0, 256.0)
@@ -76,7 +77,26 @@ func _test_the_kinds_name_their_skins() -> void:
 		_check(not knife.has(&"block") and not knife.has(&"rock"), "and neither a block nor a throw: he carries a dagger and nothing else")
 		# His stab reaches past the 256 pixel canvas he was drawn on, so his cell is wider than the others'.
 		_check(knife.cell == Vector2(296.0, 256.0) and knife.feet == Vector2(118.0, 245.0), "his cell is 296 by 256 with the feet at 118, 245 (%s, %s)" % [knife.cell, knife.feet])
-	_check(_kind("thrower").skin == "", "the thrower has no art yet")
+	_check(_kind("thrower").skin == STONE, "the thrower wears the stone thrower")
+	var stone := FighterSkin.shared(STONE)
+	_check(stone != null, "the stone thrower's sheet loads")
+	if stone != null:
+		for animation: StringName in [&"idle", &"walk", &"rock", &"hurt", &"launched", &"knockdown", &"getup"]:
+			_check(stone.has(animation), "the stone thrower has %s" % animation)
+		_check(not stone.has(&"jab") and not stone.has(&"block"), "and neither a jab nor a block: he only throws")
+		_check(stone.cell == Vector2(296.0, 256.0) and stone.feet == Vector2(124.0, 245.0), "his cell is 296 by 256 with the feet at 124, 245 (%s, %s)" % [stone.cell, stone.feet])
+		# The bake gives the throw a frame for every tick of its move, the arm out on the tick the rock leaves.
+		var rock: Move = load("res://data/moves/crowd/rock.tres")
+		var crowd: CrowdDirector = _one("thrower")
+		var body: CrowdBody = crowd.alive()[0]
+		body.state = Body.State.ATTACK
+		body.move = rock
+		body.move_frame = rock.projectile_frame - 1
+		var before: Rect2 = CrowdRenderer.region_of(body, stone)
+		body.move_frame = rock.projectile_frame
+		var at: Rect2 = CrowdRenderer.region_of(body, stone)
+		_check(before.has_area() and at.has_area() and before != at, "his arm comes out on the tick the rock leaves, not before")
+		crowd.free()
 
 
 ## The sheet region of cell `number` in the footsoldier's sheet, 8 columns wide.
@@ -143,9 +163,13 @@ func _test_the_animation_follows_the_state() -> void:
 
 
 func _test_a_kind_without_art_keeps_the_figure() -> void:
-	var crowd: CrowdDirector = _one("thrower")
-	var body: CrowdBody = crowd.alive()[0]
-	_check(CrowdRenderer.skin_of(body) == null, "the thrower has no skin")
+	# Every kind has art now, so a kind without any is made here.
+	var bare: CrowdKind = _kind("thrower").duplicate()
+	bare.skin = ""
+	var crowd := CrowdDirector.new()
+	crowd.setup(LANES, SCALES, Vector2(0.0, 1920.0))
+	var body: CrowdBody = crowd.spawn(1, 960.0, 1, bare)
+	_check(CrowdRenderer.skin_of(body) == null, "a kind that names no skin has none")
 	crowd.free()
 	crowd = _one("shielded")
 	body = crowd.alive()[0]
@@ -156,7 +180,7 @@ func _test_a_kind_without_art_keeps_the_figure() -> void:
 	_check(not CrowdRenderer.region_of(body, skin).has_area(), "a move the sheet has no animation for gives no region: the figure is drawn")
 	# The same pooled body, back as a kind with no art.
 	crowd.clear()
-	var again: CrowdBody = crowd.spawn(1, 960.0, 1, _kind("thrower"))
+	var again: CrowdBody = crowd.spawn(1, 960.0, 1, bare)
 	_check(again == body, "the pool hands the same body back")
 	_check(CrowdRenderer.skin_of(again) == null, "revived as a kind with no art, it has no skin")
 	crowd.free()

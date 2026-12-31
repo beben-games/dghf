@@ -14,6 +14,7 @@ launch = 26.0
 shake = 16.0
 unblockable = true
 impact_art = &"jeanne_fire_hit"
+burns = true
 
 [resource]
 script = ExtResource("2_move")

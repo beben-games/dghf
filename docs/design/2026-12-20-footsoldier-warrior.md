@@ -99,7 +99,7 @@ Ben then asked for a standing burning death in take 6's look. Four `stand_` take
 ## What is left
 
 - **The wiring** is done in issue #132 (`docs/design/2026-12-20-crowd-sheet-renderer.md`, proposed): one renderer per lane, one shared texture per kind, measured with up to 500 bodies. Only the shielded kind wears him (Ben, 2026-12-20); the plain kind has his own sheet, below.
-- **Ben's pick of a burning death**, standing and flying off, then its frames in his sheet or under `assets/vfx/` with #63, and how the game chooses between them (what killed the body, and whether it was launched): code, Ben's.
+- ~~Ben's pick of a burning death and how the game chooses.~~ **Played in the game since 2026-12-30**: the flying-off one, for all four footsoldiers, when fire kills (`docs/design/2026-12-30-effects-wired.md`, "The burning deaths in play"). The standing one is in the axe man's sheet and not asked for, since every death flies.
 - **Ben's notes on the fast one and the thrower** (both have their sheets since 2026-12-30, below), and the thrower's numbers (#97). Ben moved them ahead of T's and E's reactions with the first level slice (`docs/plans/2026-12-30-first-level-slice.md`). The five stills not picked for the plain kind (a falchion, a maul, a sword and a polearm among them) are on Ben's Mac in `art/raw/footsoldier_plain/` beside the first round's.
 - **The walk's 4 to 5 pixels** above the feet line: a reroll, or the bake snapping a ground animation's lowest pixel to the line.
 
@@ -123,7 +123,7 @@ Ben, after choosing that only the shielded kind wears the axe man: "Make the pla
 
 **In the game:** `small_fry.tres` names the folder, as `shielded.tres` names the warrior's. With two sheets in a lane the crowd's draw calls grow a little faster than with one (measured with `crowd_draw_bench.gd --mixed`: 68 at 48 bodies, 679 at 500, 14.5 ms a frame); grouping a lane's bodies by sheet is not built.
 
-**Not made for him:** the burning deaths (#63), which the game does not ask for yet.
+**His burning death** (`burn_launched`, `burn_down`) was added on 2026-12-30, in the axe man's look: `docs/design/2026-12-30-effects-wired.md`.
 
 ## The fast one (2026-12-30)
 
@@ -151,7 +151,7 @@ Step 3 of the first level slice. The `fast` kind (`data/enemies/fast.tres`) has 
 
 **For Ben to judge:** the takes above, which are Claude's calls and switch for free in the recipe; his size, since at 0.88 he is clearly the smallest figure on the stage; the run with a stiff arm; whether his face showing matters.
 
-**Not made for him:** the burning deaths (#63).
+**His burning death** (`burn_launched`, `burn_down`) was added on 2026-12-30, in the axe man's look: `docs/design/2026-12-30-effects-wired.md`.
 
 ## The thrower (2026-12-30)
 
@@ -183,5 +183,5 @@ Step 4 of the first level slice. The `thrower` kind (`data/enemies/thrower.tres`
 
 **For Ben to judge:** the takes above; the rock's size; the rock leaving from his hand and landing sooner; his face, which shows under the coif.
 
-**Not made for him:** the burning deaths (#63). **Not done:** his numbers (#97): how far he keeps away and how he backs off.
+**His burning death** (`burn_launched`, `burn_down`) was added on 2026-12-30, in the axe man's look: `docs/design/2026-12-30-effects-wired.md`. **Not done:** his numbers (#97): how far he keeps away and how he backs off.
 

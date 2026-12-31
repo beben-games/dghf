@@ -38,6 +38,7 @@ func _initialize() -> void:
 	_test_a_hit_plays_the_impact_it_names()
 	_test_a_blocked_hit_plays_the_clang()
 	_test_the_killing_blow_plays_the_blood_death()
+	_test_a_kill_by_fire_burns_a_body_that_has_a_burning_death()
 	_test_a_barrel_does_not_bleed()
 	_test_a_fight_with_no_impacts_keeps_its_sparks()
 	_test_a_full_pool_drops_the_impact()
@@ -335,6 +336,67 @@ func _test_the_killing_blow_plays_the_blood_death() -> void:
 	_check(sheets.size() == 2 and sheets.has(Vfx.sheet(&"jeanne_fire_hit")) and sheets.has(Vfx.sheet(Combat.DEATH_ART)), "a kill by fire shows the fire's impact and the death (%d)" % sheets.size())
 
 
+## A hit that burns sets the body it kills on fire when the body's skin has a burning death
+## (issue #63): the renderer then plays it, and the blood death stays out. A body with no
+## such art dies in blood as before.
+func _test_a_kill_by_fire_burns_a_body_that_has_a_burning_death() -> void:
+	_fight()
+	var fire: HitBox = _blow(100)
+	fire.burns = true
+	fire.impact_art = &"jeanne_fire_hit"
+	var body: CrowdBody = _small_fry(800.0, 30)
+	_check(not body.is_burning(), "a body is not on fire to begin with")
+	_strike(body, fire)
+	_check(body.is_dying() and body.is_burning(), "a kill by fire sets a body with a burning death on fire")
+	_check(_impacts.count() == 1 and _impacts.sheet_of(0) == Vfx.sheet(&"jeanne_fire_hit"), "and shows the fire's impact without the blood death (%d)" % _impacts.count())
+	var ticks: int = body.burn_ticks
+	_combat.fighters.erase(body)
+	for i in body.hitstop + 2:
+		body.tick()
+	_check(body.burn_ticks > ticks, "the fire's ticks run on")
+	body.revive(LANES, SCALES, 1, 800.0, -1, load("res://data/enemies/small_fry.tres"))
+	_check(not body.is_burning(), "a body back from the pool is not on fire")
+	# Fire that does not kill only hurts.
+	_fight()
+	body = _small_fry(800.0, 30)
+	var singe: HitBox = _blow(10)
+	singe.burns = true
+	_strike(body, singe)
+	_check(not body.is_dying() and not body.is_burning(), "fire that does not kill sets nothing on fire")
+	# A body killed a moment before, by a blow or by a body thrown into it, burns when the fire
+	# reaches it: in a crowd the first one burning bowls the next over before the fire gets there.
+	_fight()
+	body = _small_fry(800.0, 30)
+	_strike(body, _blow(100))
+	_check(body.is_dying() and not body.is_burning() and body.can_be_hit(), "killed by a blow, it flies and is not on fire")
+	_strike(body, fire)
+	_check(body.is_burning(), "fire that reaches a dying body in the air sets it on fire")
+	body.burn_ticks = 9
+	_strike(body, fire)
+	_check(body.burn_ticks == 9, "and fire on a body already burning does not light it again")
+	# A plain blow that kills is the blood death as before.
+	_fight()
+	body = _small_fry(800.0, 30)
+	_strike(body, _blow(100))
+	_check(body.is_dying() and not body.is_burning(), "a kill by a plain blow sets nothing on fire")
+	_check(_impacts.count() == 1 and _impacts.sheet_of(0) == Vfx.sheet(Combat.DEATH_ART), "and is the blood death")
+	# A kind with no burning death in its art dies in blood, with the fire's impact.
+	_fight()
+	body = _small_fry(800.0, 30)
+	var bare: CrowdKind = load("res://data/enemies/small_fry.tres").duplicate()
+	bare.skin = ""
+	body.revive(LANES, SCALES, 1, 800.0, -1, bare)
+	body.health = 30
+	_strike(body, fire)
+	_check(body.is_dying() and not body.is_burning(), "a body with no burning death in its art is not set on fire")
+	_check(_impacts.count() == 2, "and shows the fire's impact and the blood death (%d)" % _impacts.count())
+	# So does a fighter, who has none.
+	_fight()
+	var fighter: Fighter = _target()
+	_strike(fighter, fire)
+	_check(fighter.is_dying() and not fighter.is_burning() and _impacts.count() == 2, "a fighter killed by fire dies in blood too (%d)" % _impacts.count())
+
+
 func _test_a_barrel_does_not_bleed() -> void:
 	_fight()
 	_props = Props.new()
@@ -423,6 +485,8 @@ func _test_jeannes_spells_name_their_art() -> void:
 		_check(move.projectile_art == SPELLS[id][0] and Vfx.sheet(move.projectile_art) != null, "%s is drawn from %s (%s)" % [id, SPELLS[id][0], move.projectile_art])
 		_check(move.projectile_hit.impact_art == SPELLS[id][1] and Vfx.sheet(move.projectile_hit.impact_art) != null, "and lands with %s (%s)" % [SPELLS[id][1], move.projectile_hit.impact_art])
 		_check(move.projectile_art_scale > 0.0, "%s has a size to be drawn at" % id)
+		var of_fire: bool = SPELLS[id][1] == &"jeanne_fire_hit"
+		_check(move.projectile_hit.burns == of_fire, "%s %s what it kills" % [id, "burns" if of_fire else "does not burn"])
 	# Every move of hers that sends something out is in the list above.
 	for file in DirAccess.get_files_at("res://data/moves/poc"):
 		if not file.ends_with(".tres"):

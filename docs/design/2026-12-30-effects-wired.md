@@ -78,7 +78,7 @@ Built on `code/63-effects-wired`. Nine of the ten effects play. Where the build 
 - The sun grows over its own frames and reaches its full ring about two thirds through, while the blast hits at its full reach from its first ticks (the shove at once, the heavy blast after 10 of its 28). Bodies fly before the ring reaches them.
 - The fire impact is 96 pixels on a body about 230 tall. It reads, and it is small.
 - A blast or the super lands its impacts in a level row, since each is drawn where the spell's box and the body overlap.
-- A kill by fire shows blood, until the burning deaths.
+- ~~A kill by fire shows blood, until the burning deaths.~~ The burning deaths play since the section below.
 - The rock and the Captain's shot are still plain shapes (steps 4 and later).
 
 **From the review of the branch** (a second, independent pass on 2026-12-30). Fixed: in the boss fight, which has lanes of its own, the super's swords were drawn on the melee's lanes; the stage now tells the projectiles the lanes wherever they change. Tests added for a projectile keeping its art when another goes, and for a body bowled over that bleeds or dies. Left as they are, and small: `EffectSheet.from_vfx` trusts the shape of PixelLab's JSON (a file with a frame that has no rectangle is a script error, not a quiet nothing); the stage read only the players' sheets up front; since the rock got a sprite (2026-12-30, #4) it reads the small fry's moves too, and the Captain's shot joins the day it names art.
@@ -92,3 +92,29 @@ Ben asked for a new aura to be generated. Looking at how the first was made show
 - **Drawing:** the fighter's own view draws the behind layer after its shadow and before the fighter, and the front layer after, while `taunting()` is true: no extra node. The aura runs from its first frame each time the guard is raised, a frame every 5 ticks, twelve frames a second round. It is mirrored with a fighter facing left. The stage gives both sheets to the view of every player whose guard taunts, and reads them when it is built.
 - **Faults for Ben to judge:** it is still a perfect circle (his other note of 2026-10-25, which only a change on PixelLab or a new generation answers); the aura's ground disc covers Jeanne's own shadow; the front layer's sparks are few and small; a second player's colour tint and the white flash of a hit colour the aura with the fighter, since it is drawn by the same view.
 
+## The burning deaths in play (2026-12-30, proposed)
+
+Step 6 of the first level slice, issue #63. Ben on 2026-12-30: each of the three other footsoldiers gets his own burning death in the look he picked for the axe man (thrown back, a bright outline of fire, a charred black shape, a heap of ash).
+
+**The art.** Two takes each of the axe man's flying-off burning death, with his words, from the hooded man's, the knife man's and the stone thrower's own stills (`_burn_fly_a` and `_burn_fly_b` in their recipes, 24 generations with `/animate-pixminimax`, 16 frames each). In each sheet `burn_launched` is the flight and `burn_down` the landing and the ash, as in the axe man's. The takes used: the hooded man's second, the knife man's second, the stone thrower's first. The others showed the body back in its unburnt colours for a frame before the ash. The first frame or two of each flight, where he still stands upright in the fire, are left out: in the game he is already in the air.
+
+**The rule, in code:**
+
+- A hit has `burns`. Jeanne's five spells of fire have it: both fireballs, the super, both blasts. The darts of light do not.
+- A hit that burns sets on fire the body it kills, and also a body it reaches already dying. Without the second half most of a crowd would die in blood: the first man the fire kills is thrown into the next and kills him before the fire gets there. Seen in the first capture and changed.
+- Only a body whose art has both halves burns (`Body.can_burn()`; a crowd body asks its kind's skin). A fighter, the Captain or a kind without the frames dies in blood as before, with the fire's impact.
+- A burning body is drawn from `burn_launched` in the air and `burn_down` on the ground and dead. The fire runs on its own count of ticks (`Body.burn_ticks`), so a hit on the burning body in the air does not light it again. The blow that sets a body on fire shows the fire's impact and no blood death.
+- Only drawing reads any of it: the fight is the same.
+
+**Every death flies**, since the killing blow launches a body whatever it was doing (issue #113). So the axe man's standing burning death, `burn_stand`, is in his sheet and still not asked for.
+
+**Measured:** the crowd's drawing bench is unchanged with the larger sheets (the four kinds mixed, Apple M4: 53 draw calls and 1.78 ms a frame at 48 bodies, 219 and 4.14 ms at 200, 531 and 11.85 ms at 500). `skin.py check` measures nothing on the three sheets outside the burning frames, where it reports the fire's colours.
+
+**Faults for Ben to judge in play:**
+
+- The flight lasts about 25 ticks and the burning flight's frames 28 to 32, so a body lands as the charred shape before the last frame or two of its flight have shown.
+- The heaps of ash differ by kind, a pile of grey stones for the hooded man and a brown mound for the knife man among them. The stone thrower's body turns grey and cracked for a frame before it falls apart; the others go straight from black to ash.
+- A man killed by a body thrown into him bleeds from that blow, then burns when the fire reaches him. One the fire never reaches dies in blood beside the burning ones.
+- The ash fades with the body after about 80 ticks on the ground. Nothing is left on the floor.
+
+**Not decided:** whether a burning body thrown into another sets it on fire too.

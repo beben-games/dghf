@@ -208,6 +208,43 @@
                     "kind": "subject"
                 }
             }
+        },
+        {
+            "id": "knife___burn_fly_a_0f6bf4",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_fast/knife/_burn_fly_a_first.png",
+                    "kind": "subject"
+                },
+                "description": "a bright outline of fire wraps his whole body and he is thrown backward off his feet: his burning body leaves the ground and flies backward on his back with his legs trailing, his figure darkening to a charred black shape inside the fire as he flies; then he lands flat on his back on the ground, where the charred shape breaks apart into a small smoking heap of ash",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a slight medieval camp soldier with cropped dark hair, in a sleeveless ochre-yellow jerkin over a linen shirt with rolled sleeves and dark hose, a long dagger in his right hand, his left hand empty",
+                "initial_pose": "crouched low facing right on bent knees with his feet wide apart, his chest leaning forward over his front knee, the dagger held forward at chest height in his right hand with its point toward the enemy, his open left hand in front of his chest"
+            }
+        },
+        {
+            "id": "knife___burn_fly_b_42d3a5",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_footsoldier_fast/knife/_burn_fly_b_first.png",
+                    "kind": "subject"
+                },
+                "description": "a bright outline of fire wraps his whole body and he is thrown backward off his feet: his burning body leaves the ground and flies backward on his back with his legs trailing, his figure darkening to a charred black shape inside the fire as he flies; then he lands flat on his back on the ground, where the charred shape breaks apart into a small smoking heap of ash",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a slight medieval camp soldier with cropped dark hair, in a sleeveless ochre-yellow jerkin over a linen shirt with rolled sleeves and dark hose, a long dagger in his right hand, his left hand empty",
+                "initial_pose": "crouched low facing right on bent knees with his feet wide apart, his chest leaning forward over his front knee, the dagger held forward at chest height in his right hand with its point toward the enemy, his open left hand in front of his chest",
+                "seed": 2
+            }
         }
     ]
 }

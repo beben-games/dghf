@@ -392,14 +392,17 @@ static func push_direction(attacker: Body, target: Body, box: HitBox) -> int:
 
 ## Shows a landed hit at `at` (issue #63). The hit's own impact if it names one; on a body
 ## that fights, the blood burst when it names none, and the blood death for the blow that
-## `killed`, whatever it names. With nothing to play (no impacts given, a barrel), the drawn
+## `killed`, whatever it names, unless the blow set the body on fire: then its burning death is
+## the one shown. With nothing to play (no impacts given, a barrel), the drawn
 ## spark of size `spark`. Only drawing: nothing in the fight reads it.
 func _show_hit(target: Body, hit: HitBox, at: Vector2, killed: bool, spark: float) -> void:
 	var named: EffectSheet = null
 	var own: EffectSheet = null
 	if impacts != null:
 		named = Vfx.sheet(hit.impact_art)
-		if target.fights() and (killed or named == null):
+		if target.is_burning() and killed:
+			pass  # its burning death is the death shown
+		elif target.fights() and (killed or named == null):
 			own = Vfx.sheet(DEATH_ART if killed else HIT_ART)
 	if named != null:
 		impacts.spawn(named, at, 1, target.depth_scale)

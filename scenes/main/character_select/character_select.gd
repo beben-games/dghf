@@ -34,13 +34,15 @@ const CURSOR_COLOR := Color(1.0, 0.85, 0.3)
 var cursor: int = 0
 var _shake: int = 0  # ticks of shaking left, on the cursor's cell
 var _name: Label
+## Reads the keyboard and any pad as keys (issue #181).
+var _input_read: MenuInput = MenuInput.new()
 
 
 func _ready() -> void:
 	var title := _text(Vector2(0.0, 100.0), 72, "CHOOSE YOUR FIGHTER")
 	title.add_theme_color_override("font_color", Color.WHITE)
 	_name = _text(Vector2(0.0, cell_rect(SLOTS - 1).end.y + 36.0), 64, "")
-	_text(Vector2(0.0, 990.0), 28, "Arrows: move.    Enter, Space or J: fight.    Esc: back to the menu.")
+	_text(Vector2(0.0, 990.0), 28, "Arrows, the d-pad or the stick: move.    Enter, Space, J or (A): fight.    Esc or (B): back to the menu.")
 	_show_cursor()
 
 
@@ -106,10 +108,10 @@ func back() -> void:
 	get_tree().change_scene_to_file(MENU)
 
 
+## A key, or a pad's press read as one (issue #181): the d-pad or the stick moves, A or
+## Start picks, B goes back.
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo):
-		return
-	match event.keycode:
+	match _input_read.key(event):
 		KEY_LEFT, KEY_A:
 			move(-1, 0)
 		KEY_RIGHT, KEY_D:

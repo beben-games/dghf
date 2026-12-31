@@ -36,7 +36,19 @@ per tick of the move, so the first frame at full reach is on screen on the first
 out. The game spreads an attack's frames evenly over its move, which no generation is timed for.
 `hit_tick` names that tick for a move whose first hit box is not the one the reach belongs to (a
 strike behind before the thrust). A move with no hit box that throws something is timed by the tick
-its projectile leaves (`projectile_frame`): the frame at full reach is the release.
+its projectile leaves (`projectile_frame`): the frame at full reach is the release. `hit_frame` names
+the used frame that goes on that tick, for a pose whose moment is not its furthest reach (a spear
+raised to cast).
+
+An animation named like a move's file is that move's own: the game shows it for that move in place
+of the animation the move names, and it is timed against that move. That is how two moves that
+share an animation today (the running light plays `light`) get one each, and how a skin without it
+keeps working.
+
+The same cell is stored once: animations that share frames (two moves cut from one take, a frame
+held, the still every attack ends on) point at one cell. `columns` in the recipe sets the sheet's
+width in cells (8 without it); the bake says so when a side passes 4,096 pixels, the size older
+graphics hardware is safe up to.
 
 The bake lays every used frame on one cell (the canvas plus the largest room) with the feet on the
 recipe's feet point, as docs/skins.md asks, and writes the skin.json FighterSkin loads. It writes
@@ -81,6 +93,7 @@ RAW = ROOT / "art" / "raw"
 WORK = ROOT / "art" / "work"
 JOBS = ROOT / "art" / "jobs"
 COLUMNS = 8
+SAFE_SIDE = 4096  # the texture size older graphics hardware is safe up to
 REACHED = 3  # a frame within this many pixels of the furthest reach counts as extended
 GROUND = (78, 70, 62, 255)
 
@@ -351,12 +364,16 @@ class Skin:
         None for the even spread."""
         timing = self.move_timing().get(anim)
         cells = self.used(version, anim)
-        if self.animations[anim].get("hit") != "reach" or not timing or not cells:
+        entry = self.animations[anim]
+        if (entry.get("hit") != "reach" and "hit_frame" not in entry) or not timing or not cells:
             return None
         total, hit = timing
-        hit = int(self.animations[anim].get("hit_tick", hit))  # a move whose first box is not the reach's
-        reaches = [tip_of(cell)[0] for cell in cells]
-        out = next(n for n, r in enumerate(reaches) if r >= max(reaches) - REACHED)
+        hit = int(entry.get("hit_tick", hit))  # a move whose first box is not the reach's
+        if "hit_frame" in entry:  # a pose whose moment is not its furthest reach
+            out = min(int(entry["hit_frame"]), len(cells) - 1)
+        else:
+            reaches = [tip_of(cell)[0] for cell in cells]
+            out = next(n for n, r in enumerate(reaches) if r >= max(reaches) - REACHED)
         if out == 0 or hit <= 0 or hit >= total:
             return None
         before = [t * out // hit for t in range(hit)]
@@ -367,28 +384,34 @@ class Skin:
         return [n for n in self.animations if not n.startswith("_")]
 
     def bake(self, version: str) -> Path | None:
-        sheets, entries, number, missing = [], {}, 0, []
+        sheets, entries, missing = [], {}, []
+        stored: dict[bytes, int] = {}  # a cell's pixels -> its number on the sheet: the same cell is stored once
+        columns = int(self.recipe.get("columns", COLUMNS))
         for anim in self.names():
             cells = self.used(version, anim)
             if not cells:
                 missing.append(anim)
                 continue
+            numbers = []
+            for cell in cells:
+                key = hashlib.sha256(cell.tobytes()).digest()
+                if key not in stored:
+                    stored[key] = len(sheets)
+                    sheets.append(cell)
+                numbers.append(stored[key])
             entry = self.animations[anim]
-            entries[anim] = {"frames": list(range(number, number + len(cells))), "ticks": int(entry.get("ticks", 4)),
-                             "loop": bool(entry.get("loop", False))}
+            entries[anim] = {"frames": numbers, "ticks": int(entry.get("ticks", 4)), "loop": bool(entry.get("loop", False))}
             timeline = self.timeline(version, anim)
             if timeline:  # one entry a tick of the move: the game spreads them over the move, so each lands on its tick
-                entries[anim].update(frames=[number + n for n in timeline], ticks=1)
-            sheets += cells
-            number += len(cells)
+                entries[anim].update(frames=[numbers[n] for n in timeline], ticks=1)
         if not sheets:
             print(f"  {version}: nothing generated yet")
             return None
         width, height = sheets[0].size
-        rows = (len(sheets) + COLUMNS - 1) // COLUMNS
-        sheet = Image.new("RGBA", (width * COLUMNS, height * rows), (0, 0, 0, 0))
+        rows = (len(sheets) + columns - 1) // columns
+        sheet = Image.new("RGBA", (width * columns, height * rows), (0, 0, 0, 0))
         for i, cell in enumerate(sheets):
-            sheet.paste(cell, ((i % COLUMNS) * width, (i // COLUMNS) * height))
+            sheet.paste(cell, ((i % columns) * width, (i // columns) * height))
         # A version's own `out` wins over the recipe's: an approved version bakes into the game's
         # assets while the others stay in the working folder. A version based on it does not follow.
         own = self.recipe["versions"][version].get("out")
@@ -400,13 +423,16 @@ class Skin:
         effect_sheets, starts = self.effects(version, out)
         for anim, start in starts.items():
             entries[anim]["effect"] = start
-        data = {"sheet": "sheet.png", "cell": [width, height], "feet": self.recipe["feet"], "columns": COLUMNS,
+        data = {"sheet": "sheet.png", "cell": [width, height], "feet": self.recipe["feet"], "columns": columns,
                 "faces": self.recipe.get("faces", "right"), "animations": entries}
         if effect_sheets:
             data["effects"] = effect_sheets
         (out / "skin.json").write_text(json.dumps(data, indent=2) + "\n")
         note = f", missing: {', '.join(missing)}" if missing else ""
-        print(f"  {version}: {len(sheets)} frames in {len(entries)} animations, cell {width}x{height}{note}")
+        if max(sheet.size) > SAFE_SIDE:
+            note += f"; the sheet is {sheet.width} by {sheet.height}, past {SAFE_SIDE} a side: raise `columns` or drop frames"
+        print(f"  {version}: {len(sheets)} frames in {len(entries)} animations, cell {width}x{height}, "
+              f"sheet {sheet.width}x{sheet.height}{note}")
         return out
 
     def move_animations(self) -> dict[str, list[tuple[str, int]]]:
@@ -419,13 +445,18 @@ class Skin:
                 total = re.search(r"^total_frames = (\d+)", text, re.M)
                 if anim:
                     found.setdefault(anim.group(1), []).append((path.stem, int(total.group(1)) if total else 0))
+                if path.stem in self.animations and not (anim and anim.group(1) == path.stem):
+                    # an animation named like the move's file is that move's own
+                    found.setdefault(path.stem, []).append((path.stem, int(total.group(1)) if total else 0))
         return found
 
     def move_timing(self) -> dict[str, tuple[int, int]]:
         """animation name -> its move's length and the first tick a hit box is out (for a move with no
         box that throws something, the tick the projectile leaves). When several moves play one
-        animation, the move named like the animation counts."""
+        animation, the move named like the animation counts; an animation named like a move's file
+        is timed against that move, whatever animation the move names."""
         found: dict[str, tuple[int, int]] = {}
+        own: dict[str, tuple[int, int]] = {}
         for folder in self.recipe.get("moves", []):
             for path in sorted((ROOT / folder).glob("*.tres")):
                 text = path.read_text()
@@ -440,7 +471,9 @@ class Skin:
                     boxes = [int(throw.group(1))]
                 if anim and total and boxes and (anim.group(1) not in found or path.stem == anim.group(1)):
                     found[anim.group(1)] = (int(total.group(1)), min(boxes))
-        return found
+                if total and boxes:
+                    own[path.stem] = (int(total.group(1)), min(boxes))
+        return {**found, **own}
 
 
 STATES = ["idle", "walk", "crouch", "jump", "land", "block", "dodge", "hurt", "launched", "knockdown", "getup"]

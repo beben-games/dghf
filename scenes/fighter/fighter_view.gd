@@ -72,7 +72,7 @@ func _start_effect() -> void:
 		_effect_started = false  # a new swing
 	_effect_move = _fighter.move
 	_effect_frame = _fighter.move_frame
-	var animation: StringName = _fighter.move.animation
+	var animation: StringName = move_animation(_fighter.move)
 	if _effect_started or not skin.has(animation):
 		return
 	var spec: Dictionary = skin.animations[String(animation)].get("effect", {})
@@ -156,6 +156,15 @@ func _draw_shadow() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
+## The animation a move shows. A skin can carry one for that move alone, named like the move
+## (Jeanne's running light is `dash_light`, issue #104); without it, it is the one the move names,
+## which several moves share. So a skin gains an animation without the move files changing.
+func move_animation(move: Move) -> StringName:
+	if skin != null and move.id != &"" and skin.has(move.id):
+		return move.id
+	return move.animation
+
+
 ## The skin animation name for the fighter's state.
 func _animation() -> StringName:
 	match _fighter.state:
@@ -166,7 +175,7 @@ func _animation() -> StringName:
 		Fighter.State.JUMP:
 			return &"jump"
 		Fighter.State.ATTACK, Fighter.State.AIR_ATTACK:
-			return _fighter.move.animation
+			return move_animation(_fighter.move)
 		Fighter.State.HITSTUN:
 			return &"hurt"
 		Fighter.State.LAUNCHED:

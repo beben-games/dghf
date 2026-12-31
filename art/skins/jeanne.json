@@ -107,6 +107,17 @@
                     4
                 ],
                 "ticks": 2
+            },
+            "dash_light": {
+                "effect": "art/raw/skin_fx/thrust_plain_b/jeanne-thrust-streak-plain",
+                "overlap": 24,
+                "frames": [
+                    2,
+                    2,
+                    3,
+                    4
+                ],
+                "ticks": 2
             }
         },
         "fire": {
@@ -325,6 +336,172 @@
                 "spear": "in mid-air: she raises the spear overhead and drives it straight down in front of her in a plunging strike, both legs tucked",
                 "sword": "in mid-air: she raises the sword overhead and brings it down hard in front of her in a plunging cut, both legs tucked"
             }
+        },
+        "_dash_light_a": {
+            "frames": 8,
+            "end": "still",
+            "room": 48,
+            "motion": {
+                "spear": "a thrust at a run: she takes one long stride forward onto her front foot, her body leaning far forward over it, and pushes the spear straight forward at chest height until her arm is fully extended, the point reaching far in front of her shield; then she pulls the spear straight back and straightens into her stance; every frame drawn crisp and sharp",
+                "sword": "a cut at a run: she takes one long stride forward onto her front foot, her body leaning far forward over it, and sweeps the sword level across in front of her at chest height with her arm extended; then she straightens into her stance; every frame drawn crisp and sharp"
+            }
+        },
+        "_dash_light_b": {
+            "frames": 8,
+            "end": "still",
+            "room": 48,
+            "seed": 2,
+            "motion": {
+                "spear": "a thrust at a run: she takes one long stride forward onto her front foot, her body leaning far forward over it, and pushes the spear straight forward at chest height until her arm is fully extended, the point reaching far in front of her shield; then she pulls the spear straight back and straightens into her stance; every frame drawn crisp and sharp",
+                "sword": "a cut at a run: she takes one long stride forward onto her front foot, her body leaning far forward over it, and sweeps the sword level across in front of her at chest height with her arm extended; then she straightens into her stance; every frame drawn crisp and sharp"
+            }
+        },
+        "_dash_heavy_a": {
+            "frames": 12,
+            "end": "still",
+            "room": 48,
+            "motion": {
+                "spear": "a rising thrust at a run: she takes a long stride forward and sinks low on her front knee with the spear drawn back at hip height; then she drives the spear forward and upward until her arm is fully extended, the point ending far in front of her at the height of her head; then she lowers the spear and steps back into her stance; the point stays toward the front in every frame; every frame drawn crisp and sharp",
+                "sword": "a rising cut at a run: she takes a long stride forward and sinks low on her front knee with the sword held low at her hip; then she sweeps the sword forward and upward in front of her to the height of her head with her arm extended; then she lowers it and steps back into her stance; every frame drawn crisp and sharp"
+            }
+        },
+        "_dash_heavy_b": {
+            "frames": 12,
+            "end": "still",
+            "room": 48,
+            "seed": 2,
+            "motion": {
+                "spear": "a rising thrust at a run: she takes a long stride forward and sinks low on her front knee with the spear drawn back at hip height; then she drives the spear forward and upward until her arm is fully extended, the point ending far in front of her at the height of her head; then she lowers the spear and steps back into her stance; the point stays toward the front in every frame; every frame drawn crisp and sharp",
+                "sword": "a rising cut at a run: she takes a long stride forward and sinks low on her front knee with the sword held low at her hip; then she sweeps the sword forward and upward in front of her to the height of her head with her arm extended; then she lowers it and steps back into her stance; every frame drawn crisp and sharp"
+            }
+        },
+        "_blast_a": {
+            "frames": 12,
+            "end": "still",
+            "room": 24,
+            "motion": "she throws her head back and her chest out and flings both arms wide open, the shield arm out in front of her and the {weapon} arm out behind her, the {weapon} held level with its point still toward the front; she holds that open pose for a moment; then she brings her arms back in and returns to her stance; only her body, her shield and her {weapon} move; every frame drawn crisp and sharp"
+        },
+        "_blast_b": {
+            "frames": 12,
+            "end": "still",
+            "room": 24,
+            "seed": 2,
+            "motion": "she throws her head back and her chest out and flings both arms wide open, the shield arm out in front of her and the {weapon} arm out behind her, the {weapon} held level with its point still toward the front; she holds that open pose for a moment; then she brings her arms back in and returns to her stance; only her body, her shield and her {weapon} move; every frame drawn crisp and sharp"
+        },
+        "_blast_c": {
+            "frames": 12,
+            "end": "still",
+            "room": 24,
+            "motion": "she lifts her face to the sky and opens her chest, spreading her arms as wide as they go, the shield swung out to one side and the {weapon} swung out to the other with its point still toward the front; she holds that open pose for a moment; then she brings her arms back in and returns to her stance; only her body, her shield and her {weapon} move; every frame drawn crisp and sharp"
+        },
+        "_missiles_a": {
+            "frames": 12,
+            "end": "still",
+            "room": 24,
+            "motion": "she swings her {weapon} up until it points up and forward at a shallow angle, her arm stretched out in front of her at the height of her shoulder and the point level with the top of her head; she holds that pose for a moment with her shield low in front of her; then she lowers the {weapon} and returns to her stance; only her body, her shield and her {weapon} move; every frame drawn crisp and sharp"
+        },
+        "_missiles_b": {
+            "frames": 12,
+            "end": "still",
+            "room": 24,
+            "seed": 2,
+            "motion": "she swings her {weapon} up until it points up and forward at a shallow angle, her arm stretched out in front of her at the height of her shoulder and the point level with the top of her head; she holds that pose for a moment with her shield low in front of her; then she lowers the {weapon} and returns to her stance; only her body, her shield and her {weapon} move; every frame drawn crisp and sharp"
+        },
+        "_super_a": {
+            "frames": 16,
+            "end": "still",
+            "room": 48,
+            "motion": {
+                "spear": "a long wind-up and a deep lunge: she sinks low on bent knees and draws the spear far back at hip height, her shield held forward, and holds that coiled pose for a moment; then she takes a long step forward and drives the spear straight forward at chest height until her arm is fully extended, the point reaching far in front of her shield, and holds the lunge for a moment; then she steps back into her stance; every frame drawn crisp and sharp",
+                "sword": "a long wind-up and a deep lunge: she sinks low on bent knees and draws the sword far back at hip height, her shield held forward, and holds that coiled pose for a moment; then she takes a long step forward and thrusts the sword straight forward at chest height until her arm is fully extended, and holds the lunge for a moment; then she steps back into her stance; every frame drawn crisp and sharp"
+            }
+        },
+        "_super_b": {
+            "frames": 16,
+            "end": "still",
+            "room": 48,
+            "seed": 2,
+            "motion": {
+                "spear": "a long wind-up and a deep lunge: she sinks low on bent knees and draws the spear far back at hip height, her shield held forward, and holds that coiled pose for a moment; then she takes a long step forward and drives the spear straight forward at chest height until her arm is fully extended, the point reaching far in front of her shield, and holds the lunge for a moment; then she steps back into her stance; every frame drawn crisp and sharp",
+                "sword": "a long wind-up and a deep lunge: she sinks low on bent knees and draws the sword far back at hip height, her shield held forward, and holds that coiled pose for a moment; then she takes a long step forward and thrusts the sword straight forward at chest height until her arm is fully extended, and holds the lunge for a moment; then she steps back into her stance; every frame drawn crisp and sharp"
+            }
+        },
+        "_blast_d": {
+            "frames": 12,
+            "end": "still",
+            "room": 24,
+            "motion": "she turns her chest toward the viewer, lifts her face to the sky and spreads her arms wide: her right hand keeps its grip on the {weapon} and swings far out behind her, so the {weapon} lies level across her body at waist height with its point toward the front, and her shield arm swings far out in front of her with the shield held away from her body; she holds that open pose for a moment; then she brings her arms back in and returns to her stance; the {weapon} stays in her right hand in every frame; only her body, her shield and her {weapon} move; every frame drawn crisp and sharp"
+        },
+        "_blast_e": {
+            "frames": 12,
+            "end": "still",
+            "room": 24,
+            "seed": 2,
+            "motion": "she turns her chest toward the viewer, lifts her face to the sky and spreads her arms wide: her right hand keeps its grip on the {weapon} and swings far out behind her, so the {weapon} lies level across her body at waist height with its point toward the front, and her shield arm swings far out in front of her with the shield held away from her body; she holds that open pose for a moment; then she brings her arms back in and returns to her stance; the {weapon} stays in her right hand in every frame; only her body, her shield and her {weapon} move; every frame drawn crisp and sharp"
+        },
+        "_dash_heavy_c": {
+            "frames": 12,
+            "end": "still",
+            "room": 48,
+            "motion": {
+                "spear": "a rising thrust at a run: she takes a long stride forward and stays on her feet with both knees bent, the spear drawn back low at hip height; then she drives the spear forward and upward at a shallow angle until her arm is fully extended, the point ending far in front of her at the height of her head; then she lowers the spear and straightens into her stance; she stays standing and the point stays toward the front in every frame; every frame drawn crisp and sharp",
+                "sword": "a rising cut at a run: she takes a long stride forward and sinks low on her front knee with the sword held low at her hip; then she sweeps the sword forward and upward in front of her to the height of her head with her arm extended; then she lowers it and steps back into her stance; every frame drawn crisp and sharp"
+            }
+        },
+        "dash_light": {
+            "from": {
+                "anim": "_dash_light_a",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit": "reach"
+        },
+        "dash_heavy": {
+            "from": {
+                "anim": "_dash_heavy_c",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit_frame": 6
+        },
+        "blast_light": {
+            "from": {
+                "anim": "_blast_d",
+                "use": "3:"
+            },
+            "loop": false
+        },
+        "blast_heavy": {
+            "from": {
+                "anim": "_blast_d",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit_frame": 3
+        },
+        "missiles_light": {
+            "from": {
+                "anim": "_missiles_a",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit_frame": 2
+        },
+        "missiles_heavy": {
+            "from": {
+                "anim": "_missiles_a",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit_frame": 2
+        },
+        "super_fireball": {
+            "from": {
+                "anim": "_super_a",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit": "reach"
         }
     },
     "out": "art/work/skins/jeanne",
@@ -339,7 +516,10 @@
     "specks": {
         "auburn_lys": {
             "light_2": 16,
-            "light_3": 16
+            "light_3": 16,
+            "_dash_light_a": 16,
+            "_dash_heavy_c": 120
         }
-    }
+    },
+    "columns": 13
 }

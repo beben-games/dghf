@@ -31,6 +31,8 @@ func _initialize() -> void:
 	_test_skin_select()
 	_test_the_default_skin()
 	_test_skin_effect()
+	_test_a_skin_s_own_animation_for_a_move()
+	_test_jeanne_s_running_attacks_and_casts()
 	_projectiles.free()
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
@@ -339,3 +341,78 @@ func _test_lane_depth() -> void:
 	_check(is_equal_approx(f.hurt_rect().size.y, standing.size.y * 0.8), "the hurtbox shrinks with the fighter")
 	_check(f.hurt_rect().end.y == f.position.y, "and stays on the ground")
 	f.free()
+
+
+## A skin can carry an animation for one move, named like the move (issue #104): the view shows it
+## in place of the animation the move names, and its effect with it. A skin without one shows the
+## move's animation as before, so no skin has to change.
+func _test_a_skin_s_own_animation_for_a_move() -> void:
+	var dash: Move = load("res://data/moves/poc/dash_light.tres")
+	_check(dash.id == &"dash_light" and dash.animation == &"light", "the running light still names the light's animation")
+	var folder: String = OS.get_user_data_dir().path_join("test_skin_own_animation")
+	DirAccess.make_dir_recursive_absolute(folder)
+	Image.create_empty(8, 4, false, Image.FORMAT_RGBA8).save_png(folder.path_join("sheet.png"))
+	Image.create_empty(60, 10, false, Image.FORMAT_RGBA8).save_png(folder.path_join("fx_streak.png"))
+	var json := FileAccess.open(folder.path_join("skin.json"), FileAccess.WRITE)
+	json.store_string('{"sheet": "sheet.png", "cell": [4, 4], "feet": [2, 4], "columns": 2, "effects": {"streak": {"sheet": "fx_streak.png", "cell": [20, 10], "frames": 3, "ticks": 2, "anchor": [0, 5]}}, "animations": {"idle": {"frames": [0], "ticks": 6, "loop": true}, "light": {"frames": [0], "ticks": 3, "loop": false}}}')
+	json.close()
+	var skin: FighterSkin = FighterSkin.load_from(folder)
+	var fighter := _fighter([])
+	var view := FighterView.new()
+	view.skin = skin
+	view.effects = Effects.new()
+	fighter.add_child(view)
+	view._fighter = fighter  # the test runs outside the tree, where the view would find it itself
+	fighter.state = Fighter.State.ATTACK
+	fighter.move = dash
+	fighter.move_frame = 6
+	_check(view.move_animation(dash) == &"light" and view._animation() == &"light", "a skin without a running light shows the light the move names")
+	view._start_effect()
+	_check(view.effects.count() == 0, "and no effect, since its light has none")
+	skin.animations["dash_light"] = {"frames": [1, 1], "ticks": 3, "loop": false, "effect": {"name": "streak", "from": 0, "at": [150, -140]}}
+	_check(view.move_animation(dash) == &"dash_light" and view._animation() == &"dash_light", "a skin with an animation named like the move shows that one")
+	view._effect_move = null  # a new swing
+	view._start_effect()
+	_check(view.effects.count() == 1, "and starts the effect that animation names")
+	view.skin = null
+	_check(view.move_animation(dash) == &"light", "without a skin it is the name the move gives")
+	view.effects.free()
+	fighter.free()
+	for file in ["sheet.png", "fx_streak.png", "skin.json"]:
+		DirAccess.remove_absolute(folder.path_join(file))
+	DirAccess.remove_absolute(folder)
+
+
+## Step 5 of the first level slice (issue #104): Jeanne's running light and heavy and three of her
+## spells have animations of their own, each timed against its move. Ben's picks of 2026-12-30:
+## arms thrown wide for the blast, the spear up and forward for the missiles, a long wind-up for
+## the super, a rising thrust for the running heavy.
+func _test_jeanne_s_running_attacks_and_casts() -> void:
+	var skin: FighterSkin = FighterSkin.shared(PocStage.DEFAULT_SKIN)
+	if skin == null:
+		_check(false, "the default skin is in the game's assets")
+		return
+	# The move, and the tick its animation must have reached its moment by: the hit, or the release.
+	var moments: Dictionary = {"dash_light": 4, "dash_heavy": 8, "blast_heavy": 12, "missiles_light": 12, "missiles_heavy": 18, "super_fireball": 28}
+	for name: String in moments:
+		var move: Move = load("res://data/moves/poc/%s.tres" % name)
+		_check(skin.has(move.id), "Jeanne has an animation of her own for %s" % name)
+		if not skin.has(move.id):
+			continue
+		var frames: Array = skin.animations[name]["frames"]
+		_check(frames.size() == move.total_frames and int(skin.animations[name]["ticks"]) == 1, "%s has a frame for every tick of its move (%d for %d)" % [name, frames.size(), move.total_frames])
+		var tick: int = moments[name]
+		_check(frames.size() > tick and frames[tick] != frames[tick - 1], "%s reaches its moment on tick %d, not before" % [name, tick])
+		_check(frames[0] != frames[tick], "%s starts from her stance" % name)
+	# The light blast is out on its first tick, so it opens on the pose the heavy one winds up to.
+	_check(skin.has(&"blast_light"), "Jeanne has an animation of her own for blast_light")
+	if skin.has(&"blast_light") and skin.has(&"blast_heavy"):
+		_check(skin.animations["blast_light"]["frames"][0] == skin.animations["blast_heavy"]["frames"][12], "the light blast opens on the pose the heavy one reaches as its sun appears")
+	if skin.has(&"dash_light"):
+		_check(skin.animations["dash_light"].has("effect"), "the running light keeps the thrust's streak")
+	# The two fireballs keep the pose they had: it points where the sword of flame goes.
+	_check(not skin.has(&"fireball_heavy"), "the fireballs share the fireball's pose")
+	# Frames are stored once and the sheet is wider, so it stays within what older graphics hardware reads.
+	var size: Vector2 = skin.texture.get_size()
+	_check(maxf(size.x, size.y) <= 4096.0, "Jeanne's sheet is within 4,096 pixels a side (%s)" % size)
+

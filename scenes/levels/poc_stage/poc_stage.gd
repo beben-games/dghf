@@ -26,7 +26,7 @@ const NO_SKIN: String = "none"
 ## neither does a replay being played back.
 static var log_runs: bool = false
 ## Where the logs and the profile go: the player's folder, or a test's own.
-static var log_folder: String = RunLog.FOLDER
+static var log_folder: String = RunLog.folder()
 static var profile_path: String = Profile.PATH
 ## A level entered from the character select has its story (issue #176): its intro before the
 ## first tick, its victory line at the clear. A stage made any other way says nothing.
@@ -898,6 +898,7 @@ func _update_bounds() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	_note_device(event)
 	if talking():
 		_dialogue_input(event)
 		return
@@ -1025,6 +1026,35 @@ func debug_key(keycode: Key, replayed: bool = false) -> void:
 		KEY_R:
 			_start_over()
 			_begin_run()
+
+
+## How far the left stick leans to count as held, for the log.
+const STICK_HELD: float = 0.5
+
+
+## Tells the run's log what a player holds (issue #185): the keyboard, which is player 1's, or
+## the pad of that number, when it presses one of a fighter's buttons. Only what is held is
+## noted, never which button: the fight's inputs are the replay's.
+func _note_device(event: InputEvent) -> void:
+	if run_log == null or run_log.ended:
+		return
+	var player: int = 1
+	var device: String = "keyboard"
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		player = event.device + 1
+		device = "pad"
+	elif not event is InputEventKey:
+		return
+	# The left stick is asked directly: it need not be among the actions (issue #182).
+	var stick: InputEventJoypadMotion = event as InputEventJoypadMotion
+	if stick != null and stick.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y] and absf(stick.axis_value) >= STICK_HELD:
+		run_log.used(player, device)
+		return
+	for bit: int in Buttons.NAMES:
+		var action: String = "p%d_%s" % [player, Buttons.NAMES[bit]]
+		if InputMap.has_action(action) and event.is_action_pressed(action):
+			run_log.used(player, device)
+			return
 
 
 ## The folder O opens: the logs', under the pause menu; "" in a fight, where O does nothing.

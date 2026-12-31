@@ -1,12 +1,15 @@
 extends Node2D
-## The sandbox's menu (issue #54): pick the boss fight or the melee. The game
-## opens here. Keys read directly on purpose: it is a menu, not a player's input.
+## The sandbox's menu (issue #54): pick the level, the boss fight or the sandbox. The game
+## opens here, on the level (Ben, 2026-12-30). Keys read directly on purpose: it is a menu,
+## not a player's input.
 
 const STAGE: String = "res://scenes/levels/poc_stage/poc_stage.tscn"
 const SKIN_SELECT: String = "res://scenes/tools/skin_select/skin_select.tscn"
 const SCREEN := Vector2(1920.0, 1080.0)
 
-const CHOICES: Array[String] = ["Boss fight", "Melee", "Sandbox"]
+const CHOICES: Array[String] = ["Test Level 1 - Domrémy", "Boss fight", "Sandbox"]
+## What each choice starts, in the same order.
+const MODES: Array[PocStage.Mode] = [PocStage.Mode.MELEE, PocStage.Mode.BOSS_FIGHT, PocStage.Mode.SANDBOX]
 
 var _choice: int = 0  # index into CHOICES
 var _labels: Array[Label] = []
@@ -24,7 +27,7 @@ func _ready() -> void:
 	var help := _text(Vector2(0.0, 760.0), 28, "Up and down, then Enter or Space.    In the fight, Tab opens the pause menu with every key.")
 	help.size.x = SCREEN.x
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var what := _text(Vector2(0.0, 820.0), 24, "Boss fight: the Captain, with strings, tells and a grab, under a fighting-game camera that zooms on the two of you.    Melee: the first level, two arenas of waves along a stage three screens wide, with results at the end.\nSandbox: an empty stage that scrolls freely; add the enemies you want, and they stand still until told.\nIn the melee and the sandbox, any button on a second or third gamepad joins a player.")
+	var what := _text(Vector2(0.0, 820.0), 24, "Test Level 1: the English camp at Domrémy, two arenas of waves along a stage three screens wide, with results at the end.    Boss fight: the Captain, with strings, tells and a grab, under a fighting-game camera that zooms on the two of you.\nSandbox: an empty stage that scrolls freely; add the enemies you want, and they stand still until told.\nIn the level and the sandbox, any button on a second or third gamepad joins a player.")
 	what.size.x = SCREEN.x
 	what.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_show_choice()
@@ -58,7 +61,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _start() -> void:
-	PocStage.mode = [PocStage.Mode.BOSS_FIGHT, PocStage.Mode.MELEE, PocStage.Mode.SANDBOX][_choice] as PocStage.Mode
+	PocStage.mode = MODES[_choice]
 	# With skins to choose from, the debug select screen comes first (issue #104).
 	get_tree().change_scene_to_file(STAGE if SkinSelect.folders().is_empty() else SKIN_SELECT)
 

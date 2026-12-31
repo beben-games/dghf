@@ -185,3 +185,32 @@ Step 4 of the first level slice. The `thrower` kind (`data/enemies/thrower.tres`
 
 **His burning death** (`burn_launched`, `burn_down`) was added on 2026-12-30, in the axe man's look: `docs/design/2026-12-30-effects-wired.md`. **Not done:** his numbers (#97): how far he keeps away and how he backs off.
 
+## The axe man without his shield, and gear as versions (2026-12-30, proposed)
+
+Step 6 of the first level slice, issue #63. Until now a shielded man whose shield had broken was still drawn holding it. Ben on 2026-12-30, asked what he should look like: "Can we have a similar system for enemies as we do for main characters? where weapons can be generated separately from the character? I'd rather solve this permanently so we can do some variants at a lower cost." Then, on the answer below, "Build it".
+
+**The answer.** Jeanne's weapons are not generated apart from her: each is a version, an edit of her still and her animations generated again from it; only a weapon's streak is its own layer. The enemies' recipes are the same tool, so a man with other gear is a second version of his recipe. A weapon drawn as its own layer at run time is not built for anyone and is not proposed: a flat sprite pinned to a hand cannot pass behind the body, and a shield turning edge-on cannot be drawn that way.
+
+**What was missing, now in `tools/art/skin.py`:**
+
+- A motion, a pose or the stance can be a table of texts by version, so the man without a shield is described in his own words where the first text names the shield.
+- A version's `without` names the animations it does not have. It is baked without them, and only the takes its own animations use are generated for it, not every take the first version tried.
+- The frames an animation uses (`use`) can be a table by version: another still's take of the same motion has its moments on other frames.
+
+**In the game:** a kind names a second sheet, `CrowdKind.skin_broken`, drawn for a body of the kind once its shield is gone. Where the second sheet lacks the animation asked for, the first is drawn. It is loaded with the first, so the first shield to break loads nothing. Only drawing: the fight is the same.
+
+**`axe_bare`**, in `assets/sprites/footsoldier/axe_bare/`: 76 frames, 10 animations, the axe man's cell and feet, so the swap moves nothing. From the still made on 2026-12-20 as a candidate for the plain kind (`edit_axe_bare_arm`: the axe man with the shield removed and his left fist raised). 35 generations: 24 for his eight animations and 11 for three rerolls.
+
+- He has no `block` and no `burn_stand`.
+- **His `shield_bash` is a two-handed overhead chop. Claude's call, to change.** The game still plays that move one swing in three once the shield is gone, with its red mark and its guard break, and a bash with no shield would be nothing to look at. The other way is a rule: no second move without the shield. That changes the fight, so it is Ben's and the team's.
+- Rerolled: the chop and the overhead chop each came back with a motion arc drawn into a frame and landed at knee height; the burning death showed him in his unburnt colours for two frames before the ash. The second chop lands at chest height with no arc. The second overhead chop still has a slash crescent on one wind-up frame, so his animation starts after it, on the axe already raised.
+
+**Faults for Ben to judge in play:**
+
+- The shield is there one frame and gone the next. Nothing is drawn of it breaking: no pieces, no effect.
+- The overhead chop starts with the axe already above his head, without the frames that raise it.
+- His walk has frames with one dark leg, as the other footsoldiers' walks have.
+
+**What a variant costs from here:** a still (an edit, 10 generations) and its animations (about 25, more with rerolls), and a look at every take. A falchion man, a maul man or a man with a different shield is a version of a recipe and a kind's data file.
+
+**Measured:** the crowd's drawing bench is unchanged (the four kinds mixed, Apple M4: 219 draw calls and 4.16 ms a frame at 200 bodies, 531 and 12.22 ms at 500). The bench breaks no shields, so a lane of whole and broken shields mixed is not measured; it is two textures for one kind where the four kinds are already four.

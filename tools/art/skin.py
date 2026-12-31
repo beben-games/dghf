@@ -56,6 +56,15 @@ under the recipe's `out` (assets/sprites/<name> without one), in a folder named 
 version with an `out` of its own bakes there instead, which is how an approved version goes into the
 game's assets while the others stay in the working folder.
 
+A motion, a pose or the recipe's stance is one text for every version, or a table of texts by
+version name (or by weapon): a version that carries other gear, a man whose shield has broken, is
+described in its own words and generated from its own still. The frames an animation uses (`use`)
+can be such a table too, with `default` for the versions it does not name, since another still's
+take of the same motion has its moments on other frames. A version's `without` names the
+animations it does not have (no block without a shield); it is then baked without them, and only
+the takes its own animations use are generated for it. That is how an enemy gets a second sheet
+for another state or another loadout at the cost of its animations alone.
+
 A version with a `base` is another version's generations baked differently: it costs nothing to
 generate. A version's `effects` (a table, or the name of one in the recipe's `effect_sets`) name a /vfx
 strip (by its path without extension) for an animation. The bake
@@ -98,8 +107,11 @@ REACHED = 3  # a frame within this many pixels of the furthest reach counts as e
 GROUND = (78, 70, 62, 255)
 
 
-def text_for(value, weapon: str) -> str:
-    return (value[weapon] if isinstance(value, dict) else value).replace("{weapon}", weapon)
+def text_for(value, weapon: str, version: str = "") -> str:
+    """One text, or the one for this version (by its name, else by its weapon)."""
+    if isinstance(value, dict):
+        value = value[version] if version in value else value[weapon]
+    return value.replace("{weapon}", weapon)
 
 
 def frames_of(call_dir: Path) -> list[Path]:
@@ -218,9 +230,22 @@ class Skin:
             image = moved
         return image
 
-    def generated(self) -> list[str]:
-        """The entries that are generations (not taken from another), dependencies first."""
+    def generated(self, version: str = "") -> list[str]:
+        """The entries that are generations (not taken from another), dependencies first. For a
+        version that leaves animations out (`without`), only the ones its own animations need:
+        the takes another version tried and set aside are not generated again for it."""
         names = [n for n, a in self.animations.items() if "from" not in a]
+        if version and self.spec(version).get("without"):
+            needed: set[str] = set()
+            todo = self.names(version)
+            while todo:
+                name = todo.pop()
+                if name in needed:
+                    continue
+                needed.add(name)
+                entry = self.animations[name]
+                todo += [entry[key]["anim"] for key in ("from", "start") if key in entry]
+            names = [n for n in names if n in needed]
         return sorted(names, key=lambda n: 1 if "start" in self.animations[n] else 0)
 
     def room(self, anim: str) -> int:
@@ -254,13 +279,13 @@ class Skin:
         first.save(first_path)
         body = {
             "first_frame": {"file": str(first_path.relative_to(ROOT)), "kind": "subject"},
-            "description": text_for(entry["motion"], weapon),
+            "description": text_for(entry["motion"], weapon, version),
             "frame_count": int(entry["frames"]),
             "no_background": True,
             "direction": self.recipe.get("direction", "east"),
             "view": self.recipe.get("view", "side"),
             "subject_description": spec["subject"],
-            "initial_pose": text_for(entry.get("pose", self.recipe["stance"]), weapon),
+            "initial_pose": text_for(entry.get("pose", self.recipe["stance"]), weapon, version),
         }
         inputs = [first.tobytes()]
         if entry.get("end") == "still":
@@ -292,7 +317,7 @@ class Skin:
     def pending(self, versions: list[str]) -> tuple[list[dict], list[str]]:
         calls, waiting = [], []
         for version in versions:
-            for anim in self.generated():
+            for anim in self.generated(version):
                 call = self.call(version, anim)
                 if call is None:
                     waiting.append(f"{version}/{anim}")
@@ -305,6 +330,8 @@ class Skin:
         entry = self.animations[anim]
         source = entry["from"]["anim"] if "from" in entry else anim
         use = entry["from"].get("use", "0:") if "from" in entry else entry.get("use", "0:")
+        if isinstance(use, dict):  # by version: another take of the same motion has its moments elsewhere
+            use = use[self.source(version)] if self.source(version) in use else use["default"]
         folder = self.call_dir(version, source)
         if folder is None:
             return None
@@ -380,14 +407,19 @@ class Skin:
         after = [out + t * (len(cells) - out) // (total - hit) for t in range(total - hit)]
         return before + after
 
-    def names(self) -> list[str]:
-        return [n for n in self.animations if not n.startswith("_")]
+    def names(self, version: str = "") -> list[str]:
+        """The animations the game can ask for; for a version, less the ones it is `without`."""
+        without = self.spec(version).get("without", []) if version else []
+        unknown = [n for n in without if n not in self.animations]
+        if unknown:
+            raise SystemExit(f"{version}: without names no animation of the recipe: {', '.join(unknown)}")
+        return [n for n in self.animations if not n.startswith("_") and n not in without]
 
     def bake(self, version: str) -> Path | None:
         sheets, entries, missing = [], {}, []
         stored: dict[bytes, int] = {}  # a cell's pixels -> its number on the sheet: the same cell is stored once
         columns = int(self.recipe.get("columns", COLUMNS))
-        for anim in self.names():
+        for anim in self.names(version):
             cells = self.used(version, anim)
             if not cells:
                 missing.append(anim)
@@ -533,7 +565,7 @@ def check(skin: Skin, versions: list[str]) -> int:
         still = opaque(skin.still(version))
         palette, area = {bucket(p) for p in still}, len(still)
         known: dict[tuple, bool] = {}
-        for anim in skin.names():
+        for anim in skin.names(version):
             cells = skin.used(version, anim)
             if not cells:
                 print(f"  {version:<14} {anim:<10} NOT GENERATED")
@@ -581,6 +613,9 @@ def review(skin: Skin, versions: list[str]) -> None:
         entry = skin.animations[anim]
         cards = []
         for version in versions:
+            if anim not in skin.names(version):
+                cards.append("<td class='none'>not in this version</td>")
+                continue
             cells = skin.used(version, anim)
             if not cells:
                 cards.append("<td class='none'>not generated</td>")

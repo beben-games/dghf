@@ -18,6 +18,9 @@ enum Look { PLAIN, FAST, SHIELD, THROWER }
 ## Every body of the kind draws from it. Empty, or without the animation asked for, the plain
 ## figure is drawn.
 @export_dir var skin: String = ""
+## The folder of the same art without the shield, for a body of this kind whose shield has broken
+## (issue #63): the same cell and feet. Empty, or without the animation asked for, `skin` is drawn.
+@export_dir var skin_broken: String = ""
 
 @export_group("Fighting")
 ## The usual swing.

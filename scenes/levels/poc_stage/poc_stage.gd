@@ -102,7 +102,7 @@ The heavy version, bigger, harder, launching and clearing, 30 mana: the spell's 
 Fireball: down, down-forward, forward        Missiles, homing across lanes: forward, then down-forward        Blast around you, every lane: tap down twice
 Super fireball: the fireball motion twice, then Special or L: huge, sweeps every lane in front of you, goes through everyone
 Mana: hits fill the blue bar; light, light, heavy pays one heavy spell. Light specials are free; heavy ones cost 30 and the super all of it.
-A heavy you can't pay for comes out as its light version, and the bar flashes red. The melee starts empty.
+A heavy you can't pay for comes out as its light version, and the bar flashes red. The level starts empty.
 Guard: blocking drains the white bar by the hit's damage; hits you land refill it, and a quiet moment too, slowly.
 At zero the guard breaks: the hit launches you. Below a quarter the guard can't be raised.
 The knight is a tank: holding the guard taunts, and small fry nearby converge on your lane, a few dawdling, and pile on from their side.
@@ -115,11 +115,11 @@ O: open the folder of this game's logs. A run from the menu writes one: what hap
 machine's system, processor and graphics card. No name and nothing typed. It stays on this machine until you send it.
 P: freeze the fight, or let it go      N: play one tick, with what you hold      H: show what the game read from each player, and for how many ticks
 1: a small fry in front of you          2: a big dummy          3: a fast one          4: a shielded one          5: a thrower          6: a barrel
-Barrels break in two hits and drop a bowl of gruel that heals 25: walk over it. The melee's arenas have a few.
+Barrels break in two hits and drop a bowl of gruel that heals 25: walk over it. The level's arenas have a few.
 Small fry: the fast one is weak and quick. The shielded one blocks from the front until the shield breaks (two heavies),
 and winds up a shield bash with a red mark over its head that breaks your guard: dodge it. Without his shield he blocks nothing,
 and his overhead chop has no mark: guard it. The thrower keeps back and throws rocks.
-Co-op (melee and sandbox): any button on a second or third pad joins. The screen's edges hold the players together."""
+Co-op (the level and the sandbox): any button on a second or third pad joins. The screen's edges hold the players together."""
 
 ## The players in the fight, player 1 first, and a view each. Everyone is team 1.
 var players: Array[Fighter] = []

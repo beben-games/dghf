@@ -101,5 +101,6 @@ The box's look and numbers; where exactly the three men stand; how the stage hol
 - **Who has a story:** a level entered from the character select (`PocStage.story`), and not a replay being played back. The intro shows when the level's scene opens, so not after R. The victory line shows at every clear of such a level, after R too.
 - **The three men** stand at x 1300, 1660 and 1500, on the middle, back and front lanes, facing her, and count as part of the crowd: the first wave still arrives on the first tick, and the run's log says "standing 3" on it.
 - **The run's log** counts no frame while a box shows; its ticks never counted them.
+- **The portraits** Ben picked on 2026-12-30 are the edits of each man's still (`axe_a_edit`, `hood_a_edit`, `knife_a_edit` in `art/jobs/portraits.json`), 10 generations each; the other candidate of each was a new picture styled on the approved reference. With Jeanne's (#175) the portraits cost 120 generations, 20 over the 60 to 100 first put to Ben, each further round at his asking.
 - Tests: `tests/level_dialogue_test.gd`; `tests/level_test.gd` and `tests/run_log_stage_test.gd` now expect the three men.
 - Not tried: a pad's buttons on the box; two or three players (any of them can give the next line); Windows and Linux.

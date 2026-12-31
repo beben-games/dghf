@@ -189,6 +189,94 @@
      "shading": true
     }
    }
+  },
+  {
+   "id": "jeanne_c_a_face_b_armour",
+   "endpoint": "/edit-images-v2",
+   "estimate": 10,
+   "no_refs_reason": "An edit of a portrait this pipeline made: the portrait is the subject, and no outside image steers it.",
+   "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+     {
+      "file": "art/raw/portraits/jeanne_a_edit/00.png",
+      "kind": "subject",
+      "as": "flat"
+     }
+    ],
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "description": "Keep her head exactly as it is: her face, her eyes, her freckles, her auburn hair and ponytail. Redraw only what is below her neck: brighter polished steel plate armour with large rounded pauldrons made of layered plates edged in gold trim, a steel gorget with a gold rim, and a royal blue tabard covered with several small golden fleurs-de-lys in rows instead of one large one. No background.",
+    "no_background": true
+   }
+  },
+  {
+   "id": "jeanne_d_b_armour_softer_face",
+   "endpoint": "/edit-images-v2",
+   "estimate": 10,
+   "no_refs_reason": "An edit of a portrait this pipeline made: the portrait is the subject, and no outside image steers it.",
+   "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+     {
+      "file": "art/raw/portraits/jeanne_b_styled/00.png",
+      "kind": "subject",
+      "as": "flat"
+     }
+    ],
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "description": "Keep her armour, her pauldrons, her gorget and her blue tabard with golden fleurs-de-lys exactly as they are. Redraw only her head: a softer, rounder, younger face of a grown woman, with larger green eyes under lowered determined eyebrows, a small nose, fuller lips, light freckles, and fuller auburn hair with loose strands framing her face and a thick ponytail high at the back. Softer shading on the face and hair, with thinner outlines. No background.",
+    "no_background": true
+   }
+  },
+  {
+   "id": "jeanne_f_e_neck_repaired",
+   "endpoint": "/edit-images-v2",
+   "estimate": 10,
+   "no_refs_reason": "An edit of a portrait this pipeline made: the portrait is the subject, and no outside image steers it.",
+   "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+     {
+      "file": "art/work/portraits/jeanne_e_raised.png",
+      "kind": "subject",
+      "as": "flat"
+     }
+    ],
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "description": "Keep her face, her eyes, her freckles, her auburn hair and ponytail exactly as they are, and keep her plate armour, pauldrons and blue tabard with golden fleurs-de-lys exactly as they are. Repair only the join between them: her head must sit naturally on her shoulders, with a short visible neck rising from inside the steel collar, a clean jaw and chin, and the hair at the back of her neck falling behind the collar. No floating head, no gap, no stray lines. No background.",
+    "no_background": true
+   }
+  },
+  {
+   "id": "jeanne_g_a_face_b_armour_literal",
+   "endpoint": "/edit-images-v2",
+   "estimate": 10,
+   "no_refs_reason": "An edit of a portrait this pipeline made: the portrait is the subject, and no outside image steers it.",
+   "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+     {
+      "file": "art/raw/portraits/jeanne_a_edit/00.png",
+      "kind": "subject",
+      "as": "flat"
+     }
+    ],
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "description": "Keep her head exactly as it is: her face, her eyes, her frown, her freckles, her auburn hair and ponytail. Redraw only what is below her chin, in crisp high-contrast pixel art with dark outlines: a tall plain polished steel collar ring with a gold rim around her neck; two large smooth rounded steel pauldrons, each with one bright highlight, a thick gold border and two small rivets, over three narrow steel arm plates edged in gold; and a bright royal blue tabard with exactly three large golden fleurs-de-lys, one big in the centre and a smaller one on each side above it. No background.",
+    "no_background": true
+   }
   }
  ]
 }

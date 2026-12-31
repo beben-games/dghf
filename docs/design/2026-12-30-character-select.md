@@ -73,7 +73,7 @@ The frame's look, the shake, the scene's layout numbers.
 - `scenes/main/character_select/` is the screen, `systems/characters/character_data.gd` the data's class, `data/characters/jeanne.tres` the one fighter. The grid's fighters are the screen's `ROSTER` list, in the order of their cells.
 - Picking Jeanne sets the skin every player wears (`PocStage.skin_choice`) and says the level tells its story (`PocStage.story`, issue #176).
 - The black bust is drawn by `tools/art/unknown_portrait.py`, with a thin lighter rim so it reads on the dark panel.
-- Jeanne's portrait: `art/jobs/portraits.json`, two candidates (an edit of her still, and a new picture styled on the approved reference), 10 generations each.
+- **Jeanne's portrait took four rounds** (Ben, 2026-12-30). Of the first two candidates (`jeanne_a_edit`, an edit of her still, and `jeanne_b_styled`, a new picture styled on the approved reference) he liked A's face and B's armour: "We need a mix of both ideally." The generator edits one picture at a time (two images are refused), so `tools/art/portrait_mix.py` sets A's head on B's armour pixel for pixel; he found that the head and neck did not line up, and one more edit repaired the join (`jeanne_f_e_neck_repaired`). He picked that one, F. Eight Jeanne candidates in `art/jobs/portraits.json`, six generated at 10 generations each (one call refused, not charged).
 - The menu always goes to the grid. The debug skin screen is run by hand: `scripts/run.sh res://scenes/tools/skin_select/skin_select.tscn`.
 - Tests: `tests/character_select_test.gd`.
 - Not tried: a pad (the grid reads none, like the menu); Windows and Linux.

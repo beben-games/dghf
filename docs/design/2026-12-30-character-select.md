@@ -1,0 +1,69 @@
+# A character select: six portraits, Jeanne's lit
+
+**Date:** 2026-12-30. **Issue:** #175. **Status: proposed.** Written by Ben's Claude from Ben's request. Nothing is built. Who the three characters are is **open** in the game bible; this decides nothing about them.
+
+## Why
+
+Ben, 2026-12-30: "let's remove the debug character select, it's useless right now, let's replace with a selector grid of portraits where only Jeanne's portrait isn't blacked out (start with 6 portraits)".
+
+Today the menu goes to a debug screen that lists every skin folder on the machine (issue #104), then to the level. A player sees a list of folder names.
+
+## Goals
+
+- Between the menu and the level, a screen that looks like a game's character select: six portraits, one of them playable.
+- The first place the game shows who Jeanne is, by her face and her name.
+
+**Not in this change:** a second character; a pick per player in co-op; a choice of skin or weapon; names or silhouettes that tell who the other five are.
+
+**Would make it a failure:** a player who cannot tell which portrait can be picked; a grid that suggests the enemies are playable.
+
+## Approaches
+
+1. **A new screen in the game's path, the debug screen kept as a tool (picked by Claude: Ben handed over the how).** The skin screen is still how Jeanne's versions are compared (#104), so it stays, run by hand, off the menu's path.
+2. **Rebuild the debug screen into the grid.** One screen fewer, but the comparing of skins goes with it.
+3. **The grid inside the menu.** No new screen, but the menu's three choices and six portraits crowd each other.
+
+## The design
+
+```
+                     CHOOSE YOUR FIGHTER
+
+        +--------+   +--------+   +--------+
+        | Jeanne |   | ██████ |   | ██████ |
+        | (lit)  |   | ██████ |   | ██████ |
+        +--------+   +--------+   +--------+
+        +--------+   +--------+   +--------+
+        | ██████ |   | ██████ |   | ██████ |
+        | ██████ |   | ██████ |   | ██████ |
+        +--------+   +--------+   +--------+
+
+                          Jeanne
+          Enter or J: fight        Esc: back to the menu
+```
+
+- **The path:** menu, then the grid, then the level. Always, whatever skins the machine has.
+- **The grid:** three by two. Each cell is a 256 by 256 portrait in a frame, at the sprites' own pixel size (nothing is scaled). The cursor's cell has a bright frame.
+- **Jeanne** is the first cell, lit, with her name under the grid when the cursor is on her.
+- **The other five** are the same black bust on a dark panel, with no name: "???" under the grid. The cursor moves onto them; confirming there does nothing but a short shake of the cell.
+- **Keys**, read as the menu reads its own: arrows or WASD move, Enter, Space or J confirm, Esc goes back to the menu. Like the menu, it does not read a pad yet: that is one fault for both, noted, not fixed here.
+- **Co-op:** player 1 picks. Players 2 and 3 still join in the level as Jeanne, tinted, as today.
+- **A character is data:** `data/characters/<id>.tres` (a `CharacterData`: id, name, portrait, the skin's folder, whether it can be played). The grid shows the playable ones first and fills the six cells with the black bust. The dialogue (#176) uses the same data for who speaks.
+- **The debug skin screen** leaves the menu's path. It still runs by hand (`scripts/run.sh res://scenes/tools/skin_select/skin_select.tscn`) and still starts a fight in the skin it shows. A build with a skin beside the game still uses it.
+
+## Art
+
+- **Jeanne's portrait:** head and shoulders, three-quarter view facing right, 256 by 256, generated with PixelLab and styled on her still so it matches the auburn version. Two candidates, about 10 generations each; Ben picks.
+- **The black bust** is made by the team (a script fills a plain head-and-shoulders shape): no generation.
+- Files: `assets/ui/portraits/jeanne_portrait.png`, `assets/ui/portraits/unknown_portrait.png`.
+
+## Tests, written first
+
+- The menu's start goes to the grid, whether or not skins are found.
+- Six cells; the first is Jeanne's, lit; the other five are not.
+- The cursor moves through all six and wraps; confirming on Jeanne starts the level in her skin; confirming on a black cell starts nothing.
+- Esc goes back to the menu.
+- A run started through the grid is still logged (#172).
+
+## Left to the builder
+
+The frame's look, the shake, the scene's layout numbers.

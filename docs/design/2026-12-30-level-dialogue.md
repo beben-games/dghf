@@ -1,6 +1,6 @@
 # An intro dialogue and a victory line in the level
 
-**Date:** 2026-12-30. **Issue:** #176. **Status: proposed.** Written by Ben's Claude from Ben's request and his picks. Nothing is built. It puts story text in the slice, which the plan of 2026-12-30 (#149) left out, and the bible has "story written by the team" as decided: the lines below are **drafts**, for the team to rewrite.
+**Date:** 2026-12-30. **Issue:** #176. **Status: proposed.** Written by Ben's Claude from Ben's request and his picks. Built the same day: see "As built" at the end. It puts story text in the slice, which the plan of 2026-12-30 (#149) left out, and the bible has "story written by the team" as decided: the lines below are **drafts**, for the team to rewrite.
 
 ## Why
 
@@ -44,7 +44,7 @@ Two were put to Ben; he picked the first.
 - **The box** sits at the bottom of the screen, one line at a time. A player's portrait is at the left of the box, an NPC's at the right, each 256 by 256, with the speaker's name over the text.
 - **Next line:** any player's light or jump button (J, Space, the pad's buttons), or Enter. **Skip all:** Esc. The box says so.
 - **The fight waits.** Nothing ticks while a box shows, as under the pause menu, so the dialogue is no part of the fight: a replay records and plays the same ticks with or without it, and a replay being played back shows no dialogue.
-- **Three men stand there.** The level's data names who greets her: a shielded axe man, a plain footsoldier and a knife man, a few steps in front of Jeanne. They are real enemies of the level from its first tick, in every run, and fight when the dialogue ends as the first wave walks in. That makes the level 46 enemies, not 43 (Claude's call; the other way is to take them out of the first wave).
+- **Three men stand there.** The level's data names who greets her: a shielded axe man, a plain footsoldier and a knife man, a few steps in front of Jeanne. They are real enemies of the level from its first tick, in every run, and fight when the dialogue ends as the first wave walks in. That makes the level 48 enemies, not 45 (first written as "46, not 43", from an older count that was two short) (Claude's call; the other way is to take them out of the first wave).
 - **Shown once.** The intro plays when the level is entered from the select. After R the three men are there and nobody speaks.
 - **The victory line** shows on the clear, over LEVEL CLEAR; the results come when it is dismissed.
 - **Only the level** has dialogue. The boss fight and the sandbox have none.
@@ -86,7 +86,7 @@ Three portraits, head and shoulders, 256 by 256, facing **left** (they are drawn
 - R shows no dialogue. The boss fight and the sandbox show none.
 - The victory line shows on the clear, and the results after it.
 - A run recorded with the dialogue shown plays back to the same state.
-- The level's tests and the run log's count the three men (46 enemies; the first wave is still 8 plain and 2 fast).
+- The level's tests and the run log's count the three men (48 enemies: 45 in the waves and the three; the first wave is still 8 plain and 2 fast).
 
 ## Left to the builder
 
@@ -99,8 +99,12 @@ The box's look and numbers; where exactly the three men stand; how the stage hol
 - **Holding the fight:** the stage does not tick while the box shows (`PocStage.talking()`), and reads only the dialogue's buttons then: the pause menu and the test keys wait too. The victory line starts between two ticks. After the last line the fight also waits for the button that dismissed it to be let go, so the first tick does not read it as an attack or a jump.
 - **Next line:** any player's light or jump button, or Enter. **Skip:** Esc, or a pad's Start.
 - **Who has a story:** a level entered from the character select (`PocStage.story`), and not a replay being played back. The intro shows when the level's scene opens, so not after R. The victory line shows at every clear of such a level, after R too.
-- **The three men** stand at x 1300, 1660 and 1500, on the middle, back and front lanes, facing her, and count as part of the crowd: the first wave still arrives on the first tick, and the run's log says "standing 3" on it.
-- **The run's log** counts no frame while a box shows; its ticks never counted them.
+- **The three men** stand at x 1380, 1720 and 1560 (clear of a third player, who stands at 1180 after R), on the middle, back and front lanes, facing her, and count as part of the crowd: the first wave still arrives on the first tick, and the run's log says "standing 3" on it.
+- **The run's log starts when the intro ends**, so a game left during the intro is no run at all, and the log holds no frame or tick of it. At the clear the run has already ended when the victory line shows.
+- **Stepping** (P, then N) says the victory line on the tick that clears the level, as a run at full speed does.
+- **The wait for the button** lasts 30 frames at most, so a pad's stuck button cannot hold the fight. It covers the light and jump buttons and Enter, not every button: a heavy held down through Esc is still a heavy on the first ticks. The boss fight and the sandbox, entered from the select, wait the same way for the key that confirmed there.
+- **The level is 48 enemies:** 45 in its four waves and the three.
+- **Checked by an independent reader** (a fresh Claude, 2026-12-30) who ran its own scripts: a session recorded through the intro, R, test keys, P and N and the pause menu played back to the same state. It found the tests that could not fail, the count that was wrong, and the late line when stepping, all fixed above with a test each.
 - **The portraits** Ben picked on 2026-12-30 are the edits of each man's still (`axe_a_edit`, `hood_a_edit`, `knife_a_edit` in `art/jobs/portraits.json`), 10 generations each; the other candidate of each was a new picture styled on the approved reference. With Jeanne's (#175) the portraits cost 120 generations, 20 over the 60 to 100 first put to Ben, each further round at his asking.
 - Tests: `tests/level_dialogue_test.gd`; `tests/level_test.gd` and `tests/run_log_stage_test.gd` now expect the three men.
-- Not tried: a pad's buttons on the box; two or three players (any of them can give the next line); Windows and Linux.
+- Not tried: a real pad (its buttons are tested as events only); two or three players (any of them can give the next line); Windows and Linux.

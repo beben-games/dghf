@@ -26,7 +26,12 @@ func _tests() -> void:
 	_test_r_and_the_other_modes_have_none()
 	_test_the_victory_line()
 	_test_a_replay_plays_the_same()
+	_test_the_fight_waits_for_the_button_to_be_let_go()
+	_test_pads()
+	_test_stepping_to_the_clear()
+	_test_the_log_starts_when_the_intro_ends()
 	PocStage.story = false
+	PocStage.log_runs = false
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
 
@@ -80,6 +85,11 @@ func _test_the_lines_are_data() -> void:
 	_check(jeanne >= 2 and others.size() == 3, "Jeanne and three of the enemies speak (%d lines of hers, %d of them)" % [jeanne, others.size()])
 	_check(outro.speaker_at(0) != null and outro.speaker_at(0).id == &"jeanne", "the victory line is Jeanne's")
 	_check(level.greeters.size() == 3 and level.greeters_at.size() == 3, "three men greet her, each with a place")
+	var in_waves: int = 0
+	for arena in level.arenas:
+		for wave in arena.waves:
+			in_waves += wave.total()
+	_check(in_waves == 45 and in_waves + level.greeters.size() == 48, "with them the level is 48 enemies: 45 in its waves and the three (%d in waves)" % in_waves)
 	for who in level.greeters:
 		_check(others.has(who.id), "%s, who stands there, speaks" % who.display_name)
 
@@ -242,6 +252,14 @@ func _test_the_victory_line() -> void:
 	stage._physics_process(1.0 / 60.0)
 	_check(stage._arenas.done and not stage.talking(), "a level without its story clears in silence")
 	stage.free()
+	stage = _stage(PocStage.Mode.MELEE, true)
+	stage.dialogue_box.skip()
+	_clear(stage)
+	stage.players[0].health = 0
+	stage.players[0].state = Fighter.State.DEAD
+	stage._physics_process(1.0 / 60.0)
+	_check(stage._arenas.done and not stage._anyone_alive() and not stage.talking(), "with everyone down, nobody says the victory line")
+	stage.free()
 
 
 ## A run with its dialogue shown, fought a little, plays back to the same state, and the
@@ -266,3 +284,118 @@ func _test_a_replay_plays_the_same() -> void:
 	var session: ReplaySession = ReplayRunner.run(played, root)
 	_check(session.diverged_at == -1, "and plays to the same state (diverged at %d)" % session.diverged_at)
 	PocStage.replay = null
+
+
+## The button that dismissed the last line is still down: the fight waits for it to be let go,
+## so its first tick does not read it as an attack. Not for ever: a button that never comes up
+## (a pad's, stuck) holds the fight half a second at most.
+func _test_the_fight_waits_for_the_button_to_be_let_go() -> void:
+	var stage: PocStage = _stage(PocStage.Mode.MELEE, true)
+	Input.action_press("p1_light")
+	stage.dialogue_box.skip()
+	for i in 10:
+		stage._physics_process(1.0 / 60.0)
+	_check(stage._tick == 0, "with the light button still down, the fight has not started (tick %d)" % stage._tick)
+	Input.action_release("p1_light")
+	stage._physics_process(1.0 / 60.0)
+	_check(stage._tick == 1, "let go, it starts")
+	stage.free()
+	stage = _stage(PocStage.Mode.MELEE, true)
+	Input.action_press("p2_jump")
+	stage.dialogue_box.skip()
+	var frames: int = 0
+	while stage._tick == 0 and frames < 200:
+		frames += 1
+		stage._physics_process(1.0 / 60.0)
+	_check(stage._tick == 1 and frames == PocStage.RELEASE_WAIT + 1, "a button that never comes up holds the fight %d frames, no more (%d)" % [PocStage.RELEASE_WAIT, frames])
+	Input.action_release("p2_jump")
+	stage.free()
+	# The boss fight and the sandbox, entered from the select with its confirming key still down.
+	for mode: PocStage.Mode in [PocStage.Mode.BOSS_FIGHT, PocStage.Mode.SANDBOX]:
+		Input.action_press("p1_light")
+		stage = _stage(mode, true)
+		for i in 5:
+			stage._physics_process(1.0 / 60.0)
+		_check(stage._tick == 0, "the %s waits for the select's key to be let go" % PocStage.Mode.keys()[mode])
+		Input.action_release("p1_light")
+		stage._physics_process(1.0 / 60.0)
+		_check(stage._tick == 1, "and starts")
+		stage.free()
+	# A stage nobody entered from the select waits for nothing.
+	Input.action_press("p1_light")
+	stage = _stage(PocStage.Mode.SANDBOX, false)
+	stage._physics_process(1.0 / 60.0)
+	_check(stage._tick == 1, "a stage made any other way starts at once")
+	Input.action_release("p1_light")
+	stage.free()
+
+
+func _pad(device: int, button: JoyButton) -> InputEventJoypadButton:
+	var event := InputEventJoypadButton.new()
+	event.device = device
+	event.button_index = button
+	event.pressed = true
+	return event
+
+
+## Any player's pad gives the next line with its light or its jump button, and Start skips.
+func _test_pads() -> void:
+	var stage: PocStage = _stage(PocStage.Mode.MELEE, true)
+	stage._unhandled_input(_pad(0, JOY_BUTTON_X))
+	_check(stage.dialogue_box.index == 1, "player 1's pad: light gives the next line")
+	stage._unhandled_input(_pad(1, JOY_BUTTON_A))
+	_check(stage.dialogue_box.index == 2, "player 2's pad: jump too")
+	stage._unhandled_input(_pad(2, JOY_BUTTON_X))
+	_check(stage.dialogue_box.index == 3, "and player 3's")
+	stage._unhandled_input(_pad(1, JOY_BUTTON_B))
+	stage._unhandled_input(_pad(0, JOY_BUTTON_Y))
+	stage._unhandled_input(_pad(3, JOY_BUTTON_A))
+	_check(stage.dialogue_box.index == 3 and stage.talking(), "guard, heavy and a fourth pad give nothing")
+	stage._unhandled_input(_pad(2, JOY_BUTTON_START))
+	_check(not stage.talking(), "Start, on any pad, skips")
+	stage.free()
+
+
+## Stepped to its clear one tick at a time (P, then N), the level says its line on that tick,
+## not a tick later with the results already up.
+func _test_stepping_to_the_clear() -> void:
+	var stage: PocStage = _stage(PocStage.Mode.MELEE, true)
+	stage.dialogue_box.skip()
+	_clear(stage)
+	_check(stage._arenas.done and not stage.talking(), "(cleared by plain ticks, nothing said yet)")
+	stage.debug_key(KEY_N)
+	_check(stage.frozen and stage.talking() and not stage._results.visible, "the tick N plays says the line, the results held back")
+	stage.free()
+
+
+## The run's log starts when the intro ends: a game left during the intro is no run at all.
+func _test_the_log_starts_when_the_intro_ends() -> void:
+	var folder: String = OS.get_temp_dir().path_join("dghf_dialogue_test_%d" % Time.get_ticks_usec())
+	PocStage.log_runs = true
+	PocStage.log_folder = folder.path_join("runs")
+	PocStage.profile_path = folder.path_join("save/profile.json")
+	var stage: PocStage = _stage(PocStage.Mode.MELEE, true)
+	_check(stage.talking() and stage.run_log == null and not DirAccess.dir_exists_absolute(PocStage.log_folder), "while the intro shows, no run has started")
+	stage.free()
+	_check(not FileAccess.file_exists(PocStage.profile_path), "and leaving then writes nothing")
+	stage = _stage(PocStage.Mode.MELEE, true)
+	stage.dialogue_box.skip()
+	_check(stage.run_log != null and FileAccess.file_exists(stage.run_log.path), "the intro dismissed, the run's log starts")
+	stage._physics_process(1.0 / 60.0)
+	stage.debug_key(KEY_R)
+	_check(stage.run_log != null and not stage.run_log.ended and not stage.talking(), "after R the next run's log starts at once, with nobody speaking")
+	stage.free()
+	# A level without its story starts its log at once, as before.
+	stage = _stage(PocStage.Mode.MELEE, false)
+	_check(stage.run_log != null, "a level with no intro to show starts its log when it opens")
+	stage.free()
+	PocStage.log_runs = false
+	PocStage.log_folder = RunLog.FOLDER
+	PocStage.profile_path = Profile.PATH
+	for sub: String in ["runs", "save"]:
+		var dir := DirAccess.open(folder.path_join(sub))
+		if dir != null:
+			for file in dir.get_files():
+				dir.remove(file)
+			DirAccess.remove_absolute(folder.path_join(sub))
+	DirAccess.remove_absolute(folder)

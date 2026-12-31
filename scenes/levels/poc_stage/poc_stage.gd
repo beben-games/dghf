@@ -230,8 +230,14 @@ var _paused: bool = false
 var dialogue_box: DialogueBox
 var _outro_told: bool = false
 ## After the last line, the fight waits for the button that dismissed it to be let go, so
-## the first tick does not read it as an attack or a jump.
+## the first tick does not read it as an attack or a jump. The same for the key that confirmed
+## on the character select. RELEASE_WAIT frames at most: a button that never comes up (a pad's,
+## stuck) must not hold the fight for ever.
 var _await_release: bool = false
+var _awaited: int = 0
+const RELEASE_WAIT: int = 30
+## The run's log starts when the intro ends: a game left during the intro is no run.
+var _run_waits: bool = false
 ## The buttons that give a dialogue's next line: any player's, read where a debug key is.
 const DIALOGUE_BUTTONS: Array[int] = [Buttons.LIGHT, Buttons.JUMP]
 
@@ -425,10 +431,14 @@ func _ready() -> void:
 	add_child(talk_layer)
 	dialogue_box = DialogueBox.new()
 	talk_layer.add_child(dialogue_box)
-	dialogue_box.finished.connect(func() -> void: _await_release = true)
-	_begin_run()
+	dialogue_box.finished.connect(_dialogue_over)
+	# Entered from the select, whose confirming key may still be down.
+	_await_release = story and not session.playing
 	if _has_story():
 		dialogue_box.start(MELEE_LEVEL.intro)
+	_run_waits = talking()
+	if not _run_waits:
+		_begin_run()
 
 
 ## A fighter for player `index`, driven by `input`, on `start_lane` at `start_x`:
@@ -714,15 +724,30 @@ func _physics_process(_delta: float) -> void:
 	if _paused or frozen or talking():
 		return
 	if _await_release:
-		if _dialogue_button_held():
+		_awaited += 1
+		if _dialogue_button_held() and _awaited <= RELEASE_WAIT:
 			return
 		_await_release = false
+	_step()
+
+
+## One tick, and what follows it without being part of the fight: the victory line at the
+## clear, said between two ticks. Also what N plays.
+func _step() -> void:
 	tick()
-	# The victory line, at the clear: said between two ticks, so it is no part of the fight.
 	if _has_story() and not _outro_told and _arenas.done and _anyone_alive():
 		_outro_told = true
 		dialogue_box.start(MELEE_LEVEL.outro)
 		_results.visible = not talking()
+
+
+## A dialogue's last line is dismissed.
+func _dialogue_over() -> void:
+	_await_release = true
+	_awaited = 0
+	if _run_waits:
+		_run_waits = false
+		_begin_run()
 
 
 ## A box of dialogue is showing, and the fight waits.
@@ -779,7 +804,7 @@ func _dialogue_button_held() -> bool:
 
 ## A frame drawn while the fight runs, for the log's frame rate.
 func _process(delta: float) -> void:
-	if run_log != null and not _paused and not frozen and not talking():
+	if run_log != null and not _paused and not frozen:
 		run_log.frame(delta)
 
 
@@ -904,7 +929,7 @@ func debug_key(keycode: Key, replayed: bool = false) -> void:
 			# One tick, and the fight stays on it. Under the pause menu nothing moves.
 			frozen = true
 			if not _paused:
-				tick()
+				_step()
 		KEY_H:
 			strip.visible = not strip.visible
 			strip.queue_redraw()

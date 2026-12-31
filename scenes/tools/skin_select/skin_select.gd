@@ -5,8 +5,9 @@ extends Node2D
 ## animations, so baked skins can be compared and then played without a command
 ## line. Not the game's character select, which is scenes/main/character_select/
 ## (issue #175): since then the menu no longer leads here, and this is run by hand,
-## `scripts/run.sh res://scenes/tools/skin_select/skin_select.tscn`. One skin for
-## every player, and keys read directly on purpose, as in the menu.
+## `scripts/run.sh res://scenes/tools/skin_select/skin_select.tscn`, and starts the
+## level in the skin it shows. One skin for every player, and keys read directly on
+## purpose, as in the menu.
 
 const STAGE: String = "res://scenes/levels/poc_stage/poc_stage.tscn"
 const MENU: String = "res://scenes/main/main.tscn"
@@ -126,6 +127,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_show_animation(_animation + 1)
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_J:
 			PocStage.skin_choice = _folders[_choice] if _folders[_choice] != "" else PocStage.NO_SKIN
+			# Run by hand since the character select took its place after the menu (issue #175):
+			# it starts the level, whatever mode the stage was last in, without the level's story.
+			PocStage.mode = PocStage.Mode.MELEE
+			PocStage.story = false
 			get_tree().change_scene_to_file(STAGE)
 		KEY_ESCAPE:
 			get_tree().change_scene_to_file(MENU)

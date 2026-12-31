@@ -24,6 +24,8 @@ func _tests() -> void:
 	await _test_a_black_cell_starts_nothing()
 	await _test_jeanne_starts_the_fight()
 	await _test_esc_goes_back_to_the_menu()
+	await _test_the_keys()
+	await _test_the_debug_skin_screen_starts_the_level()
 	await _test_the_menu_leads_to_the_grid()
 	PocStage.log_runs = false
 	PocStage.skin_choice = ""
@@ -135,3 +137,64 @@ func _test_the_menu_leads_to_the_grid() -> void:
 	menu.call("_start")
 	menu.free()
 	_check((await _scene_after()) == SELECT, "the menu's start goes to the grid")
+
+
+func _key(keycode: Key) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.keycode = keycode
+	event.physical_keycode = keycode
+	event.pressed = true
+	return event
+
+
+## The keys themselves, as the screen reads them.
+func _test_the_keys() -> void:
+	var select: CharacterSelect = _select()
+	select._unhandled_input(_key(KEY_RIGHT))
+	_check(select.cursor == 1, "right moves right")
+	select._unhandled_input(_key(KEY_DOWN))
+	_check(select.cursor == 4, "down moves down")
+	select._unhandled_input(_key(KEY_A))
+	_check(select.cursor == 3, "A moves left")
+	select._unhandled_input(_key(KEY_W))
+	_check(select.cursor == 0, "W moves up")
+	var held := _key(KEY_RIGHT)
+	held.echo = true
+	select._unhandled_input(held)
+	var up := _key(KEY_RIGHT)
+	up.pressed = false
+	select._unhandled_input(up)
+	_check(select.cursor == 0, "a key held down or let go moves nothing")
+	select._unhandled_input(_key(KEY_LEFT))
+	_check(select.cursor == 2, "left wraps")
+	PocStage.story = false
+	select._unhandled_input(_key(KEY_ENTER))
+	_check(select.shaking() and not PocStage.story, "Enter on a black cell only shakes it")
+	select._unhandled_input(_key(KEY_RIGHT))
+	for confirm: Key in [KEY_ENTER, KEY_SPACE, KEY_J]:
+		PocStage.story = false
+		select._unhandled_input(_key(confirm))
+		_check(PocStage.story, "%s on Jeanne starts the fight" % OS.get_keycode_string(confirm))
+	select.free()
+	_check((await _scene_after()).ends_with("poc_stage.tscn"), "the fight's scene opens")
+	select = _select()
+	select._unhandled_input(_key(KEY_ESCAPE))
+	select.free()
+	_check((await _scene_after()).ends_with("main.tscn"), "Esc goes back to the menu")
+	PocStage.story = false
+
+
+## Run by hand, the debug skin screen (issue #104) starts the level in the skin it shows,
+## whatever mode the stage was last in, and without the level's story.
+func _test_the_debug_skin_screen_starts_the_level() -> void:
+	PocStage.mode = PocStage.Mode.BOSS_FIGHT
+	PocStage.story = false
+	PocStage.skin_choice = ""
+	var screen: Node = (load("res://scenes/tools/skin_select/skin_select.tscn") as PackedScene).instantiate()
+	root.add_child(screen)
+	screen.call("_unhandled_input", _key(KEY_ENTER))
+	_check(PocStage.mode == PocStage.Mode.MELEE and PocStage.skin_choice != "" and not PocStage.story, "the level, in the skin shown, with nobody speaking (mode %d, skin %s)" % [PocStage.mode, PocStage.skin_choice])
+	screen.free()
+	_check((await _scene_after()).ends_with("poc_stage.tscn"), "and the fight's scene opens")
+	PocStage.skin_choice = ""
+	PocStage.mode = PocStage.Mode.SANDBOX

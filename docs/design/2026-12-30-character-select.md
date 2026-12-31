@@ -1,6 +1,6 @@
 # A character select: six portraits, Jeanne's lit
 
-**Date:** 2026-12-30. **Issue:** #175. **Status: proposed.** Written by Ben's Claude from Ben's request. Nothing is built. Who the three characters are is **open** in the game bible; this decides nothing about them.
+**Date:** 2026-12-30. **Issue:** #175. **Status: proposed.** Written by Ben's Claude from Ben's request. Built the same day: see "As built" at the end. Who the three characters are is **open** in the game bible; this decides nothing about them.
 
 ## Why
 
@@ -74,6 +74,7 @@ The frame's look, the shake, the scene's layout numbers.
 - Picking Jeanne sets the skin every player wears (`PocStage.skin_choice`) and says the level tells its story (`PocStage.story`, issue #176).
 - The black bust is drawn by `tools/art/unknown_portrait.py`, with a thin lighter rim so it reads on the dark panel.
 - **Jeanne's portrait took four rounds** (Ben, 2026-12-30). Of the first two candidates (`jeanne_a_edit`, an edit of her still, and `jeanne_b_styled`, a new picture styled on the approved reference) he liked A's face and B's armour: "We need a mix of both ideally." The generator edits one picture at a time (two images are refused), so `tools/art/portrait_mix.py` sets A's head on B's armour pixel for pixel; he found that the head and neck did not line up, and one more edit repaired the join (`jeanne_f_e_neck_repaired`). He picked that one, F. Eight Jeanne candidates in `art/jobs/portraits.json`, six generated at 10 generations each (one call refused, not charged).
-- The menu always goes to the grid. The debug skin screen is run by hand: `scripts/run.sh res://scenes/tools/skin_select/skin_select.tscn`.
+- The menu always goes to the grid. The debug skin screen is run by hand, `scripts/run.sh res://scenes/tools/skin_select/skin_select.tscn`, and starts **the level** in the skin it shows, without its dialogue. That is the one way left to play the level in another skin from source: the grid always sets Jeanne's, so `--skin=` through the menu no longer has an effect. A built game still uses a skin beside it.
+- The boss fight and the sandbox pass through the grid too, as they passed through the skin screen.
 - Tests: `tests/character_select_test.gd`.
 - Not tried: a pad (the grid reads none, like the menu); Windows and Linux.

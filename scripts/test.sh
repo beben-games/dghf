@@ -1,15 +1,23 @@
 #!/usr/bin/env bash
 # Runs the headless tests and says, test by test, whether each one passed.
-# Usage: scripts/test.sh                  every tests/*_test.gd
-#        scripts/test.sh mana way_out     only those (mana_test and tests/mana_test.gd work too)
-# Exits 1 if a test failed, if the import failed, or if no test ran. The pull request
-# check (.github/workflows/tests.yml) runs this same script.
+# Usage: scripts/test.sh                  every tests/*_test.gd, then every kept replay
+#                                         (tests/replays/*.json)
+#        scripts/test.sh mana way_out     only those tests (mana_test and tests/mana_test.gd
+#                                         work too), and no replay
+# Exits 1 if a test or a replay failed, if the import failed, or if no test ran. The pull
+# request check (.github/workflows/tests.yml) runs this same script.
 #
 # Godot exits with code 0 even when a script fails to parse or a scene fails to load, so
 # the exit code alone proves nothing: each test's output is read. A test passes only if
 #   - it printed the line "all passed",
 #   - none of its lines matches $bad_lines below, apart from the ones in $ignored,
 #   - Godot exited with code 0, by itself, before the time limit.
+#
+# A kept replay is a play session saved from the game (tests/replays/README.md). Each one
+# is played again by tools/replay/check.gd, the checker behind scripts/replay.sh --check,
+# and passes on the same three conditions, its line being "ok  <file>: N checks...": the
+# fight matched the recording on every check. One that fails means the fight no longer
+# plays out as it did; the README says what to do then.
 #
 # TEST_TIMEOUT is the time limit for one test, in whole seconds (120 by default). It is
 # there to stop a test that hangs, not to time a slow one: the slowest test takes about
@@ -80,10 +88,11 @@ run_limited() {
   took=$((SECONDS - started))
 }
 
-# why_failed <log> <seconds allowed> <yes|no: must it print "all passed">: prints what is
-# wrong with the run that just ended, indented, and nothing at all if it passed.
+# why_failed <log> <seconds allowed> <the line it must print, as a pattern for the whole
+# line, or nothing>: prints what is wrong with the run that just ended, indented, and
+# nothing at all if it passed.
 why_failed() {
-  local log="$1" limit="$2" must_pass="$3" clean="$1.clean" offending wrong=0
+  local log="$1" limit="$2" must_print="$3" clean="$1.clean" offending wrong=0
   # Colour codes and Windows line ends out, then the ignored lines.
   tr -d '\r' <"$log" | sed "s/${esc}\[[0-9;]*[A-Za-z]//g" | grep -Ev "${ignore_args[@]}" >"$clean"
   if [ "$timed_out" = 1 ]; then
@@ -98,8 +107,10 @@ why_failed() {
   if [ -n "$offending" ]; then
     echo "$offending" | head -n 40 | sed 's/^/    > /'
   fi
-  if [ "$must_pass" = yes ] && ! grep -qx 'all passed' "$clean"; then
+  if [ "$must_print" = 'all passed' ] && ! grep -qx 'all passed' "$clean"; then
     echo "    it never printed 'all passed'"
+    wrong=1
+  elif [ -n "$must_print" ] && ! grep -Eqx "$must_print" "$clean"; then
     wrong=1
   fi
   # Something is wrong and there is no line to point at: show where the output stopped.
@@ -112,10 +123,10 @@ why_failed() {
 report() {
   local name="$1" why="$2"
   if [ -z "$why" ]; then
-    printf '%-22s pass  %3ds\n' "$name" "$took"
+    printf '%-*s pass  %3ds\n' "$width" "$name" "$took"
     return 0
   fi
-  printf '%-22s FAIL  %3ds\n' "$name" "$took"
+  printf '%-*s FAIL  %3ds\n' "$width" "$name" "$took"
   echo "$why"
   return 1
 }
@@ -135,6 +146,19 @@ if [ ${#tests[@]} -eq 0 ]; then
   echo "test: no tests/*_test.gd found, nothing ran"
   exit 1
 fi
+# The kept replays, on a full run only.
+replays=()
+if [ $# -eq 0 ]; then
+  for file in tests/replays/*.json; do
+    [ -f "$file" ] && replays+=("$file")
+  done
+fi
+# The first column is as wide as the longest name.
+width=22
+for file in ${replays[@]+"${replays[@]}"}; do
+  name="replays/$(basename "$file" .json)"
+  [ ${#name} -gt "$width" ] && width=${#name}
+done
 
 echo "test: $("$GODOT_BIN" --version 2>/dev/null </dev/null | head -n 1) ($GODOT_BIN)"
 started_all="$SECONDS"
@@ -145,7 +169,7 @@ failed_names=""
 # The import comes first, every time: it builds the class cache, without which a new
 # class_name is "Could not find type", and a fresh clone has no .godot folder at all.
 run_limited "$import_timeout_s" "$tmp/import.log" "$GODOT_BIN" --headless --path . --import
-if ! report "import" "$(why_failed "$tmp/import.log" "$import_timeout_s" no)"; then
+if ! report "import" "$(why_failed "$tmp/import.log" "$import_timeout_s" '')"; then
   failed=$((failed + 1))
   failed_names="$failed_names import"
 fi
@@ -157,7 +181,7 @@ for file in "${tests[@]}"; do
     report "$name" "    there is no $file"
   else
     run_limited "$timeout_s" "$tmp/$name.log" "$GODOT_BIN" --headless --path . -s "$file" --quit-after "$quit_after"
-    report "$name" "$(why_failed "$tmp/$name.log" "$timeout_s" yes)"
+    report "$name" "$(why_failed "$tmp/$name.log" "$timeout_s" 'all passed')"
   fi
   if [ $? -eq 0 ]; then
     passed=$((passed + 1))
@@ -165,6 +189,29 @@ for file in "${tests[@]}"; do
     failed=$((failed + 1))
     failed_names="$failed_names $name"
     # On GitHub, also put the failure on the pull request's summary.
+    [ -n "${GITHUB_ACTIONS:-}" ] && echo "::error file=$file,title=$name::$name failed, see the log of this step"
+  fi
+done
+
+for file in ${replays[@]+"${replays[@]}"}; do
+  name="replays/$(basename "$file" .json)"
+  log="$tmp/replay_$(basename "$file" .json).log"
+  run_limited "$timeout_s" "$log" "$GODOT_BIN" --headless --path . -s tools/replay/check.gd --quit-after "$quit_after" -- "res://$file"
+  why="$(why_failed "$log" "$timeout_s" 'ok +.*')"
+  # The checker's own line says it best: the tick where the fight differs, or why the file can't be read.
+  verdict="$(grep -E '^(DIFFERS|UNREAD) ' "$log.clean")"
+  [ -n "$why" ] && [ -n "$verdict" ] && why="$(echo "$verdict" | sed 's/^/    > /')"
+  if report "$name" "$why"; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+    failed_names="$failed_names $name"
+    if grep -q '^DIFFERS' "$log.clean"; then
+      echo "    The fight no longer plays out as this session recorded it. If this change alters the"
+      echo "    fight on purpose, watch it (scripts/replay.sh $file) and accept it in the"
+      echo "    same pull request: scripts/replay.sh --bless $file. If nothing was meant"
+      echo "    to change, the change broke something. More in tests/replays/README.md."
+    fi
     [ -n "${GITHUB_ACTIONS:-}" ] && echo "::error file=$file,title=$name::$name failed, see the log of this step"
   fi
 done

@@ -28,7 +28,7 @@ func _ready() -> void:
 	var help := _text(Vector2(0.0, 760.0), 28, "Up and down, then Enter or Space; on a pad, the d-pad or the stick, then (A).    In the fight, Tab or (Start) opens the pause menu with every key.")
 	help.size.x = SCREEN.x
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var what := _text(Vector2(0.0, 820.0), 24, "Test Level 1: the English camp at Domrémy, three arenas of waves along a stage nearly five screens wide, with results at the end.    Boss fight: the Captain, with strings, tells and a grab, under a fighting-game camera that zooms on the two of you.\nSandbox: an empty stage that scrolls freely; add the enemies you want, and they stand still until told.\nIn the level and the sandbox, any button on a second or third gamepad joins a player.")
+	var what := _text(Vector2(0.0, 820.0), 24, "Test Level 1: the English camp at Domrémy, three arenas of waves along a stage nearly five screens wide, with results at the end.    Boss fight: the Captain, with strings, tells and a grab, under a fighting-game camera that zooms on the two of you.\nSandbox: an empty stage that scrolls freely; add the enemies you want, and they stand still until told.\nIn the level and the sandbox, any button on another gamepad, or on the keyboard, joins a player.")
 	what.size.x = SCREEN.x
 	what.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_show_choice()

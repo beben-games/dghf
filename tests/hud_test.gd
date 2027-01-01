@@ -203,7 +203,8 @@ func _test_the_prompt_shows_the_spell_that_can_be_paid() -> void:
 	# 2026-12-31: a dozen double motions ended on light under "+ I or (LT)").
 	var heavy_keys: Array[String] = []
 	var heavy_pads: Array[int] = []
-	for event in InputMap.action_get_events("p1_heavy"):
+	InputSource.Device.register(0)
+	for event in InputMap.action_get_events("kb_heavy") + InputMap.action_get_events("pad0_heavy"):
 		if event is InputEventKey:
 			heavy_keys.append(OS.get_keycode_string((event as InputEventKey).physical_keycode if (event as InputEventKey).keycode == KEY_NONE else (event as InputEventKey).keycode))
 		elif event is InputEventJoypadButton:

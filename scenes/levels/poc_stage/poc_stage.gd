@@ -62,9 +62,10 @@ const PRESETS: Array[Dictionary] = [
 ]
 const MARGIN: float = 120.0
 ## The prompt over a player's head: how far over her feet it sits at full size, how much
-## higher when she wears a tag, and its layer, over every body and effect.
+## higher when she wears a tag (the tag's letters reach 344 over her feet), and its layer,
+## over every body and effect.
 const HEAD_PROMPT_OVER: float = 262.0
-const HEAD_PROMPT_TAG: float = 40.0
+const HEAD_PROMPT_TAG: float = 92.0
 const HEAD_PROMPT_Z: int = 20
 ## The aura of a guard that taunts (issue #63), in assets/vfx: drawn behind the fighter, and in front.
 const AURA_BEHIND: StringName = &"jeanne_taunt_aura_behind"
@@ -1379,6 +1380,8 @@ func wave_kind(i: int) -> CrowdKind:
 ## middle of the screen, the crowd gone, the dummy still.
 func _start_over() -> void:
 	crowd.clear()
+	for cast in _spells_cast:
+		cast.clear()  # the prompt over a head starts again with the level
 	for i in players.size():
 		var player: Fighter = players[i]
 		player.setup(player.input, lanes(), _start_lane(), SCREEN.x / 2.0 + START_GAP * (i - (players.size() - 1) / 2.0))
@@ -1484,7 +1487,7 @@ func _update_head_prompt(i: int) -> void:
 	var centre: float = clampf(player.position.x, camera.left() + head.size.x / 2.0 + 8.0, camera.right() - head.size.x / 2.0 - 8.0)
 	var top: float = player.position.y - HEAD_PROMPT_OVER * player.depth_scale - head.size.y
 	if not views[i].tag.is_empty():
-		top -= HEAD_PROMPT_TAG
+		top -= HEAD_PROMPT_TAG * player.depth_scale
 	head.position = Vector2(centre - head.size.x / 2.0, top + sin(_tick * 0.1) * 4.0)
 
 

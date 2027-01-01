@@ -276,6 +276,30 @@ func _test_the_prompt_is_over_her_head_until_the_spell_is_cast() -> void:
 	player.mana = 100
 	stage._physics_process(1.0 / 60.0)
 	_check(not head.visible and under.visible and under.word == "Super", "and once cast, the super's goes too")
+	# In the back and the front lanes it keeps to her head, which is lower or higher on screen.
+	player.mana = 100
+	stage._spells_cast[0].clear()
+	for to_lane in [0, 2]:
+		player.start_lane_change(to_lane)
+		for i in 40:
+			player.mana = 100
+			stage._physics_process(1.0 / 60.0)
+		var over: float = player.position.y - (head.position.y + head.size.y)
+		_check(head.visible and absf(over - PocStage.HEAD_PROMPT_OVER * player.depth_scale) < 6.0, "in lane %d it sits %d over her feet, her height at that lane's size (scale %.2f)" % [to_lane, int(over), player.depth_scale])
+	# Starting over (R) starts it again, as the level does.
+	_check(player.start_move(load("res://data/moves/poc/super_fireball.tres")), "(she casts the super again)")
+	stage._physics_process(1.0 / 60.0)
+	_check(stage._spells_cast[0].has("Super"), "(and it is counted)")
+	stage.debug_key(KEY_R)
+	player.mana = 100
+	stage._physics_process(1.0 / 60.0)
+	_check(head.visible, "after starting over, the prompt over her head is back")
+	# With company everyone wears a tag: the prompt sits over it, not on it.
+	stage.join(PlayerInput.new(2, InputSource.new()))
+	player.mana = 100
+	stage._physics_process(1.0 / 60.0)
+	var tag_top: float = player.position.y - 340.0 * player.depth_scale
+	_check(head.visible and head.position.y + head.size.y <= tag_top, "over a player's tag, not on it (its foot at %d, the tag's top at %d)" % [int(head.position.y + head.size.y), int(tag_top)])
 	# It never outlives the one under the bars.
 	stage._spells_cast[0].clear()
 	stage._physics_process(1.0 / 60.0)

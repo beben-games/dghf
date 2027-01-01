@@ -22,6 +22,9 @@ func _stage_tests() -> void:
 	_test_the_wave_line()
 	_test_two_players_have_a_frame_each()
 	_test_a_maximum_of_zero_is_an_empty_bar()
+	_test_the_prompt_shows_the_spell_that_can_be_paid()
+	_test_the_prompt_is_over_her_head_until_the_spell_is_cast()
+	_test_the_prompt_picks_the_dearest_spell()
 	PocStage.mode = PocStage.Mode.SANDBOX
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
@@ -42,6 +45,11 @@ func _stage(mode: PocStage.Mode, ticks: int = 3) -> PocStage:
 	for i in ticks:
 		stage._physics_process(1.0 / 60.0)
 	return stage
+
+
+func _ticks(stage: PocStage, ticks: int) -> void:
+	for i in ticks:
+		stage._physics_process(1.0 / 60.0)
 
 
 func _rect(control: Control) -> Rect2:
@@ -169,3 +177,175 @@ func _test_a_maximum_of_zero_is_an_empty_bar() -> void:
 	stage._physics_process(1.0 / 60.0)
 	_check(is_equal_approx(stage.health_bars[0].size.x, PocStage.BAR_WIDTH * 0.25), "a quarter of the health is a quarter of the bar again (%s)" % stage.health_bars[0].size.x)
 	stage.free()
+
+
+## Issue #201: under the bars, the motion of the dearest spell the player can pay for.
+func _test_the_prompt_shows_the_spell_that_can_be_paid() -> void:
+	var stage: PocStage = _stage(PocStage.Mode.MELEE)
+	var player: Fighter = stage.players[0]
+	_check(stage.mana_prompts.size() == 1, "one prompt for the one player")
+	if stage.mana_prompts.is_empty():
+		stage.free()
+		return
+	var prompt: MotionPrompt = stage.mana_prompts[0]
+	_check(player.mana == 0 and not prompt.visible, "a level starts with no mana, and no prompt")
+	player.mana = 29
+	stage._physics_process(1.0 / 60.0)
+	_check(not prompt.visible, "one short of a heavy spell, still none")
+	player.mana = 30
+	stage._physics_process(1.0 / 60.0)
+	_check(prompt.visible and prompt.motion == PackedInt32Array([2, 3, 6]) and prompt.word == "Spell", "at a heavy spell's price it shows the fireball's motion (%s, %s)" % [prompt.word, prompt.motion])
+	_check("I" in prompt.button and "LT" in prompt.button, "and Special by its key and its pad button (%s)" % prompt.button)
+	player.mana = 100
+	stage._physics_process(1.0 / 60.0)
+	_check(prompt.visible and prompt.motion == PackedInt32Array([2, 3, 6, 2, 3, 6]) and prompt.word == "Super", "a full bar shows the super's (%s, %s)" % [prompt.word, prompt.motion])
+	_check(prompt.twice and prompt.drawn == PackedInt32Array([2, 3, 6]), "drawn as the fireball's motion, twice (%s)" % prompt.drawn)
+	player.facing = -1
+	stage._physics_process(1.0 / 60.0)
+	_check(prompt.facing == -1, "the arrows follow the way she faces")
+	# It sits under the player's frame, inside its width, and the wave line keeps its place.
+	var frame: Rect2 = _rect(stage.bar_frames[0])
+	var box: Rect2 = Rect2(prompt.position, prompt.size)
+	_check(box.position.y >= frame.end.y and box.position.x >= frame.position.x and box.end.x <= frame.end.x + 0.5, "under its player's frame, inside its width (%s)" % box)
+	_check(box.end.y <= stage._readout.position.y, "over the test readout's line")
+	stage._wave_label.text = "Wave 4 of 4"
+	var wave_end: float = stage._wave_label.position.x + stage._wave_label.get_minimum_size().x
+	_check(box.position.x >= wave_end, "to the right of the wave line (%d against %d)" % [int(box.position.x), int(wave_end)])
+	player.mana = 10
+	stage._physics_process(1.0 / 60.0)
+	_check(not prompt.visible, "spent, it goes")
+	# Nothing to cast with: a player who is down, or a fight that is over.
+	player.mana = 100
+	stage._physics_process(1.0 / 60.0)
+	_check(prompt.visible, "with mana again, it is back")
+	stage._arenas.done = true
+	stage._physics_process(1.0 / 60.0)
+	_check(not prompt.visible, "a cleared level shows none")
+	stage._arenas.done = false
+	stage._physics_process(1.0 / 60.0)
+	_check(prompt.visible, "(back in the fight, it shows)")
+	player.health = 0
+	stage._physics_process(1.0 / 60.0)
+	_check(not prompt.visible, "and neither does a player who is down")
+	stage.free()
+
+
+## The prompt over her head (Ben, 2026-12-31: "I did not see the prompt"): the same line,
+## bigger, in the world over the player, until they have cast that kind of spell once.
+func _test_the_prompt_is_over_her_head_until_the_spell_is_cast() -> void:
+	var stage: PocStage = _stage(PocStage.Mode.MELEE)
+	var player: Fighter = stage.players[0]
+	_check(stage.head_prompts.size() == 1, "one prompt over the one player's head")
+	if stage.head_prompts.is_empty():
+		stage.free()
+		return
+	var head: MotionPrompt = stage.head_prompts[0]
+	var under: MotionPrompt = stage.mana_prompts[0]
+	_check(not head.visible, "none with no mana")
+	player.mana = 30
+	stage._physics_process(1.0 / 60.0)
+	_check(head.visible and head.word == "Spell" and head.motion == under.motion, "at a heavy spell's price it shows what the one under the bars shows (%s, %s)" % [head.word, head.motion])
+	_check(head.arrow > under.arrow * 1.3 and head.font_size > under.font_size, "bigger (arrows of %d against %d)" % [int(head.arrow), int(under.arrow)])
+	_check(head.get_parent() == stage and head.z_index > player.z_index + 3, "drawn in the world, over every body and effect")
+	var box: Rect2 = Rect2(head.position, head.size)
+	var head_top: float = player.position.y - 230.0 * player.depth_scale
+	_check(absf(box.get_center().x - player.position.x) < 1.0 and box.end.y < head_top and box.end.y > head_top - 60.0, "centred on her, just over her head (%s, she is at %s)" % [box, player.position])
+	# At the screen's edge it stays on the screen.
+	var was: float = player.x
+	player.x = stage.camera.left() + 10.0
+	stage._physics_process(1.0 / 60.0)
+	_check(head.position.x >= stage.camera.left(), "at the screen's edge it stays on the screen (%d against %d)" % [int(head.position.x), int(stage.camera.left())])
+	player.x = was
+	# A light spell is free, so it teaches nothing about mana; a heavy one does.
+	_check(player.start_move(load("res://data/moves/poc/fireball.tres")), "(she casts the light fireball)")
+	stage._physics_process(1.0 / 60.0)
+	_check(head.visible, "a free spell leaves it there")
+	player.move = null
+	player.state = Fighter.State.IDLE
+	player.mana = 60
+	# A heavy spell she is knocked out of before it leaves teaches nothing either (Ben's run of
+	# 2026-12-31: hit on tick 19 of the heavy fireball's 22, he saw no sword and lost the prompt).
+	var heavy_fireball: Move = load("res://data/moves/poc/fireball_heavy.tres")
+	_check(player.start_move(heavy_fireball), "(she starts the heavy fireball)")
+	_ticks(stage, heavy_fireball.projectile_frame - 2)
+	_check(head.visible, "during the wind-up it is still there")
+	player.move = null
+	player.state = Fighter.State.IDLE
+	player.mana = 60
+	stage._physics_process(1.0 / 60.0)
+	_check(head.visible, "and a spell cut short before it left leaves it there")
+	_check(player.start_move(heavy_fireball), "(she casts the heavy fireball)")
+	_ticks(stage, heavy_fireball.projectile_frame + 2)
+	_check(not head.visible and under.visible, "once a heavy spell has left her hand it goes, and the one under the bars stays (%d mana)" % player.mana)
+	player.move = null
+	player.state = Fighter.State.IDLE
+	player.mana = 40
+	stage._physics_process(1.0 / 60.0)
+	_check(not head.visible, "and it does not come back for the next heavy spell")
+	player.mana = 100
+	stage._physics_process(1.0 / 60.0)
+	_check(head.visible and head.word == "Super", "a full bar brings it back for the super, which she has not cast (%s)" % head.word)
+	var super_fireball: Move = load("res://data/moves/poc/super_fireball.tres")
+	_check(player.start_move(super_fireball), "(she casts the super)")
+	_ticks(stage, super_fireball.projectile_frame + 2)
+	player.move = null
+	player.state = Fighter.State.IDLE
+	player.mana = 100
+	stage._physics_process(1.0 / 60.0)
+	_check(not head.visible and under.visible and under.word == "Super", "and once cast, the super's goes too")
+	# In the back and the front lanes it keeps to her head, which is lower or higher on screen.
+	player.mana = 100
+	stage._spells_cast[0].clear()
+	for to_lane in [0, 2]:
+		player.start_lane_change(to_lane)
+		for i in 40:
+			player.mana = 100
+			stage._physics_process(1.0 / 60.0)
+		var over: float = player.position.y - (head.position.y + head.size.y)
+		_check(head.visible and absf(over - PocStage.HEAD_PROMPT_OVER * player.depth_scale) < 6.0, "in lane %d it sits %d over her feet, her height at that lane's size (scale %.2f)" % [to_lane, int(over), player.depth_scale])
+	# Starting over (R) starts it again, as the level does.
+	player.move = null
+	player.state = Fighter.State.IDLE
+	_check(player.start_move(super_fireball), "(she casts the super again)")
+	_ticks(stage, super_fireball.projectile_frame + 2)
+	_check(stage._spells_cast[0].has("Super"), "(and it is counted)")
+	stage.debug_key(KEY_R)
+	player.mana = 100
+	stage._physics_process(1.0 / 60.0)
+	_check(head.visible, "after starting over, the prompt over her head is back")
+	# With company everyone wears a tag: the prompt sits over it, not on it.
+	stage.join(PlayerInput.new(2, InputSource.new()))
+	player.mana = 100
+	stage._physics_process(1.0 / 60.0)
+	var tag_top: float = player.position.y - 340.0 * player.depth_scale
+	_check(head.visible and head.position.y + head.size.y <= tag_top, "over a player's tag, not on it (its foot at %d, the tag's top at %d)" % [int(head.position.y + head.size.y), int(tag_top)])
+	# It never outlives the one under the bars.
+	stage._spells_cast[0].clear()
+	stage._physics_process(1.0 / 60.0)
+	_check(head.visible, "(forgotten, it shows again)")
+	player.health = 0
+	stage._physics_process(1.0 / 60.0)
+	_check(not head.visible, "a player who is down has none")
+	stage.free()
+
+
+func _test_the_prompt_picks_the_dearest_spell() -> void:
+	var cheap := Move.new()
+	cheap.mana_cost = 30
+	cheap.motion = PackedInt32Array([2, 3, 6])
+	var second := Move.new()
+	second.mana_cost = 30
+	second.motion = PackedInt32Array([6, 3])
+	var dear := Move.new()
+	dear.mana_cost = 100
+	dear.motion = PackedInt32Array([2, 3, 6, 2, 3, 6])
+	var free := Move.new()
+	free.motion = PackedInt32Array([2, 2])
+	var no_motion := Move.new()
+	no_motion.mana_cost = 10
+	var moves: Array[Move] = [free, no_motion, dear, second, cheap]
+	_check(MotionPrompt.pick(moves, 0, 100) == null, "nothing to pay with, nothing shown")
+	_check(MotionPrompt.pick(moves, 20, 100) == null, "a priced move without a motion is not shown")
+	_check(MotionPrompt.pick(moves, 60, 100) == second, "of the spells at one price, the first in her list")
+	_check(MotionPrompt.pick(moves, 100, 100) == dear, "the dearest she can pay")
+	_check(MotionPrompt.pick(moves, 100, 0) == null, "a fighter with no bar has no prompt")

@@ -61,6 +61,12 @@ const PRESETS: Array[Dictionary] = [
 	{"spacing": 35.0, "scales": [0.72, 1.0, 1.28]},
 ]
 const MARGIN: float = 120.0
+## The prompt over a player's head: how far over her feet it sits at full size, how much
+## higher when she wears a tag (the tag's letters reach 344 over her feet), and its layer,
+## over every body and effect.
+const HEAD_PROMPT_OVER: float = 262.0
+const HEAD_PROMPT_TAG: float = 92.0
+const HEAD_PROMPT_Z: int = 20
 ## The aura of a guard that taunts (issue #63), in assets/vfx: drawn behind the fighter, and in front.
 const AURA_BEHIND: StringName = &"jeanne_taunt_aura_behind"
 const AURA_FRONT: StringName = &"jeanne_taunt_aura_front"
@@ -196,6 +202,12 @@ const BARS_STEP: float = 440.0
 var bar_frames: Array[ColorRect] = []
 var health_bars: Array[ColorRect] = []
 var mana_bars: Array[ColorRect] = []
+## Under each player's frame, how to spend the mana they have (issue #201).
+var mana_prompts: Array[MotionPrompt] = []
+## The same prompt over each player's head, in the world, until that player has cast that
+## kind of spell once in this level: `_spells_cast` holds the words ("Spell", "Super") done.
+var head_prompts: Array[MotionPrompt] = []
+var _spells_cast: Array[Dictionary] = []
 var guard_bars: Array[ColorRect] = []
 ## Whether player 1 has the tank's guard bar (F8).
 var _tank: bool = false
@@ -517,6 +529,20 @@ func _add_health_bar(slot: int, color: Color) -> void:
 	guard_bar.color = GUARD_COLOR
 	_layer.add_child(guard_bar)
 	guard_bars.append(guard_bar)
+	var prompt := MotionPrompt.new()
+	prompt.right_edge = left + BAR_WIDTH + 4.0
+	prompt.position = Vector2(left, top + 64.0)
+	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	prompt.visible = false
+	_layer.add_child(prompt)
+	mana_prompts.append(prompt)
+	var head := MotionPrompt.over_head()
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.visible = false
+	head.z_index = HEAD_PROMPT_Z
+	add_child(head)
+	head_prompts.append(head)
+	_spells_cast.append({})
 	# The tag, over the health bar's left end: only when there is more than one player.
 	var tag := Label.new()
 	tag.position = Vector2(left + 8.0, top + 2.0)
@@ -1354,6 +1380,8 @@ func wave_kind(i: int) -> CrowdKind:
 ## middle of the screen, the crowd gone, the dummy still.
 func _start_over() -> void:
 	crowd.clear()
+	for cast in _spells_cast:
+		cast.clear()  # the prompt over a head starts again with the level
 	for i in players.size():
 		var player: Fighter = players[i]
 		player.setup(player.input, lanes(), _start_lane(), SCREEN.x / 2.0 + START_GAP * (i - (players.size() - 1) / 2.0))
@@ -1444,6 +1472,27 @@ func _bar_length(value: int, maximum: int, full: float) -> float:
 	return full * float(value) / maximum if maximum > 0 else 0.0
 
 
+## The prompt over a player's head (issue #201): shown while the one under the bars is, until
+## the player has cast a spell of that word once. It follows the head, and stays on the screen.
+func _update_head_prompt(i: int) -> void:
+	var player: Fighter = players[i]
+	var head: MotionPrompt = head_prompts[i]
+	var casting: Move = player.move
+	# Cast means the spell has left her hand: one she is knocked out of during its wind-up has
+	# shown her nothing, so it has taught nothing.
+	if casting != null and casting.mana_cost > 0 and not casting.motion.is_empty() and player.move_frame > casting.projectile_frame:
+		_spells_cast[i][MotionPrompt.word_for(casting, player.max_mana)] = true
+	if not mana_prompts[i].visible or _spells_cast[i].has(mana_prompts[i].word):
+		head.visible = false
+		return
+	head.show_for(player)
+	var centre: float = clampf(player.position.x, camera.left() + head.size.x / 2.0 + 8.0, camera.right() - head.size.x / 2.0 - 8.0)
+	var top: float = player.position.y - HEAD_PROMPT_OVER * player.depth_scale - head.size.y
+	if not views[i].tag.is_empty():
+		top -= HEAD_PROMPT_TAG * player.depth_scale
+	head.position = Vector2(centre - head.size.x / 2.0, top + sin(_tick * 0.1) * 4.0)
+
+
 ## The counter shows the best combo going, in the colour of the player who has
 ## it, from the second hit. The health bars follow their players; the fight is
 ## over when the last player is down.
@@ -1457,6 +1506,12 @@ func _update_combo() -> void:
 			mana_bars[i].color = MANA_SHORT_COLOR
 		else:
 			mana_bars[i].color = MANA_FULL_COLOR if players[i].mana >= players[i].max_mana else MANA_COLOR
+		# No prompt for a player who is down, or once the fight is over: there is nothing to cast at.
+		if players[i].health <= 0 or fight_over():
+			mana_prompts[i].visible = false
+		else:
+			mana_prompts[i].show_for(players[i])
+		_update_head_prompt(i)
 		guard_bars[i].size.x = _bar_length(players[i].guard, players[i].max_guard, BAR_WIDTH)
 		guard_bars[i].color = GUARD_COLOR if players[i].can_guard() else GUARD_LOW_COLOR
 		var combo: int = _combat.combo_of(players[i])

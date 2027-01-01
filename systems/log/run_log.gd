@@ -237,6 +237,12 @@ func down(tick: int, number: int, kind: String, by: String, x: float, lane: int)
 	_count(tick, "down", "downs", {"player": number, "kind": kind, "by": by, "x": int(x), "lane": lane})
 
 
+## A downed player got up (issue #240): raised `by` a player (0: nobody), and `how`: "guard",
+## an ally's held guard; "arena", the clear of an arena; "heal", an ally's healing spell.
+func raise(tick: int, number: int, by: int, how: String) -> void:
+	_write(tick, "raise", {"player": number, "by": by, "how": how})
+
+
 func barrel(tick: int, number: int) -> void:
 	_count(tick, "barrel", "barrels", {"player": number})
 

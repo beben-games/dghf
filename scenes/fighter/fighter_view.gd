@@ -48,6 +48,15 @@ var taunt_layer: TauntLayer
 
 var _taunt_ticks: int = 0  # how long the taunt's effect has been showing
 
+## The ring over a downed fighter (issue #240): how far their raise has got, 0 to 1, as the
+## stage says each tick. It fills from the top, clockwise. Under 0 there is no ring.
+var raise_share: float = -1.0
+## Where the ring sits from the feet, over the fallen body and under the tag, and its size.
+const RAISE_RING_AT: Vector2 = Vector2(0.0, -180.0)
+const RAISE_RING_RADIUS: float = 42.0
+const RAISE_RING_WIDTH: float = 12.0
+const RAISE_RING_INK: Color = Color(1.0, 0.95, 0.7)
+
 var _effect_move: Move  # the swing whose effect was last looked at, and the frame it was on
 var _effect_frame: int = -1
 var _effect_started: bool = false
@@ -176,6 +185,12 @@ func _draw() -> void:
 		var at := Vector2(-60.0, -310.0 + sin(_fighter.state_ticks * 0.1) * 4.0)
 		draw_string_outline(ThemeDB.fallback_font, at, tag, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 34, 8, Color.BLACK)
 		draw_string(ThemeDB.fallback_font, at, tag, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 34, (tag_color if tag_color.a > 0.0 else body_color).lightened(0.4))
+	if raise_share >= 0.0:
+		# A dark track, then what is held of the raise (issue #240).
+		draw_arc(RAISE_RING_AT, RAISE_RING_RADIUS, 0.0, TAU, 40, Color(0.0, 0.0, 0.0, 0.8), RAISE_RING_WIDTH + 8.0)
+		draw_arc(RAISE_RING_AT, RAISE_RING_RADIUS, 0.0, TAU, 40, Color(0.25, 0.25, 0.3), RAISE_RING_WIDTH)
+		if raise_share > 0.0:
+			draw_arc(RAISE_RING_AT, RAISE_RING_RADIUS, -PI / 2.0, -PI / 2.0 + TAU * minf(raise_share, 1.0), 40, RAISE_RING_INK, RAISE_RING_WIDTH)
 	if show_boxes:
 		draw_circle(Vector2.ZERO, 6.0, Color.YELLOW)
 		if _fighter.can_be_hit():

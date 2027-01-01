@@ -34,6 +34,8 @@ func _initialize() -> void:
 	_test_a_fireball_flying_left_is_mirrored()
 	_test_an_every_lane_fireball_is_drawn_once_per_lane()
 	_test_a_missile_is_turned_along_its_flight()
+	_test_a_projectile_that_hits_at_once_is_still_seen()
+	_test_a_sword_spent_flying_left_is_drawn_mirrored()
 	_test_a_landed_blow_plays_the_blood_burst()
 	_test_a_hit_plays_the_impact_it_names()
 	_test_a_blocked_hit_plays_the_clang()
@@ -228,6 +230,113 @@ func _end_fight() -> void:
 		node.free()
 	_made.clear()
 	_combat = null
+
+
+## Ben, 2026-12-31: "the sword should always render if it's hitting enemies". In his run of
+## that evening 15 of his 19 projectile hits (every missile, two light swords) came from a
+## projectile that hit on the tick it appeared and was removed before it was ever drawn.
+## Spent flying left, it is drawn mirrored, as it was in flight.
+func _test_a_sword_spent_flying_left_is_drawn_mirrored() -> void:
+	_fight()
+	var target := _target()
+	var sword: Move = _spell(&"jeanne_flame_sword")
+	sword.projectile_hit = _blow()
+	_projectiles.spawn_from(sword, target.hurt_rect().get_center(), target.lane, 0, -1, 1.0)
+	_combat.resolve()
+	_check(target.hits_taken == 1 and _projectiles.shown_count() == 1, "(a sword sent left into a body is spent and shown: %d hits, %d shown)" % [target.hits_taken, _projectiles.shown_count()])
+	if _projectiles.shown_count() == 1:
+		var rect: Rect2 = _projectiles.shown_rects(0)[0]
+		_check(rect.size.x < 0.0, "a sword spent flying left is drawn mirrored (%s)" % rect)
+		var before: float = rect.position.x
+		_projectiles.tick()
+		_check(_projectiles.shown_count() == 1 and _projectiles.shown_rects(0)[0].position.x < before, "and goes on to the left")
+
+
+func _test_a_projectile_that_hits_at_once_is_still_seen() -> void:
+	_fight()
+	var target := _target()
+	var sword: Move = _spell(&"jeanne_flame_sword")
+	sword.projectile_hit = _blow()
+	var at: Vector2 = target.hurt_rect().get_center()
+	_projectiles.spawn_from(sword, at, target.lane, 0, 1, 1.0)
+	_combat.resolve()
+	_check(target.hits_taken == 1 and _projectiles.count() == 0, "(a sword sent into a body hits it at once and is spent: %d hits, %d flying)" % [target.hits_taken, _projectiles.count()])
+	_check(_projectiles.shown_count() == 1, "it is still there to be drawn (%d)" % _projectiles.shown_count())
+	var hash_shown: int = StateHash.of(_combat.fighters, _projectiles)
+	if _projectiles.shown_count() == 1:
+		_check(_projectiles.shown_art(0) == Vfx.sheet(&"jeanne_flame_sword"), "from its own sheet")
+		_check(_projectiles.shown_rects(0)[0].has_point(at), "where it struck (%s)" % [_projectiles.shown_rects(0)])
+		_check(is_equal_approx(_projectiles.shown_alpha(0), 1.0), "whole at first (%.2f)" % _projectiles.shown_alpha(0))
+		var first_x: float = _projectiles.shown_rects(0)[0].position.x
+		for i in Projectiles.SHOWN_AT_LEAST - 2:
+			_projectiles.tick()
+		_check(_projectiles.shown_count() == 1 and _projectiles.shown_rects(0)[0].position.x > first_x, "it flies on through for a moment")
+		_check(_projectiles.shown_alpha(0) < 1.0 and _projectiles.shown_alpha(0) > 0.0, "fading (%.2f)" % _projectiles.shown_alpha(0))
+		_projectiles.tick()
+		_projectiles.tick()
+		_check(_projectiles.shown_count() == 0, "and is gone after %d ticks in all" % Projectiles.SHOWN_AT_LEAST)
+	_check(StateHash.of(_combat.fighters, _projectiles) == hash_shown, "the fight's state, which a replay checks, is the same with it drawn and without")
+	# What is only shown is not in the fight: it hits nothing more and the fight's state does not hold it.
+	_fight()
+	target = _target()
+	var other := _target()
+	other.x = target.x + 60.0
+	_projectiles.spawn_from(sword, target.hurt_rect().get_center(), target.lane, 0, 1, 1.0)
+	_combat.resolve()
+	for i in 6:
+		_projectiles.tick()
+		_combat.resolve()
+	_check(_projectiles.shown_count() == 1 and target.hits_taken + other.hits_taken == 1, "what is only shown hits nobody else (%d hits)" % (target.hits_taken + other.hits_taken))
+	_check(_projectiles.count() == 0, "and is not counted among what flies, which is what a replay checks")
+	# One that had flown long enough to be seen leaves nothing behind.
+	_fight()
+	target = _target()
+	_projectiles.spawn_from(sword, target.hurt_rect().get_center() - Vector2(400.0, 0.0), target.lane, 0, 1, 1.0)
+	var flew: int = 0
+	while target.hits_taken == 0 and flew < 60:
+		_projectiles.tick()
+		_combat.resolve()
+		flew += 1
+	_check(target.hits_taken == 1 and flew >= Projectiles.SHOWN_AT_LEAST and _projectiles.shown_count() == 0, "a sword seen for %d ticks before it hits leaves nothing behind (%d)" % [flew, _projectiles.shown_count()])
+	# One seen for a few ticks is shown for the rest.
+	_fight()
+	target = _target()
+	_projectiles.spawn_from(sword, target.hurt_rect().get_center() - Vector2(target.hurt_rect().size.x / 2.0 + 35.0, 0.0), target.lane, 0, 1, 1.0)
+	flew = 0
+	while target.hits_taken == 0 and flew < 60:
+		_projectiles.tick()
+		_combat.resolve()
+		flew += 1
+	_check(flew > 0 and flew < Projectiles.SHOWN_AT_LEAST and _projectiles.shown_count() == 1, "one that hits after %d ticks is shown for the rest (%d)" % [flew, _projectiles.shown_count()])
+	var rest: int = 0
+	while _projectiles.shown_count() > 0 and rest < 60:
+		_projectiles.tick()
+		rest += 1
+	_check(flew + rest == Projectiles.SHOWN_AT_LEAST, "%d ticks in all (%d and %d)" % [Projectiles.SHOWN_AT_LEAST, flew, rest])
+	# A missile too, and one with no sheet.
+	_fight()
+	target = _target()
+	var dart: Move = _spell(&"jeanne_light_dart", Projectiles.Kind.MISSILE)
+	dart.projectile_hit = _blow()
+	_projectiles.spawn_from(dart, target.hurt_rect().get_center(), target.lane, 0, 1, 1.0)
+	var plain: Move = _spell(&"")
+	plain.projectile_hit = _blow()
+	_combat.resolve()
+	_check(_projectiles.shown_count() == 1 and _projectiles.shown_art(0) == Vfx.sheet(&"jeanne_light_dart"), "a missile that hits at once is shown too")
+	target.hitstop = 0
+	target.state = Body.State.IDLE
+	_projectiles.spawn_from(plain, target.hurt_rect().get_center(), target.lane, 0, 1, 1.0)
+	_combat.resolve()
+	_check(_projectiles.shown_count() == 2 and _projectiles.shown_art(1) == null, "and one with no sheet, as its plain shape (%d)" % _projectiles.shown_count())
+	# A piercing one goes on as itself.
+	_fight()
+	target = _target()
+	var through: Move = _spell(&"jeanne_flame_sword")
+	through.projectile_hit = _blow()
+	through.projectile_pierce = true
+	_projectiles.spawn_from(through, target.hurt_rect().get_center(), target.lane, 0, 1, 1.0)
+	_combat.resolve()
+	_check(_projectiles.count() == 1 and _projectiles.shown_count() == 0, "one that goes through what it hits flies on as itself")
 
 
 ## A new fight with nobody in it, its sparks and, unless `with_impacts` is false, its impacts.

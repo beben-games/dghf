@@ -188,8 +188,9 @@ func _test_super_sweeps_every_lane_in_front() -> void:
 	var behind: CrowdBody = _crowd.spawn(1, 300.0, 1)
 	_run(11)
 	_check(_player.move != null and _player.move.id == &"super_fireball", "the fireball motion twice with heavy is the super (got %s)" % (_player.move.id if _player.move else &"nothing"))
-	_check(_player.mana == 0, "and empties the bar")
+	_check(_player.mana == _player.max_mana, "with the bar still full while she winds up")
 	_run(160)
+	_check(_player.mana == 0, "and it empties the bar as it leaves")
 	for body in ahead:
 		_check(body.hits_taken == 1 and _lifted(body), "a body at %d in lane %d is swept (%d hits, %s)" % [int(body.x), body.lane, body.hits_taken, Body.STATE_NAMES[body.state]])
 	_check(shielded.hits_taken == 1 and _lifted(shielded), "nothing stops it: the shield bearer is swept too (%d hits, %s)" % [shielded.hits_taken, Body.STATE_NAMES[shielded.state]])

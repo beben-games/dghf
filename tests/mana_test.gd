@@ -22,6 +22,7 @@ func _initialize() -> void:
 	_test_blocked_hits_pay_nothing()
 	_test_light_specials_are_free()
 	_test_heavy_specials_cost_and_fall_back()
+	_test_a_spell_cut_short_costs_nothing()
 	_test_super_costs_the_bar()
 	_test_the_bar_is_capped()
 	_free_all()
@@ -143,7 +144,10 @@ func _test_heavy_specials_cost_and_fall_back() -> void:
 	var attacker := _fighter(600.0, 1, _qcf() + [R | H], 30)
 	var target := _fighter(1100.0, 2)
 	_run(9)
-	_check(attacker.move != null and attacker.move.id == &"fireball_heavy" and attacker.mana == 0, "with 30 the heavy fireball comes out and costs it all (got %s, %d left)" % [attacker.move.id if attacker.move else &"nothing", attacker.mana])
+	# The mana is paid when the spell leaves her hand, not when she starts it (Ben, 2026-12-31).
+	_check(attacker.move != null and attacker.move.id == &"fireball_heavy" and attacker.mana == 30, "with 30 the heavy fireball starts, and its wind-up has taken nothing yet (got %s, %d left)" % [attacker.move.id if attacker.move else &"nothing", attacker.mana])
+	_until_released(attacker)
+	_check(_projectiles.count() == 1 and attacker.mana == 0, "when it leaves her hand it costs it all (%d flying, %d left)" % [_projectiles.count(), attacker.mana])
 	var ticks: int = 0
 	while target.combo_hits == 0 and ticks < 120:
 		_run(1)
@@ -158,11 +162,55 @@ func _test_heavy_specials_cost_and_fall_back() -> void:
 	_check(attacker.mana_short_ticks == 0, "for a moment only")
 
 
+## Ben's run of 2026-12-31: the one heavy fireball he cast was cut short by a hit on tick 19
+## of its 22, with its 30 mana paid and no sword to show for it. His rule: pay on release.
+func _test_a_spell_cut_short_costs_nothing() -> void:
+	_clear()
+	var attacker := _fighter(600.0, 1, _qcf() + [R | H], 30)
+	# A man in her face, who swings a light while she winds up.
+	var enemy := _fighter(760.0, 2, _repeat(0, 14) + [A])
+	enemy.facing = -1
+	var started: bool = false
+	var cut_at: int = -1
+	for i in 60:
+		_run(1)
+		started = started or (attacker.move != null and attacker.move.id == &"fireball_heavy")
+		if started and cut_at < 0 and attacker.state == Fighter.State.HITSTUN:
+			cut_at = attacker.move_frame
+	_check(started and cut_at >= 0 and cut_at < 22, "(she started the heavy fireball and was hit out of its wind-up, on frame %d)" % cut_at)
+	_check(_projectiles.count() == 0, "nothing left her hand")
+	_check(attacker.mana == 30, "and it cost her nothing (%d left)" % attacker.mana)
+	_run(120)
+	_check(attacker.mana == 30, "nor later (%d left)" % attacker.mana)
+	# What the bar could not pay for when she started still does not start.
+	_clear()
+	attacker = _fighter(600.0, 1, _qcf() + [R | H] + _repeat(0, 40) + _qcf() + [R | H], 30)
+	_run(9)
+	_until_released(attacker)
+	_check(attacker.mana == 0, "(a heavy fireball sent, the bar is empty)")
+	var second: Array[StringName] = []
+	for i in 80:
+		_run(1)
+		if attacker.move != null and not second.has(attacker.move.id):
+			second.append(attacker.move.id)
+	_check(second.has(&"fireball") and attacker.mana == 0, "the same motion on an empty bar gives the light fireball, as before (%s)" % [second])
+
+
+## Runs until the spell `fighter` is casting has left her hand, 80 ticks at the most.
+func _until_released(fighter: Fighter) -> void:
+	for i in 80:
+		if fighter.move == null or fighter.move_frame > fighter.move.projectile_frame:
+			return
+		_run(1)
+
+
 func _test_super_costs_the_bar() -> void:
 	_clear()
 	var attacker := _fighter(400.0, 1, _qcf() + _qcf() + [R | H], 99)
 	_run(18)
-	_check(attacker.move != null and attacker.move.id == &"fireball_heavy" and attacker.mana == 69, "at 99 the super's motion gives the heavy fireball for 30 (got %s, %d left)" % [attacker.move.id if attacker.move else &"nothing", attacker.mana])
+	_check(attacker.move != null and attacker.move.id == &"fireball_heavy", "at 99 the super's motion gives the heavy fireball (got %s)" % [attacker.move.id if attacker.move else &"nothing"])
+	_until_released(attacker)
+	_check(attacker.mana == 69, "for 30, once it has left (%d left)" % attacker.mana)
 	_clear()
 	attacker = _fighter(400.0, 1, _qcf() + _qcf() + [R | H], 10)
 	_run(18)
@@ -171,7 +219,9 @@ func _test_super_costs_the_bar() -> void:
 	attacker = _fighter(400.0, 1, _qcf() + _qcf() + [R | H], 100)
 	var target := _fighter(900.0, 2)
 	_run(18)
-	_check(attacker.move != null and attacker.move.id == &"super_fireball" and attacker.mana == 0, "at 100 the super comes out and empties the bar (got %s, %d left)" % [attacker.move.id if attacker.move else &"nothing", attacker.mana])
+	_check(attacker.move != null and attacker.move.id == &"super_fireball" and attacker.mana == 100, "at 100 the super starts, with the bar still full (got %s, %d left)" % [attacker.move.id if attacker.move else &"nothing", attacker.mana])
+	_until_released(attacker)
+	_check(attacker.mana == 0, "and empties the bar as it leaves (%d left)" % attacker.mana)
 	_run(200)
 	_check(target.combo_hits == 1 and attacker.mana == 0, "the super's hit pays nothing back")
 

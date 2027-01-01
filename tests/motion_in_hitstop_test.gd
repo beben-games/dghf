@@ -253,9 +253,10 @@ func _test_the_spell_is_paid_for() -> void:
 	var attacker := _fighter(620.0, 1, samples)
 	_fighter(800.0, 2)
 	_run(_thaw)
-	_check(_started(attacker) == &"fireball_heavy" and attacker.mana == attacker.max_mana - _spell.mana_cost, "the spell held through the freeze costs its mana once (%d left)" % attacker.mana)
+	_check(_started(attacker) == &"fireball_heavy" and attacker.mana == attacker.max_mana, "the spell held through the freeze starts, with nothing paid during its wind-up (%d left)" % attacker.mana)
 	_run(_spell.projectile_frame + 1)
 	_check(_projectiles.count() == 1, "and its fireball leaves (%d)" % _projectiles.count())
+	_check(attacker.mana == attacker.max_mana - _spell.mana_cost, "costing its mana once, as it leaves (%d left)" % attacker.mana)
 
 
 ## With no hit and no freeze: the window is counted from the first down to the press.

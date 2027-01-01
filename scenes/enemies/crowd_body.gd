@@ -215,7 +215,8 @@ func _tick_state() -> void:
 				move_frame = 0
 				start_swing()
 				_enter(State.ATTACK)
-				Sounds.play(&"fireball" if move.projectile_frame >= 0 else &"swing")
+				# A thrower's wind-up is a swing too: the cast's sound is kept for what a player sends.
+				Sounds.play(&"swing")
 			elif wanted_direction != 0:
 				facing = wanted_direction
 				# Its pace first: the last tick of a step back clears `wanted_direction`.

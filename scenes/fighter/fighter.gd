@@ -208,10 +208,12 @@ func take_hit(hit: HitBox, direction: int) -> void:
 		breaking.launch = maxf(hit.launch, break_launch)
 		super(breaking, direction)
 		return
-	# A spell whose projectile has not left yet: `move_frame` passes `projectile_frame` on the tick it leaves.
-	var winding_up: bool = is_attacking() and move != null and move.projectile_frame >= 0 and move_frame <= move.projectile_frame
+	# A spell that has not sent everything yet: `move_frame` passes a projectile's frame on the
+	# tick it leaves, and a spell of several (the heavy missiles) sends them `projectile_interval` apart.
+	var sending: bool = is_attacking() and move != null and move.projectile_frame >= 0 \
+			and move_frame <= move.projectile_frame + (maxi(move.projectile_count, 1) - 1) * move.projectile_interval
 	super(hit, direction)
-	if winding_up and move == null:
+	if sending:
 		spell_cut_ticks = SPELL_CUT_TICKS
 
 
@@ -448,7 +450,7 @@ func start_move(candidate: Move) -> bool:
 	move_frame = 0
 	start_swing()
 	_enter(State.ATTACK)
-	Sounds.play(&"swing")
+	_sound_of_starting(chosen)
 	return true
 
 
@@ -471,7 +473,20 @@ func _pay_at_start(chosen: Move) -> void:
 ## heard here too, not at the start, so a cast cut short is not heard as one that left.
 func _pay_on_release() -> void:
 	mana = maxi(mana - move.mana_cost, 0)
-	Sounds.play(&"fireball")
+	if not move.telegraphed:
+		Sounds.play(&"fireball")
+
+
+## A move starts with the spear's swing. Two that send something do not: a telegraphed one (the
+## boss's shot) sounds its cast at once, as its warning, and one that sends on its first tick
+## sounds its cast then.
+func _sound_of_starting(chosen: Move) -> void:
+	if chosen.projectile_frame < 0:
+		Sounds.play(&"swing")
+	elif chosen.telegraphed:
+		Sounds.play(&"fireball")
+	elif chosen.projectile_frame > 0:
+		Sounds.play(&"swing")
 
 
 ## `candidate`, or the move it falls back to when the bar can't pay for it (a
@@ -522,7 +537,7 @@ func _try_moves(in_air: bool, free: bool = false, dashing: bool = false) -> bool
 			move_frame = 0
 			start_swing()
 			_enter(State.AIR_ATTACK if in_air else State.ATTACK)
-			Sounds.play(&"swing")
+			_sound_of_starting(chosen)
 			return true
 	return false
 

@@ -40,6 +40,9 @@ const STAGE_WIDTH: float = SCREEN.x * 3.0
 const MELEE_LEVEL: Level = preload("res://data/levels/melee.tres")
 ## A wave comes in from this far past the view's edges.
 const SPAWN_GAP: float = 100.0
+## How many times its enemies a level's wave holds with one, two and three players in the
+## fight, each kind rounded to the nearest whole (issue #241). Starting values.
+const WAVE_FACTORS: Array[float] = [1.0, 1.5, 2.0]
 const MENU: String = "res://scenes/main/main.tscn"
 ## The kinds of small fry (issue #61) and how a wave mixes them: every sixth from the second is
 ## fast, every sixth from the fourth shielded, every eighth from the seventh a thrower.
@@ -1659,8 +1662,18 @@ func _in_front() -> float:
 	return clampf(leader.x + leader.facing * 320.0, leader.bounds.x, leader.bounds.y)
 
 
-## What the arenas send: a level's wave, or a plain count of small fry.
+## How much a level's wave grows for the players in the fight (issue #241): counted when the
+## wave is sent, so a player who joins later counts from the next one. A player who is down
+## still counts.
+func wave_factor() -> float:
+	return WAVE_FACTORS[clampi(players.size(), 1, WAVE_FACTORS.size()) - 1]
+
+
+## What the arenas send: a level's wave, grown for the players in the fight before it is logged
+## and sent (issue #241), or a plain count of small fry, as it is.
 func _spawn_level_wave(what: Variant) -> void:
+	if what is WaveData:
+		what = (what as WaveData).grown(wave_factor())
 	if run_log != null:
 		_log_wave(what)
 	if what is WaveData:
@@ -1672,8 +1685,10 @@ func _spawn_level_wave(what: Variant) -> void:
 ## A wave of small fry from just off screen on both sides, spread over the
 ## lanes, facing in. A side at the stage's end sends its share from the other
 ## side; with no room on either side (a one-screen stage) they stand at the edges.
-## `wave` says which kinds; without it, the sandbox's mix.
+## `wave` says which kinds; without it, the sandbox's mix. Never more than the crowd's pool
+## has free (issue #241): the rest of a wave too big for it is not sent.
 func spawn_wave(how_many: int, wave: WaveData = null) -> void:
+	how_many = mini(how_many, crowd.free_count())
 	var open_left: bool = camera.left() - SPAWN_GAP > 0.0
 	var open_right: bool = camera.right() + SPAWN_GAP < _arenas.stage_width
 	for i in how_many:

@@ -193,6 +193,11 @@ func count() -> int:
 	return _alive.size()
 
 
+## How many bodies the pool has free: the most a wave can bring (issue #241).
+func free_count() -> int:
+	return _pool.size()
+
+
 ## Brings one body from the pool to a lane at an x, facing `face`, as `kind` (the plain
 ## small fry when left out). Null if the pool is empty.
 func spawn(spawn_lane: int, at_x: float, face: int, kind: CrowdKind = null) -> CrowdBody:

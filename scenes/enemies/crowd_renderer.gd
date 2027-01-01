@@ -16,6 +16,14 @@ const STEEL := Color(0.78, 0.8, 0.84)
 const MARK := Color(1.0, 0.25, 0.2)
 ## Shown for a dead body in place of its ticks: far past the end of any animation.
 const HELD: int = 1 << 20
+## How tall a man stands, feet to the top of his head, in his sheet's pixels: the four kinds'
+## idle frames measure 220 to 230. The plain figure's hood is at 206.
+const HEAD: float = 226.0
+const HEAD_PLAIN: float = 206.0
+## The taunt's mark floats this far over a standing head, from the head to the mark's foot:
+## clear of a walking head too, which bobs up to 235. Over a telegraph's red mark, it sits this
+## far over that instead.
+const TAUNT_MARK_GAP: float = 10.0
 
 ## Whose living bodies are drawn, and which lane's.
 var director: CrowdDirector
@@ -159,6 +167,65 @@ func _draw() -> void:
 	if not flash_pass:
 		for body in marked:
 			_draw_mark(body, skin_of(body))
+	# The taunt's marks last, all from one sheet: at most one batch a lane, over its bodies.
+	var marks: Array[Rect2] = taunt_mark_rects()
+	if not marks.is_empty():
+		var sheet: EffectSheet = director.taunt_mark
+		var frame: Rect2 = sheet.region(taunt_mark_frame(sheet))
+		for rect in marks:
+			draw_texture_rect_region(sheet.texture, rect, frame)
+
+
+## Where this renderer draws the taunt's mark now: one rectangle for each body of its lane that
+## wears one. None on the flash pass (a mark is not part of the man, and does not flash), none
+## for a crowd with no mark, and none while nobody taunts.
+func taunt_mark_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	if flash_pass or director == null or director.taunt_mark == null or not director.taunted():
+		return rects
+	for body in director.alive():
+		if body.lane == lane and wears_taunt_mark(body):
+			rects.append(taunt_mark_rect(body, director.taunt_mark))
+	return rects
+
+
+## Whether the taunt's mark is drawn over `body` (issue #63): it answers a taunt, and it is on
+## its feet. Over a man on the ground or in the air it would float over nothing.
+func wears_taunt_mark(body: CrowdBody) -> bool:
+	if director.taunt_mark == null:
+		return false
+	match body.state:
+		Body.State.LAUNCHED, Body.State.KNOCKDOWN, Body.State.GETUP, Body.State.DEAD:
+			return false
+	return director.answers_taunt(body)
+
+
+## The frame of the mark shown now, on the crowd's own clock: every mark shows the same one.
+func taunt_mark_frame(sheet: EffectSheet) -> int:
+	@warning_ignore("integer_division")
+	return (director.ticks() / sheet.ticks) % sheet.frames
+
+
+## Where the mark is drawn for `body`: its anchor over the middle of the man, its foot a little
+## over his head. The mark keeps its own size in every lane, on whole pixels: it is 29 pixels
+## wide, and at a lane's 0.8 or 1.2 its petals came apart. Only its height over the feet
+## follows the lane. The sheet's sparkle drifts off to the left, so it is mirrored (a negative
+## width) when the player he answers is on his right: it drifts to her.
+func taunt_mark_rect(body: CrowdBody, sheet: EffectSheet) -> Rect2:
+	var size: float = body.depth_scale
+	var tall: float = body.kind.scale if body.kind != null else 1.0
+	var plain: bool = skin_of(body) == null
+	var head: float = (HEAD_PLAIN if plain else HEAD) * tall
+	if body.telegraphing():
+		# Over the red mark, whose top is 33 pixels over his sheet's cell (44 over the plain hood).
+		head = (HEAD_PLAIN + 44.0 if plain else skin_of(body).feet.y + 33.0) * tall
+	var flip: bool = body.target != null and body.target.x > body.x
+	var anchor_x: float = sheet.cell.x - sheet.anchor.x if flip else sheet.anchor.x
+	var corner: Vector2 = (body.position + Vector2(-anchor_x, -(head + TAUNT_MARK_GAP) * size - sheet.cell.y)).floor()
+	var rect := Rect2(corner, sheet.cell)
+	if flip:
+		rect.size.x = -rect.size.x
+	return rect
 
 
 ## The colour a body's art is multiplied by: its lane's shade, and a dead body's fade.

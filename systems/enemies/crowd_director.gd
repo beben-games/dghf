@@ -85,12 +85,16 @@ var projectiles: Projectiles
 
 ## What draws the bodies: one per lane, in the order of the lanes.
 var renderers: Array[CrowdRenderer] = []
+## The mark drawn over a body that answers a taunt (issue #63): one sheet for the whole crowd,
+## drawn by the lanes' renderers. Null draws none.
+var taunt_mark: EffectSheet
 
 var _pool: Array[CrowdBody] = []
 var _alive: Array[CrowdBody] = []
 var _tick: int = 0
 ## The last tick each player was taunting, for the linger.
 var _last_taunt: Dictionary[Body, int] = {}
+var _taunted: bool = false
 var _rng := RandomNumberGenerator.new()
 
 ## The counts a think asks for, per target in the order of `targets`. They are right for the
@@ -164,6 +168,27 @@ func alive() -> Array[CrowdBody]:
 	return _alive
 
 
+## How many ticks the crowd has lived: the clock its renderers animate the taunt's mark on.
+func ticks() -> int:
+	return _tick
+
+
+## Whether `body` answers a taunt right now: the player it is after holds a guard that taunts.
+## That is all the fight itself asks before it sends a body into her lane and piles it on her
+## side (`_think`, `_wall_holds`); the taunt's range only chooses between players, when a body
+## picks its target. Read from what the fight already keeps, for drawing (the mark over its
+## head, issue #63): nothing is stored, and the fight does not ask.
+func answers_taunt(body: CrowdBody) -> bool:
+	var target: Body = body.target
+	return not passive and target != null and target.taunting()
+
+
+## Whether any player was taunting when the crowd last ticked: lets the renderers skip their
+## look for marks on every frame nobody taunts.
+func taunted() -> bool:
+	return _taunted
+
+
 func count() -> int:
 	return _alive.size()
 
@@ -211,9 +236,11 @@ func tick() -> void:
 	_tick += 1
 	var walls: Array[Body] = _walls()
 	var sides: PackedInt32Array = _sides_of(walls)
+	_taunted = false
 	for wall in walls:
 		if wall.taunting():
 			_last_taunt[wall] = _tick
+			_taunted = true
 	var thinking: bool = not targets.is_empty() and not passive
 	if thinking:
 		_count_crowd()

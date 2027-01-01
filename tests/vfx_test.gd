@@ -9,7 +9,7 @@ extends SceneTree
 ## Exits with 1 if any check fails.
 
 const NAMES: Array[StringName] = [&"death_blood", &"hit_block", &"hit_blood", &"jeanne_fire_hit", &"jeanne_flame_sword",
-		&"jeanne_light_dart", &"jeanne_light_hit", &"jeanne_sun", &"jeanne_super_sword", &"jeanne_taunt_glare", &"jeanne_taunt_pull", &"rock"]
+		&"jeanne_light_dart", &"jeanne_light_hit", &"jeanne_sun", &"jeanne_super_sword", &"jeanne_taunt_mark", &"jeanne_taunt_pull", &"rock"]
 
 const LANES: PackedFloat32Array = [900.0, 950.0, 1000.0]
 const SCALES: PackedFloat32Array = [0.9, 0.95, 1.0]
@@ -654,7 +654,7 @@ func _test_the_sheets_a_set_of_moves_can_show() -> void:
 ## the pack's own layer is the effect alone, and these are that. Her armour is steel: grey
 ## pixels of middling brightness, of which fire and light have none.
 func _test_the_taunt_sheets_have_no_figure_in_them() -> void:
-	for name: StringName in [&"jeanne_taunt_pull", &"jeanne_taunt_glare"]:
+	for name: StringName in [&"jeanne_taunt_pull"]:
 		var sheet: EffectSheet = Vfx.sheet(name)
 		_check(sheet != null and sheet.frames == 12 and sheet.columns == 4 and sheet.ticks == 5, "%s is 12 frames in rows of 4, 83 ms each" % name)
 		if sheet == null:
@@ -677,6 +677,8 @@ func _test_the_taunt_sheets_have_no_figure_in_them() -> void:
 	_check(Vfx.sheet(&"jeanne_taunt_pull").anchor == Vector2(16.0, 91.0), "the pull's anchor is where its ribbons meet, on her shield")
 	for old in ["jeanne_taunt_aura", "jeanne_taunt_aura_behind", "jeanne_taunt_aura_front"]:
 		_check(not FileAccess.file_exists("res://assets/vfx/%s.png" % old), "the ring all round her is gone (%s)" % old)
+	# Ben, 2026-12-31, of his two picks: "Let's do P1". The other, the glare, is gone.
+	_check(not FileAccess.file_exists("res://assets/vfx/jeanne_taunt_glare.png") and not FileAccess.file_exists("res://assets/vfx/jeanne_taunt_glare.json"), "the glare, the pick not kept, is gone")
 
 
 func _test_a_guard_that_taunts_shows_its_effect() -> void:
@@ -717,10 +719,6 @@ func _test_a_guard_that_taunts_shows_its_effect() -> void:
 	_check(view.taunt_frame() == 0, "a guard raised again starts it again")
 	view.taunt_effect = null
 	_check(not view.shows_taunt(), "and a view with no effect shows none")
-	# The other of Ben's two picks can be asked for on the command line.
-	_check(PocStage.taunt_effect_name(PackedStringArray()) == &"jeanne_taunt_pull", "the pull is the usual one")
-	_check(PocStage.taunt_effect_name(PackedStringArray(["--taunt=glare"])) == &"jeanne_taunt_glare", "--taunt=glare asks for the glare")
-	_check(PocStage.taunt_effect_name(PackedStringArray(["--taunt=nonsense"])) == &"jeanne_taunt_pull", "and a name it does not know gives the usual one")
 
 
 func _test_the_stage_wires_the_effects() -> void:
@@ -744,5 +742,6 @@ func _test_the_stage_wires_the_effects() -> void:
 	var view: FighterView = stage.views[0]
 	_check(view.taunt_layer != null and view.taunt_layer.get_parent() == view and stage.players[0].z_index + view.taunt_layer.z_index > 2 + stage._effects.z_index, "the taunt's effect is drawn on a layer over every lane's bodies and the effects (%d)" % view.taunt_layer.z_index)
 	_check(stage.players[0].taunts and view.taunt_effect != null and view.taunt_effect == Vfx.sheet(PocStage.TAUNT_EFFECT) and view.taunt_at == PocStage.TAUNT_AT, "the stage gives the view of a player whose guard taunts its effect, and where her shield is")
-	for name: StringName in [&"jeanne_sun", &"jeanne_flame_sword", &"jeanne_super_sword", &"jeanne_light_dart", &"jeanne_fire_hit", &"jeanne_light_hit", Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART, PocStage.TAUNT_EFFECT, &"rock"]:
+	_check(PocStage.TAUNT_EFFECT == &"jeanne_taunt_pull" and stage.crowd.taunt_mark != null and stage.crowd.taunt_mark == Vfx.sheet(PocStage.TAUNT_MARK), "and gives the crowd the mark its caught bodies wear")
+	for name: StringName in [&"jeanne_sun", &"jeanne_flame_sword", &"jeanne_super_sword", &"jeanne_light_dart", &"jeanne_fire_hit", &"jeanne_light_hit", Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART, PocStage.TAUNT_EFFECT, PocStage.TAUNT_MARK, &"rock"]:
 		_check(Vfx.is_read(name), "the stage has read %s before the fight starts" % name)

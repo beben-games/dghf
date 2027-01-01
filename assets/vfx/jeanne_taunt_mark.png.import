@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cy6rpifbo4hy3"
-path="res://.godot/imported/jeanne_taunt_glare.png-d79d36d759954fbea02736b87e168091.ctex"
+uid="uid://byfqvqotud0mu"
+path="res://.godot/imported/jeanne_taunt_mark.png-26229545d0e0f9d66c1e3aefdf7883f1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/jeanne_taunt_glare.png"
-dest_files=["res://.godot/imported/jeanne_taunt_glare.png-d79d36d759954fbea02736b87e168091.ctex"]
+source_file="res://assets/vfx/jeanne_taunt_mark.png"
+dest_files=["res://.godot/imported/jeanne_taunt_mark.png-26229545d0e0f9d66c1e3aefdf7883f1.ctex"]
 
 [params]
 

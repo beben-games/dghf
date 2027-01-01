@@ -218,3 +218,23 @@ Each step is its own issue and pull request. The cost is small beside the allowa
 ## What is left to the builder
 
 The recipe's exact fields, the `.tres` reading, the frame-count rule, the realignment method and the review page's layout: settled while proving the three animations, and written back here.
+
+## The heavy and the air light are cuts, with a trail drawn in (2026-12-31, night; Ben's picks, proposed)
+
+Ben, after playing the bigger thrusts tried that day: "Heavy doesn't look that good. Would look better with a wider spear strike and a slashing effect, not with Jeanne taking a weird pose. Think guilty gear style of bladed attack"; "Air attacks are better but could also use more flourish and slashing". From 22 takes and 14 separate slash trails (135 generations, `art/work/slash_2026-12-31/review.html` on his Mac) he said: "H10 H7 and H6 look about right for heavy. AL4 is best for aerial currently, AL3 second but weird hair clipping".
+
+In the game, for him to play:
+
+- **Heavy: S-H10** (`_slash_heavy_j`), a rising cut from a planted stance, the blade from her shins to over her head, with a white-gold crescent drawn by the animation model. All 13 frames, the hit on frame 6. S-H7 is the same cut from an earlier wording; S-H6 is the two-handed one, without a trail.
+- **Air light: S-AL4** (`_slash_air_light_d`), a diagonal downward cut with a drawn crescent.
+- **The thrust's steel streak no longer plays on the heavy** (`effect_sets`): it is a thrust's effect.
+- **The air heavy is unchanged** (the overhead thrust tried that day): he has not picked one. S-AH4 is the take that matches.
+
+What comes with a trail drawn into her frames, as the review page said:
+
+- **It stops where her canvas stops**, about 180 pixels in front of her feet. The heavy's hit box reaches 265, so the last 85 pixels hit with nothing drawn there. A separate trail sheet over the attack (T1 on the page) would cover it; that needs `skin.py`'s effects to take a place, a start tick and an anchor by hand. Or the box comes in, which changes her reach.
+- **It is part of her sprite**: it flashes with her when she is hit and goes when the move is cancelled.
+- **`skin.py check` reports it** (five faults: colours the still lacks and oversized frames, on heavy frames 6 and 7 and air light frame 2). Here they are the trail he picked.
+
+The running heavy keeps its own animation. The sheet is still 3,952 by 4,096, 202 cells of 208.
+

@@ -1,7 +1,8 @@
 class_name MotionPrompt
 extends Control
 ## How to spend the mana a player has (issue #201): a word, the motion of the dearest spell they
-## can pay for drawn as arrows, then the heavy button: its key drawn as a key, and the pad's. Shown under the player's bars from a
+## can pay for drawn as arrows, then the heavy button: its key drawn as a key, and the pad's drawn
+## as a round button in its colour. Shown under the player's bars from a
 ## heavy spell's price up; the stage calls `show_for` each tick. A bigger one is shown over the
 ## player's head until they have cast that kind of spell once (Ben, 2026-12-31, after playing:
 ## "I did not see the prompt").
@@ -37,8 +38,16 @@ var twice: bool = false
 ## motions of his ended on light. Heavy is the button he casts every heavy spell with; Special
 ## after the motion does the same. The key is drawn as a key cap, so a letter reads as a key.
 var key: String = "L"
-var pad: String = "or (Y)"
+## The pad's button, by its letter: drawn as a round button, as the key is drawn as a key (Ben,
+## 2026-12-31: "let's draw xbox controller buttons like we drew keyboard keys").
+var pad: String = "Y"
 const PLUS: String = "+"
+const OR: String = "or"
+## The four face buttons' colours, as most pads print them.
+const PAD_INKS: Dictionary = {
+	"A": Color(0.45, 0.82, 0.35), "B": Color(0.93, 0.33, 0.28),
+	"X": Color(0.35, 0.62, 0.95), "Y": Color(0.98, 0.78, 0.22),
+}
 ## The way its player faces: a motion is written facing right, and mirrored when she faces left.
 var facing: int = 1
 ## The right edge it is drawn up to: it grows leftwards from there.
@@ -123,9 +132,23 @@ func _font() -> Font:
 
 
 func _width() -> float:
-	var font: Font = _font()
-	var text: float = _text_width(word) + _text_width(PLUS) + _text_width(pad)
-	return text + GAP * 4.0 + drawn.size() * arrow + _twice_width() + _cap_size().x
+	return button_rect().end.x
+
+
+## Where the "+" starts: after the word, the arrows and the "x2".
+func _plus_at() -> float:
+	return _text_width(word) + GAP + drawn.size() * arrow + _twice_width() + GAP
+
+
+## Where the key's cap is drawn.
+func cap_rect() -> Rect2:
+	return Rect2(Vector2(_plus_at() + _text_width(PLUS) + GAP, (height - _cap_size().y) / 2.0), _cap_size())
+
+
+## Where the pad's button is drawn: a round one as tall as the cap, after the "or".
+func button_rect() -> Rect2:
+	var side: float = _cap_size().y
+	return Rect2(Vector2(cap_rect().end.x + GAP + _text_width(OR) + GAP, (height - side) / 2.0), Vector2(side, side))
 
 
 func _text_width(text: String) -> float:
@@ -163,22 +186,26 @@ func _draw() -> void:
 		draw_string_outline(font, Vector2(at + GAP * 0.5, baseline), TWICE, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, OUTLINE)
 		draw_string(font, Vector2(at + GAP * 0.5, baseline), TWICE, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
 		at += _twice_width()
-	at += GAP
-	_text(PLUS, at, baseline)
-	at += _text_width(PLUS) + GAP
-	var cap := Rect2(Vector2(at, (height - _cap_size().y) / 2.0), _cap_size())
+	_text(PLUS, _plus_at(), baseline)
+	var cap: Rect2 = cap_rect()
 	var edge: float = maxf(2.0, font_size / 9.0)
 	draw_rect(cap.grow(edge), OUTLINE)
 	draw_rect(cap, INK)
 	draw_rect(cap.grow(-edge), CAP)
 	_text(key, cap.position.x + (cap.size.x - _text_width(key)) / 2.0, baseline)
-	at += cap.size.x + GAP
-	_text(pad, at, baseline)
+	_text(OR, cap.end.x + GAP, baseline)
+	var button: Rect2 = button_rect()
+	var ink: Color = PAD_INKS.get(pad, INK)
+	var radius: float = button.size.x / 2.0
+	draw_circle(button.get_center(), radius + edge, OUTLINE)
+	draw_circle(button.get_center(), radius, ink)
+	draw_circle(button.get_center(), radius - edge, CAP)
+	_text(pad, button.position.x + (button.size.x - _text_width(pad)) / 2.0, baseline, ink)
 
 
-func _text(text: String, at: float, baseline: float) -> void:
+func _text(text: String, at: float, baseline: float, ink: Color = INK) -> void:
 	draw_string_outline(_font(), Vector2(at, baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, OUTLINE)
-	draw_string(_font(), Vector2(at, baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
+	draw_string(_font(), Vector2(at, baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
 
 
 ## One arrow centred on `centre`, pointing along `way`: dark underneath, then the ink.

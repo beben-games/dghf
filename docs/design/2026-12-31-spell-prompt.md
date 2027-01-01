@@ -75,3 +75,12 @@ Not changed: 40 ticks (two thirds of a second) is still what the super asks. A f
 Also for play to settle: the heavy fireball's own quarter circle must fit in 16 ticks; slower, heavy gives the plain heavy attack. His second quarter circles took 12 to 15.
 
 Tested: `tests/spells_on_special_test.gd` plays two of his double motions tick for tick, by heavy and by Special, and a light fireball followed by a heavy one at seven spacings; `tests/hud_test.gd` holds the prompt's key to the key heavy is on.
+
+## The pad's button is drawn as a button (2026-12-31, late night; proposed)
+
+Ben, after the night's changes: "let's draw xbox controller buttons like we drew keyboard keys". In the prompt the pad's heavy button was the text "(Y)"; it is now a round button as tall as the key's cap, dark inside with a rim and a letter in that button's colour (`MotionPrompt.PAD_INKS`: A green, B red, X blue, Y amber, as most pads print them), after the word "or".
+
+Not changed: the pause help still names pad buttons in words, "(X)", "(Y)", "the left trigger": it is a block of text, and drawing buttons in it is a layout of its own. A pad that prints other letters (a PlayStation pad's shapes) shows the Xbox letter.
+
+Tested in `tests/hud_test.gd`: the button is round, as tall as the cap, after it on its line and inside the prompt, in its own colour.
+

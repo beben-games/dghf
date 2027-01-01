@@ -204,14 +204,21 @@ func _test_the_prompt_shows_the_spell_that_can_be_paid() -> void:
 			heavy_keys.append(OS.get_keycode_string((event as InputEventKey).physical_keycode if (event as InputEventKey).keycode == KEY_NONE else (event as InputEventKey).keycode))
 		elif event is InputEventJoypadButton:
 			heavy_pads.append((event as InputEventJoypadButton).button_index)
-	_check(heavy_keys.has(prompt.key) and heavy_pads.has(JOY_BUTTON_Y) and "(Y)" in prompt.pad, "and the heavy button by the key and the pad button it is on (%s %s; keys %s)" % [prompt.key, prompt.pad, heavy_keys])
-	_check(prompt.key != "I" and not "I" in prompt.pad, "with no lone capital I in it")
+	_check(heavy_keys.has(prompt.key) and heavy_pads.has(JOY_BUTTON_Y) and prompt.pad == "Y", "and the heavy button by the key and the pad button it is on (%s %s; keys %s)" % [prompt.key, prompt.pad, heavy_keys])
+	_check(prompt.key != "I" and prompt.pad != "I", "with no lone capital I in it")
+	# The pad's button is drawn as a button, as the key is drawn as a key (Ben, 2026-12-31: "let's
+	# draw xbox controller buttons like we drew keyboard keys"): a round one in its own colour.
+	var cap: Rect2 = prompt.cap_rect()
+	var button: Rect2 = prompt.button_rect()
+	_check(is_equal_approx(button.size.x, button.size.y) and is_equal_approx(button.size.y, cap.size.y), "the pad's button is a round one as tall as the key's cap (%s, cap %s)" % [button.size, cap.size])
+	_check(button.position.x > cap.end.x and button.end.x <= prompt.size.x + 0.5 and is_equal_approx(button.get_center().y, cap.get_center().y), "after the key, on its line, inside the prompt (%s, cap %s, width %.0f)" % [button, cap, prompt.size.x])
+	_check(MotionPrompt.PAD_INKS.has(prompt.pad) and MotionPrompt.PAD_INKS["Y"] != MotionPrompt.PAD_INKS["X"], "in the colour of that button, each of the four its own")
 	_check((load("res://data/moves/poc/super_fireball.tres") as Move).button == Buttons.HEAVY and (load("res://data/moves/poc/fireball_heavy.tres") as Move).button == Buttons.HEAVY, "which is the button both spells it shows are on")
 	var font: Font = ThemeDB.fallback_font
 	var parts: float = 0.0
-	for text: String in [prompt.word, MotionPrompt.PLUS, prompt.key, prompt.pad]:
+	for text: String in [prompt.word, MotionPrompt.PLUS, MotionPrompt.OR]:
 		parts += font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, prompt.font_size).x
-	_check(prompt.size.x >= parts + prompt.drawn.size() * prompt.arrow + prompt.font_size * 0.7, "and it is wide enough for its words, its arrows and the key's cap (%.0f for %.0f)" % [prompt.size.x, parts + prompt.drawn.size() * prompt.arrow])
+	_check(prompt.size.x >= parts + prompt.drawn.size() * prompt.arrow + cap.size.x + button.size.x, "and it is wide enough for its words, its arrows, the key's cap and the pad's button (%.0f for %.0f)" % [prompt.size.x, parts + prompt.drawn.size() * prompt.arrow + cap.size.x + button.size.x])
 	player.mana = 100
 	stage._physics_process(1.0 / 60.0)
 	_check(prompt.visible and prompt.motion == PackedInt32Array([2, 3, 6, 2, 3, 6]) and prompt.word == "Super", "a full bar shows the super's (%s, %s)" % [prompt.word, prompt.motion])

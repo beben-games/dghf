@@ -93,11 +93,13 @@ func move(across: int, down: int) -> void:
 
 
 ## Starts the fight as the fighter under the cursor. A cell nobody can pick only shakes.
-func confirm() -> bool:
+func confirm(device: int = Devices.NONE) -> bool:
 	if not is_lit(cursor):
 		_shake = SHAKE_TICKS
 		queue_redraw()
 		return false
+	# Whoever picks is player 1, on the device they picked with (issue #236).
+	PocStage.seat_devices = PackedInt32Array([device]) if device != Devices.NONE else PackedInt32Array()
 	PocStage.skin_choice = character_at(cursor).skin
 	PocStage.story = true
 	get_tree().change_scene_to_file(STAGE)
@@ -121,7 +123,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_DOWN, KEY_S:
 			move(0, 1)
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_J:
-			confirm()
+			confirm(Devices.of_event(event))
 		KEY_ESCAPE:
 			back()
 

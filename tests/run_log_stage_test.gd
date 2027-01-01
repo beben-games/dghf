@@ -153,12 +153,14 @@ func _test_the_log_says_what_was_held() -> void:
 	stage.free()
 
 
-## Each pad is its own player's: the second pad says nothing of player 1.
+## Each pad is its own player's: the pad that joined as player 2 says nothing of player 1.
 func _test_the_log_says_what_each_player_held() -> void:
 	var stage: PocStage = _logged(PocStage.Mode.MELEE, "devices_two")
 	var path: String = stage.run_log.path
-	stage.join(PlayerInput.new(2, InputSource.new()))
+	stage.device_sources = {1: InputSource.Scripted.new(PackedInt32Array([0, Buttons.LIGHT, 0]))}
 	stage.tick()
+	stage.tick()
+	_check(stage.players.size() == 2 and stage.device_of(2) == 1, "pad 1 joined as player 2")
 	stage._unhandled_input(_pad_button(1, JOY_BUTTON_X))
 	stage._unhandled_input(_pad_stick(1, JOY_AXIS_LEFT_X, 0.9))
 	stage._unhandled_input(_pad_button(2, JOY_BUTTON_X))

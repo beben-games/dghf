@@ -291,42 +291,43 @@ func _test_a_replay_plays_the_same() -> void:
 ## (a pad's, stuck) holds the fight half a second at most.
 func _test_the_fight_waits_for_the_button_to_be_let_go() -> void:
 	var stage: PocStage = _stage(PocStage.Mode.MELEE, true)
-	Input.action_press("p1_light")
+	Input.action_press("kb_light")
 	stage.dialogue_box.skip()
 	for i in 10:
 		stage._physics_process(1.0 / 60.0)
 	_check(stage._tick == 0, "with the light button still down, the fight has not started (tick %d)" % stage._tick)
-	Input.action_release("p1_light")
+	Input.action_release("kb_light")
 	stage._physics_process(1.0 / 60.0)
 	_check(stage._tick == 1, "let go, it starts")
 	stage.free()
 	stage = _stage(PocStage.Mode.MELEE, true)
-	Input.action_press("p2_jump")
+	InputSource.Device.register(1)
+	Input.action_press("pad1_jump")
 	stage.dialogue_box.skip()
 	var frames: int = 0
 	while stage._tick == 0 and frames < 200:
 		frames += 1
 		stage._physics_process(1.0 / 60.0)
 	_check(stage._tick == 1 and frames == PocStage.RELEASE_WAIT + 1, "a button that never comes up holds the fight %d frames, no more (%d)" % [PocStage.RELEASE_WAIT, frames])
-	Input.action_release("p2_jump")
+	Input.action_release("pad1_jump")
 	stage.free()
 	# The boss fight and the sandbox, entered from the select with its confirming key still down.
 	for mode: PocStage.Mode in [PocStage.Mode.BOSS_FIGHT, PocStage.Mode.SANDBOX]:
-		Input.action_press("p1_light")
+		Input.action_press("kb_light")
 		stage = _stage(mode, true)
 		for i in 5:
 			stage._physics_process(1.0 / 60.0)
 		_check(stage._tick == 0, "the %s waits for the select's key to be let go" % PocStage.Mode.keys()[mode])
-		Input.action_release("p1_light")
+		Input.action_release("kb_light")
 		stage._physics_process(1.0 / 60.0)
 		_check(stage._tick == 1, "and starts")
 		stage.free()
 	# A stage nobody entered from the select waits for nothing.
-	Input.action_press("p1_light")
+	Input.action_press("kb_light")
 	stage = _stage(PocStage.Mode.SANDBOX, false)
 	stage._physics_process(1.0 / 60.0)
 	_check(stage._tick == 1, "a stage made any other way starts at once")
-	Input.action_release("p1_light")
+	Input.action_release("kb_light")
 	stage.free()
 
 
@@ -338,19 +339,21 @@ func _pad(device: int, button: JoyButton) -> InputEventJoypadButton:
 	return event
 
 
-## Any player's pad gives the next line with its light or its jump button, and Start skips.
+## Any pad gives the next line with its light or its jump button, whoever holds it (issue
+## #236), and Start skips.
 func _test_pads() -> void:
+	for pad in 3:
+		InputSource.Device.register(pad)
 	var stage: PocStage = _stage(PocStage.Mode.MELEE, true)
 	stage._unhandled_input(_pad(0, JOY_BUTTON_X))
-	_check(stage.dialogue_box.index == 1, "player 1's pad: light gives the next line")
+	_check(stage.dialogue_box.index == 1, "a pad: light gives the next line")
 	stage._unhandled_input(_pad(1, JOY_BUTTON_A))
-	_check(stage.dialogue_box.index == 2, "player 2's pad: jump too")
+	_check(stage.dialogue_box.index == 2, "another pad: jump too")
 	stage._unhandled_input(_pad(2, JOY_BUTTON_X))
-	_check(stage.dialogue_box.index == 3, "and player 3's")
+	_check(stage.dialogue_box.index == 3, "and a third")
 	stage._unhandled_input(_pad(1, JOY_BUTTON_B))
 	stage._unhandled_input(_pad(0, JOY_BUTTON_Y))
-	stage._unhandled_input(_pad(3, JOY_BUTTON_A))
-	_check(stage.dialogue_box.index == 3 and stage.talking(), "guard, heavy and a fourth pad give nothing")
+	_check(stage.dialogue_box.index == 3 and stage.talking(), "guard and heavy give nothing")
 	stage._unhandled_input(_pad(2, JOY_BUTTON_START))
 	_check(not stage.talking(), "Start, on any pad, skips")
 	stage.free()

@@ -104,7 +104,7 @@ const DEFAULT_SKIN: String = "res://assets/sprites/jeanne/auburn_lys"
 ## so other art can be tried in a build without being packed into it.
 const BUILD_SKIN: String = "skins/player"
 const HELP: String = "Tab or (Start): pause menu, with every control and key"
-const JOIN_HELP: String = "        Any button on another pad joins, up to 3 players"
+const JOIN_HELP: String = "        Any button on another pad, or on the keyboard, joins, up to 3 players"
 const PAUSE_HELP: String = """PAUSED        Tab, Esc or (Start): back to the fight        M or (Back): main menu
 
 Move: A, D or the stick       Jump: W, Space or (A); a direction held steers it       Crouch: S         Change lane: Q, E or the shoulders
@@ -145,6 +145,17 @@ var views: Array[FighterView] = []
 var _party: Array[Body] = []
 ## Where pads 2 and 3 wait to join. Ticked outside the boss fight.
 var lobby: Lobby = Lobby.new()
+## The device of each player, in the players' order, as the select left them (issue #236).
+## Read once when the stage is made, then emptied. Empty: player 1 holds the keyboard and the
+## first pad together, as every stage did before, and as a tool or a test still gets.
+static var seat_devices: PackedInt32Array = PackedInt32Array()
+## For a test: the devices there are and what each gives, in place of the real ones.
+var device_sources: Dictionary[int, InputSource] = {}
+## Which player holds each device, and the devices seen at rest since they were last free: one
+## already held down or leaning when it is first seen joins nobody until it has come to rest.
+var _device_player: Dictionary[int, int] = {}
+var _device_rested: Dictionary[int, bool] = {}
+var _watched: Dictionary[int, InputSource] = {}
 ## The big dummies: full fighters of team 2, as many as the sandbox adds (one in the boss fight).
 var _dummies: Array[Fighter] = []
 var _dummy_views: Array[FighterView] = []
@@ -354,15 +365,19 @@ func _ready() -> void:
 	add_child(_layer)
 
 	_skin = _find_skin()
-	# Player 1 is always in, on the keyboard and the first pad. The other pads wait in the lobby.
+	# Player 1 is always in, on the device the select gave, or on the keyboard and the first
+	# pad. The other players wait in the lobby for a device to press (issue #236).
 	strip = InputStrip.new()
 	strip.position = Vector2(24.0, 276.0)
 	strip.visible = false
 	_layer.add_child(strip)
 	_begin_session()
-	_add_player(PlayerInput.new(1, session.source(1, InputSource.Device.new(1))), _fighter, 1, SCREEN.x / 2.0, _start_lane())
+	for device in Devices.connected():
+		InputSource.Device.register(device)
+	_add_player(PlayerInput.new(1, session.source(1, _first_source())), _fighter, 1, SCREEN.x / 2.0, _start_lane())
 	for index in range(2, MAX_PLAYERS + 1):
-		lobby.add(index, session.source(index, InputSource.Device.new(index)))
+		var place := InputSource.Seat.new()
+		lobby.add(index, session.source(index, place), place)
 
 	props = Props.new()
 	props.setup(lanes(), scales())
@@ -620,6 +635,78 @@ func _add_health_bar(slot: int, color: Color) -> void:
 		t.visible = players.size() > 1
 
 
+## What player 1 reads: the device the select seated first, or the keyboard and the first pad
+## together. Either way those devices are held from now on, and join nobody else.
+func _first_source() -> InputSource:
+	var given: PackedInt32Array = seat_devices
+	seat_devices = PackedInt32Array()
+	if given.is_empty():
+		_device_player[Devices.KEYBOARD] = 1
+		_device_player[0] = 1
+		return InputSource.Merged.new([InputSource.Device.new(Devices.KEYBOARD), InputSource.Device.new(0)] as Array[InputSource])
+	_device_player[given[0]] = 1
+	return InputSource.Device.new(given[0])
+
+
+## The device player `player` holds: Devices.NONE for a player who holds several, and while a
+## replay plays, when nobody holds anything.
+## What a player is shown of a button (issue #236): its key for the keyboard's player, the
+## pad's button for a pad's, and both for a player who holds the pair, or in a replay.
+func shows_of(player: int) -> int:
+	var device: int = device_of(player)
+	if device == Devices.KEYBOARD:
+		return MotionPrompt.Shows.KEYS
+	return MotionPrompt.Shows.PAD if device >= 0 else MotionPrompt.Shows.BOTH
+
+
+func device_of(player: int) -> int:
+	var found: int = Devices.NONE
+	for device: int in _device_player:
+		if _device_player[device] == player:
+			if found != Devices.NONE:
+				return Devices.NONE
+			found = device
+	return found
+
+
+## The devices there are now, lowest first: a test's, or the keyboard and the connected pads.
+func _devices() -> Array[int]:
+	if device_sources.is_empty():
+		return Devices.connected()
+	var given: Array[int] = []
+	given.assign(device_sources.keys())
+	given.sort()
+	return given
+
+
+func _device_source(device: int) -> InputSource:
+	if device_sources.has(device):
+		return device_sources[device]
+	if not _watched.has(device):
+		_watched[device] = InputSource.Device.new(device)
+	return _watched[device]
+
+
+## Once a tick, before the lobby: a device nobody holds that presses a button, after having
+## been seen at rest, sits on the lowest free player (issue #236). Lowest device first, so two
+## that press on one tick each get their own seat.
+func _seat_devices() -> void:
+	for device in _devices():
+		if _device_player.has(device):
+			continue
+		var mask: int = _device_source(device).sample(0)
+		if mask == 0:
+			_device_rested[device] = true
+			continue
+		if not _device_rested.get(device, false):
+			continue
+		var player: int = lobby.seat(device, _device_source(device), mask)
+		if player == 0:
+			continue
+		_device_player[device] = player
+		_device_rested.erase(device)
+
+
 ## A player joins with `input`, a step behind the first living player, in its
 ## lane, facing its way. The lobby hands the input over with the joining press
 ## already swallowed; a test may call this directly.
@@ -628,6 +715,8 @@ func join(input: PlayerInput) -> Fighter:
 	var at_x: float = clampf(leader.x - leader.facing * JOIN_GAP, leader.bounds.x, leader.bounds.y)
 	var fighter: Fighter = _add_player(input, null, input.player, at_x, leader.lane)
 	fighter.facing = leader.facing
+	if run_log != null and device_of(input.player) != Devices.NONE:
+		run_log.used(input.player, Devices.label(device_of(input.player)))
 	return fighter
 
 
@@ -876,11 +965,15 @@ func _dialogue_input(event: InputEvent) -> void:
 			return
 
 
+## Any device's (issue #236): whoever holds a pad or the keyboard can read on.
 func _dialogue_actions() -> PackedStringArray:
 	var actions: PackedStringArray = []
-	for index in range(1, MAX_PLAYERS + 1):
+	# A pad that connected since the stage was made (a guest arriving) is read too.
+	for device in Devices.connected():
+		InputSource.Device.register(device)
+	for device in range(Devices.KEYBOARD, Devices.MAX_PADS):
 		for button in DIALOGUE_BUTTONS:
-			var action: String = "p%d_%s" % [index, Buttons.NAMES[button]]
+			var action: String = Devices.action(device, button)
 			if InputMap.has_action(action):
 				actions.append(action)
 	return actions
@@ -917,7 +1010,12 @@ func tick() -> void:
 	session.before_tick(_tick)
 	_tick += 1
 	if mode != Mode.BOSS_FIGHT:
-		for input in lobby.tick():
+		# Nobody joins a fight that is over (issue #236): a press after everyone was down used
+		# to put a new player in and start the fight again, after its log had ended.
+		var open: bool = not fight_over()
+		if open and not session.playing:
+			_seat_devices()
+		for input in lobby.tick(open):
 			if players.size() < MAX_PLAYERS:
 				join(input)
 	for player in players:
@@ -1125,26 +1223,24 @@ func debug_key(keycode: Key, replayed: bool = false) -> void:
 const STICK_HELD: float = 0.5
 
 
-## Tells the run's log what a player holds (issue #185): the keyboard, which is player 1's, or
-## the pad of that number, when it presses one of a fighter's buttons. Only what is held is
-## noted, never which button: the fight's inputs are the replay's.
+## Tells the run's log what a player holds (issue #185): the keyboard or a pad, when the
+## player who holds that device (issue #236) presses one of a fighter's buttons. Only what is
+## held is noted, never which button: the fight's inputs are the replay's.
 func _note_device(event: InputEvent) -> void:
 	if run_log == null or run_log.ended:
 		return
-	var player: int = 1
-	var device: String = "keyboard"
-	if event is InputEventJoypadButton or event is InputEventJoypadMotion:
-		player = event.device + 1
-		device = "pad"
-	elif not event is InputEventKey:
+	var which: int = Devices.of_event(event)
+	if not _device_player.has(which):
 		return
+	var player: int = _device_player[which]
+	var device: String = Devices.label(which)
 	# The left stick is asked directly: it need not be among the actions (issue #182).
 	var stick: InputEventJoypadMotion = event as InputEventJoypadMotion
 	if stick != null and stick.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y] and absf(stick.axis_value) >= STICK_HELD:
 		run_log.used(player, device)
 		return
 	for bit: int in Buttons.NAMES:
-		var action: String = "p%d_%s" % [player, Buttons.NAMES[bit]]
+		var action: String = Devices.action(which, bit)
 		if InputMap.has_action(action) and event.is_action_pressed(action):
 			run_log.used(player, device)
 			return
@@ -1598,14 +1694,15 @@ func _update_head_prompt(i: int) -> void:
 	if casting != null and casting.mana_cost > 0 and not casting.motion.is_empty() and player.move_frame > casting.projectile_frame:
 		_spells_cast[i][MotionPrompt.word_for(casting, player.max_mana)] = true
 	var lesson: String = _lesson(i)
+	head.set_shows(shows_of(player.input.player))
 	if player.spell_cut_ticks > 0 and player.health > 0 and not player.is_dying() and not fight_over():
 		# Hit out of a spell before it left: said where she is looking, for a moment.
 		head.show_note(SPELL_CUT)
 	elif lesson != "":
 		# The pieces are built when the lesson or its arrow changes, not every tick.
-		var key: String = "%s %d" % [lesson, _lesson_way[i]]
+		var key: String = "%s %d %d" % [lesson, _lesson_way[i], head.shows]
 		if not head.visible or head.line_key != key:
-			head.show_line(lesson, lesson_pieces(lesson, _lesson_way[i]), key)
+			head.show_line(lesson, lesson_pieces(lesson, _lesson_way[i], head.shows), key)
 	elif not mana_prompts[i].visible or _spells_cast[i].has(mana_prompts[i].word):
 		head.visible = false
 		return
@@ -1665,14 +1762,14 @@ func _lesson_due(lesson: String, i: int) -> bool:
 
 
 ## A lesson's line: its words, each key drawn as a key and each pad button as a button.
-static func lesson_pieces(lesson: String, way: int = 1) -> Array:
+static func lesson_pieces(lesson: String, way: int = 1, shows: int = MotionPrompt.Shows.BOTH) -> Array:
 	var p := MotionPrompt.Piece
 	if lesson == LESSON_GUARD:
-		return [[p.WORDS, "Guard: hold"], [p.KEY, "K"], [p.WORDS, "or"], [p.PAD, "B"]]
-	return [
+		return MotionPrompt.only([[p.WORDS, "Guard: hold"], [p.KEY, "K"], [p.WORDS, "or"], [p.PAD, "B"]], shows)
+	return MotionPrompt.only([
 		[p.WORDS, "Run:"], [p.KEY, "Shift"], [p.WORDS, "or"], [p.PAD, "RT"], [p.WORDS, "+"], [p.ARROW, way],
 		[p.WORDS, "then"], [p.KEY, "J"], [p.WORDS, "or"], [p.PAD, "X"],
-	]
+	], shows)
 
 
 ## Whether a player is to be warned (issue #225): alive, in a fight that is not over, at or
@@ -1716,6 +1813,7 @@ func _update_combo() -> void:
 		if players[i].health <= 0 or fight_over():
 			mana_prompts[i].visible = false
 		else:
+			mana_prompts[i].set_shows(shows_of(players[i].input.player))
 			mana_prompts[i].show_for(players[i])
 		_update_head_prompt(i)
 		guard_bars[i].size.x = _bar_length(players[i].guard, players[i].max_guard, BAR_WIDTH)

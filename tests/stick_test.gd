@@ -83,9 +83,9 @@ func _test_a_quarter_circle_passes_through_its_diagonal() -> void:
 
 ## The stick is no longer among the actions' events, or it would be read twice, the old way too.
 func _test_the_stick_is_read_once() -> void:
-	InputSource.Device.new(1)
+	InputSource.Device.new(0)
 	for direction: String in ["left", "right", "up", "down"]:
-		var action: String = "p1_%s" % direction
+		var action: String = "pad0_%s" % direction
 		var motions: int = 0
 		var pad_buttons: int = 0
 		for event in InputMap.action_get_events(action):
@@ -96,7 +96,7 @@ func _test_the_stick_is_read_once() -> void:
 		_check(motions == 0, "%s has no stick axis of its own (%d)" % [action, motions])
 		_check(pad_buttons == 1, "and keeps the d-pad (%d)" % pad_buttons)
 	var triggers: int = 0
-	for event in InputMap.action_get_events("p1_special"):
+	for event in InputMap.action_get_events("pad0_special"):
 		if event is InputEventJoypadMotion:
 			triggers += 1
 	_check(triggers == 1, "Special keeps its trigger (%d)" % triggers)
@@ -113,16 +113,16 @@ class FakeStick:
 
 
 func _test_a_pad_gives_its_stick_and_its_buttons() -> void:
-	var source := FakeStick.new(1)
+	var source := FakeStick.new(0)
 	_check(source.sample(1) == 0, "nothing held, nothing read (%d)" % source.sample(1))
 	source.stick = Vector2(0.6, 0.6)
 	_check(source.sample(1) == Buttons.RIGHT | Buttons.DOWN, "the stick's directions are in the sample (%d)" % source.sample(1))
-	Input.action_press("p1_light")
+	Input.action_press("pad0_light")
 	_check(source.sample(1) == Buttons.RIGHT | Buttons.DOWN | Buttons.LIGHT, "with the buttons held (%d)" % source.sample(1))
-	Input.action_release("p1_light")
+	Input.action_release("pad0_light")
 
 
-## The pad's own axes, as the engine hands them over: pad 0 is player 1's, pad 1 player 2's,
+## The pad's own axes, as the engine hands them over: each pad is read by its own source,
 ## X is left and right, Y up and down, and the right stick is nobody's direction.
 func _push(pad: int, axis: JoyAxis, value: float) -> void:
 	var motion := InputEventJoypadMotion.new()
@@ -134,8 +134,8 @@ func _push(pad: int, axis: JoyAxis, value: float) -> void:
 
 
 func _test_each_pad_is_its_own_players() -> void:
-	var one := InputSource.Device.new(1)
-	var two := InputSource.Device.new(2)
+	var one := InputSource.Device.new(0)
+	var two := InputSource.Device.new(1)
 	_push(0, JOY_AXIS_LEFT_X, 0.9)
 	_check(one.sample(1) == Buttons.RIGHT, "the first pad's stick pushed right is player 1's right (%d)" % one.sample(1))
 	_check(two.sample(2) == 0, "and nothing of player 2's (%d)" % two.sample(2))

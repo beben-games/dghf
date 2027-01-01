@@ -324,22 +324,23 @@ func _test_facing_left() -> void:
 
 
 func _test_the_device_has_the_button() -> void:
-	InputSource.Device.new(1)
-	_check(InputMap.has_action("p1_special"), "player 1 has a Special action")
-	if not InputMap.has_action("p1_special"):
+	InputSource.Device.new(Devices.KEYBOARD)
+	InputSource.Device.new(0)
+	_check(InputMap.has_action("kb_special") and InputMap.has_action("pad0_special"), "the keyboard and a pad each have a Special action")
+	if not InputMap.has_action("kb_special") or not InputMap.has_action("pad0_special"):
 		return
 	var has_key: bool = false
 	var has_trigger: bool = false
-	for event in InputMap.action_get_events("p1_special"):
+	for event in InputMap.action_get_events("kb_special") + InputMap.action_get_events("pad0_special"):
 		if event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_I:
 			has_key = true
 		if event is InputEventJoypadMotion and (event as InputEventJoypadMotion).axis == JOY_AXIS_TRIGGER_LEFT:
 			has_trigger = true
 	_check(has_key, "on the I key")
 	_check(has_trigger, "and the left trigger")
-	InputSource.Device.new(2)
+	InputSource.Device.new(1)
 	var pad_only: bool = true
-	for event in InputMap.action_get_events("p2_special"):
+	for event in InputMap.action_get_events("pad1_special"):
 		if event is InputEventKey:
 			pad_only = false
-	_check(InputMap.has_action("p2_special") and pad_only, "player 2 has it on their own pad only")
+	_check(InputMap.has_action("pad1_special") and pad_only, "a second pad has it on that pad only")

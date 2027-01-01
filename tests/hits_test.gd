@@ -547,10 +547,28 @@ func _test_standing_lights_stay_put() -> void:
 	_clear()
 	var attacker := _fighter(600.0, 1, [A])
 	var moved: bool = false
+	var seen: Array[StringName] = []
 	for i in 27:
 		_run(1)
 		moved = moved or attacker.x != 600.0
+		if attacker.move != null and not seen.has(attacker.move.id):
+			seen.append(attacker.move.id)
+	_check(seen == [&"light"], "(the light came out: %s)" % [seen])
 	_check(not moved, "a light from standing never moves the fighter (at %.0f)" % attacker.x)
+	# Both lights on a body in reach, pressed slowly, so that neither is cut short on its
+	# first hit frame: this is where the step showed.
+	_clear()
+	attacker = _fighter(600.0, 1, [A] + _repeat(0, 20) + [A])
+	_fighter(800.0, 2)
+	moved = false
+	seen.clear()
+	for i in 60:
+		_run(1)
+		moved = moved or attacker.x != 600.0
+		if attacker.move != null and not seen.has(attacker.move.id):
+			seen.append(attacker.move.id)
+	_check(seen == [&"light", &"light_2"], "(light, then the second light: %s)" % [seen])
+	_check(not moved, "nor do a light and a second light played out on a body in reach (at %.0f)" % attacker.x)
 	for path in ["light", "light_2", "light_3", "heavy"]:
 		var standing: Move = load("res://data/moves/poc/%s.tres" % path)
 		_check(standing.travel == 0.0, "%s has no travel (%.1f)" % [path, standing.travel])

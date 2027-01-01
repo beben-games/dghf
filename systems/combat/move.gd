@@ -52,6 +52,14 @@ enum Special { NONE, MOTION, NEUTRAL, SIDE, DOWN }
 ## The id of the move to do instead when the fighter can't pay: a heavy spell's light version. Empty for none.
 @export var fallback: StringName = &""
 
+@export_group("Buff")
+## A buff the move gives its user as it starts (issue #239, the fast one's super): for
+## `buff_ticks` ticks the user's hits do `buff_damage` times their damage, and it walks, runs
+## and dashes `buff_speed` times as fast. 0 ticks is no buff.
+@export var buff_ticks: int = 0
+@export var buff_damage: float = 1.0
+@export var buff_speed: float = 1.0
+
 @export_group("Movement")
 ## Frames during which nothing can hit the user (a rising uppercut's start-up). Last below first means none.
 @export var invincible_from: int = 1

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://systems/characters/character_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://systems/combat/move.gd" id="m_script"]
+[ext_resource type="Script" path="res://systems/combat/hit_box.gd" id="h_script"]
+
+[ext_resource type="Resource" path="res://data/moves/striker/frenzy.tres" id="m_frenzy"]
+[ext_resource type="Resource" path="res://data/moves/striker/pierce.tres" id="m_pierce"]
+[ext_resource type="Resource" path="res://data/moves/striker/light_4.tres" id="m_light_4"]
+[ext_resource type="Resource" path="res://data/moves/striker/light_3.tres" id="m_light_3"]
+[ext_resource type="Resource" path="res://data/moves/striker/light_2.tres" id="m_light_2"]
+[ext_resource type="Resource" path="res://data/moves/striker/light_1.tres" id="m_light_1"]
+[ext_resource type="Resource" path="res://data/moves/striker/heavy.tres" id="m_heavy"]
+[ext_resource type="Resource" path="res://data/moves/striker/air_light.tres" id="m_air_light"]
+[ext_resource type="Resource" path="res://data/moves/striker/dash_light.tres" id="m_dash_light"]
+
+[sub_resource type="Resource" id="Resource_dash_hit"]
+script = ExtResource("h_script")
+damage = 12
+mana = 4
+hitstun = 10
+hitstop = 3
+blockstun = 6
+
+[resource]
+script = ExtResource("1_data")
+id = &"striker"
+display_name = "Striker"
+playable = true
+moves = Array[ExtResource("m_script")]([ExtResource("m_frenzy"), ExtResource("m_pierce"), ExtResource("m_light_4"), ExtResource("m_light_3"), ExtResource("m_light_2"), ExtResource("m_light_1"), ExtResource("m_heavy"), ExtResource("m_air_light"), ExtResource("m_dash_light")])
+max_health = 85
+max_guard = 80
+walk_speed = 9.0
+run_speed = 15.0
+jump_speed = 34.0
+lane_change_ticks = 4
+dodge_ticks = 12
+dodge_invincible_to = 9
+dodge_speed = 32.0
+dash_hit = SubResource("Resource_dash_hit")
+figure_color = Color(0.2, 0.85, 0.8, 1)

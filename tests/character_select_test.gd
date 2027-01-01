@@ -97,6 +97,7 @@ func _test_the_cursor() -> void:
 	_check(select.cursor == 0, "right wraps along the row")
 	select.move(0, 1)
 	_check(select.cursor == 3, "down goes to the cell under")
+	_check(select.name_shown() == "???", "a black cell has no name (%s)" % select.name_shown())
 	select.move(-1, 0)
 	_check(select.cursor == 5, "left wraps along the row")
 	select.move(0, 1)
@@ -174,8 +175,10 @@ func _test_the_keys() -> void:
 	select._unhandled_input(_key(KEY_LEFT))
 	_check(select.cursor == 2, "left wraps")
 	PocStage.story = false
+	select._unhandled_input(_key(KEY_DOWN))  # the second row: black while the roster fills the first
 	select._unhandled_input(_key(KEY_ENTER))
 	_check(select.shaking() and not PocStage.story, "Enter on a black cell only shakes it")
+	select._unhandled_input(_key(KEY_UP))
 	select._unhandled_input(_key(KEY_RIGHT))
 	for confirm: Key in [KEY_ENTER, KEY_SPACE, KEY_J]:
 		PocStage.story = false

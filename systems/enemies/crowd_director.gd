@@ -431,13 +431,20 @@ func _flank_lane(target: Body) -> int:
 	return best
 
 
-## The living players: nobody walks through them in their lane (issue #75).
+## The living players: nobody walks through them in their lane (issue #75). One in a dash
+## that passes (issue #239) is no wall while it does: it goes through the crowd, and whoever
+## it leaves behind is on its other side when it stands again.
 func _walls() -> Array[Body]:
 	var walls: Array[Body] = []
 	for wall in targets:
-		if wall.state != Body.State.DEAD:
+		if wall.state != Body.State.DEAD and not _passing(wall):
 			walls.append(wall)
 	return walls
+
+
+func _passing(wall: Body) -> bool:
+	var fighter: Fighter = wall as Fighter
+	return fighter != null and fighter.passing()
 
 
 ## Which side of each wall every body is on, before it moves: 1 right, -1 left, 0 when the

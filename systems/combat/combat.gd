@@ -12,6 +12,8 @@ signal settled(target: Body, attacker: Body, cause: StringName, landed: bool, da
 ## What a hit of a projectile is called there, by Projectiles.Kind.
 const PROJECTILE_CAUSES: Array[StringName] = [&"shot", &"burst", &"missile"]
 const CARRY_CAUSE: StringName = &"thrown_body"
+## And the hit of a dash that passes (issue #239).
+const PASS_CAUSE: StringName = &"dash_pass"
 
 var fighters: Array[Body] = []
 var projectiles: Projectiles
@@ -74,6 +76,7 @@ func resolve() -> void:
 	shake = 0.0
 	_resolve_moves()
 	_resolve_healing_boxes()
+	_resolve_passes()
 	if projectiles != null:
 		_resolve_projectiles()
 	_resolve_carries()
@@ -292,6 +295,8 @@ func _resolve_moves() -> void:
 	for attacker in fighters:
 		if not attacker.is_attacking():
 			continue
+		var first: int = hits.size()
+		var limited: bool = false
 		for target in fighters:
 			if not _can_hit(attacker.team, attacker.lane, target):
 				continue
@@ -305,7 +310,13 @@ func _resolve_moves() -> void:
 					hits.append(box)
 					points.append(impact_point(attacker, box, hurt))
 					causes.append(attacker.move.id)
+					limited = limited or box.max_targets > 0
 					break
+		if limited:
+			_keep_nearest(attacker, first, attackers, targets, hits, points, causes)
+	# Under a buff (issue #239) a fighter's hits land as it deals them now.
+	for i in hits.size():
+		hits[i] = _dealt(attackers[i], hits[i])
 
 	# The attacker freezes once per swing, for the longest hitstop it landed. A
 	# blocked hit freezes for less.
@@ -368,6 +379,71 @@ func _heal(target: Body, hit: HitBox) -> void:
 		target.health = maxi(target.health, mini(target.health + hit.damage, target.max_health))
 
 
+## Cuts the hits found this tick for `attacker`, listed from `first` on, down to what its
+## boxes allow (issue #239): a box that names a number of targets lands on that many a swing
+## at most, those it touched on earlier ticks counted, the nearest to the attacker along the
+## lane first, and of two as near the one found first.
+func _keep_nearest(attacker: Body, first: int, attackers: Array[Body], targets: Array[Body], hits: Array[HitBox], points: PackedVector2Array, causes: Array[StringName]) -> void:
+	var dropped: PackedInt32Array = PackedInt32Array()
+	var looked_at: Array[HitBox] = []
+	for i in range(first, hits.size()):
+		var box: HitBox = hits[i]
+		if box.max_targets <= 0 or looked_at.has(box):
+			continue
+		looked_at.append(box)
+		var room: int = box.max_targets
+		for group in attacker.swing_groups:
+			if group == box.group:
+				room -= 1
+		# This box's hits, nearest first.
+		var found: PackedInt32Array = PackedInt32Array()
+		for j in range(i, hits.size()):
+			if hits[j] != box:
+				continue
+			var at: int = found.size()
+			while at > 0 and absf(targets[found[at - 1]].x - attacker.x) > absf(targets[j].x - attacker.x):
+				at -= 1
+			found.insert(at, j)
+		for n in range(maxi(room, 0), found.size()):
+			dropped.append(found[n])
+	dropped.sort()
+	for n in range(dropped.size() - 1, -1, -1):
+		attackers.remove_at(dropped[n])
+		targets.remove_at(dropped[n])
+		hits.remove_at(dropped[n])
+		points.remove_at(dropped[n])
+		causes.remove_at(dropped[n])
+
+
+## `hit` as `attacker` deals it now: a fighter under a buff hits harder (issue #239).
+func _dealt(attacker: Body, hit: HitBox) -> HitBox:
+	var fighter: Fighter = attacker as Fighter
+	return fighter.buffed(hit) if fighter != null else hit
+
+
+## A fighter in a dash that passes (issue #239, `Fighter.passing`) hits each enemy it goes
+## through in its lane with its `dash_hit`, once a dash: bodies that fight, so no barrel.
+## The hit pushes the way the dash goes, so a shield facing the dash holds it. It is the
+## fighter's own hit, for its combo and its mana, and the dash does not freeze for it.
+func _resolve_passes() -> void:
+	for body in fighters:
+		var passer: Fighter = body as Fighter
+		if passer == null or not passer.passing():
+			continue
+		var box: Rect2 = passer.hurt_rect()
+		var hit: HitBox = passer.buffed(passer.dash_hit)
+		for target in fighters:
+			if not _can_hit(passer.team, passer.lane, target) or not target.fights() or passer.pass_targets.has(target):
+				continue
+			var hurt: Rect2 = target.hurt_rect()
+			if not box.intersects(hurt):
+				continue
+			passer.pass_targets.append(target)
+			if _land(target, hit, passer.dodge_direction, box.intersection(hurt).get_center(), passer, PASS_CAUSE):
+				_count(passer)
+				passer.on_hit_landed(hit)
+
+
 func _resolve_projectiles() -> void:
 	var i: int = projectiles.count() - 1
 	while i >= 0:
@@ -395,7 +471,7 @@ func _resolve_projectiles() -> void:
 							if body.team == projectiles.team(i):
 								caster = body
 								break
-					var landed: bool = _land(target, hit, direction, box.intersection(target.hurt_rect()).get_center(), caster, PROJECTILE_CAUSES[projectiles.kind(i)])
+					var landed: bool = _land(target, _dealt(caster, hit), direction, box.intersection(target.hurt_rect()).get_center(), caster, PROJECTILE_CAUSES[projectiles.kind(i)])
 					if landed and target.fights():
 						if caster != null:
 							_count(caster)

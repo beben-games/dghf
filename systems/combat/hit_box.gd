@@ -50,6 +50,10 @@ extends Resource
 ## The push goes away from the attacker, whichever way the attacker faces (issue #142): a
 ## swing that reaches behind sends a body there backward. Without it, the way the attacker faces.
 @export var away: bool = false
+## The most targets the box lands on in one swing, the nearest to the attacker along the lane
+## first (issue #239, the fast one's strikes); a blocked hit is one of them. 0 is everyone it
+## reaches.
+@export var max_targets: int = 0
 ## A move hits each target once per group: boxes in different groups are separate hits
 ## (a spinning kick that hits twice has two boxes in groups 0 and 1).
 @export var group: int = 0

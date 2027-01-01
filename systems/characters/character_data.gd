@@ -37,6 +37,9 @@ extends Resource
 @export var dodge_ticks: int = 16
 @export var dodge_invincible_to: int = 11
 @export var dodge_speed: float = 18.0
+## What its dash does to each enemy it goes through (issue #239): with one, the dash passes
+## through the crowd. None, as for Jeanne, and the crowd holds the dash as it holds a walk.
+@export var dash_hit: HitBox
 ## The plain figure's colour, for a character with no skin. Left clear, the figure is drawn
 ## in its player's colour.
 @export var figure_color: Color = Color(0.0, 0.0, 0.0, 0.0)
@@ -58,6 +61,7 @@ func apply(fighter: Fighter) -> void:
 	fighter.dodge_ticks = dodge_ticks
 	fighter.dodge_invincible_to = dodge_invincible_to
 	fighter.dodge_speed = dodge_speed
+	fighter.dash_hit = dash_hit
 
 
 func has_move(id: StringName) -> bool:

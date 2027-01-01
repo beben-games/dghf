@@ -182,6 +182,17 @@ func _test_a_spell_cut_short_costs_nothing() -> void:
 	_check(attacker.mana == 30, "and it cost her nothing (%d left)" % attacker.mana)
 	_run(120)
 	_check(attacker.mana == 30, "nor later (%d left)" % attacker.mana)
+	# Three missiles are one spell: paid for once, when the first leaves, whatever comes after.
+	_clear()
+	var missiles: Move = load("res://data/moves/poc/missiles_heavy.tres")
+	attacker = _fighter(600.0, 1, [], 100)
+	_check(attacker.start_move(missiles) and missiles.projectile_count == 3, "(she casts the heavy missiles, three of them)")
+	_run(missiles.projectile_frame)
+	_check(attacker.mana == 100 and _projectiles.count() == 0, "nothing paid before the first missile (%d)" % attacker.mana)
+	_run(1)
+	_check(attacker.mana == 100 - missiles.mana_cost and _projectiles.count() == 1, "the first missile takes the spell's price (%d left, %d flying)" % [attacker.mana, _projectiles.count()])
+	_run(missiles.projectile_interval * 2 + 2)
+	_check(attacker.mana == 100 - missiles.mana_cost, "and the two after it take nothing more (%d left)" % attacker.mana)
 	# What the bar could not pay for when she started still does not start.
 	_clear()
 	attacker = _fighter(600.0, 1, _qcf() + [R | H] + _repeat(0, 40) + _qcf() + [R | H], 30)

@@ -216,6 +216,23 @@ var mana_prompts: Array[MotionPrompt] = []
 ## kind of spell once in this level: `_spells_cast` holds the words ("Spell", "Super") done.
 var head_prompts: Array[MotionPrompt] = []
 var _spells_cast: Array[Dictionary] = []
+## The lessons over a head (issue #223): what the level teaches besides the spells, each until
+## its player has done it once, or has been shown it for `LESSON_TICKS`. Done ones are kept in
+## `_spells_cast` under their names; `_lessons` counts, for each player, the ticks each was
+## shown and the ticks the guard was held.
+const LESSON_GUARD: String = "Guard"
+const LESSON_RUN: String = "Run"
+const LESSONS: Array[String] = [LESSON_GUARD, LESSON_RUN]
+## Ten seconds of a lesson on the screen, and it gives way: the spell's prompt shares its place.
+const LESSON_TICKS: int = 600
+## The guard held this long is the guard learnt: a third of a second, a press meant.
+const GUARD_LEARNT_TICKS: int = 20
+const GUARD_HELD: String = "held"
+const RUN_ATTACKS: Array[StringName] = [&"dash_light", &"dash_heavy"]
+const THROWER: StringName = &"thrower"
+var _lessons: Array[Dictionary] = []
+## The way each player's running-attack lesson points: towards the thrower it is about.
+var _lesson_way: Array[int] = []
 var guard_bars: Array[ColorRect] = []
 ## Whether player 1 has the tank's guard bar (F8).
 var _tank: bool = false
@@ -556,6 +573,8 @@ func _add_health_bar(slot: int, color: Color) -> void:
 	add_child(head)
 	head_prompts.append(head)
 	_spells_cast.append({})
+	_lessons.append({})
+	_lesson_way.append(1)
 	# The tag, over the health bar's left end: only when there is more than one player.
 	var tag := Label.new()
 	tag.position = Vector2(left + 8.0, top + 2.0)
@@ -1395,6 +1414,8 @@ func _start_over() -> void:
 	crowd.clear()
 	for cast in _spells_cast:
 		cast.clear()  # the prompt over a head starts again with the level
+	for lesson in _lessons:
+		lesson.clear()
 	for i in players.size():
 		var player: Fighter = players[i]
 		player.setup(player.input, lanes(), _start_lane(), SCREEN.x / 2.0 + START_GAP * (i - (players.size() - 1) / 2.0))
@@ -1515,9 +1536,12 @@ func _update_head_prompt(i: int) -> void:
 	# shown her nothing, so it has taught nothing.
 	if casting != null and casting.mana_cost > 0 and not casting.motion.is_empty() and player.move_frame > casting.projectile_frame:
 		_spells_cast[i][MotionPrompt.word_for(casting, player.max_mana)] = true
+	var lesson: String = _lesson(i)
 	if player.spell_cut_ticks > 0 and player.health > 0 and not player.is_dying() and not fight_over():
 		# Hit out of a spell before it left: said where she is looking, for a moment.
 		head.show_note(SPELL_CUT)
+	elif lesson != "":
+		head.show_line(lesson, lesson_pieces(lesson, _lesson_way[i]))
 	elif not mana_prompts[i].visible or _spells_cast[i].has(mana_prompts[i].word):
 		head.visible = false
 		return
@@ -1528,6 +1552,61 @@ func _update_head_prompt(i: int) -> void:
 	if not views[i].tag.is_empty():
 		top -= HEAD_PROMPT_TAG * player.depth_scale
 	head.position = Vector2(centre - head.size.x / 2.0, top + sin(_tick * 0.1) * 4.0)
+
+
+## The lesson to show over player `i`'s head this tick, or "" (issue #223). The level teaches
+## the guard as its first wave walks in, and the running attack when a stone thrower is on the
+## screen, one at a time and in that order, each until the player has done it or has been shown
+## it long enough. Called once a tick: it also notes what the player has learnt.
+func _lesson(i: int) -> String:
+	var player: Fighter = players[i]
+	var done: Dictionary = _spells_cast[i]
+	var shown: Dictionary = _lessons[i]
+	if player.state == Fighter.State.BLOCK:
+		shown[GUARD_HELD] = int(shown.get(GUARD_HELD, 0)) + 1
+		if int(shown[GUARD_HELD]) >= GUARD_LEARNT_TICKS:
+			done[LESSON_GUARD] = true
+	if player.move != null and player.is_attacking() and RUN_ATTACKS.has(player.move.id):
+		done[LESSON_RUN] = true
+	if mode != Mode.MELEE or fight_over() or player.health <= 0 or player.is_dying():
+		return ""
+	for lesson in LESSONS:
+		if done.has(lesson) or int(shown.get(lesson, 0)) >= LESSON_TICKS:
+			continue
+		if not _lesson_due(lesson, i):
+			continue
+		shown[lesson] = int(shown.get(lesson, 0)) + 1
+		return lesson
+	return ""
+
+
+## Whether there is something to try `lesson` on: enemies of a wave standing, for the guard; a
+## stone thrower on the screen, for the running attack, which then points at the nearest one.
+func _lesson_due(lesson: String, i: int) -> bool:
+	if lesson == LESSON_GUARD:
+		return _arenas.locked and _arenas.waves_sent >= 1 and crowd.count() > 0
+	var player: Fighter = players[i]
+	var nearest: float = INF
+	for body in crowd.alive():
+		if body.kind == null or body.kind.id != THROWER or body.is_dying():
+			continue
+		if body.x < camera.left() or body.x > camera.right():
+			continue
+		if absf(body.x - player.x) < nearest:
+			nearest = absf(body.x - player.x)
+			_lesson_way[i] = 1 if body.x >= player.x else -1
+	return nearest < INF
+
+
+## A lesson's line: its words, each key drawn as a key and each pad button as a button.
+static func lesson_pieces(lesson: String, way: int = 1) -> Array:
+	var p := MotionPrompt.Piece
+	if lesson == LESSON_GUARD:
+		return [[p.WORDS, "Guard: hold"], [p.KEY, "K"], [p.WORDS, "or"], [p.PAD, "B"]]
+	return [
+		[p.WORDS, "Run:"], [p.KEY, "Shift"], [p.WORDS, "or"], [p.PAD, "RT"], [p.WORDS, "+"], [p.ARROW, way],
+		[p.WORDS, "then"], [p.KEY, "J"], [p.WORDS, "or"], [p.PAD, "X"],
+	]
 
 
 ## The counter shows the best combo going, in the colour of the player who has

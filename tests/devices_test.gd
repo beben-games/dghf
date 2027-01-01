@@ -32,6 +32,7 @@ func _stage_tests() -> void:
 	_test_the_select_seats_player_one()
 	_test_without_the_select_player_one_has_the_pair()
 	_test_a_replay_reads_no_device()
+	_test_a_player_is_shown_their_own_device()
 	for node in _made:
 		node.free()
 	print("%d failed" % _failures if _failures else "all passed")
@@ -227,6 +228,42 @@ func _test_without_the_select_player_one_has_the_pair() -> void:
 	for i in 3:
 		stage.tick()
 	_check(stage.players.size() == 2 and stage.device_of(2) == 1, "the keyboard and pad 0 are player 1's already; pad 1 joins (%d players)" % stage.players.size())
+
+
+func _test_a_player_is_shown_their_own_device() -> void:
+	var piece := MotionPrompt.Piece
+	var shows := MotionPrompt.Shows
+	var both: Array = PocStage.lesson_pieces(PocStage.LESSON_RUN, 1)
+	var keys: Array = PocStage.lesson_pieces(PocStage.LESSON_RUN, 1, shows.KEYS)
+	var pad: Array = PocStage.lesson_pieces(PocStage.LESSON_RUN, 1, shows.PAD)
+	_check(both.has([piece.KEY, "Shift"]) and both.has([piece.PAD, "RT"]) and both.size() == 10, "a lesson names the key and the pad's button for a player who holds both")
+	_check(keys == [[piece.WORDS, "Run:"], [piece.KEY, "Shift"], [piece.WORDS, "+"], [piece.ARROW, 1], [piece.WORDS, "then"], [piece.KEY, "J"]], "the keys alone for the keyboard's player (%s)" % [keys])
+	_check(pad == [[piece.WORDS, "Run:"], [piece.PAD, "RT"], [piece.WORDS, "+"], [piece.ARROW, 1], [piece.WORDS, "then"], [piece.PAD, "X"]], "and the pad's buttons alone for a pad's (%s)" % [pad])
+	_check(PocStage.lesson_pieces(PocStage.LESSON_GUARD, 1, shows.PAD) == [[piece.WORDS, "Guard: hold"], [piece.PAD, "B"]], "the guard's lesson too")
+	var prompt := MotionPrompt.new()
+	var wide: float = prompt._width()
+	prompt.set_shows(shows.KEYS)
+	var with_keys: float = prompt._width()
+	_check(with_keys == prompt.cap_rect().end.x and with_keys < wide, "the spell prompt ends at its key for the keyboard's player")
+	prompt.set_shows(shows.PAD)
+	_check(prompt.button_rect().position.x == prompt.cap_rect().position.x and prompt._width() < wide, "and has the pad's button in the key's place for a pad's")
+	prompt.visible = true
+	prompt.set_shows(shows.PAD)
+	_check(prompt.visible, "asking for what is shown already changes nothing")
+	prompt.set_shows(shows.BOTH)
+	_check(not prompt.visible, "a change hides it until it is shown again, laid out anew")
+	prompt.free()
+	PocStage.seat_devices = PackedInt32Array([KB])
+	var stage := _stage(PocStage.Mode.MELEE, {KB: _scripted([]), 2: _scripted([0, A, 0])})
+	for i in 4:
+		stage.tick()
+	_check(stage.players.size() == 2 and stage.shows_of(1) == shows.KEYS and stage.shows_of(2) == shows.PAD, "in a fight, the keyboard's player is shown keys and a pad's player buttons")
+	_check(stage.head_prompts[0].shows == shows.KEYS and stage.head_prompts[1].shows == shows.PAD and stage.mana_prompts[1].shows == shows.PAD, "on their own prompts")
+	_check(stage.head_prompts[0].visible and stage.head_prompts[0].line == PocStage.lesson_pieces(PocStage.LESSON_GUARD, 1, shows.KEYS), "the level's first lesson reaches the keyboard's player with its key alone (%s)" % [stage.head_prompts[0].line])
+	PocStage.seat_devices = PackedInt32Array()
+	var alone := _stage(PocStage.Mode.MELEE, {KB: _scripted([]), 0: _scripted([])})
+	alone.tick()
+	_check(alone.shows_of(1) == shows.BOTH and alone.head_prompts[0].line == PocStage.lesson_pieces(PocStage.LESSON_GUARD, 1), "a player who holds the keyboard and a pad is shown both, as before")
 
 
 func _test_a_replay_reads_no_device() -> void:

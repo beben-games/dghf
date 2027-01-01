@@ -650,6 +650,15 @@ func _first_source() -> InputSource:
 
 ## The device player `player` holds: Devices.NONE for a player who holds several, and while a
 ## replay plays, when nobody holds anything.
+## What a player is shown of a button (issue #236): its key for the keyboard's player, the
+## pad's button for a pad's, and both for a player who holds the pair, or in a replay.
+func shows_of(player: int) -> int:
+	var device: int = device_of(player)
+	if device == Devices.KEYBOARD:
+		return MotionPrompt.Shows.KEYS
+	return MotionPrompt.Shows.PAD if device >= 0 else MotionPrompt.Shows.BOTH
+
+
 func device_of(player: int) -> int:
 	var found: int = Devices.NONE
 	for device: int in _device_player:
@@ -1685,14 +1694,15 @@ func _update_head_prompt(i: int) -> void:
 	if casting != null and casting.mana_cost > 0 and not casting.motion.is_empty() and player.move_frame > casting.projectile_frame:
 		_spells_cast[i][MotionPrompt.word_for(casting, player.max_mana)] = true
 	var lesson: String = _lesson(i)
+	head.set_shows(shows_of(player.input.player))
 	if player.spell_cut_ticks > 0 and player.health > 0 and not player.is_dying() and not fight_over():
 		# Hit out of a spell before it left: said where she is looking, for a moment.
 		head.show_note(SPELL_CUT)
 	elif lesson != "":
 		# The pieces are built when the lesson or its arrow changes, not every tick.
-		var key: String = "%s %d" % [lesson, _lesson_way[i]]
+		var key: String = "%s %d %d" % [lesson, _lesson_way[i], head.shows]
 		if not head.visible or head.line_key != key:
-			head.show_line(lesson, lesson_pieces(lesson, _lesson_way[i]), key)
+			head.show_line(lesson, lesson_pieces(lesson, _lesson_way[i], head.shows), key)
 	elif not mana_prompts[i].visible or _spells_cast[i].has(mana_prompts[i].word):
 		head.visible = false
 		return
@@ -1752,14 +1762,14 @@ func _lesson_due(lesson: String, i: int) -> bool:
 
 
 ## A lesson's line: its words, each key drawn as a key and each pad button as a button.
-static func lesson_pieces(lesson: String, way: int = 1) -> Array:
+static func lesson_pieces(lesson: String, way: int = 1, shows: int = MotionPrompt.Shows.BOTH) -> Array:
 	var p := MotionPrompt.Piece
 	if lesson == LESSON_GUARD:
-		return [[p.WORDS, "Guard: hold"], [p.KEY, "K"], [p.WORDS, "or"], [p.PAD, "B"]]
-	return [
+		return MotionPrompt.only([[p.WORDS, "Guard: hold"], [p.KEY, "K"], [p.WORDS, "or"], [p.PAD, "B"]], shows)
+	return MotionPrompt.only([
 		[p.WORDS, "Run:"], [p.KEY, "Shift"], [p.WORDS, "or"], [p.PAD, "RT"], [p.WORDS, "+"], [p.ARROW, way],
 		[p.WORDS, "then"], [p.KEY, "J"], [p.WORDS, "or"], [p.PAD, "X"],
-	]
+	], shows)
 
 
 ## Whether a player is to be warned (issue #225): alive, in a fight that is not over, at or
@@ -1803,6 +1813,7 @@ func _update_combo() -> void:
 		if players[i].health <= 0 or fight_over():
 			mana_prompts[i].visible = false
 		else:
+			mana_prompts[i].set_shows(shows_of(players[i].input.player))
 			mana_prompts[i].show_for(players[i])
 		_update_head_prompt(i)
 		guard_bars[i].size.x = _bar_length(players[i].guard, players[i].max_guard, BAR_WIDTH)

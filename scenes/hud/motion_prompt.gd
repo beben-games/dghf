@@ -63,8 +63,42 @@ const PLATE_PAD: float = 10.0
 ## a pad's button drawn as a button, or an arrow (its value the way it points, 1 or -1).
 enum Piece { WORDS, KEY, PAD, ARROW }
 var line: Array = []
+## Which of a button's two drawings a player is shown (issue #236): the key, the pad's button,
+## or both with "or" between, for a player who holds the keyboard and a pad. Set before the
+## prompt is shown; `set_shows` also makes the next show lay the prompt out again.
+enum Shows { BOTH, KEYS, PAD }
+var shows: int = Shows.BOTH
 ## What the line shown was asked as: the stage compares it before building the pieces again.
 var line_key: String = ""
+
+
+## Sets which drawings are shown. A change hides the prompt, so its next show lays it out anew.
+func set_shows(which: int) -> void:
+	if which == shows:
+		return
+	shows = which
+	visible = false
+
+
+## A lesson's pieces for a player shown one kind of drawing only: of each "key or button", the
+## key or the button alone. Every other piece stays.
+static func only(pieces: Array, which: int) -> Array:
+	if which == Shows.BOTH:
+		return pieces
+	var kept: Array = []
+	var i: int = 0
+	while i < pieces.size():
+		var piece: Array = pieces[i]
+		var is_pair: bool = (int(piece[0]) == Piece.KEY and i + 2 < pieces.size()
+			and int(pieces[i + 1][0]) == Piece.WORDS and str(pieces[i + 1][1]) == OR
+			and int(pieces[i + 2][0]) == Piece.PAD)
+		if is_pair:
+			kept.append(piece if which == Shows.KEYS else pieces[i + 2])
+			i += 3
+		else:
+			kept.append(piece)
+			i += 1
+	return kept
 
 
 ## The prompt shown over a player's head: half as big again, and placed by the stage.
@@ -190,7 +224,7 @@ func _font() -> Font:
 
 
 func _width() -> float:
-	return button_rect().end.x
+	return cap_rect().end.x if shows == Shows.KEYS else button_rect().end.x
 
 
 ## Where the "+" starts: after the word, the arrows and the "x2".
@@ -203,10 +237,12 @@ func cap_rect() -> Rect2:
 	return Rect2(Vector2(_plus_at() + _text_width(PLUS) + GAP, (height - _cap_size().y) / 2.0), _cap_size())
 
 
-## Where the pad's button is drawn: a round one as tall as the cap, after the "or".
+## Where the pad's button is drawn: a round one as tall as the cap, after the "or"; in the
+## cap's place for a player shown the pad's button only.
 func button_rect() -> Rect2:
 	var side: float = _cap_size().y
-	return Rect2(Vector2(cap_rect().end.x + GAP + _text_width(OR) + GAP, (height - side) / 2.0), Vector2(side, side))
+	var at: float = cap_rect().position.x if shows == Shows.PAD else cap_rect().end.x + GAP + _text_width(OR) + GAP
+	return Rect2(Vector2(at, (height - side) / 2.0), Vector2(side, side))
 
 
 func _text_width(text: String) -> float:
@@ -250,11 +286,15 @@ func _draw() -> void:
 	_text(PLUS, _plus_at(), baseline)
 	var cap: Rect2 = cap_rect()
 	var edge: float = maxf(2.0, font_size / 9.0)
-	draw_rect(cap.grow(edge), OUTLINE)
-	draw_rect(cap, INK)
-	draw_rect(cap.grow(-edge), CAP)
-	_text(key, cap.position.x + (cap.size.x - _text_width(key)) / 2.0, baseline)
-	_text(OR, cap.end.x + GAP, baseline)
+	if shows != Shows.PAD:
+		draw_rect(cap.grow(edge), OUTLINE)
+		draw_rect(cap, INK)
+		draw_rect(cap.grow(-edge), CAP)
+		_text(key, cap.position.x + (cap.size.x - _text_width(key)) / 2.0, baseline)
+	if shows == Shows.BOTH:
+		_text(OR, cap.end.x + GAP, baseline)
+	if shows == Shows.KEYS:
+		return
 	var button: Rect2 = button_rect()
 	var ink: Color = PAD_INKS.get(pad, INK)
 	var radius: float = button.size.x / 2.0

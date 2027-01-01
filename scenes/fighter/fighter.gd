@@ -333,6 +333,8 @@ func _tick_attack() -> void:
 			move = null
 			_enter(State.WALK)
 			return
+	if move.projectile_frame >= 0 and move_frame == move.projectile_frame:
+		_pay_on_release()
 	if projectiles != null and move.projectile_frame >= 0:
 		# Several projectiles leave one after the other, projectile_interval ticks apart.
 		for i in maxi(move.projectile_count, 1):
@@ -429,7 +431,7 @@ func start_move(candidate: Move) -> bool:
 	var chosen: Move = _affordable(candidate, free)
 	if chosen == null:
 		return false
-	mana -= chosen.mana_cost
+	_pay_at_start(chosen)
 	move = chosen
 	move_frame = 0
 	start_swing()
@@ -443,6 +445,19 @@ func telegraphing() -> bool:
 	if not is_attacking() or not move.telegraphed or move.hit_boxes.is_empty():
 		return move != null and move.telegraphed and is_attacking() and move.projectile_frame >= 0 and move_frame < move.projectile_frame
 	return move_frame < move.hit_boxes[0].first_frame
+
+
+## A move that sends something out is paid for when that leaves (Ben, 2026-12-31: "Pay on
+## release"), so a spell cut short in its wind-up costs nothing. The bar must still hold its
+## price to start it. Any other priced move is paid for as it starts.
+func _pay_at_start(chosen: Move) -> void:
+	if chosen.projectile_frame < 0:
+		mana -= chosen.mana_cost
+
+
+## The other half: called on the tick the move's first projectile leaves.
+func _pay_on_release() -> void:
+	mana = maxi(mana - move.mana_cost, 0)
 
 
 ## `candidate`, or the move it falls back to when the bar can't pay for it (a
@@ -484,7 +499,7 @@ func _try_moves(in_air: bool, free: bool = false, dashing: bool = false) -> bool
 			if chosen == null:
 				continue  # can't pay and nothing to fall back on: a move further down the list may answer the same press
 			input.consume(asked_by)
-			mana -= chosen.mana_cost
+			_pay_at_start(chosen)
 			if chosen != candidate:
 				mana_short_ticks = MANA_SHORT_TICKS
 			move = chosen

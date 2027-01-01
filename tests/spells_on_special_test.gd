@@ -174,7 +174,9 @@ func _test_the_heavy_form_is_paid_for() -> void:
 	var caster := _fighter(400.0, 1, [0, D, D | R, R, R | S])
 	caster.mana = 50
 	_run(5)
-	_check(_doing(caster) == &"fireball_heavy" and caster.mana == 20, "the heavy fireball by Special costs what it costs by heavy (mana %d)" % caster.mana)
+	_check(_doing(caster) == &"fireball_heavy" and caster.mana == 50, "Special after the motion starts the heavy fireball, with nothing paid yet (mana %d)" % caster.mana)
+	_run(24)
+	_check(caster.mana == 20, "and it costs what it costs by heavy, as it leaves (mana %d)" % caster.mana)
 
 
 func _test_a_heavy_you_cannot_pay_for() -> void:

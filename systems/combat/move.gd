@@ -45,7 +45,9 @@ enum Special { NONE, MOTION, NEUTRAL, SIDE, DOWN }
 @export var hit_boxes: Array[HitBox] = []
 
 @export_group("Cost")
-## Mana the move takes to start (issue #60). A fighter that can't pay does `fallback` instead.
+## Mana the move costs (issue #60): the bar must hold it to start, and it is taken as the move's
+## first projectile leaves, or at the start for a move that sends nothing. A fighter that can't
+## pay does `fallback` instead.
 @export var mana_cost: int = 0
 ## The id of the move to do instead when the fighter can't pay: a heavy spell's light version. Empty for none.
 @export var fallback: StringName = &""

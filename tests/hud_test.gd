@@ -570,7 +570,11 @@ func _test_a_player_low_on_health_is_warned() -> void:
 		two._physics_process(1.0 / 60.0)
 		second_reddest = maxf(second_reddest, two.health_bars[1].color.r - PocStage.PLAYER_COLORS[1].r)
 	_check(second_reddest > 0.4 and two.health_bars[0].color.is_equal_approx(PocStage.PLAYER_COLORS[0]), "player 2's bar pulses, player 1's does not (%.2f)" % second_reddest)
-	_check(two.views[1].tint != Color.WHITE and two.views[0].tint == Color.WHITE, "(and player 2 keeps a tint of their own under the pulse)")
+	var own_tint: Color = Color.WHITE.lerp(PocStage.PLAYER_COLORS[1], PocStage.SKIN_TINT)
+	_check(two.views[0].tint == Color.WHITE, "(player 1 is not tinted by it)")
+	two.players[1].health = 100
+	two._physics_process(1.0 / 60.0)
+	_check(two.views[1].tint.is_equal_approx(own_tint) and not own_tint.is_equal_approx(Color.WHITE) and two.health_bars[1].color.is_equal_approx(PocStage.PLAYER_COLORS[1]), "healed, player 2 has their own tint and their own bar's colour back, not player 1's (%s)" % two.views[1].tint)
 	two.free()
 
 

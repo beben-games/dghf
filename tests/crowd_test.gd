@@ -19,6 +19,8 @@ var _made_other: Fighter
 func _initialize() -> void:
 	_test_spawn_and_approach()
 	_test_tokens_and_damage()
+	_test_a_body_hit_in_its_swing_swings_again()
+	_test_bodies_hit_in_their_swings_do_not_silence_the_crowd()
 	_test_death_and_pool()
 	_test_player_dies()
 	_test_spacing()
@@ -124,6 +126,66 @@ func _test_tokens_and_damage() -> void:
 		most = maxi(most, _attacking())
 	_check(most <= _crowd.attack_tokens and most > 0, "at most %d of the crowd attack one player at once (saw %d)" % [_crowd.attack_tokens, most])
 	_check(_player.health < 100, "an idle player loses health to the jabs (%d left after 600 ticks)" % _player.health)
+
+
+## A light hit that leaves a body reeling on its feet, as a player's jab does.
+func _tap() -> HitBox:
+	var hit := HitBox.new()
+	hit.damage = 1
+	hit.hitstun = 12
+	return hit
+
+
+## Runs until `body` is in the hitting part of a swing, and says whether it got there.
+func _until_swinging(body: CrowdBody, limit: int) -> bool:
+	for i in limit:
+		if body.state == Body.State.ATTACK and body.move_frame >= 2:
+			return true
+		_run(1)
+	return false
+
+
+## Issue #200: the token goes back when a swing is cut short, not only when it ends.
+func _test_a_body_hit_in_its_swing_swings_again() -> void:
+	_fight()
+	_player.max_health = 100000
+	_player.health = 100000
+	var body: CrowdBody = _crowd.spawn(1, 960.0 + _crowd.reach - 20.0, -1)
+	_check(_until_swinging(body, 300), "a body beside an idle player swings")
+	body.take_hit(_tap(), 1)
+	_check(body.state == Body.State.HITSTUN and body.health > 0, "a tap knocks it out of its swing, alive")
+	_run(1)
+	_check(not body.has_token, "a body knocked out of its swing gives its token back")
+	_check(_until_swinging(body, 600), "and swings again within ten seconds")
+
+
+func _test_bodies_hit_in_their_swings_do_not_silence_the_crowd() -> void:
+	_fight()
+	_player.max_health = 100000
+	_player.health = 100000
+	for i in 8:
+		_crowd.spawn(1, 700.0 + 20.0 * i if i % 2 == 0 else 1220.0 - 20.0 * i, 1)
+	# Every swing of the first five seconds is cut short by a tap that does not kill.
+	var cut: int = 0
+	for i in 300:
+		_run(1)
+		for body in _crowd.alive():
+			if body.state == Body.State.ATTACK and body.move_frame == 2 and body.health > 1:
+				body.take_hit(_tap(), -body.facing)
+				cut += 1
+	_check(cut >= _crowd.attack_tokens, "more swings were cut short than the crowd has tokens (%d)" % cut)
+	var holding: int = 0
+	for body in _crowd.alive():
+		if body.has_token and body.state != Body.State.ATTACK and not body.wants_attack:
+			holding += 1
+	_check(holding == 0, "no body holds a token outside a swing (%d do)" % holding)
+	var swings: int = 0
+	for i in 600:
+		_run(1)
+		for body in _crowd.alive():
+			if body.state == Body.State.ATTACK and body.move_frame == 1:
+				swings += 1
+	_check(swings >= 6, "left alone, the crowd goes on attacking (%d swings in ten seconds)" % swings)
 
 
 func _test_death_and_pool() -> void:

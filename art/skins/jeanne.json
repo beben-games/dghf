@@ -182,11 +182,12 @@
             "motion": "drops into a low crouch behind her shield, knees bent deep, the {weapon} still pointing forward, and holds still"
         },
         "block": {
-            "frames": 8,
-            "use": "-1:",
+            "from": {
+                "anim": "_block_g",
+                "use": "-1:"
+            },
             "loop": false,
-            "ticks": 8,
-            "motion": "raises her shield high in front of her face and chest and braces behind it, {weapon} drawn back at her side, holding the guard"
+            "ticks": 8
         },
         "jump": {
             "frames": 8,
@@ -290,14 +291,11 @@
             "note": "The third light (issue #142): the spear drawn back so its butt strikes behind, then thrust forward. Take 1 (the butt 'pokes out behind her hip', the blade 'swings across') raised the spear, reversed it and smeared a frame; take 2 keeps it level. Frame 6 is left out: a white arc drawn at the point."
         },
         "heavy": {
-            "frames": 12,
-            "loop": false,
-            "end": "still",
-            "room": 48,
-            "motion": {
-                "spear": "a powerful lunging thrust: she draws the spear back, takes a long step forward with her front foot, and drives the spear straight forward at chest height to full extension, the point reaching far in front of her; then she steps back into her stance",
-                "sword": "a powerful overhead cut: she raises the sword above her head, steps forward and cuts down in front of her, stopping the blade level at chest height with its point forward, then recovers her stance"
+            "from": {
+                "anim": "_heavy_h",
+                "use": "0:"
             },
+            "loop": false,
             "hit": "reach"
         },
         "fireball": {
@@ -308,34 +306,21 @@
             "room": 48
         },
         "air_light": {
-            "frames": 8,
-            "use": "1:",
-            "loop": false,
-            "align": "air",
-            "start": {
-                "anim": "jump",
-                "frame": 4
+            "from": {
+                "anim": "_air_light_e",
+                "use": "1:"
             },
-            "pose": "in mid-air at the top of a jump, legs tucked, shield and {weapon} forward",
-            "motion": {
-                "spear": "in mid-air, legs tucked: she stabs the spear diagonally down and forward to full arm extension, then pulls it back",
-                "sword": "in mid-air, legs tucked: a quick diagonal downward cut in front of her, then the sword returns"
-            }
+            "loop": false,
+            "align": "air"
         },
         "air_heavy": {
-            "frames": 8,
-            "use": "1:",
+            "from": {
+                "anim": "_air_heavy_i",
+                "use": "1:"
+            },
             "loop": false,
             "align": "air",
-            "start": {
-                "anim": "jump",
-                "frame": 4
-            },
-            "pose": "in mid-air at the top of a jump, legs tucked, shield and {weapon} forward",
-            "motion": {
-                "spear": "in mid-air: she raises the spear overhead and drives it straight down in front of her in a plunging strike, both legs tucked",
-                "sword": "in mid-air: she raises the sword overhead and brings it down hard in front of her in a plunging cut, both legs tucked"
-            }
+            "hit_frame": 6
         },
         "_dash_light_a": {
             "frames": 8,
@@ -502,6 +487,58 @@
             },
             "loop": false,
             "hit": "reach"
+        },
+        "_jump_room": {
+            "frames": 8,
+            "room": 48,
+            "align": "air",
+            "motion": "jumps straight up in place: bends her knees, springs off the ground, tucks her legs under her at the top, then stretches her legs down again, keeping the shield and {weapon} forward"
+        },
+        "_air_light_e": {
+            "frames": 8,
+            "use": "1:",
+            "loop": false,
+            "align": "air",
+            "start": {
+                "anim": "_jump_room",
+                "frame": 4
+            },
+            "pose": "in mid-air at the top of a jump, legs tucked, shield and {weapon} forward",
+            "motion": {
+                "spear": "in mid-air: she swings her shield arm back behind her and turns her whole right side forward, stabbing the spear diagonally down and forward with her right arm fully extended, the point far in front of her and below her feet, her front leg stretched forward and her back leg bent up behind her; she holds the stab for a moment, then pulls the spear back and brings her shield forward again; her body stays in the same place in the air; every frame drawn crisp and sharp",
+                "sword": "in mid-air, legs tucked: a quick diagonal downward cut in front of her, then the sword returns"
+            }
+        },
+        "_block_g": {
+            "frames": 8,
+            "use": "-1:",
+            "loop": false,
+            "ticks": 8,
+            "motion": "she leans forward on bent knees and pushes her shield far out in front of her with her left arm nearly straight, the shield turned three-quarters to the right toward the enemy so the viewer sees its face at a steep slant and narrow, with a clear gap between the shield and her chest, her face visible behind its top rim; the {weapon} does not move: it stays levelled at her right hip exactly as in her stance, its point toward the front; her feet stay planted; she holds the guard still"
+        },
+        "_heavy_h": {
+            "frames": 12,
+            "end": "still",
+            "room": 48,
+            "motion": {
+                "spear": "an overhand lunge in two parts: first she rises tall and lifts the spear level above her right shoulder, her elbow high and back and the point toward the front, her shield kept forward, and holds that for a moment; then she takes a very long step forward and drops low over her bent front knee, her back leg stretched out straight behind her and her chest leaning far forward, and pushes the spear forward from her shoulder until her arm is fully extended and the spear is level at chest height, the point reaching far in front of her shield; she holds the lunge for a moment; then she pushes back off her front foot into her stance; the point stays toward the front in every frame; only her body, her shield and her spear are drawn; every frame drawn crisp and sharp",
+                "sword": "a powerful overhead cut: she raises the sword above her head, steps forward and cuts down in front of her, stopping the blade level at chest height with its point forward, then recovers her stance"
+            }
+        },
+        "_air_heavy_i": {
+            "frames": 12,
+            "use": "1:",
+            "loop": false,
+            "align": "air",
+            "start": {
+                "anim": "_jump_room",
+                "frame": 4
+            },
+            "pose": "in mid-air at the top of a jump, legs tucked, shield and {weapon} forward",
+            "motion": {
+                "spear": "in mid-air, both legs tucked under her the whole time: first she takes the spear in both hands and lifts it high above her head, her arms stretched up and her back arched, the spear level above her head with its point toward the front, and holds that for a moment; then she brings both arms forward and down in front of her until they are fully extended, her chest leaning forward over her knees, the spear pointing steeply down and forward at the ground in front of her; she holds that pose; she stays in the air with her knees bent and her feet off the ground in every frame; only her body, her shield and her spear are drawn; every frame drawn crisp and sharp",
+                "sword": "in mid-air: she raises the sword overhead and brings it down hard in front of her in a plunging cut, both legs tucked"
+            }
         }
     },
     "out": "art/work/skins/jeanne",

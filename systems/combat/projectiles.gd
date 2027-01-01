@@ -10,11 +10,11 @@ enum Kind { FIREBALL, BURST, MISSILE }
 
 const CAPACITY: int = 64
 const RADIUS: float = 34.0
-## Where what lies on the ground is drawn: under every body and its shadow, whose heights start
-## at 0 for the back lane (a player is before this node in the stage, so the same height would
-## not do). It is the height of the stage's ground art, which comes earlier in the stage and so
-## is drawn first.
-const GROUND_Z: int = -1
+## Where what lies on the ground is drawn: at the height of the stage's own drawing and of the
+## back lane's bodies. The stage puts this node before everything that fights, so at that
+## height the ground's layer comes after the stage's plain ground and lines, and before every
+## body and its shadow. Lower, and a stage that paints its own ground would cover it.
+const GROUND_Z: int = 0
 
 var bounds: Vector2 = Vector2(0.0, 1920.0)  # they die outside this x range
 ## The screen y of each lane, from the stage: a fireball that hits in every lane is drawn once

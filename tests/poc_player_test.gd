@@ -594,7 +594,7 @@ func _test_jeanne_s_running_attacks_and_casts() -> void:
 	# The light blast is out on its first tick, so it opens on the pose the heavy one winds up to.
 	_check(skin.has(&"blast_light"), "Jeanne has an animation of her own for blast_light")
 	if skin.has(&"blast_light") and skin.has(&"blast_heavy"):
-		_check(skin.animations["blast_light"]["frames"][0] == skin.animations["blast_heavy"]["frames"][12], "the light blast opens on the pose the heavy one reaches as its sun appears")
+		_check(skin.animations["blast_light"]["frames"][0] == skin.animations["blast_heavy"]["frames"][12], "the light blast opens on the pose the heavy one reaches as its fire appears")
 	if skin.has(&"dash_light"):
 		_check(skin.animations["dash_light"].has("effect"), "the running light keeps the thrust's streak")
 	# The two fireballs keep the pose they had: it points where the sword of flame goes.

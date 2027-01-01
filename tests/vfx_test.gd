@@ -269,7 +269,7 @@ func _test_a_flat_burst_lies_over_the_lanes_it_reaches() -> void:
 	# hidden by the fire: "Fire under fighters"); what stands or flies is drawn over them.
 	var lying: int = projectiles.count() - 1
 	_check(projectiles.lies_on_the_ground(lying) and not projectiles.lies_on_the_ground(0), "a flat burst in the stage's lanes lies on the ground, an upright one does not")
-	_check(projectiles.ground != null and projectiles.ground.get_parent() == projectiles and not projectiles.ground.z_as_relative and projectiles.ground.z_index < 0, "the ground's layer is the projectiles' own, under the height of the back lane's bodies")
+	_check(projectiles.ground != null and projectiles.ground.get_parent() == projectiles and not projectiles.ground.z_as_relative and projectiles.ground.z_index == 0, "the ground's layer is the projectiles' own, at the height of the stage's own drawing")
 	# Only a burst lies down: a fireball whose move said so flies upright.
 	var sword: Move = _spell(&"jeanne_flame_sword")
 	projectiles.spawn_from(sword, Vector2(400.0, 820.0), 1, 0, 1, 1.0)
@@ -855,7 +855,7 @@ func _test_a_guard_that_taunts_shows_its_effect() -> void:
 
 
 func _test_the_stage_wires_the_effects() -> void:
-	# Read at the start, not at the first cast: the sun alone takes over a frame to read.
+	# Read at the start, not at the first cast: a large sheet alone takes over a frame to read.
 	Vfx.forget()
 	_check(not Vfx.is_read(&"jeanne_sun"), "forgotten, no sheet is kept")
 	PocStage.mode = PocStage.Mode.MELEE
@@ -866,17 +866,20 @@ func _test_the_stage_wires_the_effects() -> void:
 	_check(stage._projectiles.lane_ys == stage.lanes() and stage._projectiles.lane_scales == stage.scales(), "its projectiles know the lanes (%s)" % stage._projectiles.lane_ys)
 	stage.debug_key(KEY_F2)
 	_check(stage._projectiles.lane_ys == stage.lanes() and stage._projectiles.lane_scales == stage.scales(), "and follow them when the depth preset changes (%s)" % stage._projectiles.lane_ys)
-	# What lies on the ground is under everything that fights, in any lane, and over the ground
-	# itself: its layer is lower than the back lane's bodies, and at the ground art's height
-	# but after it in the stage.
+	# What lies on the ground is under everything that fights, in any lane, and over the ground,
+	# whether that is the camp's art (lower) or the stage's own plain ground and lines (the
+	# stage's own drawing, which comes before any child's): its layer is at height 0 and the
+	# projectiles are the stage's first child, before the scene's player, the props and the crowd.
 	var layer: Node2D = stage._projectiles.ground
-	var under: bool = layer.z_index < 0 and stage.crowd.z_index >= 0
+	var under: bool = layer.z_index == 0 and stage.z_index == 0 and stage._projectiles.get_index() == 0
+	for node: Node2D in [stage.crowd, stage.props]:
+		under = under and node.z_index >= 0 and node.get_index() > 0
 	for fighter in stage.players:
 		fighter.lane = 0
 		fighter.tick()
-		under = under and fighter.z_index > layer.z_index
-	_check(under and stage._projectiles.z_index == 3, "the stage draws what lies on the ground under its bodies, even one in the back lane, and the rest over them")
-	_check(stage.art.z_index == layer.z_index and stage.art.get_index() < stage._projectiles.get_index(), "and over the ground's own art, which is at its height and earlier in the stage")
+		under = under and fighter.z_index == 0 and fighter.get_index() > 0
+	_check(under and stage._projectiles.z_index == 3, "the stage draws what lies on the ground under its bodies, even a player in the back lane, and the rest over them")
+	_check(stage.art.z_index < layer.z_index, "and over the camp's ground art, which is lower")
 	# The boss fight has lanes of its own, set after the stage is built.
 	PocStage.mode = PocStage.Mode.BOSS_FIGHT
 	var boss_stage: PocStage = (load("res://scenes/levels/poc_stage/poc_stage.tscn") as PackedScene).instantiate()

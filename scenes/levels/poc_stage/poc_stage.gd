@@ -294,6 +294,10 @@ func _ready() -> void:
 	_projectiles.bounds = Vector2(0.0, SCREEN.x)
 	_projectiles.z_index = 3
 	add_child(_projectiles)
+	# First of the stage's children: what it lays on the ground (issue #227) is at the height of
+	# the stage's own ground and of the back lane, and so must come before every body, the
+	# player of the scene included, to be drawn under them. The rest of it is drawn at 3, over all.
+	move_child(_projectiles, 0)
 
 	_sparks = HitSparks.new()
 	_sparks.z_index = 3
@@ -335,7 +339,7 @@ func _ready() -> void:
 	_combat.projectiles = _projectiles
 	_combat.sparks = _sparks
 	_combat.impacts = _effects  # a hit's art (issue #63); the sparks stay for what has none
-	# Read now, not at the first cast: the sun alone takes longer than a frame to read.
+	# Read now, not at the first cast: a large sheet alone takes longer than a frame to read.
 	# The small fry's own moves name art too: the thrower's rock.
 	var crowd_moves: Array[Move] = []
 	for kind: CrowdKind in [KIND_FAST, KIND_SHIELDED, KIND_THROWER]:

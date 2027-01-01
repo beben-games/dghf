@@ -230,6 +230,20 @@ const GUARD_LEARNT_TICKS: int = 20
 const GUARD_HELD: String = "held"
 const RUN_ATTACKS: Array[StringName] = [&"dash_light", &"dash_heavy"]
 const THROWER: StringName = &"thrower"
+## The finish (issue #224): the blow that fells an arena's last enemy is played slowly, one
+## tick every `FINISH_EVERY` frames for `FINISH_FRAMES` frames (longer for the level's last),
+## and shakes the screen harder. The ticks are the same ticks, played later: the fight, its
+## hash and a replay do not know of it.
+const FINISH_EVERY: int = 3
+const FINISH_FRAMES: int = 54
+const LEVEL_FINISH_FRAMES: int = 90
+const FINISH_SHAKE: float = 22.0
+## Whether a finish slows the game. Not in a headless run: a test steps the stage a call a tick.
+var finish_slows: bool = DisplayServer.get_name() != "headless"
+## The finishes seen since the level started.
+var finishes: int = 0
+var _finish_frames: int = 0
+var _finish_shake: float = 0.0
 var _lessons: Array[Dictionary] = []
 ## The way each player's running-attack lesson points: towards the thrower it is about.
 var _lesson_way: Array[int] = []
@@ -466,6 +480,7 @@ func _ready() -> void:
 	layer.add_child(_pause_label)
 	_pause_back.size = Vector2(SCREEN.x - 160.0, _pause_label.get_minimum_size().y + 40.0)
 	_combat.settled.connect(_log_hit)
+	_combat.settled.connect(_mark_finish)
 	props.picked_up.connect(_log_pickup)
 	# Over everything else on the screen, the bars included.
 	var talk_layer := CanvasLayer.new()
@@ -786,6 +801,11 @@ func _physics_process(_delta: float) -> void:
 		if _dialogue_button_held() and _awaited <= RELEASE_WAIT:
 			return
 		_await_release = false
+	if _finish_frames > 0:
+		# A finish: most frames play no tick.
+		_finish_frames -= 1
+		if _finish_frames % FINISH_EVERY != 0:
+			return
 	_step()
 
 
@@ -1289,6 +1309,28 @@ func _log_hit(target: Body, attacker: Body, cause: StringName, landed: bool, dam
 			run_log.kill(_tick, _kind_name(target), String(cause), target.is_burning(), by)
 
 
+## A hit was settled (Combat.settled): the one that fells an arena's last enemy is its finish
+## (issue #224). Nothing here is read by the fight.
+func _mark_finish(target: Body, _attacker: Body, _cause: StringName, landed: bool, _damage: int, killed: bool, _broke: bool) -> void:
+	if not landed or not killed or not target is CrowdBody or not _is_arena_last(target as CrowdBody):
+		return
+	finishes += 1
+	_finish_shake = FINISH_SHAKE
+	if finish_slows:
+		_finish_frames = LEVEL_FINISH_FRAMES if _arenas.index == _arenas.arenas.size() - 1 else FINISH_FRAMES
+
+
+## Whether `fallen`, just killed, was the last enemy standing of the locked arena: its waves are
+## all sent, and everyone else is already falling.
+func _is_arena_last(fallen: CrowdBody) -> bool:
+	if not _arenas.locked or _arenas.waves_sent < _arenas.wave_count():
+		return false
+	for body in crowd.alive():
+		if body != fallen and not body.is_dying():
+			return false
+	return true
+
+
 func _log_pickup(player: Fighter, before: int, after: int) -> void:
 	if run_log != null:
 		run_log.pickup(_tick, _player_number(player), before, after)
@@ -1416,6 +1458,9 @@ func _start_over() -> void:
 		cast.clear()  # the prompt over a head starts again with the level
 	for lesson in _lessons:
 		lesson.clear()
+	finishes = 0
+	_finish_frames = 0
+	_finish_shake = 0.0
 	for i in players.size():
 		var player: Fighter = players[i]
 		player.setup(player.input, lanes(), _start_lane(), SCREEN.x / 2.0 + START_GAP * (i - (players.size() - 1) / 2.0))
@@ -1513,7 +1558,8 @@ func posts() -> Array[Rect2]:
 ## Shakes the camera, side to side on alternate ticks, fading out. The
 ## readout is on its own layer and stays still.
 func _update_shake() -> void:
-	_shake = maxf(_shake * 0.8, _combat.shake)
+	_shake = maxf(_shake * 0.8, maxf(_combat.shake, _finish_shake))
+	_finish_shake = 0.0
 	if _shake < 0.5:
 		_shake = 0.0
 	camera.shake(_shake, _tick)

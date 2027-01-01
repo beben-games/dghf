@@ -9,8 +9,10 @@ const JUMP: StringName = &"jump"
 ## How the Special button starts a move (issue #96), beside the move's own button.
 ## NONE: it doesn't. MOTION: after the move's motion, Special in place of its button
 ## (a heavy spell). NEUTRAL, SIDE, DOWN: Special alone, with the stick there as the
-## button goes down, and no motion (a light spell).
-enum Special { NONE, MOTION, NEUTRAL, SIDE, DOWN }
+## button goes down, and no motion (a light spell). ANY: Special alone, wherever the stick
+## is, for a character with one move on the button (issue #239: the fast one's pierce, which
+## a player on the move would otherwise never get).
+enum Special { NONE, MOTION, NEUTRAL, SIDE, DOWN, ANY }
 
 ## The name other moves use for this one in their cancel windows.
 @export var id: StringName = &""

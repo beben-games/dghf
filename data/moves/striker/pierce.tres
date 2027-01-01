@@ -23,6 +23,6 @@ id = &"striker_pierce"
 animation = &"heavy"
 total_frames = 34
 motion = PackedInt32Array(2, 3, 6)
-special = 2
+special = 5
 hit_boxes = Array[ExtResource("1_hbox")]([SubResource("Resource_hit")])
 mana_cost = 30

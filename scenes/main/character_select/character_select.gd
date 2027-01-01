@@ -4,13 +4,13 @@ extends Node2D
 ## fight. Only the fighters of the roster are lit and can be picked; every other cell is the
 ## same black bust with no name.
 ##
-## It is also where players sit down (issue #237). The first seat goes to the first device
-## that presses anything here, and that press counts, so one player picks as before, on the
-## device they will play with, whatever they chose with on the menu. Any button on another
-## device, a pad or the keyboard, takes the next seat: a cursor in that player's colour, moved
-## and confirmed by that device alone. Two players may pick the same fighter. The fight starts
-## when everyone seated has confirmed, with each player on their device as their fighter.
-## Keys read directly on purpose, as in the menu.
+## It is also where players sit down (issue #237). Nobody is seated when it opens. Any button
+## on a device, a pad or the keyboard, takes the next seat, and does nothing else: a cursor in
+## that player's colour, moved and confirmed by that device alone. So one player sits on the
+## device they will play with, whatever they chose with on the menu, and nobody's first press
+## starts the fight before the others have sat. Two players may pick the same fighter. The
+## fight starts when everyone seated has confirmed, with each player on their device as their
+## fighter. Keys read directly on purpose, as in the menu.
 
 const STAGE: String = "res://scenes/levels/poc_stage/poc_stage.tscn"
 const MENU: String = "res://scenes/main/main.tscn"
@@ -37,10 +37,11 @@ const PANEL := Color(0.07, 0.08, 0.11)
 const LIT_PANEL := Color(0.2, 0.24, 0.36)
 const FRAME_COLOR := Color(0.32, 0.34, 0.42)
 const CURSOR_COLOR := Color(1.0, 0.85, 0.3)
-const HELP: String = "Any button on another gamepad, or the keyboard, joins.    Arrows, the d-pad or the stick: move.    Enter, Space, J or (A): pick.    Esc or (B): back."
+const HELP: String = "Any button on a gamepad or the keyboard joins.    Arrows, d-pad or stick: move.    Enter, Space, J or (A): pick.    Esc or (B): back."
+const JOIN: String = "Press any button to join"
 
-## One player at the select: the device that holds the seat (Devices.NONE for the first seat
-## until a device claims it), where its cursor is, and whether it has confirmed.
+## One player at the select: the device that holds the seat (Devices.NONE for a seat made by
+## code, a tool's or a test's), where its cursor is, and whether it has confirmed.
 class Picker:
 	var device: int = Devices.NONE
 	var cursor: int = 0
@@ -64,7 +65,6 @@ var _input_read: MenuInput = MenuInput.new()
 
 
 func _ready() -> void:
-	seats.append(Picker.new())
 	var title := _text(Vector2(0.0, 100.0), 72, "CHOOSE YOUR FIGHTER")
 	title.add_theme_color_override("font_color", Color.WHITE)
 	_name = _text(Vector2(0.0, cell_rect(SLOTS - 1).end.y + 36.0), 64, "")
@@ -129,6 +129,7 @@ func cell_rect(slot: int) -> Rect2:
 ## Moves a seat's cursor a cell across or down, wrapping within its row or its column. A seat
 ## that has confirmed stays where it is.
 func move(across: int, down: int, seat: int = 0) -> void:
+	_seat_for_code()
 	if seat >= seats.size() or seats[seat].confirmed:
 		return
 	var picker: Picker = seats[seat]
@@ -145,6 +146,7 @@ func move(across: int, down: int, seat: int = 0) -> void:
 ## A seat picks the fighter under its cursor; a cell nobody can pick only shakes. When
 ## everyone seated has picked, the fight starts. Returns whether it started.
 func confirm(seat: int = 0) -> bool:
+	_seat_for_code()
 	if seat >= seats.size():
 		return false
 	var picker: Picker = seats[seat]
@@ -179,8 +181,15 @@ func _start() -> void:
 	get_tree().change_scene_to_file(STAGE)
 
 
+## A first seat held by no device, for a call made by code while nobody has sat: a tool or a
+## test moves and picks as one player without a device.
+func _seat_for_code() -> void:
+	if seats.is_empty():
+		seats.append(Picker.new())
+
+
 ## A seat goes back: a pick is taken back; a seat with no pick is left; and when the last
-## seat is left, the menu returns.
+## seat is left, or nobody had sat, the menu returns.
 func back(seat: int = 0) -> void:
 	if seat < seats.size() and seats[seat].confirmed:
 		seats[seat].confirmed = false
@@ -197,8 +206,9 @@ func back(seat: int = 0) -> void:
 
 ## A key, or a pad's press read as one (issue #181): the d-pad or the stick moves, A or
 ## Start picks, B goes back, each for the seat of the device it came from. A press from a
-## device that holds no seat takes one (issue #237), and does nothing else; the first seat,
-## when nobody holds it yet, goes to the first device that presses, and that press counts.
+## device that holds no seat takes one (issue #237), and does nothing else: the first seat
+## too, so a first press of A starts no fight while the others have yet to sit. Back from a
+## device that holds no seat returns to the menu when nobody has sat, and is nothing otherwise.
 func _unhandled_input(event: InputEvent) -> void:
 	var device: int = Devices.of_event(event)
 	if device == Devices.NONE:
@@ -210,20 +220,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var seat: int = seat_of(device)
 	if seat < 0:
-		if not seats.is_empty() and seats[0].device == Devices.NONE:
-			seats[0].device = device
-			seat = 0
-		elif key == KEY_ESCAPE:
+		if key == KEY_ESCAPE:
+			if seats.is_empty():
+				back()
 			return  # back, from someone who is not in: nothing to go back from
-		elif seats.size() >= max_seats():
+		if seats.size() >= max_seats():
 			return
-		else:
-			var joined := Picker.new()
-			joined.device = device
-			seats.append(joined)
-			_named = seats.size() - 1
-			_show_cursor()
-			return
+		var joined := Picker.new()
+		joined.device = device
+		seats.append(joined)
+		_named = seats.size() - 1
+		_show_cursor()
+		return
 	match key:
 		KEY_LEFT, KEY_A:
 			move(-1, 0, seat)
@@ -292,6 +300,12 @@ func seat_color(seat: int) -> Color:
 
 
 func _show_cursor() -> void:
+	if seats.is_empty():
+		_name.text = JOIN
+		_name.add_theme_color_override("font_color", Color.WHITE)
+		_ready_line.text = ""
+		queue_redraw()
+		return
 	_name.text = name_shown()
 	var at: int = seats[_named].cursor if _named < seats.size() else cursor
 	_name.add_theme_color_override("font_color", seat_color(mini(_named, seats.size() - 1)) if is_lit(at) else Color(0.5, 0.52, 0.6))

@@ -180,6 +180,9 @@ func _test_the_select_takes_a_pad() -> void:
 	var select: CharacterSelect = (load(SELECT) as PackedScene).instantiate()
 	root.add_child(select)
 	_check(select.cursor == 0, "the cursor starts on the first cell")
+	# A pad's first press takes its seat and does nothing else (issue #237).
+	select._unhandled_input(_button(JOY_BUTTON_DPAD_RIGHT))
+	_check(select.seats.size() == 1 and select.cursor == 0, "a pad's first press sits it down, and moves nothing")
 	select._unhandled_input(_button(JOY_BUTTON_DPAD_RIGHT))
 	_check(select.cursor == 1, "the d-pad's right moves the cursor one cell right (%d)" % select.cursor)
 	select._unhandled_input(_stick(JOY_AXIS_LEFT_Y, 1.0))

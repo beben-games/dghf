@@ -213,12 +213,12 @@ func _key(keycode: Key) -> InputEventKey:
 	return event
 
 
-## The select, with its first seat taken by `first`: a press that moves its cursor nowhere.
+## The select, with its first seat taken by `first`: a first press, which only sits.
 func _select(first: int) -> CharacterSelect:
 	var select: CharacterSelect = (load(SELECT) as PackedScene).instantiate()
 	root.add_child(select)
 	current_scene = select
-	_check(select.seats.size() == 1 and select.seats[0].device == Devices.NONE, "nobody is seated until they press")
+	_check(select.seats.is_empty() and select._name.text == CharacterSelect.JOIN, "nobody is seated until they press, and the screen says how")
 	if first == Devices.KEYBOARD:
 		select._unhandled_input(_key(KEY_K))
 	else:
@@ -288,20 +288,32 @@ func _test_the_boss_fight_seats_one() -> void:
 	select.free()
 	PocStage.seat_devices = PackedInt32Array([7, 8])
 	PocStage.seat_characters = [Roster.JEANNE, Roster.JEANNE]
-	var stage := _stage(PocStage.Mode.BOSS_FIGHT, {7: _scripted([]), 8: _scripted([])})
+	var stage := _stage(PocStage.Mode.BOSS_FIGHT, {7: _scripted([0, 0, A]), 8: _scripted([]), Devices.KEYBOARD: _scripted([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, A])})
 	_check(stage.players.size() == 1, "and a boss fight given two seats has one player")
+	# Its one player holds the keyboard with the pad they sat with, as a lone player did before.
+	var from_pad: bool = false
+	var from_keys: bool = false
+	for tick in 50:
+		stage.tick()
+		var swinging: bool = stage.players[0].move != null and stage.players[0].is_attacking()
+		from_pad = from_pad or (tick < 30 and swinging)
+		from_keys = from_keys or (tick >= 40 and swinging)
+	_check(from_pad and from_keys and stage.shows_of(1) == MotionPrompt.Shows.BOTH, "who holds the pad they sat with and the keyboard too")
 	stage.free()
 
 
-## Someone who chose on the menu with the keyboard and plays on a pad is one player: the pad's
-## first press on the select is the first seat's, and it counts.
+## Someone who chose on the menu with the keyboard and plays on a pad is one player: the pad
+## sits first on the select. A first press of A only sits, so it starts no fight before the
+## others have sat; the next one picks.
 func _test_one_player_picks_with_the_device_they_play_on() -> void:
 	PocStage.mode = PocStage.Mode.MELEE
 	var select: CharacterSelect = (load(SELECT) as PackedScene).instantiate()
 	root.add_child(select)
 	current_scene = select
 	select._unhandled_input(_button(5, JOY_BUTTON_A))
-	_check(PocStage.seat_devices == PackedInt32Array([5]) and PocStage.seat_characters == ([Roster.JEANNE] as Array[CharacterData]), "one press on a pad picks Jeanne and starts, with that pad as player 1 (%s)" % [PocStage.seat_devices])
+	_check(select.seats.size() == 1 and not select.seats[0].confirmed and PocStage.seat_devices.is_empty(), "a first press of A sits its pad and picks nothing")
+	select._unhandled_input(_button(5, JOY_BUTTON_A))
+	_check(PocStage.seat_devices == PackedInt32Array([5]) and PocStage.seat_characters == ([Roster.JEANNE] as Array[CharacterData]), "the next picks Jeanne and starts, with that pad as player 1 (%s)" % [PocStage.seat_devices])
 	PocStage.seat_devices = PackedInt32Array()
 	PocStage.seat_characters = []
 	current_scene = null

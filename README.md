@@ -20,7 +20,7 @@ What there is to play today, in about fifteen minutes. If you work with Claude, 
 6. **Change a move yourself:** see "Tuning a move without code" below.
 7. **Fight it:** press F5 and the dummy walks up, attacks and sometimes guards (F5 starts and stops every enemy on the stage, big and small). Guard (hold K) and dodge (Shift) against it.
 8. **Fight a crowd:** press F6 a few times for ten small fry at a time (up to 48). They surround you and jab; you have a health bar now, and R starts over when you go down.
-9. **Bring a friend:** in the melee or the sandbox, press any button on a second gamepad. A green player 2 appears beside you with a health bar of its own; the screen's edges hold you together, and the crowd fights you both. A third pad adds a gold player 3.
+9. **Bring a friend:** on the character select, any button on a gamepad, or on the keyboard, takes the next seat (your first press sits you down, the next ones move and pick): each player moves their own cursor and picks their own fighter, and the fight starts when everyone seated has picked. In a fight, any button on a device nobody holds joins as the next player. Each has a health bar of their own; the screen's edges hold you together, and the crowd fights you all. Up to three. A player who goes down is raised by an ally who stands by them and holds the guard for two seconds.
 10. **Say what you think:** which parts felt good and which felt off. Comment on the issue for that part (the list is in `docs/STATUS.md`), or tell Ben.
 11. **Send your logs:** every run from the menu writes a small file of what happened in the fight (waves, kills, hits, the frame rate, your machine's system, processor and graphics card; no name, nothing typed). A built game keeps them in a `runs` folder beside the game (issue #185); run from the project, they are in the game's own data folder. Under the pause menu (Tab), O opens the folder. Attach the files in `runs/` to your comment, or send them to Ben. They stay on your machine until you do.
 
@@ -94,7 +94,7 @@ The game is a sandbox for now: one character against the big dummy on one screen
 | Guard bar | Blocking drains the white bar by the hit's damage; hits you land refill it, a quiet moment slowly. At zero the guard breaks and the hit launches you; below a quarter it can't be raised | |
 | Taunt | The knight is a tank: while you hold the guard, small fry within half a screen fight you, converge on your lane one after another (a few dawdle) and pile on from their side | |
 | Combo | Light, light, heavy: each press after the hit before lands. Then hold up to jump after the target, and light, heavy in the air | The same |
-| The menus and the character select | Arrows or W, A, S, D to move, Enter or Space to pick, Esc to go back | The d-pad or the left stick to move, A or Start to pick, B to go back, on any pad |
+| The menus and the character select | Arrows or W, A, S, D to move, Enter or Space to pick, Esc to go back. On the select, your first key sits you down | The d-pad or the left stick to move, A or Start to pick, B to go back, on any pad. On the select, your first press sits you down |
 | Pause menu, with every control and key | Tab (Esc closes it) | Start (and Start again closes it) |
 | Go again, on an end screen | R | Start |
 | Back to the main menu, from the pause menu or an end screen | M | Back |

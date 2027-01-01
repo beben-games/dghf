@@ -8,7 +8,9 @@ const JEANNE: CharacterData = preload("res://data/characters/jeanne.tres")
 ## A prototype (issue #238): slow, fragile, spells that hit hard and wide, a heal. "Caster" is
 ## a working label for its files and its cell, not a name.
 const CASTER: CharacterData = preload("res://data/characters/caster.tres")
-const ALL: Array[CharacterData] = [JEANNE, CASTER]
+## The fast one's prototype (issue #239). "Striker" is a working label.
+const STRIKER: CharacterData = preload("res://data/characters/striker.tres")
+const ALL: Array[CharacterData] = [JEANNE, CASTER, STRIKER]
 
 
 ## The character with that id, or Jeanne for one nobody knows (a replay from another build).

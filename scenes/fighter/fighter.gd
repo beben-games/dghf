@@ -29,6 +29,9 @@ extends Body
 @export var dodge_speed: float = 18.0
 ## Pixels per tick of the run that follows while the dodge button is held (issue #80, spike).
 @export var run_speed: float = 12.0
+## What the dash does to each enemy it goes through, once a dash (issue #239, the fast one):
+## with one, the dash passes (see `passing`). None, and the crowd holds a dash as it holds a walk.
+@export var dash_hit: HitBox
 
 ## How long the mana bar shows that a spell fell back, in ticks.
 const MANA_SHORT_TICKS: int = 24
@@ -81,6 +84,13 @@ var mana_short_ticks: int = 0
 ## of his three heavy fireballs were hit out of their wind-up, and nothing said so. Not part of
 ## the fight: nothing reads it but the stage's display.
 var spell_cut_ticks: int = 0
+## A buff a move gave (issue #239, `Move.buff_ticks`): the ticks it has left, and while it has
+## any, what this fighter's hits and its walk, run and dash are multiplied by.
+var buff_left: int = 0
+var buff_damage: float = 1.0
+var buff_speed: float = 1.0
+## The enemies the dash being played has gone through, so each is hit once a dash. Kept by Combat.
+var pass_targets: Array[Body] = []
 
 var _blockstun: int = 0  # ticks left held in the guard by a blocked hit
 var _quiet_ticks: int = 0  # ticks since the fighter last took or blocked a hit
@@ -98,6 +108,7 @@ func setup(player_input: PlayerInput, lanes: PackedFloat32Array, start_lane: int
 	mana = max_mana
 	mana_regen_ticks = 0
 	guard = max_guard
+	buff_left = 0
 
 
 ## A clean hit pays mana and guard back.
@@ -127,6 +138,7 @@ func tick() -> void:
 	_quiet_ticks += 1
 	mana_short_ticks = maxi(mana_short_ticks - 1, 0)
 	spell_cut_ticks = maxi(spell_cut_ticks - 1, 0)
+	buff_left = maxi(buff_left - 1, 0)
 	if max_guard > 0 and _quiet_ticks > guard_regen_delay and _quiet_ticks % guard_regen_every == 0:
 		gain_guard(guard_regen)
 	# Mana that refills by itself (issue #238), frozen or not, as the guard bar does.
@@ -182,6 +194,27 @@ func is_invincible() -> bool:
 	if is_attacking() and move_frame >= move.invincible_from and move_frame <= move.invincible_to:
 		return true
 	return state == State.DODGE and state_ticks >= dodge_invincible_from and state_ticks <= dodge_invincible_to
+
+
+## In a dash that passes (issue #239): one with a hit of its own, during its invincible ticks.
+## The fighter is then no wall to the crowd, and each enemy it goes through takes `dash_hit`.
+func passing() -> bool:
+	return dash_hit != null and state == State.DODGE and state_ticks >= dodge_invincible_from and state_ticks <= dodge_invincible_to
+
+
+## `hit` as this fighter deals it now: itself, or under a buff a copy that does `buff_damage`
+## times its damage, rounded (issue #239).
+func buffed(hit: HitBox) -> HitBox:
+	if buff_left <= 0 or buff_damage == 1.0 or hit == null:
+		return hit
+	var stronger: HitBox = hit.duplicate()
+	stronger.damage = roundi(hit.damage * buff_damage)
+	return stronger
+
+
+## A walk's, a run's or a dash's `speed` as it is now: `buff_speed` times it under a buff.
+func _paced(speed: float) -> float:
+	return speed * buff_speed if buff_left > 0 else speed
 
 
 ## Whether a hit pushing in `direction` is stopped by the guard: the fighter is
@@ -263,7 +296,7 @@ func _tick_standing() -> void:
 	elif input.held(Buttons.DOWN):
 		_enter(State.CROUCH)
 	elif direction != 0:
-		x = clampf(x + direction * walk_speed, bounds.x, bounds.y)
+		x = clampf(x + direction * _paced(walk_speed), bounds.x, bounds.y)
 		if state != State.WALK:
 			_enter(State.WALK)
 	elif state != State.IDLE:
@@ -309,9 +342,9 @@ func _tick_air_attack() -> void:
 ## leaves the jump as it is. She does not turn round in the air.
 func _steer() -> void:
 	var direction: int = int(input.held(Buttons.RIGHT)) - int(input.held(Buttons.LEFT))
-	if direction == 0 or _air_speed * direction >= walk_speed:
+	if direction == 0 or _air_speed * direction >= _paced(walk_speed):
 		return
-	_air_speed = move_toward(_air_speed, direction * walk_speed, air_steer)
+	_air_speed = move_toward(_air_speed, direction * _paced(walk_speed), air_steer)
 
 
 ## One tick of the jump's arc. True on the tick it lands.
@@ -413,6 +446,7 @@ func _try_dodge() -> bool:
 	var direction: int = int(input.held(Buttons.RIGHT)) - int(input.held(Buttons.LEFT))
 	dodge_direction = direction if direction != 0 else -facing
 	_dodge_back = direction == 0
+	pass_targets.clear()
 	_knock_speed = 0.0
 	_enter(State.DODGE)
 	Sounds.play(&"dash")
@@ -426,20 +460,20 @@ func _tick_dodge() -> void:
 	if _try_moves(false, false, true):
 		return
 	if state_ticks <= dodge_invincible_to:
-		x = clampf(x + dodge_direction * dodge_speed, bounds.x, bounds.y)
+		x = clampf(x + dodge_direction * _paced(dodge_speed), bounds.x, bounds.y)
 	elif input.held(Buttons.DODGE) and not _dodge_back:
 		facing = dodge_direction
 		if _wants_jump():
 			# A jump out of the run keeps the run's speed (issue #196).
 			_start_jump(dodge_direction)
-			_air_speed = dodge_direction * run_speed
+			_air_speed = dodge_direction * _paced(run_speed)
 			return
-		x = clampf(x + dodge_direction * run_speed, bounds.x, bounds.y)
+		x = clampf(x + dodge_direction * _paced(run_speed), bounds.x, bounds.y)
 		return
 	else:
 		# The recovery: a quick slide to a stop.
 		var left: float = clampf(float(dodge_ticks - state_ticks) / maxf(dodge_ticks - dodge_invincible_to, 1.0), 0.0, 1.0)
-		x = clampf(x + dodge_direction * dodge_speed * 0.5 * left, bounds.x, bounds.y)
+		x = clampf(x + dodge_direction * _paced(dodge_speed) * 0.5 * left, bounds.x, bounds.y)
 	if state_ticks >= dodge_ticks:
 		_enter(State.IDLE)
 
@@ -459,6 +493,7 @@ func start_move(candidate: Move) -> bool:
 	if chosen == null:
 		return false
 	_pay_at_start(chosen)
+	_start_buff(chosen)
 	move = chosen
 	move_frame = 0
 	start_swing()
@@ -480,6 +515,16 @@ func telegraphing() -> bool:
 func _pay_at_start(chosen: Move) -> void:
 	if chosen.projectile_frame < 0:
 		mana -= chosen.mana_cost
+
+
+## A move that gives a buff (issue #239) gives it as it starts, with its price: a hit that
+## cuts the move short does not take it back. One started again while it runs starts it over.
+func _start_buff(chosen: Move) -> void:
+	if chosen.buff_ticks <= 0:
+		return
+	buff_left = chosen.buff_ticks
+	buff_damage = chosen.buff_damage
+	buff_speed = chosen.buff_speed
 
 
 ## The other half: called on the tick the move's first projectile leaves. The cast's sound is
@@ -544,6 +589,7 @@ func _try_moves(in_air: bool, free: bool = false, dashing: bool = false) -> bool
 				input.use_motion(input.press_age(asked_by))
 			input.consume(asked_by)
 			_pay_at_start(chosen)
+			_start_buff(chosen)
 			if chosen != candidate:
 				mana_short_ticks = MANA_SHORT_TICKS
 			move = chosen
@@ -582,7 +628,7 @@ func _wants_jump() -> bool:
 func _start_jump(direction: int) -> void:
 	input.consume(Buttons.JUMP)
 	vertical_speed = jump_speed
-	_air_speed = direction * walk_speed
+	_air_speed = direction * _paced(walk_speed)
 	_enter(State.JUMP)
 
 

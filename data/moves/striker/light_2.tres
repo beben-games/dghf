@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="Move" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/hit_box.gd" id="1_hbox"]
+[ext_resource type="Script" path="res://systems/combat/move.gd" id="2_move"]
+[ext_resource type="Script" path="res://systems/combat/cancel_window.gd" id="3_cancel"]
+
+[sub_resource type="Resource" id="Resource_hit"]
+script = ExtResource("1_hbox")
+first_frame = 4
+last_frame = 7
+rect = Rect2(30, -200, 150, 200)
+damage = 7
+mana = 5
+hitstun = 12
+hitstop = 3
+blockstun = 6
+knockback = 3.0
+max_targets = 2
+
+[sub_resource type="Resource" id="Resource_cancel"]
+script = ExtResource("3_cancel")
+first_frame = 4
+last_frame = 13
+into = Array[StringName]([&"striker_heavy", &"striker_pierce"])
+
+[sub_resource type="Resource" id="Resource_string"]
+script = ExtResource("3_cancel")
+first_frame = 4
+last_frame = 15
+into = Array[StringName]([&"striker_light_3"])
+
+[resource]
+script = ExtResource("2_move")
+id = &"striker_light_2"
+animation = &"light"
+total_frames = 16
+button = 16
+motion = PackedInt32Array()
+follow_up = true
+hit_boxes = Array[ExtResource("1_hbox")]([SubResource("Resource_hit")])
+cancels = Array[ExtResource("3_cancel")]([SubResource("Resource_cancel"), SubResource("Resource_string")])

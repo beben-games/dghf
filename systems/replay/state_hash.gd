@@ -22,6 +22,12 @@ static func of(bodies: Array[Body], projectiles: Projectiles, more: Array = []) 
 			# one: a fight without one is the same list as before, and the kept replays match.
 			if fighter.mana_regen_every > 0:
 				state.append(fighter.mana_regen_ticks)
+			# What only some characters have is there only while it differs from a fighter's
+			# own, so one Jeanne alone hashes as she always did (issue #239).
+			if fighter.buff_left > 0:
+				state.append_array([fighter.buff_left, fighter.buff_damage, fighter.buff_speed])
+			if fighter.passing():
+				state.append(fighter.pass_targets.size())
 		elif body is CrowdBody:
 			var small: CrowdBody = body
 			state.append_array([

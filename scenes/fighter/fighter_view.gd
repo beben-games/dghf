@@ -6,6 +6,10 @@ extends Node2D
 
 const SKIN_TONE := Color(0.9, 0.75, 0.6)
 const STEEL := Color(0.8, 0.82, 0.86)
+## The glow of a buff (issue #239): its colour, and the ticks before the buff's end during
+## which it blinks, so the player sees it run out.
+const GLOW := Color(1.0, 0.8, 0.35)
+const GLOW_ENDING: int = 60
 
 ## Turns everything this view draws white, for the flash when a hit lands.
 const FLASH_SHADER: String = "shader_type canvas_item;
@@ -158,6 +162,8 @@ class TauntLayer:
 
 func _draw() -> void:
 	_draw_shadow()
+	if glows():
+		_draw_glow()
 	if skin != null and skin.has(_animation()):
 		_draw_skin()
 	else:
@@ -191,6 +197,25 @@ func _draw_shadow() -> void:
 	var shrink: float = clampf(1.0 - _fighter.height / 900.0, 0.5, 1.0)
 	draw_set_transform(Vector2(0.0, _fighter.height), 0.0, Vector2(1.0, 0.3))
 	draw_circle(Vector2.ZERO, 70.0 * shrink, Color(0.0, 0.0, 0.0, 0.35))
+	draw_set_transform(Vector2.ZERO)
+
+
+## Whether the fighter is shown glowing (issue #239): while a buff of its lasts.
+func glows() -> bool:
+	return _fighter.buff_left > 0
+
+
+## A warm light behind the fighter, beating, for as long as its buff lasts: soft rings, taller
+## than wide, around its middle. In the buff's last second it blinks. Only drawing.
+func _draw_glow() -> void:
+	var left: int = _fighter.buff_left
+	@warning_ignore("integer_division")
+	if left <= GLOW_ENDING and (left / 6) % 2 == 0:
+		return
+	var beat: float = 0.5 + 0.5 * sin(left * 0.3)
+	draw_set_transform(Vector2(0.0, -140.0), 0.0, Vector2(0.62, 1.0))
+	for ring in 4:
+		draw_circle(Vector2.ZERO, 130.0 + 24.0 * ring + 12.0 * beat, Color(GLOW, 0.16))
 	draw_set_transform(Vector2.ZERO)
 
 

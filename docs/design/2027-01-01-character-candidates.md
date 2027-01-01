@@ -12,7 +12,9 @@ The two roles the companions fill are in `docs/design/2027-01-01-coop-and-two-ch
 - Asked where the trio's story starts, in Lorraine with Jeanne leaving home or at Orléans with the war: "In Lorraine".
 - Of the candidates that a Lorraine start leaves aside: "still write down the other suggestions of characters in the character docs, could be good for later additions".
 
-He has not picked either companion.
+- Asked whether the caster is Hauviette, with magic from the Fairy Tree: "Yes, Hauviette".
+
+So the caster is his pick, as a proposal for the meeting. He has not picked the fast one.
 
 ## What history gives
 
@@ -55,7 +57,7 @@ Others Claude named in passing, all from memory: Jean d'Aulon (her squire), Jean
 
 ## Claude's suggested pair for a start in Lorraine
 
-Not picked by Ben. Looks follow Jeanne's brief (`docs/design/2026-11-09-jeanne-paladin-and-generated-skins.md`): somewhat historical, a subtle anime style. Each is a silhouette the eye tells from hers (plate, spear and shield) at game size.
+Ben picked the caster (above); the fast one is Claude's suggestion, and so is every detail of both, the looks included. Looks follow Jeanne's brief (`docs/design/2026-11-09-jeanne-paladin-and-generated-skins.md`): somewhat historical, a subtle anime style. Each is a silhouette the eye tells from hers (plate, spear and shield) at game size.
 
 - **Caster: Hauviette, who draws her magic from the Fairy Tree.** The tree and its spring are real and were used against Jeanne at her trial. It would give the heal a source (the spring), give the caster elements beside Jeanne's light and fire (storm, frost, thorn), set French fairies against English elves, and echo the witch Jeanne of a bad ending. Look: a long cloak of green and undyed wool, a staff of living wood, a wide and slow outline.
 - **Fast one: Jean de Metz.** The soldier who swore to bring her to the king. Look: no plate, a padded jack in ochre or deep blue, a sword and a dagger, a low and lean stance. Not red, which is the colour of an enemy's tell.

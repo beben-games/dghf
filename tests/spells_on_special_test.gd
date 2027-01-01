@@ -26,6 +26,7 @@ func _initialize() -> void:
 	_test_a_motion_then_special_is_the_heavy_form()
 	_test_the_heavy_form_is_paid_for()
 	_test_a_heavy_you_cannot_pay_for()
+	_test_the_super_may_take_the_ticks_its_move_asks()
 	_test_walking_then_down_is_the_blast()
 	_test_crouching_then_walking_is_the_missiles()
 	_test_the_old_ways_still_work()
@@ -177,6 +178,30 @@ func _test_the_heavy_form_is_paid_for() -> void:
 	_check(_doing(caster) == &"fireball_heavy" and caster.mana == 50, "Special after the motion starts the heavy fireball, with nothing paid yet (mana %d)" % caster.mana)
 	_run(24)
 	_check(caster.mana == 20, "and it costs what it costs by heavy, as it leaves (mana %d)" % caster.mana)
+
+
+## Ben's run of 2026-12-31 (19:04): a dozen tries at the super with a full bar, none of them
+## cast. The reader cut every motion to 30 ticks, whatever its move asked, and the super asks
+## for 40; his hands took 30 to 36. These are his own directions, tick for tick.
+func _test_the_super_may_take_the_ticks_its_move_asks() -> void:
+	var window: int = (load("res://data/moves/poc/super_fireball.tres") as Move).motion_window
+	_check(window == 40, "(the super's double motion may take 40 ticks: %d)" % window)
+	_check(window <= CommandReader.LONGEST_WINDOW, "and the reader reads that far back (%d)" % CommandReader.LONGEST_WINDOW)
+	_check(PlayerInput.HISTORY >= CommandReader.LONGEST_WINDOW + PlayerInput.PRESS_BUFFER, "with history enough for it and a buffered press")
+	# Tick 2285 of his run: 34 ticks from the first down to the press.
+	var his_34: Array = _hold(D, 7) + _hold(D | R, 5) + _hold(R, 9) + _hold(D | R, 1) + _hold(D, 7) + _hold(D | R, 3) + _hold(R, 2)
+	# Tick 2390: 36 ticks.
+	var his_36: Array = _hold(D, 6) + _hold(D | R, 5) + _hold(R, 9) + _hold(0, 1) + _hold(D, 9) + _hold(D | R, 4) + _hold(R, 2)
+	for entry: Array in [[his_34, 34], [his_36, 36]]:
+		var motion: Array = entry[0]
+		_check(_cast([0, 0] + motion + [R | H]) == &"super_fireball", "a double quarter circle over %d ticks, then heavy, is the super (got %s)" % [entry[1], _cast([0, 0] + motion + [R | H])])
+		_check(_cast([0, 0] + motion + [R | S]) == &"super_fireball", "and by Special too (got %s)" % _cast([0, 0] + motion + [R | S]))
+	# Slower than the move asks is still not the super: the second quarter circle alone is the heavy fireball.
+	var slow: Array = _hold(D, 2) + _hold(D | R, 12) + _hold(R, 14) + _hold(D, 6) + _hold(D | R, 4) + _hold(R, 4)
+	_check(_cast([0, 0] + slow + [R | H]) == &"fireball_heavy", "with the first down 41 ticks old it is the heavy fireball (got %s)" % _cast([0, 0] + slow + [R | H]))
+	# The other motions are as strict as they were.
+	var slow_single: Array = _hold(D, 4) + _hold(D | R, 14) + _hold(R, 4)
+	_check(_cast([0, 0] + slow_single + [R | H]) != &"fireball_heavy", "a quarter circle whose down is 18 ticks old is still too slow for the heavy fireball's 16 (got %s)" % _cast([0, 0] + slow_single + [R | H]))
 
 
 func _test_a_heavy_you_cannot_pay_for() -> void:

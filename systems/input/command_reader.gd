@@ -3,9 +3,11 @@ class_name CommandReader
 
 const QUARTER_CIRCLE_FORWARD: PackedInt32Array = [2, 3, 6]
 const DEFAULT_WINDOW: int = 24  # ticks the whole motion may take
-## No motion is read over more ticks than this, whatever its move asks. It was the
-## length of the input history until #106, and is kept so no window changed then.
-const LONGEST_WINDOW: int = 30
+## No motion is read over more ticks than this, whatever its move asks. It was 30, the length
+## of the input history until #106, and cut the super's 40 to 30 without a word: Ben's double
+## quarter circles on a keyboard took 30 to 36 ticks, and none of a dozen cast it (2026-12-31).
+## Now the longest any move asks, and `tests/spells_on_special_test.gd` holds the two together.
+const LONGEST_WINDOW: int = 40
 
 
 ## True if the stick went through `motion` (numpad directions, relative to

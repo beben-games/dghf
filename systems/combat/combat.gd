@@ -422,7 +422,9 @@ func _dealt(attacker: Body, hit: HitBox) -> HitBox:
 
 
 ## A fighter in a dash that passes (issue #239, `Fighter.passing`) hits each enemy it goes
-## through in its lane with its `dash_hit`, once a dash: bodies that fight, so no barrel.
+## through in its lane with its `dash_hit`, once a dash: bodies of the crowd, so no barrel,
+## and no big body either. The boss and the dummies were never held at a player, so a dash
+## passes nothing there; and a free hit with its stun every dash would never let one act.
 ## The hit pushes the way the dash goes, so a shield facing the dash holds it. It is the
 ## fighter's own hit, for its combo and its mana, and the dash does not freeze for it.
 func _resolve_passes() -> void:
@@ -433,7 +435,7 @@ func _resolve_passes() -> void:
 		var box: Rect2 = passer.hurt_rect()
 		var hit: HitBox = passer.buffed(passer.dash_hit)
 		for target in fighters:
-			if not _can_hit(passer.team, passer.lane, target) or not target.fights() or passer.pass_targets.has(target):
+			if not target is CrowdBody or not _can_hit(passer.team, passer.lane, target) or not target.fights() or passer.pass_targets.has(target):
 				continue
 			var hurt: Rect2 = target.hurt_rect()
 			if not box.intersects(hurt):

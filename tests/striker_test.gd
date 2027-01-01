@@ -57,6 +57,8 @@ func _tests() -> void:
 	_test_a_box_that_names_no_number_hits_everyone()
 	_test_the_dash_passes_and_hits_each_once()
 	_test_a_jeanne_dash_is_held()
+	_test_the_dash_hits_no_big_body()
+	_test_the_run_lesson_fits_the_character()
 	_test_the_heavy_is_held_by_a_shield()
 	_test_the_pierce_breaks_a_shield()
 	_test_the_pierce_costs_its_mana()
@@ -377,6 +379,56 @@ func _test_the_dash_passes_and_hits_each_once() -> void:
 	for body in fry:
 		apart = apart and absf(body.x - striker.x) >= _crowd.wall_gap - 0.5
 	_check(apart, "once it stands it is a wall again: nobody within the wall's gap")
+
+
+## The boss and the big dummies are not of the crowd: a dash goes by them as anyone's does,
+## and lands nothing. Dashing back and forth through the boss would never let it act.
+func _test_the_dash_hits_no_big_body() -> void:
+	_clear()
+	var striker := _player(STRIKER, 500.0)
+	var big := _dummy(620.0)
+	_run(3)
+	_hands[striker].mask = R | X
+	for tick in STRIKER.dodge_ticks + 1:
+		_tick()
+		_hands[striker].mask = 0
+	_check(big.hits_taken == 0 and big.health == big.max_health, "a dash by a big body lands nothing on it (%d hits)" % big.hits_taken)
+	_check(_combat.combo_of(striker) == 0, "and counts for nothing")
+
+
+## The level's lesson on the running attack is learnt with any attack from a run, and is
+## not shown to a character that has none.
+func _test_the_run_lesson_fits_the_character() -> void:
+	_clear()
+	PocStage.mode = PocStage.Mode.MELEE
+	PocStage.story = false
+	PocStage.replay = null
+	PocStage.seat_devices = PackedInt32Array([7, 8])
+	PocStage.seat_characters = [STRIKER, Roster.CASTER]
+	var stage: PocStage = (load("res://scenes/levels/poc_stage/poc_stage.tscn") as PackedScene).instantiate()
+	stage.frozen = true
+	var hand := InputSource.Held.new(0)
+	stage.device_sources = {7: hand, 8: InputSource.Held.new(0)}
+	root.add_child(stage)
+	stage._spells_cast[0][PocStage.LESSON_GUARD] = true
+	stage._spells_cast[1][PocStage.LESSON_GUARD] = true
+	stage.tick()
+	var thrower: CrowdBody = stage.crowd.spawn(1, stage.players[0].x + 500.0, -1, load("res://data/enemies/thrower.tres"))
+	_check(thrower != null, "(a stone thrower is on the screen)")
+	stage.tick()
+	_check(stage.head_prompts[0].visible and stage.head_prompts[0].word == PocStage.LESSON_RUN, "the fast one is taught the running attack (%s)" % stage.head_prompts[0].word)
+	_check(not (stage.head_prompts[1].visible and stage.head_prompts[1].word == PocStage.LESSON_RUN), "the caster, who has none, is not")
+	hand.mask = R | X
+	stage.tick()
+	hand.mask = R
+	var learnt: bool = false
+	for tick in 30:
+		hand.mask = (R | Buttons.LIGHT) if tick == 3 else R
+		stage.tick()
+		learnt = learnt or (stage.players[0].move != null and stage.players[0].move.id == &"striker_dash_light")
+	_check(learnt, "(the fast one's running strike came out)")
+	_check(stage.head_prompts[0].word != PocStage.LESSON_RUN or not stage.head_prompts[0].visible, "its own running strike is the lesson learnt (%s)" % stage.head_prompts[0].word)
+	stage.free()
 
 
 func _test_a_jeanne_dash_is_held() -> void:

@@ -244,7 +244,6 @@ const LESSON_TICKS: int = 600
 ## The guard held this long is the guard learnt: a third of a second, a press meant.
 const GUARD_LEARNT_TICKS: int = 20
 const GUARD_HELD: String = "held"
-const RUN_ATTACKS: Array[StringName] = [&"dash_light", &"dash_heavy"]
 const THROWER: StringName = &"thrower"
 ## The finish (issue #224): the blow that fells an arena's last enemy is played slowly, one
 ## tick every `FINISH_EVERY` frames for `FINISH_FRAMES` frames (longer for the level's last),
@@ -1780,18 +1779,29 @@ func _lesson(i: int) -> String:
 			done[LESSON_GUARD] = true
 	else:
 		shown[GUARD_HELD] = 0  # held in one go: taps do not add up
-	if player.move != null and player.is_attacking() and RUN_ATTACKS.has(player.move.id):
+	# A running attack is any move that starts from a run, whoever's it is (issue #239).
+	if player.move != null and player.is_attacking() and player.move.from_dash:
 		done[LESSON_RUN] = true
 	if mode != Mode.MELEE or fight_over() or player.health <= 0 or player.is_dying():
 		return ""
 	for lesson in LESSONS:
 		if done.has(lesson) or int(shown.get(lesson, 0)) >= LESSON_TICKS:
 			continue
+		if lesson == LESSON_RUN and not _runs_and_attacks(player):
+			continue  # nothing to teach a character that has no running attack
 		if not _lesson_due(lesson, i):
 			continue
 		shown[lesson] = int(shown.get(lesson, 0)) + 1
 		return lesson
 	return ""
+
+
+## Whether a fighter has an attack that starts from a run.
+func _runs_and_attacks(player: Fighter) -> bool:
+	for move in player.moves:
+		if move.from_dash:
+			return true
+	return false
 
 
 ## Whether there is something to try `lesson` on: enemies of a wave standing, for the guard; a

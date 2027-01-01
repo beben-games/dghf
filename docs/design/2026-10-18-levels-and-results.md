@@ -93,7 +93,8 @@ Nothing marked an arena cleared but GO, which comes once the last body is gone. 
 - **What it does.** The game plays one tick every 3 frames for 54 frames (0.9 seconds for 18 ticks), 90 frames for the last arena's, which is the level's. The blow's own freeze falls inside it, so it reads as a held frame and then a slow flight. The screen shakes at 22 pixels, where a heavy shakes at 14.
 - **What it does not do.** It changes no tick: the combat core has 60 ticks a second of the game's own time, and a game that slows and never skips (decided). The same ticks are played later. The fight, its hash and a replay do not know of it, and the kept replays are untouched; a test plays two stages through the same finish, one slowed, and compares their hashes.
 - **Not in a headless run** (`PocStage.finish_slows`): a test and a replay's check step the stage a call a tick. A replay watched in a window is slowed like the game.
-- **For two thirds of those frames the game reads no input.** A press is read on the next tick as long as it is still held; a tap shorter than 50 milliseconds between two ticks is lost. At that moment nobody is left to hit.
+- **How it looks is not judged yet.** A heavy's own freeze is 9 ticks, so 27 of the 54 frames are the held blow, and the shake, which changes side each tick, changes side every 3 frames there. Sounds and the taunt's effect keep their speed.
+- **For two thirds of those frames the game reads no input.** A press is read on the next tick as long as it is still held; a tap shorter than 50 milliseconds between two ticks is lost, a spell's motion entered then may miss a direction, and so may the press of a pad that joins. At that moment nobody is left to hit.
 
 Claude's calls: every number, that the level's last is longer, and that there is no sound or flash of its own. The other route was a longer freeze on the blow (its hitstop), which is a tick's business: it would change the fight and every replay, for the same look.
 

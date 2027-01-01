@@ -88,8 +88,6 @@ func _test_the_last_enemy_of_an_arena_is_a_finish() -> void:
 	stage._physics_process(1.0 / 60.0)
 	var blow_shake: float = (load("res://data/moves/poc/heavy.tres") as Move).hit_boxes[0].shake
 	_check(stage._shake >= PocStage.FINISH_SHAKE * 0.79 and PocStage.FINISH_SHAKE > blow_shake and stage.camera.offset != Vector2.ZERO, "and shakes the screen harder than a heavy does (%.1f against %.1f)" % [stage._shake, blow_shake])
-	stage.debug_key(KEY_R)
-	_check(stage.finishes == 0 and stage._finish_frames == 0, "starting over forgets it")
 	stage.free()
 
 
@@ -114,7 +112,9 @@ func _test_a_finish_plays_the_same_ticks_later() -> void:
 	_check(slowed._tick - before == 10, "and after it every frame does again")
 	for i in played + 10:
 		plain._physics_process(1.0 / 60.0)
-	_check(plain._tick == slowed._tick and plain.state_hash() == slowed.state_hash(), "the fight is the same fight, tick for tick, slowed or not")
+	# The man's flight and fall are in those ticks. A whole fight played through a finish is what
+	# the kept replays check (tests/replays/): this is the small case.
+	_check(plain.state_hash() == slowed.state_hash(), "after as many ticks, the stage that was slowed and the one that was not are in the same state")
 	# Paused, nothing is played and nothing is used up.
 	var men: Array[CrowdBody] = _leave(slowed, 1)
 	slowed._arenas.locked = true
@@ -124,6 +124,13 @@ func _test_a_finish_plays_the_same_ticks_later() -> void:
 	for i in 5:
 		slowed._physics_process(1.0 / 60.0)
 	_check(frames > 0 and slowed._finish_frames == frames, "a frozen fight keeps its finish for when it goes on (%d)" % slowed._finish_frames)
+	slowed.frozen = false
+	slowed.debug_key(KEY_R)
+	_check(slowed.finishes == 0 and slowed._finish_frames == 0 and slowed._finish_shake == 0.0, "starting over forgets a finish under way (%d frames left)" % slowed._finish_frames)
+	var before_r: int = slowed._tick
+	for i in 6:
+		slowed._physics_process(1.0 / 60.0)
+	_check(slowed._tick - before_r == 6, "and the level started again plays a tick a frame")
 	slowed.free()
 	plain.free()
 

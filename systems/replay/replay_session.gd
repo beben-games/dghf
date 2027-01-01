@@ -114,6 +114,8 @@ func so_far(tick: int) -> Replay:
 	out.mode = replay.mode
 	out.random_seed = replay.random_seed
 	out.ticks = tick
+	out.characters = replay.characters.duplicate()
+	out.seated = replay.seated
 	out.keys = replay.keys.duplicate()
 	out.checks = replay.checks.duplicate()
 	out.end = state.call()

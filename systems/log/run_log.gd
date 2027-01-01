@@ -153,9 +153,12 @@ func replay_path() -> String:
 
 
 ## A player is in the fight: at the start, or joining.
-func player(tick: int, number: int, device: String, skin: String) -> void:
+func player(tick: int, number: int, device: String, skin: String, character: String = "") -> void:
 	_players_seen[number] = true
-	_write(tick, "player", {"player": number, "device": device, "skin": skin})
+	var line: Dictionary = {"player": number, "device": device, "skin": skin}
+	if character != "":
+		line["character"] = character
+	_write(tick, "player", line)
 
 
 ## The camera locks in an arena.

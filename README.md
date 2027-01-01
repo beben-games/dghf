@@ -88,7 +88,7 @@ The game is a sandbox for now: one character against the big dummy on one screen
 | Heavy spells, 30 mana | The spell's motion below, then I or L | The same with the left trigger or Y |
 | Fireball | Down, down-forward, forward, then J (light) or I or L (heavy: bigger, hits hard, launches and goes through everyone in the lane; needs a cleaner motion) | The same with X, or the left trigger or Y |
 | Homing missiles, across lanes | Forward, then down-forward, then J (one) or I or L (three, bigger, launching) | The same |
-| Blast around you, every lane | Tap down twice, then J (the light one) or I or L (bigger, hits hard, launches everything around you through shields) | The same |
+| Blast around you, in your lane and the lanes beside it | Tap down twice, then J (the light one) or I or L (bigger, hits hard, launches everything around you through shields) | The same |
 | Super fireball | The fireball motion twice, then I or L: huge, sweeps every lane in front of you and goes through everyone | The same |
 | Mana | Hits fill the blue bar: a three-hit combo pays one heavy spell. Light specials are free; heavy ones cost 30, the super all of it, and a heavy you can't pay for comes out as its light version while the bar flashes red. The melee starts empty, the other scenes full | |
 | Guard bar | Blocking drains the white bar by the hit's damage; hits you land refill it, a quiet moment slowly. At zero the guard breaks and the hit launches you; below a quarter it can't be raised | |

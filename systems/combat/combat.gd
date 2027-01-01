@@ -334,7 +334,7 @@ func _resolve_projectiles() -> void:
 			var box: Rect2 = projectiles.rect(i)
 			var spent: bool = false
 			for target in fighters:
-				var in_lane: bool = projectiles.hits_every_lane(i) or target.lane == projectiles.lane(i)
+				var in_lane: bool = projectiles.reaches_lane(i, target.lane)
 				if target.team == projectiles.team(i) or not in_lane or not target.can_be_hit() or projectiles.has_hit(i, target):
 					continue
 				var after: Body = projectiles.target_of(i)

@@ -159,7 +159,7 @@ Ben's first pass (2026-10-13) had a dragon punch and a hurricane kick on the Str
 What the moves needed, all as move data:
 
 - **`motion_window`**: ticks the whole motion may take. The light versions keep 24; the heavy ones ask 16 or 18, which is the "harder timing".
-- **Projectile kinds** (`projectile_kind`): a fireball flies along its lane; a burst stays where it leaves from, grows over its `projectile_lifetime` and hits every lane (`projectile_all_lanes`); a missile homes on the nearest enemy it can hit, turning by `projectile_homing` a tick, across lanes. `projectile_count` and `projectile_spread` fan several out. `projectile_size` and `projectile_pierce` as before.
+- **Projectile kinds** (`projectile_kind`): a fireball flies along its lane; a burst stays where it leaves from, grows over its `projectile_lifetime` and hits every lane (since 2027-01-01 its lane and those its `projectile_lane_reach` says, #227) (`projectile_all_lanes`); a missile homes on the nearest enemy it can hit, turning by `projectile_homing` a tick, across lanes. `projectile_count` and `projectile_spread` fan several out. `projectile_size` and `projectile_pierce` as before.
 - **Hit groups** (`HitBox.group`): a move hits each target once per group, for multi-hit moves.
 - **Rising and travelling moves** (`rise`, `rise_frame`, `rise_forward`, `travel`) and **invincible frames** (`invincible_from`, `invincible_to`) are in the move data too, from the dragon punch and hurricane kick, for whoever wants a move like that.
 

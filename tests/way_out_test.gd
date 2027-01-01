@@ -4,8 +4,8 @@ extends SceneTree
 ## does, F5, and the hop, the dash and the light blast tried in turn from the
 ## pile, each on the first tick the player can act. Then the blast's own rules:
 ## out at once, invincible while it comes out, launching everything around the
-## player in every lane, a shove that no shield stops, free, and a boss that
-## stands through it.
+## player in its lane and the lanes beside it (issue #227), a shove that no shield stops,
+## free, and a boss that stands through it.
 ## Run: godot --headless --path . -s tests/way_out_test.gd --quit-after 8000
 ## Exits with 1 if any check fails.
 
@@ -68,6 +68,7 @@ func _initialize() -> void:
 	_test_the_blast_from_the_pile()
 	_test_blast_out_at_once_under_a_swing()
 	_test_blast_launches_every_lane_and_behind()
+	_test_a_blast_from_a_side_lane_misses_the_far_lane()
 	_test_blast_shoves_a_shield_without_breaking_it()
 	_test_blast_is_free()
 	_test_a_boss_stands_through_the_light_blast()
@@ -92,14 +93,14 @@ func _free_all() -> void:
 
 ## A player at `x` in the middle lane with the sandbox's kit and bars, driven by `source`
 ## (or by `samples`, one a tick), and a crowd aimed at it.
-func _fight(source: InputSource = null, samples: Array = [], x: float = 960.0) -> Fighter:
+func _fight(source: InputSource = null, samples: Array = [], x: float = 960.0, lane: int = 1) -> Fighter:
 	_free_all()
 	_projectiles = Projectiles.new()
 	_combat = Combat.new()
 	_combat.projectiles = _projectiles
 	_crowd = CrowdDirector.new()
 	_crowd.setup(LANES, SCALES, Vector2(120.0, 1800.0))
-	_player = _fighter(x, 1, source, samples)
+	_player = _fighter(x, 1, source, samples, lane)
 	_player.max_health = 100
 	_player.health = 100
 	_crowd.targets = [_player]
@@ -292,6 +293,27 @@ func _test_blast_launches_every_lane_and_behind() -> void:
 	_run(40)
 	_check(front.x > 1250.0 and behind.x < 670.0, "they fly away from the player and land out of the pile (front at %d, behind at %d)" % [int(front.x), int(behind.x)])
 	_check(front.state == Body.State.KNOCKDOWN and front.health == 30 - _blast_damage(), "the blast's damage is a shove's, not a kill's (%d health left)" % front.health)
+
+
+## An area spell reaches its caster's lane and the lanes beside it (issue #227): all three
+## from the middle lane, as the test above has it, and two from a side lane.
+func _test_a_blast_from_a_side_lane_misses_the_far_lane() -> void:
+	for input: Array in [BLAST, [D, 0, D | H]]:
+		var which: String = "light" if input == BLAST else "heavy"
+		for side: int in [0, 2]:
+			_fight(null, input, 960.0, side)
+			_crowd.passive = true
+			var own: CrowdBody = _crowd.spawn(side, 1100.0, -1)
+			var beside: CrowdBody = _crowd.spawn(1, 1050.0, -1)
+			var far: CrowdBody = _crowd.spawn(2 - side, 1050.0, -1)
+			_run(20)
+			_check(own.state == Body.State.LAUNCHED and beside.state == Body.State.LAUNCHED, "the %s blast from lane %d launches its own lane and the one beside it (%s, %s)" % [which, side, Body.STATE_NAMES[own.state], Body.STATE_NAMES[beside.state]])
+			_check(far.state == Body.State.IDLE and far.health == far.max_health, "and leaves the far lane alone (%s, %d health)" % [Body.STATE_NAMES[far.state], far.health])
+	for file: String in ["blast_light", "blast_heavy"]:
+		var move: Move = load("res://data/moves/poc/%s.tres" % file)
+		_check(move.get("projectile_lane_reach") == 1 and not move.projectile_all_lanes, "%s says it reaches one lane to each side" % file)
+	var sweep: Move = load("res://data/moves/poc/super_fireball.tres")
+	_check(sweep.projectile_all_lanes, "the super still hits every lane")
 
 
 func _test_blast_shoves_a_shield_without_breaking_it() -> void:

@@ -116,7 +116,7 @@ Strings: light, light, light ends in a strike behind you and in front that floor
 Light, light, heavy launches. A direction held since before a hit does not walk you off a string: press it after the hit to walk away.
 Spells, light and free, on Special (the I key, or the left trigger): alone the fireball, with forward or back the missiles, with down the blast around you
 The heavy version, bigger, harder, launching and clearing, 30 mana: the spell's motion, then Special or L. With J the motion gives the light one
-Fireball: down, down-forward, forward        Missiles, homing across lanes: forward, then down-forward        Blast around you, every lane: tap down twice
+Fireball: down, down-forward, forward        Missiles, homing across lanes: forward, then down-forward        Blast around you, your lane and the lanes beside it: tap down twice
 Super fireball: the fireball motion twice, then Special or L: huge, sweeps every lane in front of you, goes through everyone
 Mana: hits fill the blue bar; light, light, heavy pays one heavy spell. Light specials are free; heavy ones cost 30 and the super all of it.
 A heavy you can't pay for comes out as its light version, and the bar flashes red. The level starts empty.

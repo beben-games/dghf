@@ -36,7 +36,7 @@ In the melee: surrounded, tap down twice and J. Everyone flies, the knight is cl
 | The burst leaves on | frame 0 (the move's first frame) | `projectile_frame` in `data/moves/poc/blast_light.tres` |
 | Invincible | frames 0 to 10 | `invincible_from`, `invincible_to` |
 | The move lasts | 24 frames | `total_frames` |
-| Reach, in every lane | 7 times the plain fireball: about 240 pixels in the middle lane (the heavy is 10, about 340) | `projectile_size`, `projectile_all_lanes` |
+| Reach, in her lane and the lanes beside it (every lane until 2027-01-01, see the last section) | 7 times the plain fireball: about 240 pixels in the middle lane (the heavy is 10, about 340) | `projectile_size`, `projectile_lane_reach` |
 | Full size from | its first tick | `projectile_grow` (1; 0 is the old growth over 60 percent of its life, as the heavy still grows) |
 | The ring shows for | 24 ticks, the whole move (12 until #95: Ben found it too quick to see) | `projectile_lifetime` |
 | Launch | 18 pixels a tick up (about 19 ticks in the air at the crowd's gravity) | `launch` on `projectile_hit` |
@@ -70,3 +70,15 @@ A small fry it launches lands about 270 pixels further out, lies 40 ticks (`knoc
 ## Checks
 
 `godot --headless --path . -s tests/way_out_test.gd --quit-after 8000`: the sandbox test above (the pile with no input, then the hop, the dash and the blast from it, printing their numbers; the blast must leave the player unhit for a second with nobody standing within 250 pixels), and the blast's rules: out one tick after the press and not hit out of by a swing landing that tick, every lane and behind launched and landing out of the pile, a shield shoved and kept, no mana paid or gained, a boss pushed by the light blast and launched by the heavy. `tests/hits_test.gd` keeps its blast check with the new damage.
+
+## Changed on 2027-01-01: the blast reaches her lane and the lanes beside it (#227)
+
+**Status: proposed.** Asked by Ben while defining the caster: an area spell reaches the lane its caster stands in and the lanes beside it, so all three only from the middle lane, "but Jeanne's blast should as well". Not yet played by him.
+
+- **What changed.** The light blast and the heavy blast hit every lane from wherever she stood. From the middle lane they still hit all three. From the back lane or the front lane they hit that lane and the middle one, and leave the far lane alone.
+- **The get-off-me move still gets her out.** A pile presses on her from her own lane and the lanes beside it; a man two lanes away is not in reach of her either.
+- **How.** `Move.projectile_lane_reach` says how many lanes to each side of its own a projectile also hits (0 by default; both blasts say 1). `Projectiles.reaches_lane` answers for the hit check in `Combat` and for a missile choosing its target. `projectile_all_lanes` stays, for what hits every lane from anywhere.
+- **Left as they were:** the super still sweeps every lane, as the exception (Claude's proposal, not ruled on by Ben), and the missiles still home across lanes (they are not blasts).
+- **Known, and not settled: the drawing covers more than the blast hits.** The sun is 340 pixels wide and the lanes are 50 to 70 pixels apart, so cast from a side lane it is drawn over men in the far lane who stay standing (seen in a capture). A mark on the ground over the lanes it reaches would say so; it needs a layer under the fighters, and is Ben's call.
+- **The fight changed for a blast cast from a side lane only.** The three kept replays match without being blessed again: none has one that hit the far lane.
+- **Tested** in `tests/way_out_test.gd`: both blasts, from the back lane and from the front lane, launch their own lane and the middle one and leave the far lane untouched; the middle-lane test is as it was.

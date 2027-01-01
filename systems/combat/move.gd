@@ -90,11 +90,16 @@ enum Special { NONE, MOTION, NEUTRAL, SIDE, DOWN }
 ## A piercing projectile goes through everything it hits, hitting each body once.
 @export var projectile_pierce: bool = false
 ## A fireball flies along the lane; a burst grows around the point it leaves from and
-## hits every lane; a missile homes on the nearest enemy, across lanes.
+## hits the lanes its move says (`projectile_lane_reach`); a missile homes on the nearest
+## enemy, across lanes.
 @export var projectile_kind: Projectiles.Kind = Projectiles.Kind.FIREBALL
 ## Ticks it lasts, or 0 for until it leaves the screen.
 @export var projectile_lifetime: int = 0
+## Hits in every lane, wherever it leaves from (the super's sweep, a homing missile).
 @export var projectile_all_lanes: bool = false
+## How many lanes to each side of its own it also hits (issue #227): 1 is the lane it leaves
+## from and the lanes beside it, so all three only from the middle one. An area spell's rule.
+@export var projectile_lane_reach: int = 0
 ## How hard a missile turns toward its target each tick (pixels a tick of speed change). 0 flies straight.
 @export var projectile_homing: float = 0.0
 ## How many leave, one every `projectile_interval` ticks from `projectile_frame`, fanned out

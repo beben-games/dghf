@@ -32,6 +32,7 @@ var _hit: Array[HitBox] = []  # null for a projectile that can't hit
 var _scale: PackedFloat32Array = PackedFloat32Array()  # drawn size: the move's size times the lane's depth
 var _pierce: PackedByteArray = PackedByteArray()  # 1 for one that goes through what it hits
 var _all_lanes: PackedByteArray = PackedByteArray()  # 1 for one that hits in every lane
+var _lane_reach: PackedByteArray = PackedByteArray()  # lanes to each side of its own it also hits
 var _homing: PackedFloat32Array = PackedFloat32Array()  # how hard a missile turns toward its target, 0 for none
 var _homing_from: PackedInt32Array = PackedInt32Array()  # the age from which it turns
 var _grow: PackedInt32Array = PackedInt32Array()  # ticks a burst takes to reach full size; 0 for 60% of its life
@@ -75,6 +76,7 @@ func _init() -> void:
 	_owner.resize(CAPACITY)
 	_pierce.resize(CAPACITY)
 	_all_lanes.resize(CAPACITY)
+	_lane_reach.resize(CAPACITY)
 	_already_hit.resize(CAPACITY)
 	for i in CAPACITY:
 		_already_hit[i] = PackedInt64Array()
@@ -94,7 +96,7 @@ func spawn_from(move: Move, at: Vector2, lane: int, team: int, facing: int, dept
 	spawn(at, move.projectile_speed * facing, lane, team, move.projectile_hit, depth * move.projectile_size,
 			move.projectile_pierce, move.projectile_kind, move.projectile_lifetime, move.projectile_all_lanes,
 			move.projectile_homing, vy, move.projectile_homing_delay, owner, move.projectile_grow,
-			Vfx.sheet(move.projectile_art), move.projectile_art_scale * depth)
+			Vfx.sheet(move.projectile_art), move.projectile_art_scale * depth, move.projectile_lane_reach)
 
 
 ## `hit` is what it does to a target of another team in its lane, or null for none. `art` is
@@ -102,7 +104,7 @@ func spawn_from(move: Move, at: Vector2, lane: int, team: int, facing: int, dept
 func spawn(at: Vector2, velocity_x: float, in_lane: int = 0, of_team: int = 0, hit: HitBox = null, size: float = 1.0,
 		pierce: bool = false, kind: Kind = Kind.FIREBALL, life: int = 0, all_lanes: bool = false, homing: float = 0.0,
 		velocity_y: float = 0.0, homing_delay: int = 0, owner: Body = null, grow: int = 0,
-		art: EffectSheet = null, art_scale: float = 1.0) -> void:
+		art: EffectSheet = null, art_scale: float = 1.0, lane_reach: int = 0) -> void:
 	if _count == CAPACITY:
 		return
 	_kind[_count] = kind
@@ -118,6 +120,7 @@ func spawn(at: Vector2, velocity_x: float, in_lane: int = 0, of_team: int = 0, h
 	_scale[_count] = size
 	_pierce[_count] = 1 if pierce else 0
 	_all_lanes[_count] = 1 if all_lanes else 0
+	_lane_reach[_count] = clampi(lane_reach, 0, 255)
 	_homing[_count] = homing
 	_homing_from[_count] = homing_delay
 	_grow[_count] = grow
@@ -161,7 +164,7 @@ func _home(i: int, bodies: Array[Body]) -> void:
 		for body in bodies:
 			if body.team == _team[i] or not body.fights() or not body.can_be_hit() or _already_hit[i].has(body.get_instance_id()):
 				continue
-			if not _all_lanes[i] and body.lane != _lane[i]:
+			if not reaches_lane(i, body.lane):
 				continue
 			var d: float = Vector2(_x[i], _y[i]).distance_to(body.hurt_rect().get_center())
 			# A body with a missile already on it, or still reeling from one, counts as far away.
@@ -222,8 +225,10 @@ func hit(i: int) -> HitBox:
 	return _hit[i]
 
 
-func hits_every_lane(i: int) -> bool:
-	return _all_lanes[i] == 1
+## Whether projectile `i` hits a body standing in `in_lane`: every lane for some, and for the
+## rest its own lane and as many to each side as its move says (issue #227).
+func reaches_lane(i: int, in_lane: int) -> bool:
+	return _all_lanes[i] == 1 or absi(in_lane - _lane[i]) <= _lane_reach[i]
 
 
 ## The body a missile is after, or null: a missile with a target hits only that target.
@@ -344,6 +349,7 @@ func remove(i: int) -> void:
 	_owner[_count] = null
 	_pierce[i] = _pierce[_count]
 	_all_lanes[i] = _all_lanes[_count]
+	_lane_reach[i] = _lane_reach[_count]
 	_already_hit[i] = _already_hit[_count]
 	_already_hit[_count] = PackedInt64Array()
 	queue_redraw()

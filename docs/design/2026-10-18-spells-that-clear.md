@@ -37,8 +37,8 @@ Spells. Every value is on the move file in `data/moves/poc/`; a hit's values are
 | `fireball_heavy` | 30 | 24 | 14 | 2.5 | its lane, through everyone (`projectile_pierce`) | 30 | 3 | damage 28 to 30, launches, pierces, size 2 to 2.5, cost 35 to 30, shake 8 to 10 |
 | `missiles_light` | 15 | 0 | 8 | 1 | one homing missile, any lane | 0 | 2 | damage 10 to 15 |
 | `missiles_heavy` | 30 each | 22 | 10 | 2 | three homing missiles, any lane, flying at 16 a tick | 30 | 3 | damage 18 to 30, launch 16 to 22, size 1.6 to 2, speed 11 to 16, cost 35 to 30, shake 4 to 6 |
-| `blast_light` | 6 | 18 | 14 | 7 (about 240 px) | every lane around you | 0 | 0 | the ring lingers 24 ticks instead of 12 (`projectile_lifetime`), still out and hitting at once (Ben: too quick to see) |
-| `blast_heavy` | 30 | 22 | 14 | 10 (about 340 px) | every lane around you, a shove through shields (`unblockable`) | 30 | 3 | damage 24 to 30, unblockable, cost 40 to 30; quicker after Ben's play: leaves on frame 12 of 46 (was 16 of 52) and reaches full size in 10 ticks (`projectile_grow`; was 17) |
+| `blast_light` | 6 | 18 | 14 | 7 (about 240 px) | every lane around you (since 2027-01-01 her lane and the lanes beside it, #227) | 0 | 0 | the ring lingers 24 ticks instead of 12 (`projectile_lifetime`), still out and hitting at once (Ben: too quick to see) |
+| `blast_heavy` | 30 | 22 | 14 | 10 (about 340 px) | every lane around you (since 2027-01-01 her lane and the lanes beside it, #227), a shove through shields (`unblockable`) | 30 | 3 | damage 24 to 30, unblockable, cost 40 to 30; quicker after Ben's play: leaves on frame 12 of 46 (was 16 of 52) and reaches full size in 10 ticks (`projectile_grow`; was 17) |
 | `super_fireball` | 40 | 26 | 14 | 3.5 | every lane (`projectile_all_lanes`), through everyone, nothing blocks it | 100 | 0 | every lane, unblockable, size 2.6 to 3.5, speed 10 to 14, push 12 to 14 |
 
 Mana. On the hits in `data/moves/poc/` (`mana`) and the moves (`mana_cost`); the bar on `Fighter.max_mana`.

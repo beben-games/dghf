@@ -10,7 +10,9 @@ extends SceneTree
 ## --figures to draw every body as the plain figure (no sheets), for comparison,
 ## --mixed for all four kinds as the game draws them today, some from a sheet and some as
 ## plain figures, --broken to add to them the men whose shield is already broken (issue #167),
-## --frames=N for how many frames are measured (600), after 120 of warm-up.
+## --taunt for a knight who holds a guard that taunts in place of swinging, so every body
+## wears the taunt's mark (issue #63), --taunt=bare for the same fight with no mark drawn, to
+## compare, --frames=N for how many frames are measured (600), after 120 of warm-up.
 ##
 ## One knight stands in the middle and swings (drawn by nothing: only the crowd is
 ## measured); the shielded and the plain small fry walk in from both sides, and every
@@ -31,6 +33,8 @@ var _frames: int = 600
 var _figures: bool = false
 var _mixed: bool = false
 var _broken: bool = false
+var _taunt: bool = false
+var _mark: bool = false
 var _kinds: Array[CrowdKind] = []
 
 var _run: int = -1
@@ -57,6 +61,9 @@ func _initialize() -> void:
 			_mixed = true
 		elif arg == "--broken":
 			_broken = true
+		elif arg == "--taunt" or arg == "--taunt=bare":
+			_taunt = true
+			_mark = arg == "--taunt"
 		elif arg.begins_with("--frames="):
 			_frames = maxi(arg.trim_prefix("--frames=").to_int(), 1)
 		elif arg.is_valid_int():
@@ -76,8 +83,8 @@ func _initialize() -> void:
 			_kinds.append(kind.broken)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
-	print("The crowd's drawing benchmark: %d frames a run, %s, %s, %s" % [
-		_frames, "plain figures" if _figures else (("the four kinds and the broken shields, mixed" if _broken else "the four kinds, mixed") if _mixed else "sheets"), OS.get_processor_name(), RenderingServer.get_video_adapter_name(),
+	print("The crowd's drawing benchmark: %d frames a run, %s%s, %s, %s" % [
+		_frames, ("a taunting guard with its mark on every body, " if _mark else "a taunting guard and no mark, ") if _taunt else "", "plain figures" if _figures else (("the four kinds and the broken shields, mixed" if _broken else "the four kinds, mixed") if _mixed else "sheets"), OS.get_processor_name(), RenderingServer.get_video_adapter_name(),
 	])
 	print("bodies | frames a second | frame ms | worst frame ms | of a tick | logic ms | draw calls")
 	_next_run()
@@ -167,10 +174,14 @@ func _next_run() -> void:
 	samples.resize(WARM_UP + _frames + 2)
 	for i in samples.size():
 		samples[i] = Buttons.LIGHT if i % 20 == 0 else (Buttons.HEAVY if i % 47 == 0 else 0)
+		if _taunt:
+			samples[i] = Buttons.GUARD
 	_player.setup(PlayerInput.new(1, InputSource.Scripted.new(samples)), LANES, 1, 960.0)
 	_player.set_lanes(LANES, SCALES)
+	_player.taunts = _taunt
 	var crowd := CrowdDirector.new()
 	crowd.capacity = n
+	crowd.taunt_mark = Vfx.sheet(&"jeanne_taunt_mark") if _mark else null
 	crowd.setup(LANES, SCALES, STAGE)
 	crowd.targets = [_player]
 	crowd.projectiles = _projectiles

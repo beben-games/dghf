@@ -85,6 +85,9 @@ var projectiles: Projectiles
 
 ## What draws the bodies: one per lane, in the order of the lanes.
 var renderers: Array[CrowdRenderer] = []
+## The mark drawn over a body that answers a taunt (issue #63): one sheet for the whole crowd,
+## drawn by the lanes' renderers. Null draws none.
+var taunt_mark: EffectSheet
 
 var _pool: Array[CrowdBody] = []
 var _alive: Array[CrowdBody] = []
@@ -162,6 +165,19 @@ func _build_renderers() -> void:
 ## The bodies alive right now, in the order they are ticked.
 func alive() -> Array[CrowdBody]:
 	return _alive
+
+
+## How many ticks the crowd has lived: the clock its renderers animate the taunt's mark on.
+func ticks() -> int:
+	return _tick
+
+
+## Whether `body` answers a taunt right now: the player it is after holds a guard that taunts,
+## within the taunt's range. Read from what the fight already keeps, for drawing (the mark over
+## its head, issue #63): nothing is stored, and the fight does not ask.
+func answers_taunt(body: CrowdBody) -> bool:
+	var target: Body = body.target
+	return not passive and target != null and target.taunting() and absf(target.x - body.x) <= taunt_range
 
 
 func count() -> int:

@@ -133,12 +133,12 @@ A first-time player, 2026-12-31 (#63): "Taunt animation shouldn't be 360 because
 
 Ben played the front half of the aura: "Aura is ugly, we should generate a new "pulling" directional effect and use that (maybe even with an effect on mobs caught by it)". Of seven pulls generated that evening (`art/work/taunt_pull_2026-12-31/review.html`, local), his words: "P1 and P6 look best".
 
-- **P1 is the one in the game:** `jeanne_taunt_pull`, five ribbons of golden light running into her shield. **P6**, `jeanne_taunt_glare`, a fan of rays into a flare, is in the assets too and shows with `scripts/run.sh -- --taunt=glare`, so that he can compare the two in a fight and keep one. The aura's two sheets are deleted, with the code that cut them in half.
+- **P1 is the one in the game:** `jeanne_taunt_pull`, five ribbons of golden light running into her shield. **P6**, `jeanne_taunt_glare`, a fan of rays into a flare, was in the assets too and showed with `--taunt=glare`, so that he could compare the two in a fight and keep one; he kept P1, and the glare and its switch are gone ("The taunt marks whom it catches", below). The aura's two sheets are deleted, with the code that cut them in half.
 - **Where it sits:** the sheet's anchor goes on her shield, `PocStage.TAUNT_AT`, 110 pixels in front of her feet and 146 over them in the guard Ben kept that day. The sheet reaches forward from there, so nothing of it is behind her, and it is mirrored about her feet when she faces left. The point belongs in the skin's data once a second character guards.
 - **Drawn over the crowd.** A taunt draws the crowd onto her, so drawn with her the pull was hidden by the men it had drawn in (seen in a capture). It is on a layer of its own (`FighterView.TauntLayer`), over every lane's bodies and the effects.
 - **One frame every 5 ticks, twelve frames**, from the first each time the guard is raised, as the aura was.
 
-Faults for Ben to judge: P1's ribbons all stop on one vertical line 390 pixels out, and hardly move; P6's flare is cut in half by its canvas, a white wedge on the shield, and its rays are dim. Both reach 390 pixels where the taunt reaches 900. **Not built:** the mark on an enemy caught by the taunt, of which seven were generated (M1 to M7 on the same page) and none picked yet; it needs a flag on a crowd body that says it answers a taunt.
+Faults for Ben to judge: P1's ribbons all stop on one vertical line 390 pixels out, and hardly move; P6's flare is cut in half by its canvas, a white wedge on the shield, and its rays are dim. Both reach 390 pixels where the taunt reaches 900. **Not built that evening:** the mark on an enemy caught by the taunt, of which seven were generated (M1 to M7 on the same page); Ben picked one that night: see "The taunt marks whom it catches", the last section.
 
 ## What hits is seen (2026-12-31, night, proposed)
 
@@ -155,4 +155,26 @@ Not changed: where a spell appears (150 pixels in front of her for the light swo
 Tested in `tests/vfx_test.gd`: spent at once, after a few ticks, after ten; flying left; a missile; no sheet; one that goes through; and that what is shown is not among the projectiles a replay's check counts.
 
 Known and left: a restart mid-fight does not clear what is flying or shown (it never cleared what was flying), and a shot that covers every lane would be shown once, not once a lane; nothing is spent that way today.
+
+## The taunt marks whom it catches (2026-12-31, night, proposed)
+
+Ben, once the pull and the glare were both on `main`: "Let's do P1 with the lys flowers on the enemies". P1 stays as the taunt's effect. P6, the glare, is deleted with the `--taunt=` switch that showed it. The mark is M3 of that evening's seven, a small golden fleur-de-lys with a dark orange outline: `assets/vfx/jeanne_taunt_mark.png`, 8 frames of 29 by 24 in rows of 3, 100 ms each. Nothing was generated for this: the sheet is the pack's "whole" clip as PixelLab made it on 2026-12-31 (6 generations, in `art/ledger.jsonl` as `m_sigil`), and its prompt is in the `.json` beside it.
+
+- **Who wears it:** a body whose target holds a guard that taunts, within the taunt's range (`CrowdDirector.answers_taunt`). That is read from what the fight already keeps (`target`, `taunt_range`), so no flag is stored on a body, the fight does not ask, and a replay's check does not see it. A body picks its target when it thinks, every few ticks, so the marks come up over a few ticks as a taunt starts; they all go on the tick the guard is let go. The pile stays for the taunt's linger after that, unmarked.
+- **Only on a man on his feet.** Launched, on the ground, getting up or dead, he wears none: it would float over nothing.
+- **Where:** its foot 6 pixels over his head, on the middle of the man, at his lane's size. A head is 226 pixels over the feet in the four kinds' sheets (their idle frames measure 220 to 230) times the kind's size, 206 for the plain figure. Over the red mark of a telegraphed move it sits above that mark, not on it.
+- **Mirrored towards her.** The sheet's one sparkle drifts off to the left; when the player he answers is on his right the mark is drawn mirrored, so the sparkle drifts to her on either side.
+- **One clock.** The whole crowd's marks pulse together, a frame every 6 ticks of the director's own count.
+- **Drawn by the crowd's renderers** (`CrowdRenderer`), after a lane's bodies and their red marks, all from the one sheet: one more draw call a lane, no node and no pooled effect per body. The director holds the sheet (`taunt_mark`); the stage gives it `PocStage.TAUNT_MARK`.
+
+**What it costs** (`scenes/stress_test/crowd_draw_bench.gd`, which takes `--taunt` and `--taunt=bare` since this change: a knight holding a taunting guard, with and without the mark, the four kinds mixed, on an Apple M4): 3 draw calls more whatever the crowd's size. At 24 and 100 bodies the frame's time with and without the mark falls inside the spread between runs (2.1 to 2.9 ms). At 200 bodies it is 5.4 ms against 4.8, about 0.6 ms more in each of three pairs of runs; at 500, 21.4 against 19.1, and that fight is over a tick's budget without the mark too, since every body piles on one spot. The level's biggest wave is 19 bodies.
+
+**Faults and limits, for Ben to judge:**
+- Asked for a fleur-de-lys, the model drew three fat petals on a foot: close up it is nearer a clover. At the game's size it reads as a lys.
+- It is 29 pixels wide over men 230 tall, and it does not point anywhere. In a pile the marks of the men in front sit on the faces of the men behind.
+- The knife man leans forward as he runs, so his mark is over his feet, a little behind his head.
+- Rule 3 of `docs/art-rules.md` (one or two fleurs-de-lys on a figure, never a pattern) is about a character's own gear. A dozen of these over a crowd is a pattern of a sort; Ben saw them so on the review page and chose them.
+- One mark for the whole crowd, named for Jeanne: a second character who taunts would show her lys until the mark is named by the taunter.
+
+**Tested:** `tests/crowd_test.gd` (who answers, in range and out, in her lane and another; where it is drawn, its size by lane, mirrored by her side, over the red mark, over the plain figure; not on a man down or dead; gone with the guard, with no sheet, with a crowd that is not fighting) and `tests/vfx_test.gd` (the sheet is read, the glare is gone, the stage gives the crowd its mark and reads it before the fight).
 

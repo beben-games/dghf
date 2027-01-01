@@ -33,6 +33,7 @@ func _initialize() -> void:
 	_test_held_back_by_another_player_goes_round()
 	_test_taunt_pulls_the_crowd_into_the_lane()
 	_test_taunt_draws_targets_from_another_player()
+	_test_a_taunted_body_wears_the_mark()
 	_free_all()
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
@@ -82,6 +83,89 @@ func _check(condition: bool, what: String) -> void:
 	if not condition:
 		_failures += 1
 		printerr("FAILED: " + what)
+
+
+## The mark over an enemy caught by a taunt (issue #63; Ben, 2026-12-31: "the lys flowers on the
+## enemies"): who wears it, and where the crowd's renderer draws it. Drawing only.
+func _test_a_taunted_body_wears_the_mark() -> void:
+	var mark: EffectSheet = Vfx.sheet(&"jeanne_taunt_mark")
+	_check(mark != null and mark.frames == 8 and mark.columns == 3 and mark.ticks == 6 and mark.cell == Vector2(29.0, 24.0), "the lys mark is 8 frames of 29 by 24 in rows of 3, 100 ms each")
+	if mark == null:
+		return
+	_check(mark.anchor == Vector2(16.0, 13.0), "anchored on the middle of the flower (%s)" % mark.anchor)
+	_fight(1500.0, _repeat(Buttons.GUARD, 800))
+	_player.taunts = true
+	_player.max_guard = 100
+	_player.guard = 100
+	_player.facing = -1
+	_player.lane = 2
+	_player.set_lanes(LANES, SCALES)
+	_crowd.taunt_mark = mark
+	var hood: CrowdKind = load("res://data/enemies/small_fry.tres")
+	var near: CrowdBody = _crowd.spawn(2, 1100.0, 1, hood)
+	var far: CrowdBody = _crowd.spawn(2, 1500.0 - _crowd.taunt_range - 300.0, 1, hood)
+	var back: CrowdBody = _crowd.spawn(0, 1750.0, -1, hood)
+	_check(not _crowd.answers_taunt(near), "before anyone taunts, nobody wears the mark")
+	_run(_crowd.think_every + 2)
+	_check(_player.taunting(), "the knight holds a guard that taunts")
+	_check(_crowd.answers_taunt(near) and _crowd.answers_taunt(back), "a body the taunt draws wears it, in her lane or another")
+	_check(not _crowd.answers_taunt(far), "one past the taunt's range does not, though she is its target too")
+	var renderer: CrowdRenderer = _crowd.renderers[2]
+	_check(renderer.wears_taunt_mark(near) and not renderer.wears_taunt_mark(far), "the renderer draws it on the one and not the other")
+	# Where: over his head, clear of it, the flower's middle on his own middle.
+	# A negative width draws mirrored in the same place, as the bodies' own sprites are.
+	var drawn: Rect2 = renderer.taunt_mark_rect(near, mark)
+	var rect := Rect2(drawn.position, drawn.size.abs())
+	var size: float = near.depth_scale
+	var head_top: float = near.position.y - CrowdRenderer.HEAD * near.kind.scale * size
+	_check(is_equal_approx(rect.size.x, mark.cell.x * size) and is_equal_approx(rect.size.y, mark.cell.y * size), "at its own size times his lane's (%s)" % rect.size)
+	_check(rect.end.y < head_top and rect.end.y > head_top - 12.0 * size, "just over his head: its foot %.0f, his head %.0f" % [rect.end.y, head_top])
+	_check(rect.position.x < near.position.x and rect.end.x > near.position.x and absf(rect.get_center().x - near.position.x) <= 2.0 * size, "over his own middle (%s for %.0f)" % [rect, near.position.x])
+	# Its sparkle drifts off to the left in the sheet: mirrored when she is on his right, so it drifts towards her.
+	_check(renderer.taunt_mark_rect(near, mark).size.x < 0.0, "she is on his right: drawn mirrored, its sparkle drifting towards her")
+	_check(_crowd.renderers[0].taunt_mark_rect(back, mark).size.x > 0.0, "she is on his left: drawn as the sheet has it")
+	var back_rect: Rect2 = _crowd.renderers[0].taunt_mark_rect(back, mark)
+	_check(is_equal_approx(back_rect.size.x, mark.cell.x * back.depth_scale) and back.depth_scale < near.depth_scale, "a man in a back lane wears a smaller one (%s)" % back_rect.size)
+	_check(absf(back_rect.get_center().x - back.position.x) <= 2.0 and back_rect.end.y < back.position.y - CrowdRenderer.HEAD * back.depth_scale, "over his own head too (%s for %s)" % [back_rect, back.position])
+	# A frame every six ticks of the crowd's clock, the whole crowd together.
+	var before: int = renderer.taunt_mark_frame(mark)
+	_run(mark.ticks)
+	_check(renderer.taunt_mark_frame(mark) == (before + 1) % mark.frames, "a frame every six ticks (%d then %d)" % [before, renderer.taunt_mark_frame(mark)])
+	# Only on a man on his feet: over one on the ground it would float over nothing.
+	near.state = Body.State.KNOCKDOWN
+	_check(_crowd.answers_taunt(near) and not renderer.wears_taunt_mark(near), "a man on the ground still answers, and wears none")
+	near.state = Body.State.DEAD
+	_check(not renderer.wears_taunt_mark(near), "nor a dead one")
+	near.state = Body.State.IDLE
+	_check(renderer.wears_taunt_mark(near), "back on his feet he wears it again")
+	# Over the red mark of a telegraphed move, not on it; and over the plain figure's hood.
+	var axe: CrowdBody = _crowd.spawn(2, 1200.0, 1, load("res://data/enemies/shielded.tres"))
+	axe.target = _player
+	var standing: Rect2 = renderer.taunt_mark_rect(axe, mark)
+	axe.state = Body.State.ATTACK
+	axe.move = axe.kind.special
+	axe.move_frame = 0
+	_check(axe.telegraphing(), "the axe man winds up his bash under a red mark")
+	var raised: Rect2 = renderer.taunt_mark_rect(axe, mark)
+	var red_top: float = axe.position.y - (CrowdRenderer.skin_of(axe).feet.y + 33.0) * axe.kind.scale * axe.depth_scale
+	_check(raised.end.y < red_top and raised.end.y < standing.position.y, "the lys sits over the red mark then (foot %.0f, red mark's top %.0f)" % [raised.end.y, red_top])
+	axe.state = Body.State.IDLE
+	axe.move = null
+	var plain_kind := CrowdKind.new()
+	var plain: CrowdBody = _crowd.spawn(2, 1250.0, 1, plain_kind)
+	plain.target = _player
+	var plain_rect: Rect2 = renderer.taunt_mark_rect(plain, mark)
+	_check(plain_rect.end.y < plain.position.y - CrowdRenderer.HEAD_PLAIN * plain.depth_scale and plain_rect.end.y > plain.position.y - CrowdRenderer.HEAD * plain.depth_scale, "the plain figure wears it over its hood, lower (%s)" % plain_rect)
+	# No sheet, no mark; and the guard let go takes it off at once.
+	_crowd.taunt_mark = null
+	_check(not renderer.wears_taunt_mark(near), "a crowd with no mark draws none")
+	_crowd.taunt_mark = mark
+	_player.taunts = false
+	_check(not _crowd.answers_taunt(near) and not renderer.wears_taunt_mark(near), "the guard let go, the mark is gone")
+	_player.taunts = true
+	_crowd.passive = true
+	_check(not _crowd.answers_taunt(near), "a crowd that is not fighting wears none")
+	_crowd.passive = false
 
 
 func _repeat(mask: int, ticks: int) -> Array[int]:

@@ -1,0 +1,225 @@
+{
+ "frames": [
+  {
+   "filename": "jeanne_taunt_mark 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 24
+   },
+   "duration": 100
+  },
+  {
+   "filename": "jeanne_taunt_mark 1.png",
+   "frame": {
+    "x": 29,
+    "y": 0,
+    "w": 29,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 24
+   },
+   "duration": 100
+  },
+  {
+   "filename": "jeanne_taunt_mark 2.png",
+   "frame": {
+    "x": 58,
+    "y": 0,
+    "w": 29,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 24
+   },
+   "duration": 100
+  },
+  {
+   "filename": "jeanne_taunt_mark 3.png",
+   "frame": {
+    "x": 0,
+    "y": 24,
+    "w": 29,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 24
+   },
+   "duration": 100
+  },
+  {
+   "filename": "jeanne_taunt_mark 4.png",
+   "frame": {
+    "x": 29,
+    "y": 24,
+    "w": 29,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 24
+   },
+   "duration": 100
+  },
+  {
+   "filename": "jeanne_taunt_mark 5.png",
+   "frame": {
+    "x": 58,
+    "y": 24,
+    "w": 29,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 24
+   },
+   "duration": 100
+  },
+  {
+   "filename": "jeanne_taunt_mark 6.png",
+   "frame": {
+    "x": 0,
+    "y": 48,
+    "w": 29,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 24
+   },
+   "duration": 100
+  },
+  {
+   "filename": "jeanne_taunt_mark 7.png",
+   "frame": {
+    "x": 29,
+    "y": 48,
+    "w": 29,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 24
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "jeanne_taunt_mark.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 87,
+   "h": 72
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "middle",
+   "x": 16,
+   "y": 13
+  },
+  "frameTags": [
+   {
+    "name": "jeanne_taunt_mark",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ },
+ "source": {
+  "call": "taunt_pull/m_sigil",
+  "pack_name": "taunt mark sigil",
+  "clip": "whole",
+  "title": "the whole effect, no sprite",
+  "frames": 8,
+  "fps": 10,
+  "loop": true,
+  "pack_anchor": {
+   "kind": "origin",
+   "x": 20,
+   "y": 20
+  },
+  "pack_offset": {
+   "x": -16,
+   "y": -13
+  },
+  "note": "Ben's pick of 2026-12-31 for the mark on an enemy caught by the taunt (M3 on the review page): \"the lys flowers on the enemies\". The anchor in meta is the pack's own origin in this clip's frame, the middle of the flower.",
+  "job": "art/work/taunt_pull_2026-12-31/job_2.json",
+  "tool": "PixelLab's effects generator (/vfx), through tools/art/gen.py",
+  "prompt": "A small holy mark hovering: a golden fleur-de-lys of light with a dark orange outline, pulsing gently brighter and dimmer, one tiny sparkle drifting off it to the left. Crisp and bold. Canvas 40 by 40, 8 frames at 10 fps, loops, centred. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background."
+ }
+}

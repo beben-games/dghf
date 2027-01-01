@@ -9,6 +9,7 @@ loop in A minor. Pure Python; oggenc (or ffmpeg) turns the WAVs into OGG.
 Rerun it after changing a cue; the OGGs in assets/ are what the game loads."""
 import math
 import os
+import sys
 import random
 import shutil
 import struct
@@ -148,6 +149,18 @@ def music():
     return render(length, f)
 
 
+def low_health():
+    # Two low thumps, a heartbeat: a player has dropped under the line (issue #225).
+    def f(t):
+        v = 0.0
+        for start, gain in [(0.0, 0.9), (0.2, 0.7)]:
+            u = t - start
+            if u >= 0:
+                v += gain * math.sin(2 * math.pi * (70 * math.exp(-u * 12) + 48) * u) * env(u, 0.004, 0.09)
+        return v
+    return render(0.5, f)
+
+
 def write(name, samples, folder):
     path = os.path.join(tempfile.gettempdir(), name + ".wav")
     with wave.open(path, "wb") as w:
@@ -166,6 +179,12 @@ def write(name, samples, folder):
 
 if __name__ == "__main__":
     for name, fn in [("swing", swing), ("dash", dash), ("hit", hit), ("hit_heavy", hit_heavy), ("block", block),
-                     ("guard_break", guard_break), ("fireball", fireball), ("death", death), ("pickup", pickup), ("barrel", barrel)]:
+                     ("guard_break", guard_break), ("fireball", fireball), ("death", death), ("pickup", pickup), ("barrel", barrel),
+                     ("low_health", low_health)]:
+        # With names after the command, only those are remade: some cues are made with random
+        # numbers, and a run of all of them changes every file.
+        if len(sys.argv) > 1 and name not in sys.argv[1:]:
+            continue
         write(name, fn(), "sfx")
-    write("placeholder_loop", music(), "music")
+    if len(sys.argv) == 1 or "placeholder_loop" in sys.argv[1:]:
+        write("placeholder_loop", music(), "music")

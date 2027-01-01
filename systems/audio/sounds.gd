@@ -18,6 +18,7 @@ const CUES: Dictionary = {
 	&"death": ["res://assets/sfx/death.ogg", -6.0, 0.15],
 	&"pickup": ["res://assets/sfx/pickup.ogg", -6.0, 0.0],
 	&"barrel": ["res://assets/sfx/barrel.ogg", -4.0, 0.1],
+	&"low_health": ["res://assets/sfx/low_health.ogg", -3.0, 0.0],
 }
 const MUSIC: String = "res://assets/music/placeholder_loop.ogg"
 const MUSIC_DB: float = -14.0

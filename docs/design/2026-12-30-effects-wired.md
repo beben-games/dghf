@@ -128,3 +128,14 @@ A first-time player, 2026-12-31 (#63): "Taunt animation shouldn't be 360 because
 **Faults for Ben to judge in play:** the cut is a straight vertical edge, and it shows on the flames between her legs and at the ground disc; the ring's arc stops dead above her head. A one-sided aura generated for the purpose would have neither, and is the other half of what he picked: not made yet.
 
 **Tested:** `tests/vfx_test.gd` (the rectangle and the part of the frame drawn, both ways she faces, and the whole frame when told to).
+
+## The taunt's pull, in place of the aura (2026-12-31, evening, proposed)
+
+Ben played the front half of the aura: "Aura is ugly, we should generate a new "pulling" directional effect and use that (maybe even with an effect on mobs caught by it)". Of seven pulls generated that evening (`art/work/taunt_pull_2026-12-31/review.html`, local), his words: "P1 and P6 look best".
+
+- **P1 is the one in the game:** `jeanne_taunt_pull`, five ribbons of golden light running into her shield. **P6**, `jeanne_taunt_glare`, a fan of rays into a flare, is in the assets too and shows with `scripts/run.sh -- --taunt=glare`, so that he can compare the two in a fight and keep one. The aura's two sheets are deleted, with the code that cut them in half.
+- **Where it sits:** the sheet's anchor goes on her shield, `PocStage.TAUNT_AT`, 110 pixels in front of her feet and 146 over them in the guard Ben kept that day. The sheet reaches forward from there, so nothing of it is behind her, and it is mirrored about her feet when she faces left. The point belongs in the skin's data once a second character guards.
+- **Drawn over the crowd.** A taunt draws the crowd onto her, so drawn with her the pull was hidden by the men it had drawn in (seen in a capture). It is on a layer of its own (`FighterView.TauntLayer`), over every lane's bodies and the effects.
+- **One frame every 5 ticks, twelve frames**, from the first each time the guard is raised, as the aura was.
+
+Faults for Ben to judge: P1's ribbons all stop on one vertical line 390 pixels out, and hardly move; P6's flare is cut in half by its canvas, a white wedge on the shield, and its rays are dim. Both reach 390 pixels where the taunt reaches 900. **Not built:** the mark on an enemy caught by the taunt, of which seven were generated (M1 to M7 on the same page) and none picked yet; it needs a flag on a crowd body that says it answers a taunt.

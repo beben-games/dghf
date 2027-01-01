@@ -1446,9 +1446,16 @@ func draws_lane_lines() -> bool:
 	return not art.has_floor()
 
 
-## The arenas' posts, over the camp's art (`art`, which draws the road with its ruts, the tents
-## and the sky). The plain ground, the whole stage long, and its lane lines only if the road's
-## art is missing.
+## The posts at the arenas' walls are grey-box marks too: plain dark bars, drawn under everyone.
+## Over the camp's art they read as a fault (Ben, 2026-12-31: "weird black lines (poles)"), so
+## they are drawn only where the road's art is missing. The camera's hold says where a wall is.
+func draws_posts() -> bool:
+	return not art.has_floor()
+
+
+## What the stage draws itself where the camp's art (`art`: the road with its ruts, the tents
+## and the sky) is missing: the plain ground, the whole stage long, its lane lines, and a post
+## at each arena's wall. Over the art, nothing.
 func _draw() -> void:
 	# Drawn past the stage's ends, so a shake never shows an edge.
 	var bleed: float = 64.0
@@ -1461,12 +1468,23 @@ func _draw() -> void:
 	if draws_lane_lines():
 		for y in lanes():
 			draw_line(Vector2(-bleed, y), Vector2(width + bleed, y), LANE_LINE, 3.0)
-	# A post just inside each arena wall, so the player sees where the camera holds.
+	for post in posts():
+		draw_rect(post, Color(0.22, 0.19, 0.17))
+
+
+## The posts the stage draws: one just inside each arena wall, so the player sees where the
+## camera holds. None over the camp's art.
+func posts() -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	if not draws_posts():
+		return found
+	var horizon: float = lanes()[0] - 120.0
 	for arena in _arenas.arenas:
 		for wall in [[arena["left"], 1.0], [arena["right"], -1.0]]:
 			var wall_x: float = wall[0]
-			if wall_x > 0.0 and wall_x < width:
-				draw_rect(Rect2(wall_x + wall[1] * 30.0 - 8.0, horizon - 60.0, 16.0, SCREEN.y - horizon + 60.0), Color(0.22, 0.19, 0.17))
+			if wall_x > 0.0 and wall_x < _arenas.stage_width:
+				found.append(Rect2(wall_x + wall[1] * 30.0 - 8.0, horizon - 60.0, 16.0, SCREEN.y - horizon + 60.0))
+	return found
 
 
 ## Shakes the camera, side to side on alternate ticks, fading out. The

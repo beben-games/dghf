@@ -1437,6 +1437,13 @@ func _update_shake() -> void:
 	camera.shake(_shake, _tick)
 
 
+## How long a bar is drawn for what is left of its maximum. A maximum of 0 is a fighter's
+## "none" (no health to lose, spells for free, a block without a bar): an empty bar, where
+## dividing by it gave a length the engine refuses with an error (issue #144).
+func _bar_length(value: int, maximum: int, full: float) -> float:
+	return full * float(value) / maximum if maximum > 0 else 0.0
+
+
 ## The counter shows the best combo going, in the colour of the player who has
 ## it, from the second hit. The health bars follow their players; the fight is
 ## over when the last player is down.
@@ -1444,13 +1451,13 @@ func _update_combo() -> void:
 	var hits: int = 0
 	var best: int = 0
 	for i in players.size():
-		health_bars[i].size.x = BAR_WIDTH * float(players[i].health) / players[i].max_health
-		mana_bars[i].size.x = BAR_WIDTH * float(players[i].mana) / players[i].max_mana
+		health_bars[i].size.x = _bar_length(players[i].health, players[i].max_health, BAR_WIDTH)
+		mana_bars[i].size.x = _bar_length(players[i].mana, players[i].max_mana, BAR_WIDTH)
 		if players[i].mana_short_ticks > 0:
 			mana_bars[i].color = MANA_SHORT_COLOR
 		else:
 			mana_bars[i].color = MANA_FULL_COLOR if players[i].mana >= players[i].max_mana else MANA_COLOR
-		guard_bars[i].size.x = BAR_WIDTH * float(players[i].guard) / players[i].max_guard
+		guard_bars[i].size.x = _bar_length(players[i].guard, players[i].max_guard, BAR_WIDTH)
 		guard_bars[i].color = GUARD_COLOR if players[i].can_guard() else GUARD_LOW_COLOR
 		var combo: int = _combat.combo_of(players[i])
 		if combo > hits:
@@ -1479,7 +1486,7 @@ func _update_combo() -> void:
 	_boss_phase.visible = show_boss
 	_boss_name.visible = show_boss
 	if show_boss:
-		_boss_bar.size.x = 796.0 * float(boss.health) / boss.max_health
+		_boss_bar.size.x = _bar_length(boss.health, boss.max_health, 796.0)
 		_boss_name.text = BOSS.title
 	if _results.visible:
 		_results.text = _results_text()

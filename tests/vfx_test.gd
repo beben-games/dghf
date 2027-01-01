@@ -588,7 +588,9 @@ func _test_a_guard_that_taunts_shows_its_aura() -> void:
 	fighter.taunts = false
 	_check(not view.shows_aura(), "a guard that does not taunt shows none")
 	fighter.taunts = true
-	_check(view.aura_rect(behind) == Rect2(-165.0, -257.0, 334.0, 284.0), "it is drawn with its anchor on the feet (%s)" % view.aura_rect(behind))
+	# Only the half in front of her is drawn: her guard stops nothing from behind (issue #63).
+	_check(view.aura_rect(behind) == Rect2(-30.0, -257.0, 334.0 - 165.0 + 30.0, 284.0), "its front half is drawn, from just behind her feet forward (%s)" % view.aura_rect(behind))
+	_check(view.aura_region(behind) == Rect2(165.0 - 30.0, 0.0, 334.0 - 165.0 + 30.0, 284.0), "the part of its frame from 30 pixels before the anchor on (%s)" % view.aura_region(behind))
 	_check(view.aura_frame(behind) == 0, "from its first frame")
 	for i in behind.ticks * 3:
 		view.tick_aura()
@@ -597,7 +599,10 @@ func _test_a_guard_that_taunts_shows_its_aura() -> void:
 		view.tick_aura()
 	_check(view.aura_frame(behind) == 1, "and round again after its twelve (%d)" % view.aura_frame(behind))
 	fighter.facing = -1
-	_check(view.aura_rect(behind) == Rect2(-(334.0 - 165.0), -257.0, -334.0, 284.0), "facing left it is mirrored about the feet (%s)" % view.aura_rect(behind))
+	_check(view.aura_rect(behind) == Rect2(-(334.0 - 165.0), -257.0, -(334.0 - 165.0 + 30.0), 284.0), "facing left it is mirrored about the feet, in front of her again (%s)" % view.aura_rect(behind))
+	view.aura_all_round = true
+	_check(view.aura_rect(behind) == Rect2(-(334.0 - 165.0), -257.0, -334.0, 284.0) and view.aura_region(behind) == behind.region(view.aura_frame(behind)), "a view told to draw it all round draws the whole frame, as before")
+	view.aura_all_round = false
 	fighter.state = Fighter.State.IDLE
 	view.tick_aura()
 	fighter.state = Fighter.State.BLOCK

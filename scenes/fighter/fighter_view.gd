@@ -32,6 +32,12 @@ var effects: Effects
 ## while the guard is held, one drawn behind the fighter and one in front. Null draws none.
 var aura_behind: EffectSheet
 var aura_front: EffectSheet
+## The aura is drawn only in front of the fighter, since a guard stops nothing from behind
+## (issue #63: a ring all round read as a guard all round). True draws the whole of it.
+var aura_all_round: bool = false
+## How far behind the feet the front half starts, in the sheet's pixels: its cut edge then falls
+## behind her body and her rear leg, not in the gap between her legs.
+const AURA_BEHIND_FEET: float = 30.0
 
 var _aura_ticks: int = 0  # how long the aura has been showing
 
@@ -106,14 +112,30 @@ func aura_frame(sheet: EffectSheet) -> int:
 ## Where `sheet` is drawn, in this view's space: its anchor on the feet, mirrored about them
 ## for a fighter facing left (a negative width is a mirrored draw).
 func aura_rect(sheet: EffectSheet) -> Rect2:
+	var front: float = sheet.cell.x - sheet.anchor.x
+	var rear: float = 0.0 if aura_all_round else minf(AURA_BEHIND_FEET, sheet.anchor.x)
+	if aura_all_round:
+		if _fighter.facing < 0:
+			return Rect2(Vector2(-front, -sheet.anchor.y), Vector2(-sheet.cell.x, sheet.cell.y))
+		return Rect2(-sheet.anchor, sheet.cell)
+	# The front half: from the feet forward, whichever way that is.
 	if _fighter.facing < 0:
-		return Rect2(Vector2(-(sheet.cell.x - sheet.anchor.x), -sheet.anchor.y), Vector2(-sheet.cell.x, sheet.cell.y))
-	return Rect2(-sheet.anchor, sheet.cell)
+		return Rect2(Vector2(-front, -sheet.anchor.y), Vector2(-(front + rear), sheet.cell.y))
+	return Rect2(Vector2(-rear, -sheet.anchor.y), Vector2(front + rear, sheet.cell.y))
+
+
+## The part of `sheet`'s current frame that is drawn: from its anchor on, or all of it.
+func aura_region(sheet: EffectSheet) -> Rect2:
+	var whole: Rect2 = sheet.region(aura_frame(sheet))
+	if aura_all_round:
+		return whole
+	var rear: float = minf(AURA_BEHIND_FEET, sheet.anchor.x)
+	return Rect2(whole.position + Vector2(sheet.anchor.x - rear, 0.0), Vector2(sheet.cell.x - sheet.anchor.x + rear, sheet.cell.y))
 
 
 func _draw_aura(sheet: EffectSheet) -> void:
 	if sheet != null and shows_aura():
-		draw_texture_rect_region(sheet.texture, aura_rect(sheet), sheet.region(aura_frame(sheet)))
+		draw_texture_rect_region(sheet.texture, aura_rect(sheet), aura_region(sheet))
 
 
 func _draw() -> void:

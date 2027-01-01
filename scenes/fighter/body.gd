@@ -198,6 +198,11 @@ func is_jumping() -> bool:
 	return false
 
 
+## In the air, thrown there or by its own jump: what a hit that runs over the ground passes under.
+func is_off_the_ground() -> bool:
+	return state == State.LAUNCHED or is_jumping()
+
+
 ## Out of health: it falls on the next knockdown and stays down.
 func is_dying() -> bool:
 	return max_health > 0 and health <= 0

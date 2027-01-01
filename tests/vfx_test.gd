@@ -8,7 +8,7 @@ extends SceneTree
 ## Run: godot --headless --path . -s tests/vfx_test.gd
 ## Exits with 1 if any check fails.
 
-const NAMES: Array[StringName] = [&"death_blood", &"hit_block", &"hit_blood", &"jeanne_fire_hit", &"jeanne_flame_sword",
+const NAMES: Array[StringName] = [&"death_blood", &"hit_block", &"hit_blood", &"jeanne_blast", &"jeanne_fire_hit", &"jeanne_flame_sword",
 		&"jeanne_light_dart", &"jeanne_light_hit", &"jeanne_sun", &"jeanne_super_sword", &"jeanne_taunt_mark", &"jeanne_taunt_pull", &"rock"]
 
 const LANES: PackedFloat32Array = [900.0, 950.0, 1000.0]
@@ -312,6 +312,26 @@ func _test_the_blasts_are_one_sheet_laid_on_the_ground() -> void:
 		var flat: float = move.get("projectile_art_flat")
 		_check(Vfx.sheet(move.projectile_art) != null and flat > 0.0 and flat <= 1.0, "%s is drawn from one sheet, laid on the ground (%s, %.2f)" % [id, move.projectile_art, flat])
 		_check(move.projectile_count <= 1 and move.projectile_lane_reach == 1, "and sends one thing out, to its lane and the lanes beside it")
+	# The sheet is whole (Ben: "make sure it doesn't get trimmed on its bigger size"): no frame's
+	# fire reaches the edge of its cell, where the canvas would have cut it.
+	var sheet: EffectSheet = Vfx.sheet(&"jeanne_blast")
+	var image: Image = sheet.texture.get_image()
+	var widest: int = 0
+	var deepest: int = 0
+	var cut: int = -1
+	for frame in sheet.frames:
+		var cell: Rect2i = Rect2i(sheet.region(frame))
+		var used: Rect2i = image.get_region(cell).get_used_rect()
+		widest = maxi(widest, used.size.x)
+		deepest = maxi(deepest, used.size.y)
+		if used.size.x > 0 and (used.position.x < 4 or used.position.y < 4 or used.end.x > cell.size.x - 4 or used.end.y > cell.size.y - 4):
+			cut = frame
+	_check(cut == -1 and widest > 400, "no frame of the blast's sheet comes within 4 pixels of its cell's edge (frame %d, widest %d)" % [cut, widest])
+	for id: String in ["blast_light", "blast_heavy"]:
+		var move: Move = load("res://data/moves/poc/%s.tres" % id)
+		var hits: float = Projectiles.RADIUS * move.projectile_size * 2.0
+		_check(absf(widest * move.projectile_art_scale - hits) < 20.0, "%s's fire is drawn as wide as it hits (%d against %d)" % [id, int(widest * move.projectile_art_scale), int(hits)])
+		_check(absf(move.get("projectile_art_flat") - float(deepest) / sheet.cell.y) < 0.02, "and its move gives the share of the cell its fire fills (%.3f against %.3f)" % [move.get("projectile_art_flat"), float(deepest) / sheet.cell.y])
 	var light: Move = load("res://data/moves/poc/blast_light.tres")
 	var heavy: Move = load("res://data/moves/poc/blast_heavy.tres")
 	_check(heavy.projectile_art_scale > light.projectile_art_scale, "the heavy blast is drawn the larger")
@@ -691,8 +711,8 @@ const SPELLS: Dictionary[String, Array] = {
 	"super_fireball": [&"jeanne_super_sword", &"jeanne_fire_hit"],
 	"missiles_light": [&"jeanne_light_dart", &"jeanne_light_hit"],
 	"missiles_heavy": [&"jeanne_light_dart", &"jeanne_light_hit"],
-	"blast_light": [&"jeanne_sun", &"jeanne_fire_hit"],
-	"blast_heavy": [&"jeanne_sun", &"jeanne_fire_hit"],
+	"blast_light": [&"jeanne_blast", &"jeanne_fire_hit"],
+	"blast_heavy": [&"jeanne_blast", &"jeanne_fire_hit"],
 }
 
 
@@ -715,7 +735,7 @@ func _test_jeannes_spells_name_their_art() -> void:
 	_check(heavy.projectile_art_scale > light.projectile_art_scale, "the heavy sword of flame is the larger one")
 	light = load("res://data/moves/poc/blast_light.tres")
 	heavy = load("res://data/moves/poc/blast_heavy.tres")
-	_check(heavy.projectile_art_scale > light.projectile_art_scale, "and the heavy blast's sun the larger one")
+	_check(heavy.projectile_art_scale > light.projectile_art_scale, "and the heavy blast's fire the larger one")
 
 
 ## The thrower's rock has a sprite of its own (issue #4): a grey stone turning as it flies. It names
@@ -851,5 +871,5 @@ func _test_the_stage_wires_the_effects() -> void:
 	_check(view.taunt_layer != null and view.taunt_layer.get_parent() == view and stage.players[0].z_index + view.taunt_layer.z_index > 2 + stage._effects.z_index, "the taunt's effect is drawn on a layer over every lane's bodies and the effects (%d)" % view.taunt_layer.z_index)
 	_check(stage.players[0].taunts and view.taunt_effect != null and view.taunt_effect == Vfx.sheet(PocStage.TAUNT_EFFECT) and view.taunt_at == PocStage.TAUNT_AT, "the stage gives the view of a player whose guard taunts its effect, and where her shield is")
 	_check(PocStage.TAUNT_EFFECT == &"jeanne_taunt_pull" and stage.crowd.taunt_mark != null and stage.crowd.taunt_mark == Vfx.sheet(PocStage.TAUNT_MARK), "and gives the crowd the mark its caught bodies wear")
-	for name: StringName in [&"jeanne_sun", &"jeanne_flame_sword", &"jeanne_super_sword", &"jeanne_light_dart", &"jeanne_fire_hit", &"jeanne_light_hit", Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART, PocStage.TAUNT_EFFECT, PocStage.TAUNT_MARK, &"rock"]:
+	for name: StringName in [&"jeanne_blast", &"jeanne_flame_sword", &"jeanne_super_sword", &"jeanne_light_dart", &"jeanne_fire_hit", &"jeanne_light_hit", Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART, PocStage.TAUNT_EFFECT, PocStage.TAUNT_MARK, &"rock"]:
 		_check(Vfx.is_read(name), "the stage has read %s before the fight starts" % name)

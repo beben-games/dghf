@@ -1,6 +1,6 @@
 {
  "concept": "vfx_blast",
- "note": "Issue #227, 2027-01-01. First four calls: Ben asked for sheets made for the blast's ring and flames; two ground rings drawn already lying down and two flames. He rejected the flames on sight (\"Flame pillars are ugly as hell, and the Jeanne blast shouldn't have projectiles conceptually. It's a single fireblast expanding outward\"), so none of the four is in the game. Next three calls: one single fireblast expanding outward, three ways (a rolling wall of flame as a flat ellipse, a filled wash of fire over the ground, a low dome), for Ben to pick from in play.",
+ "note": "Issue #227, 2027-01-01. First four calls: Ben asked for sheets made for the blast's ring and flames; two ground rings drawn already lying down and two flames. He rejected the flames on sight (\"Flame pillars are ugly as hell, and the Jeanne blast shouldn't have projectiles conceptually. It's a single fireblast expanding outward\"), so none of the four is in the game. Next three calls: one single fireblast expanding outward, three ways (a rolling wall of flame as a flat ellipse, a filled wash of fire over the ground, a low dome), for Ben to pick from in play. Ben picked the wash (\"Use the wash, but make sure it doesn't get trimmed on its bigger size\"): its later frames were cut at the canvas edges, so the next call asks the same effect, through its conversation, to stay inside the canvas.",
  "calls": [
   {
    "id": "ring_ground_a",
@@ -77,6 +77,19 @@
     "artist": "pro",
     "game_pack": true,
     "description": "A fire explosion swelling outward from a point on the ground: a white-gold core, then one low wide dome of roiling orange-red fire, three times as wide as it is tall, growing to the left and right canvas edges, its base flat on the ground, then thinning to embers and a little smoke. Canvas 512 by 256, 16 frames at 20 fps, plays once, anchored at the bottom centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background."
+   }
+  },
+  {
+   "id": "blast_wash_whole",
+   "endpoint": "/vfx",
+   "estimate": 4,
+   "body": {
+    "name": "jeanne fireblast wash",
+    "artist": "pro",
+    "game_pack": true,
+    "description": "The fire is cut off by the canvas edges in the later frames. Keep the same animation, colours and timing, but make it fit inside the same 512 by 192 canvas: at its largest the fire is an ellipse 470 wide and 170 deep, centred, with an empty transparent margin all round. Nothing touches any canvas edge in any frame, embers included.",
+    "effect_id": "6e687d89-676e-469a-abda-985337daf4d2",
+    "conversation": "Nl07w45qAQNl3rHKbg4dOA.995f78815421ae361e1373709cf10d5e381cf6ee021ce1d83fa9934454a14e78"
    }
   }
  ]

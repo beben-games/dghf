@@ -69,6 +69,7 @@ func _initialize() -> void:
 	_test_blast_out_at_once_under_a_swing()
 	_test_blast_launches_every_lane_and_behind()
 	_test_a_blast_from_a_side_lane_misses_the_far_lane()
+	_test_a_blast_passes_under_a_body_in_the_air()
 	_test_a_ring_keeps_its_reach_when_the_pool_is_reshuffled()
 	_test_blast_shoves_a_shield_without_breaking_it()
 	_test_blast_is_free()
@@ -318,6 +319,54 @@ func _test_a_blast_from_a_side_lane_misses_the_far_lane() -> void:
 		_check(move.get("projectile_lane_reach") == 1 and not move.projectile_all_lanes, "%s says it reaches one lane to each side" % file)
 	var sweep: Move = load("res://data/moves/poc/super_fireball.tres")
 	_check(sweep.projectile_all_lanes, "the super's move still says every lane")
+
+
+## Jeanne's blast runs over the ground (Ben, 2027-01-01: "hit only enemies on the ground"):
+## a body that is in the air for the ring's whole life is not touched, one standing beside
+## it is. Any other hit still reaches a body in the air.
+func _test_a_blast_passes_under_a_body_in_the_air() -> void:
+	var toss := HitBox.new()
+	toss.launch = 45.0  # in the air for some 47 ticks, past the end of either ring, and low enough to be inside it
+	for input: Array in [BLAST, [D, 0, D | H]]:
+		var which: StringName = &"blast_light" if input == BLAST else &"blast_heavy"
+		_fight(null, input)
+		_crowd.passive = true
+		var thrown: CrowdBody = _crowd.spawn(1, 1100.0, -1)
+		var standing: CrowdBody = _crowd.spawn(1, 820.0, 1)
+		thrown.take_hit(toss, 1)
+		_check(thrown.state == Body.State.LAUNCHED and thrown.is_off_the_ground() and not standing.is_off_the_ground(), "a launched body is off the ground, a standing one is not")
+		var in_the_air: bool = true
+		for tick in 50:
+			_run(1)
+			if _projectiles.count() > 0:
+				in_the_air = in_the_air and thrown.state == Body.State.LAUNCHED
+		_check(in_the_air and _projectiles.count() == 0, "(the thrown body is in the air for the whole of %s's ring)" % which)
+		_check(standing.hits_taken == 1, "%s hits the body standing beside her (%d)" % [which, standing.hits_taken])
+		_check(thrown.hits_taken == 1 and thrown.health == thrown.max_health, "and passes under the one in the air (%d hits, %d health)" % [thrown.hits_taken, thrown.health])
+	for file: String in ["blast_light", "blast_heavy"]:
+		var move: Move = load("res://data/moves/poc/%s.tres" % file)
+		_check(move.projectile_hit.get("grounded_only") == true, "%s's hit says it only reaches what is on the ground" % file)
+	for file: String in ["fireball", "fireball_heavy", "super_fireball"]:
+		var other: Move = load("res://data/moves/poc/%s.tres" % file)
+		_check(other.projectile_hit.get("grounded_only") == false, "%s still reaches a body in the air" % file)
+	# The same ring without the rule hits the body in the air: the rule is the hit's, not the ring's.
+	_fight()
+	_crowd.passive = true
+	var flier: CrowdBody = _crowd.spawn(1, 1100.0, -1)
+	flier.take_hit(toss, 1)
+	var plain := HitBox.new()
+	plain.damage = 1
+	_projectiles.spawn(Vector2(960.0, 870.0), 0.0, 1, 0, plain, 7.0, true, Projectiles.Kind.BURST, 24, false, 0.0, 0.0, 0, null, 1)
+	_run(6)
+	_check(flier.hits_taken == 2, "a ring whose hit does not say so hits a body in the air (%d hits)" % flier.hits_taken)
+	plain.set("grounded_only", true)
+	_fight()
+	_crowd.passive = true
+	flier = _crowd.spawn(1, 1100.0, -1)
+	flier.take_hit(toss, 1)
+	_projectiles.spawn(Vector2(960.0, 870.0), 0.0, 1, 0, plain, 7.0, true, Projectiles.Kind.BURST, 24, false, 0.0, 0.0, 0, null, 1)
+	_run(30)
+	_check(flier.hits_taken == 1, "and one whose hit says so does not (%d hits)" % flier.hits_taken)
 
 
 ## A projectile's reach moves with it when another is taken out of the pool before it: the

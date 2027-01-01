@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://systems/characters/character_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://systems/combat/move.gd" id="m_script"]
+
+[ext_resource type="Resource" path="res://data/moves/caster/tempest.tres" id="m_tempest"]
+[ext_resource type="Resource" path="res://data/moves/caster/blast.tres" id="m_blast"]
+[ext_resource type="Resource" path="res://data/moves/caster/storm.tres" id="m_storm"]
+[ext_resource type="Resource" path="res://data/moves/caster/heal.tres" id="m_heal"]
+[ext_resource type="Resource" path="res://data/moves/caster/repel.tres" id="m_repel"]
+[ext_resource type="Resource" path="res://data/moves/caster/bolt.tres" id="m_bolt"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"caster"
+display_name = "Caster"
+playable = true
+moves = Array[ExtResource("m_script")]([ExtResource("m_tempest"), ExtResource("m_blast"), ExtResource("m_storm"), ExtResource("m_heal"), ExtResource("m_repel"), ExtResource("m_bolt")])
+max_health = 70
+mana_regen_every = 5
+starts_full = true
+max_guard = 60
+walk_speed = 5.5
+run_speed = 9.0
+lane_change_ticks = 12
+figure_color = Color(0.68, 0.4, 0.85, 1)

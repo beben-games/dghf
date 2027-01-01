@@ -64,7 +64,10 @@ func _test_the_grid() -> void:
 	_check(jeanne != null and jeanne.skin == JEANNE_SKIN, "in the game's default skin (%s)" % (jeanne.skin if jeanne != null else ""))
 	_check(jeanne != null and jeanne.portrait != null and jeanne.portrait.get_size() == Vector2(256.0, 256.0), "with a portrait of 256 by 256")
 	_check(select.is_lit(0), "her cell is lit")
-	for slot in range(1, CharacterSelect.SLOTS):
+	# After her, the roster's prototypes (issue #238), each lit in its cell; the rest are black.
+	for slot in range(1, Roster.ALL.size()):
+		_check(select.character_at(slot) == Roster.ALL[slot] and select.is_lit(slot), "cell %d is the roster's next fighter" % (slot + 1))
+	for slot in range(Roster.ALL.size(), CharacterSelect.SLOTS):
 		_check(select.character_at(slot) == null and not select.is_lit(slot), "cell %d is blacked out" % (slot + 1))
 	_check(CharacterSelect.UNKNOWN != null and CharacterSelect.UNKNOWN.get_size() == Vector2(256.0, 256.0), "the black bust is 256 by 256 too")
 	# Six cells that do not overlap, all on the screen.
@@ -84,8 +87,11 @@ func _test_the_grid() -> void:
 func _test_the_cursor() -> void:
 	var select: CharacterSelect = _select()
 	_check(select.cursor == 0 and select.name_shown() == "Jeanne", "the cursor starts on Jeanne, and her name shows")
+	select.move(0, 1)
+	_check(select.cursor == 3 and select.name_shown() == "???", "a black cell has no name (%s)" % select.name_shown())
+	select.move(0, -1)
 	select.move(1, 0)
-	_check(select.cursor == 1 and select.name_shown() == "???", "a black cell has no name (%s)" % select.name_shown())
+	_check(select.cursor == 1, "right goes to the next cell")
 	select.move(1, 0)
 	select.move(1, 0)
 	_check(select.cursor == 0, "right wraps along the row")
@@ -103,7 +109,7 @@ func _test_the_cursor() -> void:
 func _test_a_black_cell_starts_nothing() -> void:
 	var select: CharacterSelect = _select()
 	PocStage.skin_choice = "before"
-	select.move(1, 0)
+	select.move(0, 1)
 	_check(not select.confirm(), "confirming on a black cell starts nothing")
 	_check(PocStage.skin_choice == "before" and select.shaking(), "it only shakes the cell")
 	await process_frame

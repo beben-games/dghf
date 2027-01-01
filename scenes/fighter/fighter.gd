@@ -38,8 +38,8 @@ const SPELL_CUT_TICKS: int = 50
 @export_group("Mana")
 ## The mana bar (issue #60): hits pay, spells cost. 0 means no bar: every move is free, as for a dummy or a test.
 @export var max_mana: int = 0
-## One point of mana every this many ticks, by itself; 0 for none (issue #238, where it
-## starts to count: until then the number is only carried).
+## One point of mana every this many ticks, by itself, while the fighter is not dead; 0 for
+## none (issue #238, the caster's bar).
 @export var mana_regen_every: int = 0
 
 @export_group("Guard")
@@ -70,6 +70,9 @@ var projectiles: Projectiles
 var moves: Array[Move] = []
 
 var mana: int = 0
+## Ticks since the bar last refilled a point by itself (issue #238). Each fighter's own, and
+## only counted by one whose `mana_regen_every` is over 0.
+var mana_regen_ticks: int = 0
 var guard: int = 0
 ## Ticks left showing that a spell fell back to its light version for want of mana (issue #60).
 var mana_short_ticks: int = 0
@@ -93,6 +96,7 @@ func setup(player_input: PlayerInput, lanes: PackedFloat32Array, start_lane: int
 	input = player_input
 	place_on(lanes, start_lane, start_x)
 	mana = max_mana
+	mana_regen_ticks = 0
 	guard = max_guard
 
 
@@ -125,6 +129,12 @@ func tick() -> void:
 	spell_cut_ticks = maxi(spell_cut_ticks - 1, 0)
 	if max_guard > 0 and _quiet_ticks > guard_regen_delay and _quiet_ticks % guard_regen_every == 0:
 		gain_guard(guard_regen)
+	# Mana that refills by itself (issue #238), frozen or not, as the guard bar does.
+	if mana_regen_every > 0 and state != State.DEAD:
+		mana_regen_ticks += 1
+		if mana_regen_ticks >= mana_regen_every:
+			mana_regen_ticks = 0
+			gain_mana(1)
 	super()
 
 

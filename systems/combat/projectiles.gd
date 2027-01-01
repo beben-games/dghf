@@ -108,11 +108,13 @@ func count() -> int:
 
 ## Sends out projectile number `index` of what `move` describes from `at`, for
 ## a body of `team` in `lane` facing `facing` and drawn at `depth`. A move with
-## several fans them out vertically by their index. `owner` is the body that
-## sent it, credited with its hits.
+## several fans them out vertically by their index, and sends each a step further
+## along the lane than the one before if it names a step (issue #238). `owner` is
+## the body that sent it, credited with its hits.
 func spawn_from(move: Move, at: Vector2, lane: int, team: int, facing: int, depth: float, index: int = 0, owner: Body = null) -> void:
 	var n: int = maxi(move.projectile_count, 1)
 	var vy: float = (index - (n - 1) / 2.0) * move.projectile_spread
+	at.x += index * move.projectile_step * facing * depth
 	spawn(at, move.projectile_speed * facing, lane, team, move.projectile_hit, depth * move.projectile_size,
 			move.projectile_pierce, move.projectile_kind, move.projectile_lifetime, move.projectile_all_lanes,
 			move.projectile_homing, vy, move.projectile_homing_delay, owner, move.projectile_grow,
@@ -531,8 +533,10 @@ func _draw() -> void:
 			Kind.BURST:
 				var r: float = radius(i)
 				var fade: float = 1.0 - float(_age[i]) / maxi(_life[i], 1)
-				draw_circle(centre, r, Color(1.0, 0.6, 0.2, 0.25 * fade))
-				draw_arc(centre, r, 0.0, TAU, 48, Color(1.0, 0.85, 0.4, fade), 10.0)
+				# A burst that heals is green (issue #238), so it is told from one that hurts.
+				var heals: bool = _hit[i] != null and _hit[i].heals
+				draw_circle(centre, r, Color(0.4, 0.95, 0.5, 0.25 * fade) if heals else Color(1.0, 0.6, 0.2, 0.25 * fade))
+				draw_arc(centre, r, 0.0, TAU, 48, Color(0.55, 1.0, 0.6, fade) if heals else Color(1.0, 0.85, 0.4, fade), 10.0)
 				draw_arc(centre, r * 0.7, 0.0, TAU, 48, Color(1.0, 0.95, 0.8, fade * 0.6), 4.0)
 			Kind.MISSILE:
 				var v := Vector2(_vx[i], _vy[i])

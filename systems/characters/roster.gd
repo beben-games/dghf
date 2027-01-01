@@ -5,7 +5,10 @@ extends RefCounted
 ## here are prototypes to play, under working labels.
 
 const JEANNE: CharacterData = preload("res://data/characters/jeanne.tres")
-const ALL: Array[CharacterData] = [JEANNE]
+## A prototype (issue #238): slow, fragile, spells that hit hard and wide, a heal. "Caster" is
+## a working label for its files and its cell, not a name.
+const CASTER: CharacterData = preload("res://data/characters/caster.tres")
+const ALL: Array[CharacterData] = [JEANNE, CASTER]
 
 
 ## The character with that id, or Jeanne for one nobody knows (a replay from another build).

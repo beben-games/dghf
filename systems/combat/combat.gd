@@ -73,6 +73,7 @@ func resolve() -> void:
 	_tick += 1
 	shake = 0.0
 	_resolve_moves()
+	_resolve_healing_boxes()
 	if projectiles != null:
 		_resolve_projectiles()
 	_resolve_carries()
@@ -296,8 +297,8 @@ func _resolve_moves() -> void:
 				continue
 			var hurt: Rect2 = target.hurt_rect()
 			for box in attacker.move.hit_boxes:
-				if attacker.has_hit(target, box.group) or (box.grounded_only and target.is_off_the_ground()):
-					continue
+				if box.heals or attacker.has_hit(target, box.group) or (box.grounded_only and target.is_off_the_ground()):
+					continue  # a box that heals is for its own side (`_resolve_healing_boxes`)
 				if box.active_on(attacker.move_frame) and attacker.hit_rect(box).intersects(hurt):
 					attackers.append(attacker)
 					targets.append(target)
@@ -326,11 +327,54 @@ func _resolve_moves() -> void:
 			attacker.hitstop = maxi(attacker.hitstop, freeze[attacker])
 
 
+## The boxes that heal (issue #238), of every move being played: each gives its damage back,
+## once a swing, to the bodies of its user's team it touches in its user's lane, the user
+## included. The touch is marked as any box's is; nothing lands, so nobody is freed or paid.
+func _resolve_healing_boxes() -> void:
+	for healer in fighters:
+		if not healer.is_attacking():
+			continue
+		for box in healer.move.hit_boxes:
+			if not box.heals or not box.active_on(healer.move_frame):
+				continue
+			var reach: Rect2 = healer.hit_rect(box)
+			for target in fighters:
+				if target.team != healer.team or target.lane != healer.lane or healer.has_hit(target, box.group):
+					continue
+				if reach.intersects(target.hurt_rect()):
+					healer.mark_hit(target, box.group)
+					_heal(target, box)
+
+
+## A projectile that heals (issue #238, the caster's heal): every body of its team it
+## touches in the lanes it reaches, its sender included, once each. It goes on through
+## them all and is never spent. A body no hit can reach (on the floor, in a dash) is
+## healed all the same.
+func _resolve_healing_projectile(i: int, hit: HitBox) -> void:
+	var box: Rect2 = projectiles.rect(i)
+	for target in fighters:
+		if target.team != projectiles.team(i) or not projectiles.reaches_lane(i, target.lane) or projectiles.has_hit(i, target):
+			continue
+		if box.intersects(target.hurt_rect()):
+			projectiles.mark_hit(i, target)
+			_heal(target, hit)
+
+
+## Gives `target` the damage of a hit that heals back as health, up to its maximum. No
+## stun, freeze, push or shake, and nothing counted: it is not a hit taken. A dead body
+## gets nothing here: raising the downed is issue #240's.
+func _heal(target: Body, hit: HitBox) -> void:
+	if target.state != Body.State.DEAD and target.max_health > 0:
+		target.health = maxi(target.health, mini(target.health + hit.damage, target.max_health))
+
+
 func _resolve_projectiles() -> void:
 	var i: int = projectiles.count() - 1
 	while i >= 0:
 		var hit: HitBox = projectiles.hit(i)
-		if hit != null:
+		if hit != null and hit.heals:
+			_resolve_healing_projectile(i, hit)
+		elif hit != null:
 			var box: Rect2 = projectiles.rect(i)
 			var spent: bool = false
 			for target in fighters:

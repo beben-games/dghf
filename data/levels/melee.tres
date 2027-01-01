@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Level" load_steps=22 format=3]
+[gd_resource type="Resource" script_class="Level" load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/level.gd" id="1_level"]
 [ext_resource type="Script" path="res://scenes/levels/arena_data.gd" id="2_arena"]
@@ -24,17 +24,27 @@ counts = PackedInt32Array(8, 2)
 [sub_resource type="Resource" id="Resource_wave_1b"]
 script = ExtResource("3_wave")
 kinds = Array[ExtResource("4_kind")]([ExtResource("5_plain"), ExtResource("6_fast"), ExtResource("7_shielded"), ExtResource("8_thrower")])
-counts = PackedInt32Array(6, 2, 1, 1)
+counts = PackedInt32Array(6, 3, 1, 2)
 
 [sub_resource type="Resource" id="Resource_wave_2a"]
 script = ExtResource("3_wave")
-kinds = Array[ExtResource("4_kind")]([ExtResource("5_plain"), ExtResource("6_fast"), ExtResource("8_thrower")])
-counts = PackedInt32Array(6, 3, 1)
+kinds = Array[ExtResource("4_kind")]([ExtResource("5_plain"), ExtResource("6_fast"), ExtResource("7_shielded"), ExtResource("8_thrower")])
+counts = PackedInt32Array(7, 3, 1, 1)
 
 [sub_resource type="Resource" id="Resource_wave_2b"]
 script = ExtResource("3_wave")
 kinds = Array[ExtResource("4_kind")]([ExtResource("5_plain"), ExtResource("6_fast"), ExtResource("7_shielded"), ExtResource("8_thrower")])
 counts = PackedInt32Array(8, 3, 2, 2)
+
+[sub_resource type="Resource" id="Resource_wave_3a"]
+script = ExtResource("3_wave")
+kinds = Array[ExtResource("4_kind")]([ExtResource("5_plain"), ExtResource("6_fast"), ExtResource("7_shielded"), ExtResource("8_thrower")])
+counts = PackedInt32Array(6, 4, 2, 2)
+
+[sub_resource type="Resource" id="Resource_wave_3b"]
+script = ExtResource("3_wave")
+kinds = Array[ExtResource("4_kind")]([ExtResource("5_plain"), ExtResource("6_fast"), ExtResource("7_shielded"), ExtResource("8_thrower")])
+counts = PackedInt32Array(10, 4, 3, 3)
 
 [sub_resource type="Resource" id="Resource_arena_1"]
 script = ExtResource("2_arena")
@@ -50,11 +60,18 @@ right = 5760.0
 waves = Array[ExtResource("3_wave")]([SubResource("Resource_wave_2a"), SubResource("Resource_wave_2b")])
 props = Array[Vector2]([Vector2(3700, 1), Vector2(4600, 0), Vector2(5300, 2)])
 
+[sub_resource type="Resource" id="Resource_arena_3"]
+script = ExtResource("2_arena")
+left = 6720.0
+right = 9120.0
+waves = Array[ExtResource("3_wave")]([SubResource("Resource_wave_3a"), SubResource("Resource_wave_3b")])
+props = Array[Vector2]([Vector2(7100, 2), Vector2(7900, 0), Vector2(8700, 1)])
+
 [resource]
 script = ExtResource("1_level")
 title = "The camp"
-stage_width = 5760.0
-arenas = Array[ExtResource("2_arena")]([SubResource("Resource_arena_1"), SubResource("Resource_arena_2")])
+stage_width = 9120.0
+arenas = Array[ExtResource("2_arena")]([SubResource("Resource_arena_1"), SubResource("Resource_arena_2"), SubResource("Resource_arena_3")])
 intro = ExtResource("10_intro")
 outro = ExtResource("11_clear")
 greeters = Array[ExtResource("12_character")]([ExtResource("13_sergeant"), ExtResource("14_soldier"), ExtResource("15_knife")])

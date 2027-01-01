@@ -47,16 +47,21 @@ func _repeat(mask: int, ticks: int) -> Array[int]:
 
 func _test_the_melee_level_loads() -> void:
 	var level: Level = load("res://data/levels/melee.tres")
-	_check(level != null and level.arenas.size() == 2 and level.stage_width == 5760.0, "the melee level loads with two arenas on a stage three screens wide")
+	_check(level != null and level.arenas.size() == 3 and level.stage_width == 9120.0, "the melee level loads with three arenas on a stage 9,120 pixels wide")
 	var totals: Array[int] = []
 	for arena in level.arenas:
 		for wave in arena.waves:
 			totals.append(wave.total())
-	_check(totals == [10, 10, 10, 15], "its waves are 10, 10, 10 and 15 small fry (%s)" % [totals])
-	_check(level.arenas[0].right == 2400.0 and level.arenas[1].left == 3360.0, "with the arenas' walls where the melee had them")
+	_check(totals == [10, 12, 12, 15, 14, 20], "its waves are 10 and 12, 12 and 15, 14 and 20 small fry (%s)" % [totals])
+	_check(level.arenas[0].right == 2400.0 and level.arenas[1].left == 3360.0, "with the first two arenas' walls where the melee had them")
+	_check(level.arenas[2].left == 6720.0 and level.arenas[2].right == level.stage_width, "and a third of the same width, a walk of half a screen further on, that ends the stage")
+	var biggest: int = 0
+	for total in totals:
+		biggest = maxi(biggest, total)
+	_check(totals[-1] == biggest, "the last wave is the biggest")
 	var arenas := Arenas.new()
 	arenas.setup_level(level)
-	_check(arenas.arenas.size() == 2 and arenas.stage_width == 5760.0 and arenas.limits() == Vector2(0.0, 2400.0), "the arenas take their walls and waves from the level")
+	_check(arenas.arenas.size() == 3 and arenas.stage_width == 9120.0 and arenas.limits() == Vector2(0.0, 2400.0), "the arenas take their walls and waves from the level")
 
 
 func _test_a_wave_spreads_its_kinds() -> void:

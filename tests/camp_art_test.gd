@@ -139,6 +139,18 @@ func _test_the_far_layer_is_drawn_once_at_three_times() -> void:
 	_check(far.rect.position.x == 0.0 and far.rect.position.y + 243.0 * 3.0 == 575.0, "its row 243 on screen row 575, its left edge on the stage's start (%s)" % far.rect.position)
 	_check(far.rect.end.y >= CampArt.ROAD_TOP, "it reaches down to the road, so nothing shows between them")
 	_check(art.far.speed == 0.118, "the far layer scrolls at 0.118 of the camera's speed")
+	# A longer stage (issue #62): the far image is still drawn once and lasts to the stage's end,
+	# so it drifts slower; a stage of three screens or fewer keeps the note's speed.
+	var long_art := CampArt.new()
+	long_art.setup(9120.0, LANES)
+	var seen: float = (9120.0 - CampArt.SCREEN.x) * long_art.far.speed + CampArt.SCREEN.x
+	_check(long_art.far.speed < 0.118 and long_art.far.speed > 0.05, "on a stage of 9,120 pixels the far layer drifts slower (%.4f)" % long_art.far.speed)
+	_check(seen <= 2376.0 + 0.01 and seen >= 2376.0 - 2.0, "so that its right edge comes to the view's at the stage's end (%.1f of 2,376)" % seen)
+	long_art.free()
+	var short_art := CampArt.new()
+	short_art.setup(CampArt.SCREEN.x, LANES)
+	_check(short_art.far.speed == 0.118, "a stage one screen wide keeps 0.118")
+	short_art.free()
 
 
 func _test_the_ruts_sit_on_the_lanes() -> void:
@@ -274,7 +286,7 @@ func _test_the_layers_scroll_at_their_fractions() -> void:
 	_check(moved > 200.0, "the camera follows the knight to the right (%.0f)" % moved)
 	_check(is_equal_approx(art.ground.global_position.x - stage.camera.left(), before["road"] - moved), "on screen the road moved as far as the camera, the other way")
 	_check(absf((art.tents.global_position.x - stage.camera.left()) - (before["tents"] - moved * 0.5)) < 0.01, "the tents half as far (%.2f for %.2f)" % [art.tents.global_position.x - stage.camera.left(), moved])
-	_check(absf((art.far.global_position.x - stage.camera.left()) - (before["far"] - moved * 0.118)) < 0.01, "the far layer 0.118 of it (%.2f for %.2f)" % [art.far.global_position.x - stage.camera.left(), moved])
+	_check(absf((art.far.global_position.x - stage.camera.left()) - (before["far"] - moved * art.far.speed)) < 0.01, "the far layer its own share of it, less than 0.118 on this long stage (%.2f for %.2f)" % [art.far.global_position.x - stage.camera.left(), moved])
 	_check(art.smoke.frame == CampArt.smoke_frame(200, 0), "and the smoke is on the frame of the stage's tick (%d)" % art.smoke.frame)
 	# Drawn under everything that fights: the fighters, the crowd and the stage's own lines.
 	_check(art.z_index < 0 and art.far.get_index() < art.tents.get_index() and art.tents.get_index() < art.ground.get_index(), "the art is behind the stage, far layer first, then the tents, then the road")

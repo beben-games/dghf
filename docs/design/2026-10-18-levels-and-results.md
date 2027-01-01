@@ -47,3 +47,40 @@ Step 7 of the first level slice (`docs/plans/2026-12-30-first-level-slice.md`), 
 - The guard bar, cream and at the bottom, can read as the frame's edge.
 - The frame is a flat dark rectangle, drawn by code as the plan said, not art.
 
+
+## The level pass: three arenas, six waves (2026-12-31, proposed)
+
+Step 7 of the first level slice, its first half. Ben, 2026-12-31, picked "bigger or more waves and a longer level" from a list before the weekend's playtest: his Claude proposes the numbers and he plays them. **Every number below is his Claude's call and none has been played.**
+
+**Why longer.** The first playtester's logs (#152): the level cleared twice with nobody down, in about 55 seconds of fighting each time. And until #200 an enemy hit during its swing never attacked again, so those runs were easier than the level was meant to be.
+
+**What changed in `data/levels/melee.tres`:**
+
+| | Before | Now |
+|---|---|---|
+| Stage | 5,760 pixels, three screens | 9,120 pixels, four and three quarters |
+| Arenas | 2 | 3, each 2,400 wide, a walk of 960 between them |
+| Waves | 10, 10 and 10, 15 | 10, 12 and 12, 15 and 14, 20 |
+| Enemies in waves | 45 | 83 (86 with the three who greet her) |
+| Barrels | 2 and 3 | 2, 3 and 3 |
+
+| Wave | Plain | Fast | Shielded | Throwers | Total |
+|---|---|---|---|---|---|
+| 1 | 8 | 2 | | | 10 |
+| 2 | 6 | 3 | 1 | 2 | 12 |
+| 3 | 7 | 3 | 1 | 1 | 12 |
+| 4 | 8 | 3 | 2 | 2 | 15 |
+| 5 | 6 | 4 | 2 | 2 | 14 |
+| 6 | 10 | 4 | 3 | 3 | 20 |
+
+- The first wave is unchanged, and so is the fourth, the old last wave.
+- The second wave has one more fast man and one more thrower; the third gets its first shielded man.
+- The third arena is new: a wave of 14 with two of each of the rarer kinds, then the level's biggest, 20. With the four who may still stand when it comes, that is 24 bodies on screen, half the pool.
+- The rule for the next wave is unchanged: it comes when four or fewer stand, at least two seconds after the last.
+- The ending is unchanged: the victory line, then the results.
+
+**The backdrop on a longer stage.** The far valley is drawn once, and at 0.118 of the camera's speed its 2,376 pixels last exactly three screens of stage. On a longer stage `CampArt` now slows it so that its right edge meets the view's at the stage's end (0.063 here), where it would have shown its last column stretched. A stage of three screens or fewer keeps 0.118. The tents and the road are loops and needed nothing.
+
+**Not changed, and Ben's to say after playing:** the health a bowl of gruel gives (25), the kinds' own numbers, how the level ends, and whether a player who goes down should start again from the first wave: the level is about twice as long, and there is no checkpoint.
+
+**Tested:** `level_test` (three arenas, the six totals, the last wave the biggest), `level_dialogue_test` (86 enemies), `hud_test` and `run_log_stage_test` (six waves, three arenas), `props_test` (eight barrels), `camp_art_test` (the far layer's speed on a long stage and on a short one). A capture at the stage's end shows the valley reaching the view's right edge and the sixth wave around Jeanne.

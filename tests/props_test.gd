@@ -192,7 +192,7 @@ func _test_the_melee_has_barrels() -> void:
 	var stage: PocStage = (load(STAGE) as PackedScene).instantiate()
 	root.add_child(stage)
 	_made.append(stage)
-	_check(stage.props.barrels() == 5, "the melee's arenas place five barrels from the level data (%d)" % stage.props.barrels())
+	_check(stage.props.barrels() == 8, "the melee's arenas place eight barrels from the level data (%d)" % stage.props.barrels())
 	stage.tick()
 	_check(stage._combat.fighters.has(stage.props.alive()[0]), "and the barrels are among the bodies hits resolve against")
 	PocStage.mode = PocStage.Mode.SANDBOX

@@ -134,7 +134,7 @@ python3 tools/art/strip.py rut assets/tiles/camp/camp_rut.png --strength 0.65
 
 ## In the game (issue #139, 2026-12-20, proposed)
 
-`scenes/levels/camp_art.gd` (`CampArt`) lays the pieces by the list above, under the melee, the sandbox and the boss fight. Each of the three layers is one node that draws its rectangles once for the whole stage (59 on the melee's three screens) and is moved by the camera, not redrawn; a fourth node draws the smoke and redraws when its frame changes. Frames captured at nine places along the stage match a frame built from the list above, by another program, pixel for pixel, lanes included (the ruts to within two levels of 255, from the blending's rounding).
+(Since 2026-12-31 the level is 9,120 pixels wide, and the far layer scrolls at 0.063 there so that it still appears once: see the level pass in `2026-10-18-levels-and-results.md`.) `scenes/levels/camp_art.gd` (`CampArt`) lays the pieces by the list above, under the melee, the sandbox and the boss fight. Each of the three layers is one node that draws its rectangles once for the whole stage (59 on the melee's three screens) and is moved by the camera, not redrawn; a fourth node draws the smoke and redraws when its frame changes. Frames captured at nine places along the stage match a frame built from the list above, by another program, pixel for pixel, lanes included (the ruts to within two levels of 255, from the blending's rounding).
 
 **None of the list's numbers changed.** What the running stage added to them:
 

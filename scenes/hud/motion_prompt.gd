@@ -58,6 +58,13 @@ var placed_by_stage: bool = false
 var plate: bool = false
 const PLATE: Color = Color(0.05, 0.05, 0.08, 0.72)
 const PLATE_PAD: float = 10.0
+## A lesson's line (issue #223), in place of a spell's: what to press for something other than
+## a spell, as pieces in a row. Each piece is [what, value]: a few words, a key drawn as a key,
+## a pad's button drawn as a button, or an arrow (its value the way it points, 1 or -1).
+enum Piece { WORDS, KEY, PAD, ARROW }
+var line: Array = []
+## What the line shown was asked as: the stage compares it before building the pieces again.
+var line_key: String = ""
 
 
 ## The prompt shown over a player's head: half as big again, and placed by the stage.
@@ -100,6 +107,8 @@ func show_for(fighter: Fighter) -> void:
 	if visible and note.is_empty() and move.motion == motion and new_word == word and fighter.facing == facing:
 		return
 	note = ""
+	line = []
+	line_key = ""
 	word = new_word
 	motion = move.motion
 	var half: int = motion.size() / 2
@@ -118,6 +127,8 @@ func show_note(text: String) -> void:
 	if visible and note == text:
 		return
 	note = text
+	line = []
+	line_key = ""
 	word = ""
 	motion = PackedInt32Array()
 	drawn = PackedInt32Array()
@@ -125,6 +136,53 @@ func show_note(text: String) -> void:
 	visible = true
 	size = Vector2(_text_width(note), height)
 	queue_redraw()
+
+
+## Shows a lesson's `pieces` in the prompt's place, under the name `lesson`, until `show_for` or
+## `show_note` is called again. The same pieces again change nothing.
+func show_line(lesson: String, pieces: Array, key: String = "") -> void:
+	if visible and word == lesson and line == pieces:
+		return
+	note = ""
+	line_key = key
+	word = lesson
+	line = pieces.duplicate(true)
+	motion = PackedInt32Array()
+	drawn = PackedInt32Array()
+	twice = false
+	visible = true
+	size = Vector2(_line_width(), height)
+	queue_redraw()
+
+
+## How wide a piece is drawn.
+func piece_width(piece: Array) -> float:
+	match int(piece[0]):
+		Piece.KEY:
+			return _cap_size_of(str(piece[1])).x
+		Piece.PAD:
+			return _button_width(str(piece[1]))
+		Piece.ARROW:
+			return arrow
+	return _text_width(str(piece[1]))
+
+
+func _line_width() -> float:
+	var width: float = 0.0
+	for piece: Array in line:
+		width += piece_width(piece) + GAP
+	return maxf(width - GAP, 0.0)
+
+
+## A pad's button is round when its name is one letter (a face button), and a pill as tall
+## when it is longer (a trigger).
+func _button_width(text: String) -> float:
+	var side: float = _cap_size().y
+	return side if text.length() <= 1 else maxf(_text_width(text) + font_size * 0.7, side)
+
+
+func _cap_size_of(text: String) -> Vector2:
+	return Vector2(maxf(_text_width(text) + font_size * 0.7, font_size * 1.3), font_size * 1.3)
 
 
 func _font() -> Font:
@@ -172,6 +230,9 @@ func _draw() -> void:
 	if not note.is_empty():
 		draw_string_outline(font, Vector2(0.0, baseline), note, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, OUTLINE)
 		draw_string(font, Vector2(0.0, baseline), note, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, NOTE_INK)
+		return
+	if not line.is_empty():
+		_draw_line(baseline)
 		return
 	var at: float = 0.0
 	draw_string_outline(font, Vector2(at, baseline), word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, OUTLINE)
@@ -224,3 +285,37 @@ func _arrow(centre: Vector2, way: Vector2) -> void:
 		var grow: float = 2.5 * thick if pass_ == 0 else 0.0
 		draw_line(tail - way * grow * 0.5, neck, color, width)
 		draw_colored_polygon(PackedVector2Array([tip + way * grow, neck + side + side.normalized() * grow - way * grow * 0.5, neck - side - side.normalized() * grow - way * grow * 0.5]), color)
+
+
+## A lesson's pieces, left to right.
+func _draw_line(baseline: float) -> void:
+	var at: float = 0.0
+	var edge: float = maxf(2.0, font_size / 9.0)
+	for piece: Array in line:
+		var width: float = piece_width(piece)
+		var text: String = str(piece[1])
+		match int(piece[0]):
+			Piece.KEY:
+				var cap := Rect2(Vector2(at, (height - _cap_size().y) / 2.0), Vector2(width, _cap_size().y))
+				draw_rect(cap.grow(edge), OUTLINE)
+				draw_rect(cap, INK)
+				draw_rect(cap.grow(-edge), CAP)
+				_text(text, at + (width - _text_width(text)) / 2.0, baseline)
+			Piece.PAD:
+				var ink: Color = PAD_INKS.get(text, INK)
+				var radius: float = _cap_size().y / 2.0
+				var left := Vector2(at + radius, height / 2.0)
+				var right := Vector2(at + width - radius, height / 2.0)
+				# A round button, or two of them joined into a pill: dark, then its colour, then dark inside.
+				for layer: Array in [[radius + edge, OUTLINE], [radius, ink], [radius - edge, CAP]]:
+					var r: float = layer[0]
+					draw_circle(left, r, layer[1])
+					if right.x > left.x:
+						draw_circle(right, r, layer[1])
+						draw_rect(Rect2(left.x, left.y - r, right.x - left.x, r * 2.0), layer[1])
+				_text(text, at + (width - _text_width(text)) / 2.0, baseline, ink)
+			Piece.ARROW:
+				_arrow(Vector2(at + arrow / 2.0, height / 2.0), Vector2(signf(float(piece[1])), 0.0))
+			_:
+				_text(text, at, baseline)
+		at += width + GAP

@@ -25,6 +25,9 @@ func _stage_tests() -> void:
 	_test_the_prompt_shows_the_spell_that_can_be_paid()
 	_test_the_prompt_is_over_her_head_until_the_spell_is_cast()
 	_test_the_prompt_picks_the_dearest_spell()
+	_test_the_level_teaches_the_guard_and_the_running_attack()
+	_test_a_lesson_gives_way_after_a_while()
+	_test_a_lesson_is_each_players_own()
 	PocStage.mode = PocStage.Mode.SANDBOX
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
@@ -264,6 +267,11 @@ func _test_the_prompt_is_over_her_head_until_the_spell_is_cast() -> void:
 		return
 	var head: MotionPrompt = stage.head_prompts[0]
 	var under: MotionPrompt = stage.mana_prompts[0]
+	# The level's lessons (issue #223) are learnt here, so that the spell's prompt has her head
+	# to itself: they have a test of their own.
+	for lesson in PocStage.LESSONS:
+		stage._spells_cast[0][lesson] = true
+	stage._physics_process(1.0 / 60.0)
 	_check(not head.visible, "none with no mana")
 	player.mana = 30
 	stage._physics_process(1.0 / 60.0)
@@ -318,6 +326,8 @@ func _test_the_prompt_is_over_her_head_until_the_spell_is_cast() -> void:
 	stage._physics_process(1.0 / 60.0)
 	_check(head.note == PocStage.SPELL_CUT, "(cut short again)")
 	stage._start_over()
+	for lesson in PocStage.LESSONS:
+		stage._spells_cast[0][lesson] = true  # (starting over forgets the lessons too)
 	stage._physics_process(1.0 / 60.0)
 	_check(player.spell_cut_ticks == 0 and not (head.visible and not head.note.is_empty()), "starting over takes the word away")
 	player.move = null
@@ -403,6 +413,102 @@ func _test_the_prompt_is_over_her_head_until_the_spell_is_cast() -> void:
 	player.health = 0
 	stage._physics_process(1.0 / 60.0)
 	_check(not head.visible, "a player who is down has none")
+	stage.free()
+
+
+## The level teaches two things besides the spells, where the player is looking (issue #223,
+## from Ben's runs of 2026-12-31: 0 to 2 hits blocked a run, and no running attack): the guard
+## as the first wave walks in, and the running attack when a stone thrower is on the screen.
+func _test_the_level_teaches_the_guard_and_the_running_attack() -> void:
+	var stage: PocStage = _stage(PocStage.Mode.MELEE)
+	var player: Fighter = stage.players[0]
+	var head: MotionPrompt = stage.head_prompts[0]
+	var piece := MotionPrompt.Piece
+	_check(stage.crowd.count() > 0 and head.visible and head.word == PocStage.LESSON_GUARD, "as the first wave walks in, the guard is over her head (%s, %d standing)" % [head.word, stage.crowd.count()])
+	_check(head.line == [[piece.WORDS, "Guard: hold"], [piece.KEY, "K"], [piece.WORDS, "or"], [piece.PAD, "B"]], "its key as a key and the pad's button as a button (%s)" % [head.line])
+	_check(head.size.x > 100.0 and absf(head.position.x + head.size.x / 2.0 - player.position.x) < 1.0 and head.position.y + head.size.y < player.position.y - 230.0 * player.depth_scale, "as wide as its pieces, centred on her, over her head (%s at %s)" % [head.size, head.position])
+	# The spell's prompt waits its turn over her head, and shows under the bars meanwhile.
+	player.mana = 30
+	stage._physics_process(1.0 / 60.0)
+	_check(head.word == PocStage.LESSON_GUARD and stage.mana_prompts[0].visible and stage.mana_prompts[0].word == "Spell", "a spell she can pay for waits under the bars while the lesson shows (%s)" % head.word)
+	# A tap is not the guard learnt; the guard held is.
+	player.input.source = stage.session.source(1, InputSource.Held.new(Buttons.GUARD))
+	_ticks(stage, PocStage.GUARD_LEARNT_TICKS / 2)
+	_check(player.state == Fighter.State.BLOCK and head.word == PocStage.LESSON_GUARD, "a guard held for a moment leaves it there (%s)" % Fighter.STATE_NAMES[player.state])
+	# Taps do not add up: let go, then held again for as long, it is still not learnt.
+	for tap in 3:
+		player.input.source = stage.session.source(1, InputSource.new())
+		_ticks(stage, 6)
+		player.input.source = stage.session.source(1, InputSource.Held.new(Buttons.GUARD))
+		_ticks(stage, PocStage.GUARD_LEARNT_TICKS / 2)
+	_check(not stage._spells_cast[0].has(PocStage.LESSON_GUARD) and head.word == PocStage.LESSON_GUARD, "three more such taps do not add up to the guard learnt")
+	_ticks(stage, PocStage.GUARD_LEARNT_TICKS)
+	_check(head.word != PocStage.LESSON_GUARD, "held for a third of a second, it is learnt and goes (%s)" % head.word)
+	_check(head.visible and head.word == "Spell" and head.line.is_empty(), "and the spell's prompt has its place (%s)" % head.word)
+	player.input.source = stage.session.source(1, InputSource.new())
+	_ticks(stage, 30)
+	# A stone thrower on the screen: the running attack, pointing at him.
+	for body in stage.crowd.alive():
+		_check(body.kind.id != PocStage.THROWER, "(the first wave has no thrower)")
+	var thrower: CrowdBody = stage.crowd.spawn(player.lane, player.x + 500.0, -1, PocStage.KIND_THROWER)
+	stage._physics_process(1.0 / 60.0)
+	_check(head.visible and head.word == PocStage.LESSON_RUN, "a stone thrower on the screen brings the running attack (%s)" % head.word)
+	_check(head.line == PocStage.lesson_pieces(PocStage.LESSON_RUN, 1) and head.line.has([piece.KEY, "Shift"]) and head.line.has([piece.PAD, "RT"]) and head.line.has([piece.ARROW, 1]), "run towards him, then attack: the keys, the trigger and an arrow his way (%s)" % [head.line])
+	thrower.x = player.x - 500.0
+	stage._physics_process(1.0 / 60.0)
+	_check(head.line.has([piece.ARROW, -1]), "behind her, the arrow points behind (%s)" % [head.line])
+	thrower.x = stage.camera.right() + 300.0
+	stage._physics_process(1.0 / 60.0)
+	_check(head.word != PocStage.LESSON_RUN, "off the screen, there is nobody to run at (%s)" % head.word)
+	thrower.x = player.x + 500.0
+	stage._physics_process(1.0 / 60.0)
+	_check(head.word == PocStage.LESSON_RUN, "(back on it, the lesson is back)")
+	player.move = null
+	player.state = Fighter.State.IDLE
+	_check(player.start_move(load("res://data/moves/poc/dash_light.tres")), "(she does a running light)")
+	stage._physics_process(1.0 / 60.0)
+	_check(head.word != PocStage.LESSON_RUN, "once she has done a running attack it goes (%s)" % head.word)
+	_ticks(stage, 90)
+	_check(head.word != PocStage.LESSON_RUN, "and does not come back")
+	# R starts the level again, and its lessons with it.
+	stage.debug_key(KEY_R)
+	_ticks(stage, 3)
+	_check(head.visible and head.word == PocStage.LESSON_GUARD, "the level started again teaches again (%s)" % head.word)
+	stage.free()
+	# Outside the level nothing is taught: the sandbox is a tool.
+	var sandbox: PocStage = _stage(PocStage.Mode.SANDBOX)
+	sandbox.crowd.spawn(1, sandbox.players[0].x + 400.0, -1, PocStage.KIND_THROWER)
+	_ticks(sandbox, 3)
+	_check(not PocStage.LESSONS.has(sandbox.head_prompts[0].word) or not sandbox.head_prompts[0].visible, "the sandbox teaches nothing (%s)" % sandbox.head_prompts[0].word)
+	sandbox.free()
+
+
+## A lesson nobody takes gives way after ten seconds on the screen: the spell's prompt shares
+## its place, and a player who never guards must still be told of the spells.
+func _test_a_lesson_gives_way_after_a_while() -> void:
+	var stage: PocStage = _stage(PocStage.Mode.MELEE, 0)
+	var player: Fighter = stage.players[0]
+	var head: MotionPrompt = stage.head_prompts[0]
+	var shown: int = 0
+	for i in PocStage.LESSON_TICKS + 120:
+		player.health = player.max_health  # she stands there, and is kept alive
+		stage._physics_process(1.0 / 60.0)
+		if head.visible and head.word == PocStage.LESSON_GUARD:
+			shown += 1
+		if stage.crowd.count() == 0:
+			break
+	_check(shown == PocStage.LESSON_TICKS, "shown for %d ticks and no more (%d)" % [PocStage.LESSON_TICKS, shown])
+	_check(not stage._spells_cast[0].has(PocStage.LESSON_GUARD), "(it was not learnt)")
+	stage.free()
+
+
+## Each player has their own lessons: one who has learnt the guard still sees the other taught.
+func _test_a_lesson_is_each_players_own() -> void:
+	var stage: PocStage = _stage(PocStage.Mode.MELEE)
+	stage._spells_cast[0][PocStage.LESSON_GUARD] = true
+	stage.join(PlayerInput.new(2, InputSource.new()))
+	stage._physics_process(1.0 / 60.0)
+	_check(stage.head_prompts.size() == 2 and not (stage.head_prompts[0].visible and stage.head_prompts[0].word == PocStage.LESSON_GUARD) and stage.head_prompts[1].visible and stage.head_prompts[1].word == PocStage.LESSON_GUARD, "player 2, who joins, is taught the guard; player 1, who knows it, is not")
 	stage.free()
 
 

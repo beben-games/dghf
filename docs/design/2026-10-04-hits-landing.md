@@ -51,6 +51,14 @@ Asked for by Ben after playing the dummy. Light and heavy also work during a jum
 
 **A side effect.** Attack pressed just before landing used to be kept and come out as a ground attack. It now starts an air attack. A press made during an air move is still kept for the landing.
 
+**The air attacks reach down (2026-12-31, proposed).** A first-time player: "Jump attacks are currently useless." The air light's box sat 125 to 235 pixels above her feet, level with her chest, and a standing man is 260 tall: pressed in the first half of a jump, whose top is 252 up, it passed over his head, and it only reached him in the last ticks before landing. The box now follows the stab her animation shows, down and forward: from 190 above her feet to 90 below them, 40 to 190 in front (`Rect2(40, -190, 150, 280)`, where it was `Rect2(30, -235, 135, 110)`). The air heavy's box goes as far down (`Rect2(-40, -285, 200, 375)`, where it stopped 5 under her feet): around the top of a jump it passed over the fast man, who is smaller. Damage, frames and cancels are unchanged.
+
+Why 90 below her feet: a jump is as high in every lane, but a man in the back lane is drawn at 0.8 of his size, and his head is then 208 up, or 183 for the fast man. With the boxes this deep both air attacks hit a man standing in front from any height of a jump, in all three lanes at the stage's usual sizes, the fast man included (`tests/hits_test.gd`). **Not covered:** the fast man in the back lane of the narrowest lane preset (F2, lanes at 0.72), whose head is at 165.
+
+**Open, for the meeting with the lanes (section 2 of the architecture):** the boxes are deep to make up for a mismatch. Boxes and sprites shrink with the lane; heights do not, so a jump or a launch in the back lane is higher against the bodies there than in the middle lane. Scaling heights with the lane would make every lane play the same and let these boxes go back to the stab's own size. It changes every launch in the side lanes, so it is not done here.
+
+Not played by Ben yet; what she tried in the air is not known, so this may not be all of "useless".
+
 ## Cancels between moves (issue #8)
 
 Asked for by Ben. A move can now be cut short by starting another one, which is what makes combos. This follows the decided design: cancel windows are part of a move's data (`docs/architecture.md`, section 3).

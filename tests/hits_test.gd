@@ -34,6 +34,8 @@ func _initialize() -> void:
 	_test_crouching_hurtbox()
 	_test_air_attack()
 	_test_air_attack_ends_on_landing()
+	_test_the_air_light_reaches_a_standing_man()
+	_test_the_air_heavy_reaches_a_standing_man()
 	_test_jump_in_combo()
 	_test_air_juggle()
 	_test_three_hit_combo()
@@ -335,6 +337,54 @@ func _test_air_attack() -> void:
 	attacker = _fighter(600.0, 1, [A])
 	_run(1)
 	_check(attacker.move.animation == &"light", "on the ground, attack is still the ground light")
+
+
+## Issue #23: the air light stabs down and forward, so it reaches a man standing in front
+## from any height of the jump, its top included. Checked in every lane at the stage's usual
+## sizes: a jump is as high in the back lane, where a man is drawn at 0.8 of his size.
+func _test_the_air_light_reaches_a_standing_man() -> void:
+	var scales: PackedFloat32Array = PackedFloat32Array([0.8, 1.0, 1.2])
+	for lane in 3:
+		for small in [1.0, 0.88]:
+			var missed: Array[int] = []
+			for wait in [1, 4, 6, 8, 10, 12, 14, 16, 20, 24]:
+				_clear()
+				var attacker := _fighter(600.0, 1, [U] + _repeat(0, wait) + [A], lane)
+				var target := _fighter(720.0, 2, [], lane)
+				target.size = small
+				attacker.set_lanes(LANES, scales)
+				target.set_lanes(LANES, scales)
+				_run(wait + 2 + 14)
+				if target.combo_hits == 0:
+					missed.append(wait)
+				attacker = null
+			_check(missed.is_empty(), "in lane %d, an air light pressed at any moment of a jump hits a man of size %.2f standing in front (missed when pressed %s ticks in)" % [lane, small, str(missed)])
+	# A man behind her is still out of it.
+	_clear()
+	var behind_attacker := _fighter(600.0, 1, [U] + _repeat(0, 8) + [A])
+	var behind := _fighter(480.0, 2, [])
+	_run(8 + 2 + 14)
+	_check(behind.combo_hits == 0, "and does not reach a man behind her")
+	behind_attacker = null
+
+
+## The air heavy comes down in front of her, to the ground: the same in every lane.
+func _test_the_air_heavy_reaches_a_standing_man() -> void:
+	var scales: PackedFloat32Array = PackedFloat32Array([0.8, 1.0, 1.2])
+	for lane in 3:
+		var missed: Array[int] = []
+		for wait in [1, 4, 6, 8, 10, 12, 14, 16, 18]:
+			_clear()
+			var attacker := _fighter(600.0, 1, [U] + _repeat(0, wait) + [H], lane)
+			var target := _fighter(720.0, 2, [], lane)
+			target.size = 0.88
+			attacker.set_lanes(LANES, scales)
+			target.set_lanes(LANES, scales)
+			_run(wait + 2 + 17)
+			if target.combo_hits == 0:
+				missed.append(wait)
+			attacker = null
+		_check(missed.is_empty(), "in lane %d, an air heavy pressed at any moment of a jump that leaves it time hits a small man standing in front (missed when pressed %s ticks in)" % [lane, str(missed)])
 
 
 func _test_air_attack_ends_on_landing() -> void:

@@ -34,9 +34,13 @@ The alternative, for the meeting: a blocked swing as a plain whiff, with no canc
 
 Shift (the right trigger) with a direction is the dodge as before: a short dash along the lane with invincible ticks in the middle. Kept held past them, it is a **run** along the lane until let go, with no invincibility. Light or heavy during the dash or the run is a **running attack**: a lunge that carries the fighter on (`dash_light`, which chains into the second light, the heavy and the fireball on hit; `dash_heavy`, a launcher). Shift alone is still the step back, and never runs.
 
-## Lights that step forward
+## Lights that step forward (taken out on 2026-12-31)
 
-The light and the second light carry the fighter forward a little during their hits, so a chain walks into the crowd on its own.
+The light and the second light carried the fighter forward a little during their hits, so a chain walked into the crowd on its own.
+
+**Taken out (Ben, 2026-12-31, after playing the level):** "the standing light attack should never move the character, it feels very bad gameplay wise". The light and the second light have no `travel` any more, as the third light and the heavy never had: a standing attack leaves her where she stands. The running attacks still carry her, which is what they are for, and the enemies' swings and the boss's keep their steps. `travel` and its easing stay in `Move` for those.
+
+What it changes in play: a lone light moved her 41 pixels (`tests/hits_test.gd` measured it before the change), whether it touched or not, so a poke at the edge of her reach slid her into the crowd. A string pressed fast on a body in reach plays as before: each hit was cut short by the next press on its first hit frame, before the step began, so light, light, light and light, light, heavy connect as they did (`tests/combo_strings_test.gd`).
 
 ## Eased travel (Ben's quirk, 2026-10-17)
 
@@ -48,7 +52,7 @@ After playing the spike: the character moves a little when hitting, but it isn't
 |---|---|---|
 | Run speed | 12 px a tick | `Fighter.run_speed` |
 | The dodge's speed and invincible ticks | 18, ticks 2 to 11 of 16, as before | `Fighter.dodge_*` |
-| Light, second light step | 4, 5 px a tick at full speed, eased over the hits, settling over 6 frames (about 40 px in all) | `travel`, `travel_settle` in `light.tres`, `light_2.tres` |
+| Light, second light step | none since 2026-12-31 (it was 4 and 5 px a tick, eased, about 40 px in all) | `travel`, `travel_settle` in a move's file |
 | Running light | 12 damage, hits frames 4 to 12 of 22, travels 9 a tick at the run's pace, settling over 8 | `dash_light.tres` |
 | Running heavy | 20 damage, a launch of 24, hits frames 8 to 16 of 30, travels 11, settling over 10 | `dash_heavy.tres` |
 | The shield bash's lunge | 6 a tick eased, settling over 8 | `shield_bash.tres` |

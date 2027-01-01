@@ -45,7 +45,8 @@ func _initialize() -> void:
 	_test_a_landed_hit_frees_the_dash()
 	_test_a_landed_hit_frees_walking()
 	_test_run_and_running_attack()
-	_test_lights_step_forward()
+	_test_standing_lights_stay_put()
+	_test_travel_is_eased()
 	_test_follow_up_needs_a_cancel()
 	_test_cancel_into_fireball()
 	_test_air_cancel()
@@ -539,14 +540,36 @@ func _test_run_and_running_attack() -> void:
 	_check(target.state == Fighter.State.LAUNCHED, "heavy during the dash is the running heavy, a launcher (%s)" % Fighter.STATE_NAMES[target.state])
 
 
-func _test_lights_step_forward() -> void:
+## The standing lights never move her (Ben, 2026-12-31, after playing: "the standing light
+## attack should never move the character"). A move can still travel: the running attacks
+## do, and so do the crowd's swings.
+func _test_standing_lights_stay_put() -> void:
 	_clear()
 	var attacker := _fighter(600.0, 1, [A])
+	var moved: bool = false
+	for i in 27:
+		_run(1)
+		moved = moved or attacker.x != 600.0
+	_check(not moved, "a light from standing never moves the fighter (at %.0f)" % attacker.x)
+	for path in ["light", "light_2", "light_3", "heavy"]:
+		var standing: Move = load("res://data/moves/poc/%s.tres" % path)
+		_check(standing.travel == 0.0, "%s has no travel (%.1f)" % [path, standing.travel])
+
+
+## A move that travels is eased (issue #80, Ben's quirk): it never starts or stops in one
+## tick. Checked on a copy of the light that steps as the light once did.
+func _test_travel_is_eased() -> void:
+	_clear()
+	var stepping: Move = load("res://data/moves/poc/light.tres").duplicate(true)
+	stepping.travel = 4.0
+	stepping.travel_settle = 6
+	var attacker := _fighter(600.0, 1, [A])
+	attacker.moves = [stepping] as Array[Move]
 	_run(27)
-	_check(attacker.x > 630.0 and attacker.x < 650.0, "a light carries the fighter forward during its hit frames (to %.0f)" % attacker.x)
-	# The step is eased (issue #80, Ben's quirk): it never starts or stops in one tick.
+	_check(attacker.x > 630.0 and attacker.x < 650.0, "a move with travel carries the fighter forward during its hit frames (to %.0f)" % attacker.x)
 	_clear()
 	attacker = _fighter(600.0, 1, [A])
+	attacker.moves = [stepping] as Array[Move]
 	var last: float = 600.0
 	var biggest_jump: float = 0.0
 	var steps: PackedFloat32Array = PackedFloat32Array()
@@ -557,8 +580,7 @@ func _test_lights_step_forward() -> void:
 		last = attacker.x
 	_check(biggest_jump < 2.0, "the speed changes by less than 2 pixels a tick from one tick to the next (biggest change %.1f)" % biggest_jump)
 	_check(steps[17] > 0.0 and steps[22] > 0.0 and steps[26] == 0.0, "and the fighter settles through the recovery rather than stopping on the last hit frame")
-	var light: Move = load("res://data/moves/poc/light.tres")
-	_check(light.travel_speed(7) == 0.0 and light.travel_speed(8) > 0.0 and light.travel_speed(16) > light.travel_speed(8) and light.travel_speed(22) > 0.0 and light.travel_speed(23) == 0.0, "the move's travel rises over the hit frames and settles over 6 more")
+	_check(stepping.travel_speed(7) == 0.0 and stepping.travel_speed(8) > 0.0 and stepping.travel_speed(16) > stepping.travel_speed(8) and stepping.travel_speed(22) > 0.0 and stepping.travel_speed(23) == 0.0, "the move's travel rises over the hit frames and settles over 6 more")
 	var lunge: Move = load("res://data/moves/poc/dash_light.tres")
 	_check(lunge.travel_speed(4) == lunge.travel, "a running attack starts at the run's pace")
 

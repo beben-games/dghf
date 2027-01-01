@@ -265,12 +265,17 @@ func _test_a_flat_burst_lies_over_the_lanes_it_reaches() -> void:
 	projectiles.spawn_from(all, Vector2(400.0, 870.0), 2, 0, 1, 1.0)
 	var whole: Rect2 = projectiles.art_rects(projectiles.count() - 1)[0]
 	_check(is_equal_approx(whole.get_center().y, 950.0) and is_equal_approx(whole.size.y * 0.74, 150.0), "one that hits every lane lies over all three, from any of them (%s)" % whole)
+	# What lies on the ground is drawn under every body (Ben, 2027-01-01, on her kneeling cast
+	# hidden by the fire: "Fire under fighters"); what stands or flies is drawn over them.
+	var lying: int = projectiles.count() - 1
+	_check(projectiles.lies_on_the_ground(lying) and not projectiles.lies_on_the_ground(0), "a flat burst in the stage's lanes lies on the ground, an upright one does not")
+	_check(projectiles.ground != null and projectiles.ground.get_parent() == projectiles and not projectiles.ground.z_as_relative and projectiles.ground.z_index < 0, "the ground's layer is the projectiles' own, under the height of the back lane's bodies")
 	# Only a burst lies down: a fireball whose move said so flies upright.
 	var sword: Move = _spell(&"jeanne_flame_sword")
 	projectiles.spawn_from(sword, Vector2(400.0, 820.0), 1, 0, 1, 1.0)
 	sword.projectile_art_flat = 0.74
 	projectiles.spawn_from(sword, Vector2(400.0, 820.0), 1, 0, 1, 1.0)
-	_check(projectiles.art_rects(projectiles.count() - 1) == projectiles.art_rects(projectiles.count() - 2), "a fireball is drawn upright whatever its move says")
+	_check(projectiles.art_rects(projectiles.count() - 1) == projectiles.art_rects(projectiles.count() - 2) and not projectiles.lies_on_the_ground(projectiles.count() - 1), "a fireball is drawn upright, over the bodies, whatever its move says")
 	# What lies on the ground is around the sheet's anchor: a sheet whose anchor is off its
 	# middle (the taunt's pull, at 16 by 91 of its 387 by 192) is placed by it, both ways.
 	var off: Move = _ring()
@@ -282,7 +287,7 @@ func _test_a_flat_burst_lies_over_the_lanes_it_reaches() -> void:
 	_check(is_equal_approx(placed.size.y, 300.0) and is_equal_approx(placed.position.x + pull.anchor.x, 400.0) and is_equal_approx(placed.position.y + placed.size.y * pull.anchor.y / pull.cell.y, 950.0), "a flat sheet's anchor is on its caster and on the middle of its lanes (%s)" % placed)
 	var nowhere := Projectiles.new()
 	nowhere.spawn_from(burst, Vector2(400.0, 870.0), 1, 0, 1, 1.0)
-	_check(nowhere.art_rects(0) == [Rect2(Vector2(400.0, 870.0) - sun.anchor * 1.5, sun.cell * 1.5)], "without the stage's lanes it is drawn upright")
+	_check(nowhere.art_rects(0) == [Rect2(Vector2(400.0, 870.0) - sun.anchor * 1.5, sun.cell * 1.5)] and not nowhere.lies_on_the_ground(0), "without the stage's lanes it is drawn upright, over the bodies")
 	nowhere.free()
 	projectiles.free()
 
@@ -861,6 +866,17 @@ func _test_the_stage_wires_the_effects() -> void:
 	_check(stage._projectiles.lane_ys == stage.lanes() and stage._projectiles.lane_scales == stage.scales(), "its projectiles know the lanes (%s)" % stage._projectiles.lane_ys)
 	stage.debug_key(KEY_F2)
 	_check(stage._projectiles.lane_ys == stage.lanes() and stage._projectiles.lane_scales == stage.scales(), "and follow them when the depth preset changes (%s)" % stage._projectiles.lane_ys)
+	# What lies on the ground is under everything that fights, in any lane, and over the ground
+	# itself: its layer is lower than the back lane's bodies, and at the ground art's height
+	# but after it in the stage.
+	var layer: Node2D = stage._projectiles.ground
+	var under: bool = layer.z_index < 0 and stage.crowd.z_index >= 0
+	for fighter in stage.players:
+		fighter.lane = 0
+		fighter.tick()
+		under = under and fighter.z_index > layer.z_index
+	_check(under and stage._projectiles.z_index == 3, "the stage draws what lies on the ground under its bodies, even one in the back lane, and the rest over them")
+	_check(stage.art.z_index == layer.z_index and stage.art.get_index() < stage._projectiles.get_index(), "and over the ground's own art, which is at its height and earlier in the stage")
 	# The boss fight has lanes of its own, set after the stage is built.
 	PocStage.mode = PocStage.Mode.BOSS_FIGHT
 	var boss_stage: PocStage = (load("res://scenes/levels/poc_stage/poc_stage.tscn") as PackedScene).instantiate()

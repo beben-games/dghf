@@ -10,6 +10,11 @@ enum Kind { FIREBALL, BURST, MISSILE }
 
 const CAPACITY: int = 64
 const RADIUS: float = 34.0
+## Where what lies on the ground is drawn: under every body and its shadow, whose heights start
+## at 0 for the back lane (a player is before this node in the stage, so the same height would
+## not do). It is the height of the stage's ground art, which comes earlier in the stage and so
+## is drawn first.
+const GROUND_Z: int = -1
 
 var bounds: Vector2 = Vector2(0.0, 1920.0)  # they die outside this x range
 ## The screen y of each lane, from the stage: a fireball that hits in every lane is drawn once
@@ -53,6 +58,9 @@ var _flat: PackedFloat32Array = PackedFloat32Array()  # over 0 for a burst whose
 const SHOWN_AT_LEAST: int = 10
 ## What is only drawn. The fight never reads it, and neither does a replay's check.
 var _shown: Array[Shown] = []
+## The layer a burst laid on the ground is drawn on, under the bodies (issue #227). Everything
+## else is drawn by this node itself, which the stage puts over them.
+var ground: Node2D
 
 
 ## A spent projectile still being drawn.
@@ -68,6 +76,11 @@ class Shown:
 
 
 func _init() -> void:
+	ground = Node2D.new()
+	ground.z_as_relative = false
+	ground.z_index = GROUND_Z
+	ground.draw.connect(_draw_ground)
+	add_child(ground)
 	for arr in [_kind, _age, _life, _lane, _team, _homing_from, _grow]:
 		arr.resize(CAPACITY)
 	for arr in [_x, _y, _vx, _vy, _scale, _homing, _art_scale]:
@@ -157,6 +170,7 @@ func tick(bodies: Array[Body] = []) -> void:
 			i += 1
 	_tick_shown()
 	queue_redraw()
+	ground.queue_redraw()
 
 
 ## A missile keeps its speed and turns toward the nearest enemy body it can
@@ -360,6 +374,7 @@ func remove(i: int) -> void:
 	_already_hit[i] = _already_hit[_count]
 	_already_hit[_count] = PackedInt64Array()
 	queue_redraw()
+	ground.queue_redraw()
 
 
 ## The sheet projectile `i` is drawn from, or null for the plain shape.
@@ -404,11 +419,24 @@ func art_rects(i: int) -> Array[Rect2]:
 		for k in lane_ys.size():
 			var s: float = _art_scale[i] * lane_scales[k] / own if own > 0.0 else _art_scale[i]
 			rects.append(_art_rect(i, Vector2(_x[i], _y[i] + lane_ys[k] - lane_ys[_lane[i]]), s))
-	elif _kind[i] == Kind.BURST and _flat[i] > 0.0 and _in_the_lanes(i):
+	elif lies_on_the_ground(i):
 		rects.append(_flat_rect(i))
 	else:
 		rects.append(_art_rect(i, Vector2(_x[i], _y[i]), _art_scale[i]))
 	return rects
+
+
+## Whether projectile `i` is a burst with a sheet that is laid on the ground: drawn as deep as
+## its lanes, and under the bodies. Never without the stage's lanes.
+func lies_on_the_ground(i: int) -> bool:
+	return _kind[i] == Kind.BURST and _art[i] != null and _flat[i] > 0.0 and _in_the_lanes(i)
+
+
+## What lies on the ground, drawn on the layer under the bodies.
+func _draw_ground() -> void:
+	for i in _count:
+		if lies_on_the_ground(i):
+			ground.draw_texture_rect_region(_art[i].texture, _flat_rect(i), _art[i].region(art_frame(i)))
 
 
 ## Whether the stage has said where the lanes are, and projectile `i` is in one of them.
@@ -465,6 +493,8 @@ func _draw_art(i: int) -> void:
 func _draw() -> void:
 	_draw_shown()
 	for i in _count:
+		if lies_on_the_ground(i):
+			continue  # drawn by the ground's layer, under the bodies
 		if _art[i] != null:
 			_draw_art(i)
 			continue

@@ -199,14 +199,15 @@ func free_count() -> int:
 
 
 ## Brings one body from the pool to a lane at an x, facing `face`, as `kind` (the plain
-## small fry when left out). Null if the pool is empty.
-func spawn(spawn_lane: int, at_x: float, face: int, kind: CrowdKind = null) -> CrowdBody:
+## small fry when left out), with `health` times its kind's health (issue #249: a level grows
+## it for the players in the fight). Null if the pool is empty.
+func spawn(spawn_lane: int, at_x: float, face: int, kind: CrowdKind = null, health: float = 1.0) -> CrowdBody:
 	if _pool.is_empty():
 		return null
 	var body: CrowdBody = _pool.pop_back()
 	body.bounds = bounds
 	body.projectiles = projectiles
-	body.revive(lane_y, lane_scale, spawn_lane, at_x, face, kind if kind != null else default_kind)
+	body.revive(lane_y, lane_scale, spawn_lane, at_x, face, kind if kind != null else default_kind, health)
 	_alive.append(body)
 	return body
 

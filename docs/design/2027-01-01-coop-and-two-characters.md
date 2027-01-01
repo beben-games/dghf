@@ -89,8 +89,9 @@ Claude's proposal; Ben said yes to it as a starting point.
 
 - A wave holds 1.5 times its enemies when two players are in the fight and twice when three, each kind's count rounded to the nearest whole, counted when the wave is sent. Players who are down still count; a player who joins later counts from the next wave.
 - With three players the largest wave is 40. With the four left from the wave before that is 44, under the pool of 48. A wave never asks for more than the pool has free.
+- **Health too** (Ben, 2027-01-01, as the stack was merged: "We should have enemies hp and numbers scale up with number of players"; the factors are his Claude's, issue #249). A level's enemy, of a wave or waiting at its start, has 1.25 times its kind's health with two players in the fight and 1.5 times with three, rounded to the nearest whole, a half rounding up: the knife man 15, 19, 23; the stone thrower 20, 25, 30; the small fry 30, 38, 45; the shield man 40, 50, 60. Counted as the enemy appears, so one already up keeps what it has when a player joins. With the waves' sizes, the enemy health per player is 1, 0.94 and 1 times a lone player's; without it three players shared twice a lone player's, a third less each. The caster's blast (60) and the fast one's pierce (90) still kill every kind in one hit with three; the fast one's heavy (36) kills a small fry alone and no longer does with two. Not grown: the boss, the big dummies, the sandbox's own spawns, a wave that is a plain count.
 - Attack tokens stay at three a player. Barrels and food do not change.
-- One player: every wave is as today.
+- One player: every wave and every enemy is as today.
 
 ## Characters
 
@@ -199,7 +200,7 @@ Each is his Claude's call, made on 2027-01-01 from a test, a measure or the revi
 
 - Whether each of the three, alone, clears 15 without trouble, and what the caster needs if not.
 - Whether 2 seconds of held guard is a rescue or a death sentence for the one who tries it.
-- Whether waves at 1.5 and 2 times are enough for T and E, who are strong players.
+- Whether waves at 1.5 and 2 times, and health at 1.25 and 1.5 times, are enough for T and E, who are strong players, and whether a kill that takes one hit more feels worse than a bigger pack does.
 - Whether one blast at 60 makes Jeanne's spells feel pointless beside the caster.
 - Whether the pass through a pack reads on a plain figure.
 - Whether the fast one should break shields from the front with the pierce, or always have to get behind.

@@ -42,6 +42,11 @@ extends Resource
 ## A hit that runs over the ground (issue #227, Jeanne's blast): it passes under a target that
 ## is in the air, launched or jumping, and hits it only once it is back on its feet.
 @export var grounded_only: bool = false
+## A hit that heals (issue #238, the caster's heal): it lands on its sender's own team, the
+## sender included, on anyone who is not dead, and gives its `damage` back as health, up to
+## the maximum. It is no hit otherwise: no stun, freeze, push, launch, combo count or shake,
+## and it does nothing to the other team.
+@export var heals: bool = false
 ## The push goes away from the attacker, whichever way the attacker faces (issue #142): a
 ## swing that reaches behind sends a body there backward. Without it, the way the attacker faces.
 @export var away: bool = false

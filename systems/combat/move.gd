@@ -107,6 +107,10 @@ enum Special { NONE, MOTION, NEUTRAL, SIDE, DOWN }
 @export var projectile_count: int = 1
 @export var projectile_spread: float = 0.0
 @export var projectile_interval: int = 0
+## How much further along the lane each one leaves than the one before, the way the user
+## faces (issue #238, the caster's storm): the second `projectile_step` pixels past
+## `projectile_offset`, the third twice that. Pixels for a full-size fighter, as the offset is.
+@export var projectile_step: float = 0.0
 ## Ticks a missile flies straight before it starts to home, so a fan opens before it closes in.
 @export var projectile_homing_delay: int = 0
 ## Ticks a burst takes to reach its full size: 1 is full from its first tick (a shove, issue #94).

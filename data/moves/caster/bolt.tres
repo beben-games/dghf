@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Move" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/hit_box.gd" id="1_hbox"]
+[ext_resource type="Script" path="res://systems/combat/move.gd" id="2_move"]
+
+[sub_resource type="Resource" id="Resource_hit"]
+script = ExtResource("1_hbox")
+damage = 8
+hitstun = 14
+hitstop = 3
+blockstun = 8
+knockback = 7.0
+
+[resource]
+script = ExtResource("2_move")
+id = &"caster_bolt"
+animation = &"fireball"
+total_frames = 26
+projectile_frame = 9
+projectile_offset = Vector2(120, -150)
+projectile_speed = 18.0
+projectile_hit = SubResource("Resource_hit")
+projectile_size = 0.6

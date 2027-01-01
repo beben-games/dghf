@@ -18,6 +18,10 @@ static func of(bodies: Array[Body], projectiles: Projectiles, more: Array = []) 
 		if body is Fighter:
 			var fighter: Fighter = body
 			state.append_array([fighter.mana, fighter.guard])
+			# The clock of mana that refills by itself (issue #238), only for a fighter who has
+			# one: a fight without one is the same list as before, and the kept replays match.
+			if fighter.mana_regen_every > 0:
+				state.append(fighter.mana_regen_ticks)
 		elif body is CrowdBody:
 			var small: CrowdBody = body
 			state.append_array([

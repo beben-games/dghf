@@ -327,7 +327,8 @@ func _test_stage_with_two_players() -> void:
 	_check(stage.players.size() == 2 and stage.players[1].input.player == 2, "a button on pad 2 joins player 2 (%d players)" % stage.players.size())
 	var two: Fighter = stage.players[1]
 	_check(two.state != Fighter.State.ATTACK, "without swinging on the way in (%s)" % Fighter.STATE_NAMES[two.state])
-	_check(two.team == stage.players[0].team and two.health == two.max_health and two.max_health == 100, "on the players' team with full health")
+	# Who joins a fight Jeanne is in is the next of the roster (issue #238: the caster, with its own health).
+	_check(two.team == stage.players[0].team and two.health == two.max_health and two.max_health == stage.character_of(2).max_health, "on the players' team with full health")
 	_check(stage.views.size() == 2 and stage.views[1].body_color != stage.views[0].body_color, "with a figure of its own colour")
 	var lost: bool = false
 	var saw_two_targeted: bool = false

@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="Move" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/hit_box.gd" id="1_hbox"]
+[ext_resource type="Script" path="res://systems/combat/move.gd" id="2_move"]
+[ext_resource type="Script" path="res://systems/combat/cancel_window.gd" id="3_cancel"]
+
+[sub_resource type="Resource" id="Resource_hit"]
+script = ExtResource("1_hbox")
+damage = 60
+hitstun = 24
+hitstop = 8
+blockstun = 14
+knockback = 14.0
+launch = 22.0
+shake = 12.0
+unblockable = true
+
+[sub_resource type="Resource" id="Resource_cancel"]
+script = ExtResource("3_cancel")
+first_frame = 0
+last_frame = 39
+into = Array[StringName]([&"caster_repel"])
+on_hit_only = false
+
+[resource]
+script = ExtResource("2_move")
+id = &"caster_blast"
+animation = &"fireball"
+total_frames = 64
+button = 0
+special = 2
+projectile_frame = 40
+projectile_offset = Vector2(450, -130)
+projectile_speed = 0.0
+projectile_hit = SubResource("Resource_hit")
+projectile_kind = 1
+projectile_size = 12.0
+projectile_lifetime = 28
+projectile_grow = 10
+projectile_lane_reach = 1
+projectile_pierce = true
+mana_cost = 35
+cancels = Array[ExtResource("3_cancel")]([SubResource("Resource_cancel")])

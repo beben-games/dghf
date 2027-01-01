@@ -44,5 +44,5 @@
 - **An arena locks when the whole view is inside it**, so arenas must be at least a screen wide. The melee's are 2,400 pixels, a screen and a quarter, so the camera still scrolls a little during the fight.
 - **The boss fight stays one screen** and never scrolls. The fighting-game camera for it is step 9 (#66).
 - **Enemies roam the whole stage.** A small fry left off screen follows the player and comes back on its own (the director already follows across the stage). The alternative, bounds that follow the view, was tried first: passive small fry in the sandbox got dragged along by the screen's edge, which looked wrong.
-- **Arena wall posts.** A dark post stands 30 pixels inside each wall, so the player sees why the screen stops. The melee's first wave comes from the right only, since the stage's start has no room off screen.
+- **Arena wall posts.** A dark post stands 30 pixels inside each wall, so the player sees why the screen stops. (Since 2026-12-31, proposed, only where the camp's art is missing: see the camp stage's note.) The melee's first wave comes from the right only, since the stage's start has no room off screen.
 - **Midpoint of all players** is the follow target already, with the edges holding them together, ready for co-op (#59). With one player it is just the player.

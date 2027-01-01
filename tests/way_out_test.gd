@@ -69,6 +69,7 @@ func _initialize() -> void:
 	_test_blast_out_at_once_under_a_swing()
 	_test_blast_launches_every_lane_and_behind()
 	_test_a_blast_from_a_side_lane_misses_the_far_lane()
+	_test_a_ring_keeps_its_reach_when_the_pool_is_reshuffled()
 	_test_blast_shoves_a_shield_without_breaking_it()
 	_test_blast_is_free()
 	_test_a_boss_stands_through_the_light_blast()
@@ -91,7 +92,7 @@ func _free_all() -> void:
 	_projectiles = null
 
 
-## A player at `x` in the middle lane with the sandbox's kit and bars, driven by `source`
+## A player at `x` in `lane` (the middle one unless said) with the sandbox's kit and bars, driven by `source`
 ## (or by `samples`, one a tick), and a crowd aimed at it.
 func _fight(source: InputSource = null, samples: Array = [], x: float = 960.0, lane: int = 1) -> Fighter:
 	_free_all()
@@ -299,21 +300,38 @@ func _test_blast_launches_every_lane_and_behind() -> void:
 ## from the middle lane, as the test above has it, and two from a side lane.
 func _test_a_blast_from_a_side_lane_misses_the_far_lane() -> void:
 	for input: Array in [BLAST, [D, 0, D | H]]:
-		var which: String = "light" if input == BLAST else "heavy"
+		var which: StringName = &"blast_light" if input == BLAST else &"blast_heavy"
 		for side: int in [0, 2]:
 			_fight(null, input, 960.0, side)
 			_crowd.passive = true
 			var own: CrowdBody = _crowd.spawn(side, 1100.0, -1)
 			var beside: CrowdBody = _crowd.spawn(1, 1050.0, -1)
 			var far: CrowdBody = _crowd.spawn(2 - side, 1050.0, -1)
-			_run(20)
-			_check(own.state == Body.State.LAUNCHED and beside.state == Body.State.LAUNCHED, "the %s blast from lane %d launches its own lane and the one beside it (%s, %s)" % [which, side, Body.STATE_NAMES[own.state], Body.STATE_NAMES[beside.state]])
-			_check(far.state == Body.State.IDLE and far.health == far.max_health, "and leaves the far lane alone (%s, %d health)" % [Body.STATE_NAMES[far.state], far.health])
+			_run(4)
+			_check(_player.move != null and _player.move.id == which, "the input from lane %d casts %s (%s)" % [side, which, _player.move.id if _player.move != null else &"nothing"])
+			# To the end of the ring's life and past it: what it did is read from hits, not from a state at one tick.
+			_run(70)
+			_check(_projectiles.count() == 0 and own.hits_taken == 1 and beside.hits_taken == 1, "%s from lane %d hits its own lane and the one beside it, once each (%d, %d)" % [which, side, own.hits_taken, beside.hits_taken])
+			_check(far.hits_taken == 0 and far.state == Body.State.IDLE and far.health == far.max_health, "and leaves the far lane alone for the ring's whole life (%d hits, %s, %d health)" % [far.hits_taken, Body.STATE_NAMES[far.state], far.health])
 	for file: String in ["blast_light", "blast_heavy"]:
 		var move: Move = load("res://data/moves/poc/%s.tres" % file)
 		_check(move.get("projectile_lane_reach") == 1 and not move.projectile_all_lanes, "%s says it reaches one lane to each side" % file)
 	var sweep: Move = load("res://data/moves/poc/super_fireball.tres")
-	_check(sweep.projectile_all_lanes, "the super still hits every lane")
+	_check(sweep.projectile_all_lanes, "the super's move still says every lane")
+
+
+## A projectile's reach moves with it when another is taken out of the pool before it: the
+## last one fills the hole, and must keep its own reach, not take the one that was there.
+func _test_a_ring_keeps_its_reach_when_the_pool_is_reshuffled() -> void:
+	var pool := Projectiles.new()
+	pool.spawn(Vector2(400.0, 900.0), 10.0, 0)
+	pool.spawn(Vector2(400.0, 900.0), 0.0, 0, 0, null, 7.0, true, Projectiles.Kind.BURST, 24, false, 0.0, 0.0, 0, null, 1, null, 1.0, 1)
+	pool.remove(0)
+	_check(pool.count() == 1 and pool.kind(0) == Projectiles.Kind.BURST and pool.reaches_lane(0, 1) and not pool.reaches_lane(0, 2), "a ring moved into a fireball's place still reaches the lane beside it, and no further")
+	pool.spawn(Vector2(400.0, 900.0), 10.0, 0)
+	pool.remove(0)
+	_check(pool.count() == 1 and pool.kind(0) == Projectiles.Kind.FIREBALL and pool.reaches_lane(0, 0) and not pool.reaches_lane(0, 1), "and a fireball moved into a ring's place keeps to its own lane")
+	pool.free()
 
 
 func _test_blast_shoves_a_shield_without_breaking_it() -> void:

@@ -2,8 +2,9 @@ class_name Projectiles
 extends Node2D
 ## Everything a move sends out, in one pooled system: plain arrays and one
 ## draw call site, never a node per projectile. Three kinds: a fireball that
-## flies along its lane, a burst that grows around a point and reaches every
-## lane, and a missile that homes on the nearest enemy across lanes.
+## flies along its lane, a burst that grows around a point and reaches its lane
+## and as many beside it as its move says, and a missile that homes on the
+## nearest enemy across lanes.
 
 enum Kind { FIREBALL, BURST, MISSILE }
 

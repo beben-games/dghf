@@ -42,6 +42,28 @@ var _art: Array[EffectSheet] = []  # the sheet it is drawn from (issue #63); nul
 var _art_scale: PackedFloat32Array = PackedFloat32Array()  # how large the sheet is drawn, the lane's depth included
 
 
+## A projectile that hits is seen (Ben, 2026-12-31: "the sword should always render if it's
+## hitting enemies"). Sent into a body at arm's length it hits on the tick it appears and is
+## spent before it is ever drawn: every missile of his run that evening, and two fire swords.
+## One spent before it has been on screen this many ticks is drawn on until it has, flying
+## through what it hit and fading.
+const SHOWN_AT_LEAST: int = 10
+## What is only drawn. The fight never reads it, and neither does a replay's check.
+var _shown: Array[Shown] = []
+
+
+## A spent projectile still being drawn.
+class Shown:
+	var kind: Kind
+	var at: Vector2
+	var velocity: Vector2
+	var age: int
+	var left: int
+	var scale: float
+	var art: EffectSheet
+	var art_scale: float
+
+
 func _init() -> void:
 	for arr in [_kind, _age, _life, _lane, _team, _homing_from, _grow]:
 		arr.resize(CAPACITY)
@@ -124,6 +146,7 @@ func tick(bodies: Array[Body] = []) -> void:
 			remove(i)
 		else:
 			i += 1
+	_tick_shown()
 	queue_redraw()
 
 
@@ -231,6 +254,79 @@ func direction(i: int) -> int:
 	return 1 if _vx[i] >= 0.0 else -1
 
 
+## Removes projectile `i`, which has hit and is done: if it has hardly been seen, it is drawn
+## on for the rest of SHOWN_AT_LEAST ticks. A burst is never spent: it lasts its life.
+func spend(i: int) -> void:
+	if _age[i] < SHOWN_AT_LEAST and _kind[i] != Kind.BURST:
+		if _shown.size() >= CAPACITY:
+			_shown.remove_at(0)
+		var shown := Shown.new()
+		shown.kind = _kind[i] as Kind
+		shown.at = Vector2(_x[i], _y[i])
+		shown.velocity = Vector2(_vx[i], _vy[i])
+		shown.age = _age[i]
+		shown.left = SHOWN_AT_LEAST - _age[i]
+		shown.scale = _scale[i]
+		shown.art = _art[i]
+		shown.art_scale = _art_scale[i]
+		_shown.append(shown)
+	remove(i)
+
+
+## How many spent projectiles are still drawn.
+func shown_count() -> int:
+	return _shown.size()
+
+
+func shown_art(k: int) -> EffectSheet:
+	return _shown[k].art
+
+
+## How solid spent projectile `k` is drawn: whole for the first half of its time, then fading.
+func shown_alpha(k: int) -> float:
+	return minf(1.0, _shown[k].left / (SHOWN_AT_LEAST * 0.5))
+
+
+## Where spent projectile `k` is drawn: its sheet as `art_rects` places it (a missile's around
+## the origin, turned by the drawing), or the square around its plain shape.
+func shown_rects(k: int) -> Array[Rect2]:
+	var shown: Shown = _shown[k]
+	if shown.art == null:
+		var r: float = RADIUS * shown.scale
+		return [Rect2(shown.at - Vector2(r, r), Vector2(r, r) * 2.0)]
+	var at: Vector2 = Vector2.ZERO if shown.kind == Kind.MISSILE else shown.at
+	return [_sheet_rect(shown.art, at, shown.art_scale, shown.velocity.x < 0.0)]
+
+
+func _tick_shown() -> void:
+	var k: int = 0
+	while k < _shown.size():
+		var shown: Shown = _shown[k]
+		shown.at += shown.velocity
+		shown.age += 1
+		shown.left -= 1
+		if shown.left <= 0:
+			_shown.remove_at(k)
+		else:
+			k += 1
+
+
+func _draw_shown() -> void:
+	for k in _shown.size():
+		var shown: Shown = _shown[k]
+		var tint := Color(1.0, 1.0, 1.0, shown_alpha(k))
+		if shown.art == null:
+			draw_circle(shown.at, RADIUS * shown.scale, Color(0.95, 0.45, 0.1, tint.a))
+			continue
+		@warning_ignore("integer_division")
+		var region: Rect2 = shown.art.region((shown.age / shown.art.ticks) % shown.art.frames)
+		if shown.kind == Kind.MISSILE:
+			draw_set_transform(shown.at, _angle_of(shown.velocity))
+		draw_texture_rect_region(shown.art.texture, shown_rects(k)[0], region, tint)
+		if shown.kind == Kind.MISSILE:
+			draw_set_transform(Vector2.ZERO)
+
+
 func remove(i: int) -> void:
 	# Fill the hole with the last one: order doesn't matter.
 	_count -= 1
@@ -274,10 +370,13 @@ func art_frame(i: int) -> int:
 func art_angle(i: int) -> float:
 	if _kind[i] != Kind.MISSILE:
 		return 0.0
-	var v := Vector2(_vx[i], _vy[i])
+	return _angle_of(Vector2(_vx[i], _vy[i]))
+
+
+func _angle_of(v: Vector2) -> float:
 	if v.is_zero_approx():
 		return 0.0
-	return v.angle() if _vx[i] >= 0.0 else (-v).angle()
+	return v.angle() if v.x >= 0.0 else (-v).angle()
 
 
 ## Where projectile `i`'s sheet is drawn, its anchor on the projectile: once, or once per lane
@@ -299,9 +398,13 @@ func art_rects(i: int) -> Array[Rect2]:
 
 ## Projectile `i`'s sheet at scale `s` with its anchor on `at`, mirrored if it flies left.
 func _art_rect(i: int, at: Vector2, s: float) -> Rect2:
-	var sheet: EffectSheet = _art[i]
+	return _sheet_rect(_art[i], at, s, _vx[i] < 0.0)
+
+
+## `sheet` at scale `s` with its anchor on `at`, mirrored for what flies left.
+func _sheet_rect(sheet: EffectSheet, at: Vector2, s: float, left: bool) -> Rect2:
 	var size: Vector2 = sheet.cell * s
-	if _vx[i] < 0.0:
+	if left:
 		return Rect2(at + Vector2(-(sheet.cell.x - sheet.anchor.x) * s, -sheet.anchor.y * s), Vector2(-size.x, size.y))
 	return Rect2(at - sheet.anchor * s, size)
 
@@ -321,6 +424,7 @@ func _draw_art(i: int) -> void:
 ## it; one without keeps the plain shape of its kind: a fireball with a short tail, a burst as
 ## a growing ring, a missile as a dart with a tail.
 func _draw() -> void:
+	_draw_shown()
 	for i in _count:
 		if _art[i] != null:
 			_draw_art(i)

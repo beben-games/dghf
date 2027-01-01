@@ -360,7 +360,7 @@ func _resolve_projectiles() -> void:
 						spent = true
 						break
 			if spent:
-				projectiles.remove(i)
+				projectiles.spend(i)  # and it is drawn on for a moment if it has hardly been seen
 		i -= 1
 
 

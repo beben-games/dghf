@@ -139,3 +139,18 @@ Ben played the front half of the aura: "Aura is ugly, we should generate a new "
 - **One frame every 5 ticks, twelve frames**, from the first each time the guard is raised, as the aura was.
 
 Faults for Ben to judge: P1's ribbons all stop on one vertical line 390 pixels out, and hardly move; P6's flare is cut in half by its canvas, a white wedge on the shield, and its rays are dim. Both reach 390 pixels where the taunt reaches 900. **Not built:** the mark on an enemy caught by the taunt, of which seven were generated (M1 to M7 on the same page) and none picked yet; it needs a flag on a crowd body that says it answers a taunt.
+
+## What hits is seen (2026-12-31, night, proposed)
+
+Ben, three times that day, last: "the sword should always render if it's hitting enemies". He was right, and his Claude's first two answers (a cast cut short, bodies he had thrown) were only part of it. His run of 19:04, played back: **15 of his 19 projectile hits came from a projectile that was never drawn**, all 13 missiles and 2 of the 6 light fire swords. Sent into a body at arm's length, which is where the crowd stands, a projectile hits on the tick it appears and is removed by the fight before the screen is drawn once.
+
+So a projectile that hits and is spent before it has been on screen 10 ticks (`Projectiles.SHOWN_AT_LEAST`) is drawn on until it has: from its own sheet, flying on through what it hit at its own speed, whole for five ticks and fading over the rest (`Projectiles.spend`, called by the fight in place of `remove`).
+
+- **Drawing only.** What is shown hits nothing, is not among the projectiles the fight or a replay's check counts, and the kept replays did not change. His run plays back tick for tick.
+- **Every kind, every side:** her swords and darts, the thrower's rock, a shot with no sheet (as its plain shape). A burst is never spent; a sword that goes through what it hits (the heavy one, the super) flies on as itself.
+- A missile shown this way keeps the heading it had: one homing on a body behind her is seen leaving that way.
+
+Not changed: where a spell appears (190 pixels in front of her for a sword), so a body nearer than that is still hit by a sword that appears behind it. For Ben to judge in play whether ten ticks is enough to read.
+
+Tested in `tests/vfx_test.gd`: spent at once, after a few ticks, after ten; a missile; no sheet; one that goes through; and the fight's state the same with it drawn and without.
+

@@ -290,6 +290,34 @@ func _test_the_prompt_is_over_her_head_until_the_spell_is_cast() -> void:
 	player.mana = 60
 	stage._physics_process(1.0 / 60.0)
 	_check(head.visible, "and a spell cut short before it left leaves it there")
+	# Hit out of the wind-up for real, she is told so where she is looking (Ben, twice on
+	# 2026-12-31: "the sword doesn't render". Two of his three heavy fireballs never left).
+	_check(player.start_move(heavy_fireball), "(she starts the heavy fireball again)")
+	_ticks(stage, 8)
+	player.take_hit(HitBox.new(), -player.facing)
+	stage._physics_process(1.0 / 60.0)
+	_check(head.visible and head.note == PocStage.SPELL_CUT and head.motion.is_empty(), "a spell cut short by a hit says so over her head (%s)" % head.note)
+	_check(absf(head.position.x + head.size.x / 2.0 - player.position.x) < 1.0 and head.size.x > 40.0, "centred over her, as wide as its word (%.0f)" % head.size.x)
+	_ticks(stage, Fighter.SPELL_CUT_TICKS + 1)
+	_check(head.visible and head.note.is_empty() and head.word == "Spell", "for a moment, then the prompt is back (%s)" % head.word)
+	# Starting over clears it with everything else.
+	player.move = null
+	player.state = Fighter.State.IDLE
+	player.hitstop = 0
+	player.mana = 60
+	_check(player.start_move(heavy_fireball), "(she starts it once more)")
+	_ticks(stage, 4)
+	player.take_hit(HitBox.new(), -player.facing)
+	stage._physics_process(1.0 / 60.0)
+	_check(head.note == PocStage.SPELL_CUT, "(cut short again)")
+	stage._start_over()
+	stage._physics_process(1.0 / 60.0)
+	_check(player.spell_cut_ticks == 0 and not (head.visible and not head.note.is_empty()), "starting over takes the word away")
+	player.move = null
+	player.state = Fighter.State.IDLE
+	player.hitstop = 0
+	player.mana = 60
+	stage._physics_process(1.0 / 60.0)
 	_check(player.start_move(heavy_fireball), "(she casts the heavy fireball)")
 	_ticks(stage, heavy_fireball.projectile_frame + 2)
 	_check(not head.visible and under.visible, "once a heavy spell has left her hand it goes, and the one under the bars stays (%d mana)" % player.mana)
@@ -298,12 +326,38 @@ func _test_the_prompt_is_over_her_head_until_the_spell_is_cast() -> void:
 	player.mana = 40
 	stage._physics_process(1.0 / 60.0)
 	_check(not head.visible, "and it does not come back for the next heavy spell")
+	# With no prompt due any more, the word still shows when she is cut short, and then goes.
+	_check(player.start_move(heavy_fireball), "(another heavy fireball)")
+	_ticks(stage, 4)
+	player.take_hit(HitBox.new(), -player.facing)
+	stage._physics_process(1.0 / 60.0)
+	_check(head.visible and head.note == PocStage.SPELL_CUT, "cut short with no prompt due, the word shows")
+	_ticks(stage, Fighter.SPELL_CUT_TICKS + 1)
+	_check(not head.visible, "and goes, leaving nothing over her")
+	# Not over a player who is down.
+	player.spell_cut_ticks = Fighter.SPELL_CUT_TICKS
+	var health: int = player.health
+	player.health = 0
+	player.state = Fighter.State.DEAD
+	stage._update_head_prompt(0)
+	_check(not (head.visible and not head.note.is_empty()), "a player who is down has no word over her")
+	player.health = health
+	player.state = Fighter.State.IDLE
+	player.spell_cut_ticks = 0
+	player.move = null
+	player.hitstop = 0
+	player.mana = 40
+	stage._physics_process(1.0 / 60.0)
 	player.mana = 100
 	stage._physics_process(1.0 / 60.0)
 	_check(head.visible and head.word == "Super", "a full bar brings it back for the super, which she has not cast (%s)" % head.word)
 	var super_fireball: Move = load("res://data/moves/poc/super_fireball.tres")
+	# Nobody near to cut it short: this far into the level the wave has reached her.
+	stage.crowd.clear()
+	player.hitstop = 0
 	_check(player.start_move(super_fireball), "(she casts the super)")
 	_ticks(stage, super_fireball.projectile_frame + 2)
+	_check(player.mana == 0, "(and it left: the bar is empty, %d)" % player.mana)
 	player.move = null
 	player.state = Fighter.State.IDLE
 	player.mana = 100

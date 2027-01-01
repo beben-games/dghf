@@ -32,6 +32,8 @@ extends Body
 
 ## How long the mana bar shows that a spell fell back, in ticks.
 const MANA_SHORT_TICKS: int = 24
+## How long a fighter stays marked after a hit cut a spell short before it left (see `spell_cut_ticks`).
+const SPELL_CUT_TICKS: int = 50
 
 @export_group("Mana")
 ## The mana bar (issue #60): hits pay, spells cost. 0 means no bar: every move is free, as for a dummy or a test.
@@ -68,6 +70,11 @@ var mana: int = 0
 var guard: int = 0
 ## Ticks left showing that a spell fell back to its light version for want of mana (issue #60).
 var mana_short_ticks: int = 0
+## Ticks left of the mark a hit leaves when it ends a spell before anything left her hand, for
+## the stage to say so over her head. Ben, twice on 2026-12-31: "the sword doesn't render": two
+## of his three heavy fireballs were hit out of their wind-up, and nothing said so. Not part of
+## the fight: nothing reads it but the stage's display.
+var spell_cut_ticks: int = 0
 
 var _blockstun: int = 0  # ticks left held in the guard by a blocked hit
 var _quiet_ticks: int = 0  # ticks since the fighter last took or blocked a hit
@@ -112,6 +119,7 @@ func tick() -> void:
 	_landed_ticks = _landed_ticks + 1 if swing_landed else 0
 	_quiet_ticks += 1
 	mana_short_ticks = maxi(mana_short_ticks - 1, 0)
+	spell_cut_ticks = maxi(spell_cut_ticks - 1, 0)
 	if max_guard > 0 and _quiet_ticks > guard_regen_delay and _quiet_ticks % guard_regen_every == 0:
 		gain_guard(guard_regen)
 	super()
@@ -200,7 +208,13 @@ func take_hit(hit: HitBox, direction: int) -> void:
 		breaking.launch = maxf(hit.launch, break_launch)
 		super(breaking, direction)
 		return
+	# A spell that has not sent everything yet: `move_frame` passes a projectile's frame on the
+	# tick it leaves, and a spell of several (the heavy missiles) sends them `projectile_interval` apart.
+	var sending: bool = is_attacking() and move != null and move.projectile_frame >= 0 \
+			and move_frame <= move.projectile_frame + (maxi(move.projectile_count, 1) - 1) * move.projectile_interval
 	super(hit, direction)
+	if sending:
+		spell_cut_ticks = SPELL_CUT_TICKS
 
 
 ## The freeze a blocked hit gives both fighters: shorter than a clean hit's.
@@ -436,7 +450,7 @@ func start_move(candidate: Move) -> bool:
 	move_frame = 0
 	start_swing()
 	_enter(State.ATTACK)
-	Sounds.play(&"fireball" if chosen.projectile_frame >= 0 else &"swing")
+	_sound_of_starting(chosen)
 	return true
 
 
@@ -455,9 +469,24 @@ func _pay_at_start(chosen: Move) -> void:
 		mana -= chosen.mana_cost
 
 
-## The other half: called on the tick the move's first projectile leaves.
+## The other half: called on the tick the move's first projectile leaves. The cast's sound is
+## heard here too, not at the start, so a cast cut short is not heard as one that left.
 func _pay_on_release() -> void:
 	mana = maxi(mana - move.mana_cost, 0)
+	if not move.telegraphed:
+		Sounds.play(&"fireball")
+
+
+## A move starts with the spear's swing. Two that send something do not: a telegraphed one (the
+## boss's shot) sounds its cast at once, as its warning, and one that sends on its first tick
+## sounds its cast then.
+func _sound_of_starting(chosen: Move) -> void:
+	if chosen.projectile_frame < 0:
+		Sounds.play(&"swing")
+	elif chosen.telegraphed:
+		Sounds.play(&"fireball")
+	elif chosen.projectile_frame > 0:
+		Sounds.play(&"swing")
 
 
 ## `candidate`, or the move it falls back to when the bar can't pay for it (a
@@ -508,7 +537,7 @@ func _try_moves(in_air: bool, free: bool = false, dashing: bool = false) -> bool
 			move_frame = 0
 			start_swing()
 			_enter(State.AIR_ATTACK if in_air else State.ATTACK)
-			Sounds.play(&"fireball" if chosen.projectile_frame >= 0 else &"swing")
+			_sound_of_starting(chosen)
 			return true
 	return false
 

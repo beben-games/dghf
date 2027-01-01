@@ -172,16 +172,83 @@ func _test_a_spell_cut_short_costs_nothing() -> void:
 	enemy.facing = -1
 	var started: bool = false
 	var cut_at: int = -1
+	var flagged_at_cut: bool = false
 	for i in 60:
 		_run(1)
 		started = started or (attacker.move != null and attacker.move.id == &"fireball_heavy")
 		if started and cut_at < 0 and attacker.state == Fighter.State.HITSTUN:
 			cut_at = attacker.move_frame
+			flagged_at_cut = attacker.spell_cut_ticks > 0
 	_check(started and cut_at >= 0 and cut_at < 22, "(she started the heavy fireball and was hit out of its wind-up, on frame %d)" % cut_at)
 	_check(_projectiles.count() == 0, "nothing left her hand")
+	_check(flagged_at_cut, "and she is marked as cut short, for the stage to say so")
 	_check(attacker.mana == 30, "and it cost her nothing (%d left)" % attacker.mana)
 	_run(120)
 	_check(attacker.mana == 30, "nor later (%d left)" % attacker.mana)
+	_check(attacker.spell_cut_ticks == 0, "and the mark has gone")
+	# Hit after the sword has left, or out of a swing of the spear, is not a spell cut short.
+	_clear()
+	attacker = _fighter(600.0, 1, _qcf() + [R | H], 30)
+	_run(9)
+	_until_released(attacker)
+	attacker.take_hit(HitBox.new(), -1)
+	_check(attacker.spell_cut_ticks == 0, "a hit once the spell has left marks nothing")
+	_clear()
+	attacker = _fighter(600.0, 1, [0, H])
+	_run(6)
+	_check(attacker.move != null and attacker.move.id == &"heavy", "(she swings the heavy)")
+	attacker.take_hit(HitBox.new(), -1)
+	_check(attacker.spell_cut_ticks == 0, "nor a hit out of a swing")
+	# The tick before the sword would leave is still the wind-up: nothing leaves, nothing is paid.
+	_clear()
+	var heavy_fireball: Move = load("res://data/moves/poc/fireball_heavy.tres")
+	attacker = _fighter(600.0, 1, [], 30)
+	_check(attacker.start_move(heavy_fireball), "(she casts the heavy fireball)")
+	_run(heavy_fireball.projectile_frame)
+	_check(attacker.move_frame == heavy_fireball.projectile_frame and _projectiles.count() == 0, "(on the tick before it leaves, frame %d)" % attacker.move_frame)
+	attacker.take_hit(HitBox.new(), -1)
+	_run(3)
+	_check(attacker.spell_cut_ticks > 0 and _projectiles.count() == 0 and attacker.mana == 30, "a hit then cuts it short: marked, nothing sent, nothing paid (%d left)" % attacker.mana)
+	# Three missiles stopped after the first are a spell cut short too.
+	_clear()
+	var missiles_cut: Move = load("res://data/moves/poc/missiles_heavy.tres")
+	attacker = _fighter(600.0, 1, [], 100)
+	_check(attacker.start_move(missiles_cut), "(she casts the heavy missiles)")
+	_run(missiles_cut.projectile_frame + 2)
+	_check(_projectiles.count() == 1, "(one missile out of three has left)")
+	attacker.take_hit(HitBox.new(), -1)
+	_check(attacker.spell_cut_ticks > 0, "a hit between the first missile and the last marks her")
+	_clear()
+	attacker = _fighter(600.0, 1, [], 100)
+	_check(attacker.start_move(missiles_cut), "(and again)")
+	_run(missiles_cut.projectile_frame + missiles_cut.projectile_interval * 2 + 2)
+	_check(_projectiles.count() == 3, "(all three have left)")
+	attacker.take_hit(HitBox.new(), -1)
+	_check(attacker.spell_cut_ticks == 0, "a hit after the last marks nothing")
+	# A telegraphed shot (the boss's) keeps its sound on the wind-up: it is the warning.
+	_clear()
+	var warned := Sounds.new()
+	Sounds._instance = warned
+	var boss_shot: Move = load("res://data/moves/boss/boss_shot.tres")
+	attacker = _fighter(600.0, 1, [], 0)
+	attacker.max_mana = 0
+	_check(boss_shot.telegraphed and attacker.start_move(boss_shot), "(a telegraphed shot starts)")
+	_check(warned.played.has(&"fireball"), "a telegraphed shot is heard as it starts (%s)" % [warned.played])
+	_run(boss_shot.projectile_frame + 2)
+	_check(warned.played.count(&"fireball") == 1, "and once only (%s)" % [warned.played])
+	Sounds._instance = null
+	warned.free()
+	# The cast's sound comes with the sword, not with the wind-up: a cast cut short is not heard as one.
+	_clear()
+	var ear := Sounds.new()
+	Sounds._instance = ear
+	attacker = _fighter(600.0, 1, _qcf() + [R | H], 30)
+	_run(9)
+	_check(attacker.move != null and attacker.move.id == &"fireball_heavy" and not ear.played.has(&"fireball"), "the wind-up does not sound like a cast (%s)" % [ear.played])
+	_until_released(attacker)
+	_check(ear.played.has(&"fireball"), "the cast is heard as the sword leaves (%s)" % [ear.played])
+	Sounds._instance = null
+	ear.free()
 	# Three missiles are one spell: paid for once, when the first leaves, whatever comes after.
 	_clear()
 	var missiles: Move = load("res://data/moves/poc/missiles_heavy.tres")

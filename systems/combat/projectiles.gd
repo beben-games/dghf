@@ -14,14 +14,17 @@ const RADIUS: float = 34.0
 ## at its widest (the sun's), and so what is made as deep as the lanes a burst reaches.
 const FLAT_FILL: float = 0.74
 ## What a burst sends out along each lane it reaches: in how many places, how many ticks a
-## frame stays (quicker than the sheet's own, so all of it plays within the burst's life), how
-## far out the last one stands against the burst's reach, how high its anchor is over the
-## ground against its cell's height, and how far each lane's row is shifted sideways.
+## frame stays (quicker than the sheet's own, so all of it plays within the burst's life), the
+## share of the burst's reach its row is spread over (the last one stands at 5/6 of that), how
+## high its anchor is over the ground against its cell's height (0.42 puts the fire sheet's
+## flame at the height of a body, its base a quarter of a cell over the ground), and how far
+## each lane's row is shifted sideways.
 const LANE_ART_PLACES: int = 6
 const LANE_ART_TICKS: int = 2
 const LANE_ART_REACH: float = 0.85
 const LANE_ART_LIFT: float = 0.42
 const LANE_ART_SKEW: float = 18.0
+const NO_DRAWS: Array = []
 
 var bounds: Vector2 = Vector2(0.0, 1920.0)  # they die outside this x range
 ## The screen y of each lane, from the stage: a fireball that hits in every lane is drawn once
@@ -456,12 +459,14 @@ func _flat_rect(i: int) -> Rect2:
 ## What burst `i` sends out along the lanes it reaches, as it is drawn now: for each, where
 ## (a rectangle), which frame of its sheet, and in which lane. The nearest to the caster come
 ## out at once and the farthest last, each playing its sheet once and all of them done by the
-## burst's last tick. Nothing for one that names no such sheet, or without the stage's lanes.
+## burst's last tick. Nothing for one that names no such sheet, for what is not a burst, or
+## without the stage's lanes. A burst shorter than the sheet at `LANE_ART_TICKS` a frame
+## starts them all at once and ends before they do.
 func lane_art_draws(i: int) -> Array:
-	var draws: Array = []
 	var sheet: EffectSheet = _lane_art[i]
-	if sheet == null or not _in_the_lanes(i):
-		return draws
+	if sheet == null or _kind[i] != Kind.BURST or not _in_the_lanes(i):
+		return NO_DRAWS
+	var draws: Array = []
 	var lanes: Vector2i = lanes_reached(i)
 	var reach: float = RADIUS * _scale[i] * LANE_ART_REACH
 	var spare: int = maxi(_life[i] - sheet.frames * LANE_ART_TICKS, 0)
@@ -501,10 +506,17 @@ func _draw_art(i: int) -> void:
 		draw_set_transform(Vector2(_x[i], _y[i]), art_angle(i))
 	for target in art_rects(i):
 		draw_texture_rect_region(sheet.texture, target, region)
-	for draw: Array in lane_art_draws(i):
-		draw_texture_rect_region(_lane_art[i].texture, draw[0], _lane_art[i].region(draw[1]))
 	if _kind[i] == Kind.MISSILE:
 		draw_set_transform(Vector2.ZERO)
+
+
+## What burst `i` sends out along its lanes, over its own drawing. Nothing is asked of one
+## that names no such sheet.
+func _draw_lane_art(i: int) -> void:
+	if _lane_art[i] == null:
+		return
+	for draw: Array in lane_art_draws(i):
+		draw_texture_rect_region(_lane_art[i].texture, draw[0], _lane_art[i].region(draw[1]))
 
 
 ## One drawing site for everything a move sends out. A projectile with a sheet is drawn from
@@ -515,6 +527,7 @@ func _draw() -> void:
 	for i in _count:
 		if _art[i] != null:
 			_draw_art(i)
+			_draw_lane_art(i)
 			continue
 		var centre := Vector2(_x[i], _y[i])
 		match _kind[i]:
@@ -540,3 +553,4 @@ func _draw() -> void:
 					draw_circle(centre - dir * k * 14.0 * _scale[i], r * (1.0 - k * 0.15), Color(0.9, 0.5, 0.15, 0.4))
 				draw_circle(centre, r, Color(1.0, 0.8, 0.3))
 				draw_line(centre, centre + dir * r * 2.2, Color(1.0, 0.95, 0.7), r * 0.8)
+		_draw_lane_art(i)

@@ -245,23 +245,35 @@ func _test_a_flat_burst_lies_over_the_lanes_it_reaches() -> void:
 	projectiles.spawn_from(burst, Vector2(400.0, 870.0), 1, 0, 1, 1.0)
 	_check(projectiles.art_rects(0) == [Rect2(Vector2(400.0, 870.0) - sun.anchor, sun.cell)], "a burst that does not say so is drawn upright, as before")
 	burst.projectile_art_flat = true
-	# [the lane it is cast from, the first lane it reaches, the last one]
-	for span: Array in [[0, 0, 1], [1, 0, 2], [2, 1, 2]]:
-		projectiles.spawn_from(burst, Vector2(400.0, LANE_YS[span[0]] - 130.0), span[0], 0, 1, 1.0)
-		var rects: Array[Rect2] = projectiles.art_rects(projectiles.count() - 1)
-		var rect: Rect2 = rects[0]
-		var ring: float = rect.size.y * Projectiles.FLAT_FILL / 2.0
-		_check(rects.size() == 1 and rect.size.x == sun.cell.x and rect.get_center().x == 400.0, "cast from lane %d it is as wide as upright, around its caster (%s)" % [span[0], rect])
-		_check(is_equal_approx(rect.get_center().y - ring, LANE_YS[span[1]] - 25.0) and is_equal_approx(rect.get_center().y + ring, LANE_YS[span[2]] + 25.0), "and its ring goes from half a lane behind lane %d to half a lane in front of lane %d (%.1f to %.1f)" % [span[1], span[2], rect.get_center().y - ring, rect.get_center().y + ring])
+	burst.projectile_art_scale = 1.5
+	# Lanes 50 apart, as in the level, and 70 apart: half a lane is 25 and 35.
+	for lanes: PackedFloat32Array in [LANE_YS, PackedFloat32Array([860.0, 930.0, 1000.0])]:
+		projectiles.lane_ys = lanes
+		var half: float = (lanes[1] - lanes[0]) / 2.0
+		# [the lane it is cast from, the first lane it reaches, the last one]
+		for span: Array in [[0, 0, 1], [1, 0, 2], [2, 1, 2]]:
+			projectiles.spawn_from(burst, Vector2(400.0, lanes[span[0]] - 130.0), span[0], 0, 1, LANE_SCALES[span[0]])
+			var rects: Array[Rect2] = projectiles.art_rects(projectiles.count() - 1)
+			var rect: Rect2 = rects[0]
+			var ring: float = rect.size.y * 0.74 / 2.0
+			_check(rects.size() == 1 and is_equal_approx(rect.size.x, sun.cell.x * 1.5 * LANE_SCALES[span[0]]) and is_equal_approx(rect.get_center().x, 400.0), "cast from lane %d it is as wide as upright, at the move's size and its lane's, around its caster (%s)" % [span[0], rect])
+			_check(is_equal_approx(rect.get_center().y - ring, lanes[span[1]] - half) and is_equal_approx(rect.get_center().y + ring, lanes[span[2]] + half), "and with lanes %d apart its ring goes from half a lane behind lane %d to half a lane in front of lane %d (%.1f to %.1f)" % [int(half * 2.0), span[1], span[2], rect.get_center().y - ring, rect.get_center().y + ring])
+	projectiles.lane_ys = LANE_YS
 	var all: Move = _ring()
 	all.projectile_art_flat = true
 	all.projectile_all_lanes = true
 	projectiles.spawn_from(all, Vector2(400.0, 870.0), 2, 0, 1, 1.0)
 	var whole: Rect2 = projectiles.art_rects(projectiles.count() - 1)[0]
-	_check(is_equal_approx(whole.get_center().y, 950.0), "one that hits every lane lies over all of them (%s)" % whole)
+	_check(is_equal_approx(whole.get_center().y, 950.0) and is_equal_approx(whole.size.y * 0.74, 150.0), "one that hits every lane lies over all three, from any of them (%s)" % whole)
+	# Only a burst lies down: a fireball whose move said so flies upright.
+	var sword: Move = _spell(&"jeanne_flame_sword")
+	projectiles.spawn_from(sword, Vector2(400.0, 820.0), 1, 0, 1, 1.0)
+	sword.projectile_art_flat = true
+	projectiles.spawn_from(sword, Vector2(400.0, 820.0), 1, 0, 1, 1.0)
+	_check(projectiles.art_rects(projectiles.count() - 1) == projectiles.art_rects(projectiles.count() - 2), "a fireball is drawn upright whatever its move says")
 	var nowhere := Projectiles.new()
 	nowhere.spawn_from(burst, Vector2(400.0, 870.0), 1, 0, 1, 1.0)
-	_check(nowhere.art_rects(0) == [Rect2(Vector2(400.0, 870.0) - sun.anchor, sun.cell)], "without the stage's lanes it is drawn upright")
+	_check(nowhere.art_rects(0) == [Rect2(Vector2(400.0, 870.0) - sun.anchor * 1.5, sun.cell * 1.5)], "without the stage's lanes it is drawn upright")
 	nowhere.free()
 	projectiles.free()
 
@@ -277,32 +289,57 @@ func _test_a_burst_sends_its_lane_art_out_along_the_lanes_it_reaches() -> void:
 		var projectiles: Projectiles = _with_lanes()
 		projectiles.spawn_from(burst, Vector2(400.0, LANE_YS[cast_from] - 130.0), cast_from, 0, 1, LANE_SCALES[cast_from])
 		var reach: float = Projectiles.RADIUS * 7.0 * LANE_SCALES[cast_from]
-		var seen: Dictionary = {}  # "lane place" to the frames it showed
+		var frames: Dictionary = {}  # "lane place" to the frames it showed
+		var first_on: Dictionary = {}  # to the tick it first showed on
+		var where: Dictionary = {}  # to [its lane, how far along the lane from the caster]
 		var most: int = 0
-		var first: int = 0
 		var fits: bool = true
 		for tick in burst.projectile_lifetime:
 			var draws: Array = projectiles.lane_art_draws(0)
-			if tick == 0:
-				first = draws.size()
 			most = maxi(most, draws.size())
 			for draw: Array in draws:
 				var rect: Rect2 = draw[0]
 				var lane: int = draw[2]
+				var s: float = 2.0 * LANE_SCALES[lane]
 				var key: String = "%d %d" % [lane, roundi(rect.get_center().x)]
-				if not seen.has(key):
-					seen[key] = []
-				seen[key].append(draw[1])
-				fits = fits and draw[1] >= 0 and draw[1] < flame.frames and absi(lane - cast_from) <= 1 and absf(rect.get_center().x - 400.0) <= reach + 40.0
-				fits = fits and is_equal_approx(rect.size.x, flame.cell.x * 2.0 * LANE_SCALES[lane]) and rect.position.y < LANE_YS[lane] and rect.end.y > LANE_YS[lane] - 60.0 * LANE_SCALES[lane]
+				if not frames.has(key):
+					frames[key] = []
+					first_on[key] = tick
+					where[key] = [lane, rect.get_center().x - 400.0]
+				frames[key].append(draw[1])
+				fits = fits and draw[1] >= 0 and draw[1] < flame.frames and absi(lane - cast_from) <= 1 and absf(rect.get_center().x - 400.0) <= reach + 18.0
+				# The fire sheet's flame ends at row 62 of its 96: its base is over the ground, under a man's waist.
+				var base: float = rect.position.y + 62.0 * s
+				fits = fits and is_equal_approx(rect.size.x, flame.cell.x * s) and base < LANE_YS[lane] - 30.0 * LANE_SCALES[lane] and base > LANE_YS[lane] - 70.0 * LANE_SCALES[lane]
 			projectiles.tick([])
 		var lanes: int = 3 if cast_from == 1 else 2
-		_check(seen.size() == lanes * Projectiles.LANE_ART_PLACES, "cast from lane %d its flames show in %d places along each of %d lanes (%d)" % [cast_from, Projectiles.LANE_ART_PLACES, lanes, seen.size()])
-		_check(fits, "each a frame of the sheet, at its lane's size, standing on a lane the burst reaches, within its reach")
-		_check(first > 0 and first < seen.size() and most <= seen.size(), "the nearest come first and the rest follow (%d at first, %d at most)" % [first, most])
+		_check(frames.size() == lanes * 6, "cast from lane %d its flames show in 6 places along each of %d lanes (%d)" % [cast_from, lanes, frames.size()])
+		_check(fits, "each a frame of the sheet, at its lane's size, its flame at a body's height over a lane the burst reaches, within its reach")
+		_check(most <= frames.size(), "never more at once than there are places (%d)" % most)
 		var whole: bool = true
-		for key: String in seen:
-			whole = whole and (seen[key] as Array).has(0) and (seen[key] as Array).has(flame.frames - 1)
+		var in_order: bool = true
+		var apart: bool = true
+		var shifted: bool = true
+		for lane in range(cast_from - 1, mini(cast_from + 1, 2) + 1):
+			var row: Array = []  # [how far from the row's middle, the tick it first showed on]
+			var sum: float = 0.0
+			for key: String in where:
+				if where[key][0] == lane:
+					sum += where[key][1]
+			var middle: float = sum / 6.0
+			shifted = shifted and is_equal_approx(middle, (lane - cast_from) * 18.0)
+			for key: String in where:
+				if where[key][0] == lane:
+					row.append([absf(where[key][1] - middle), first_on[key]])
+					whole = whole and (frames[key] as Array).has(0) and (frames[key] as Array).has(flame.frames - 1)
+			row.sort()
+			apart = apart and row[0][0] > 20.0
+			in_order = in_order and row[0][1] == 0 and row[5][1] > row[0][1]
+			for k in range(1, row.size()):
+				in_order = in_order and row[k][1] >= row[k - 1][1]
+		_check(in_order, "in each lane the nearest to the caster come out on the first tick and the farther ones later")
+		_check(apart, "none stands on the caster")
+		_check(shifted, "each lane's row is shifted 18 pixels sideways from the next")
 		_check(whole, "and every one plays from its first frame to its last before the burst ends")
 		_check(projectiles.count() == 0, "(the burst is over after its %d ticks)" % burst.projectile_lifetime)
 		projectiles.free()
@@ -313,13 +350,29 @@ func _test_a_burst_sends_its_lane_art_out_along_the_lanes_it_reaches() -> void:
 	var flat: Move = _ring()
 	flat.projectile_art_flat = true
 	flat.projectile_lane_art = &"jeanne_fire_hit"
+	flat.projectile_lane_art_scale = 2.0
 	plain.spawn_from(flat, Vector2(400.0, 820.0), 1, 0, 1, 1.0)
 	plain.remove(0)
-	_check(plain.count() == 1 and not plain.lane_art_draws(0).is_empty() and plain.art_rects(0)[0].size.y < plain.art_rects(0)[0].size.x, "a flat burst with flames moved into a plain one's place is still flat, with its flames")
+	var moved: Array = plain.lane_art_draws(0)
+	_check(plain.count() == 1 and not moved.is_empty() and is_equal_approx((moved[0][0] as Rect2).size.x, flame.cell.x * 2.0 * LANE_SCALES[(moved[0][2] as int)]) and plain.art_rects(0)[0].size.y < plain.art_rects(0)[0].size.x, "a flat burst with flames moved into a plain one's place is still flat, with its flames at their size")
 	plain.spawn_from(_ring(), Vector2(400.0, 820.0), 1, 0, 1, 1.0)
 	plain.remove(0)
 	_check(plain.count() == 1 and plain.lane_art_draws(0).is_empty() and plain.art_rects(0)[0].size.y == plain.art_rects(0)[0].size.x, "and a plain one moved into its place is upright, with none")
+	# Only a burst sends them out.
+	var sword: Move = _spell(&"jeanne_flame_sword")
+	sword.projectile_lane_art = &"jeanne_fire_hit"
+	plain.spawn_from(sword, Vector2(400.0, 820.0), 1, 0, 1, 1.0)
+	_check(plain.lane_art_draws(plain.count() - 1).is_empty(), "a fireball that names the sheet sends none out")
 	plain.free()
+	# A stage that gives the lanes and no sizes for them: every lane's flames at the move's size.
+	var unsized := Projectiles.new()
+	unsized.lane_ys = LANE_YS
+	unsized.spawn_from(flat, Vector2(400.0, 820.0), 1, 0, 1, 1.0)
+	var even: bool = not unsized.lane_art_draws(0).is_empty()
+	for draw: Array in unsized.lane_art_draws(0):
+		even = even and is_equal_approx((draw[0] as Rect2).size.x, flame.cell.x * 2.0)
+	_check(even, "without sizes for the lanes the flames are all the move's size")
+	unsized.free()
 
 
 func _test_the_blasts_lie_flat_and_send_flames_out() -> void:

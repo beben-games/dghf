@@ -140,6 +140,8 @@ Co-op (the level and the sandbox): any button on a second or third pad joins. Th
 
 ## The players in the fight, player 1 first, and a view each. Everyone is team 1.
 var players: Array[Fighter] = []
+## Who each player is, in the players' order (issue #237).
+var characters: Array[CharacterData] = []
 var views: Array[FighterView] = []
 ## The same players as bodies, shared with the crowd's director and the dummies' brains as their targets.
 var _party: Array[Body] = []
@@ -149,6 +151,9 @@ var lobby: Lobby = Lobby.new()
 ## Read once when the stage is made, then emptied. Empty: player 1 holds the keyboard and the
 ## first pad together, as every stage did before, and as a tool or a test still gets.
 static var seat_devices: PackedInt32Array = PackedInt32Array()
+## The character of each of those players (issue #237), beside their devices: the select's
+## picks. Read once with them. A player it does not name is Jeanne.
+static var seat_characters: Array[CharacterData] = []
 ## For a test: the devices there are and what each gives, in place of the real ones.
 var device_sources: Dictionary[int, InputSource] = {}
 ## Which player holds each device, and the devices seen at rest since they were last free: one
@@ -317,23 +322,17 @@ const DIALOGUE_BUTTONS: Array[int] = [Buttons.LIGHT, Buttons.JUMP]
 
 ## Player 1, the node in the scene. The readout and the debug keys speak of it.
 @onready var _fighter: Fighter = $Player
-## The moves every player has. Tried in order: the super first, then the specials (heavy before
-## light, since the heavy version asks for a cleaner motion), then the normals.
-var _player_moves: Array[Move] = [
-	preload("res://data/moves/poc/super_fireball.tres"),
-	preload("res://data/moves/poc/fireball_heavy.tres"),
-	preload("res://data/moves/poc/fireball.tres"),
-	preload("res://data/moves/poc/missiles_heavy.tres"),
-	preload("res://data/moves/poc/missiles_light.tres"),
-	preload("res://data/moves/poc/blast_heavy.tres"),
-	preload("res://data/moves/poc/blast_light.tres"),
-	preload("res://data/moves/poc/light_3.tres"), preload("res://data/moves/poc/light_2.tres"), preload("res://data/moves/poc/light.tres"),
-	preload("res://data/moves/poc/heavy.tres"),
-	preload("res://data/moves/poc/air_light.tres"),
-	preload("res://data/moves/poc/air_heavy.tres"),
-	preload("res://data/moves/poc/dash_light.tres"),
-	preload("res://data/moves/poc/dash_heavy.tres"),
-]
+## The moves of every character a player can be (issue #237: each character's own are in its
+## file, tried in its order), for what the stage reads ahead of a fight.
+func _roster_moves() -> Array[Move]:
+	var moves: Array[Move] = []
+	for character in Roster.ALL:
+		for move in character.moves:
+			if not moves.has(move):
+				moves.append(move)
+	return moves
+
+
 var _skin: FighterSkin
 
 
@@ -374,10 +373,26 @@ func _ready() -> void:
 	_begin_session()
 	for device in Devices.connected():
 		InputSource.Device.register(device)
-	_add_player(PlayerInput.new(1, session.source(1, _first_source())), _fighter, 1, SCREEN.x / 2.0, _start_lane())
-	for index in range(2, MAX_PLAYERS + 1):
-		var place := InputSource.Seat.new()
-		lobby.add(index, session.source(index, place), place)
+	# Who is in from the first tick: the select's seats, or what a replay recorded; else one.
+	var devices: PackedInt32Array = seat_devices
+	var picks: Array[CharacterData] = seat_characters
+	seat_devices = PackedInt32Array()
+	seat_characters = []
+	var seated: int = 1
+	if session.playing:
+		seated = session.replay.seated
+	elif mode != Mode.BOSS_FIGHT:
+		seated = clampi(devices.size(), 1, MAX_PLAYERS)
+	session.replay.seated = seated
+	for index in range(1, MAX_PLAYERS + 1):
+		if index > seated:
+			var place := InputSource.Seat.new()
+			lobby.add(index, session.source(index, place), place)
+			continue
+		var live: InputSource = _seated_source(index, devices)
+		var character: CharacterData = picks[index - 1] if index <= picks.size() and picks[index - 1] != null else Roster.JEANNE
+		var at_x: float = SCREEN.x / 2.0 + START_GAP * (index - 1 - (seated - 1) / 2.0)
+		_add_player(PlayerInput.new(index, session.source(index, live)), _fighter if index == 1 else null, index, at_x, _start_lane(), character)
 
 	props = Props.new()
 	props.setup(lanes(), scales())
@@ -404,7 +419,7 @@ func _ready() -> void:
 		for move: Move in [kind.attack, kind.special]:
 			if move != null:
 				crowd_moves.append(move)
-	Vfx.warm(Vfx.names_of(_player_moves) + Vfx.names_of(crowd_moves) + ([Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART, TAUNT_EFFECT, TAUNT_MARK] as Array[StringName]))
+	Vfx.warm(Vfx.names_of(_roster_moves()) + Vfx.names_of(crowd_moves) + ([Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART, TAUNT_EFFECT, TAUNT_MARK] as Array[StringName]))
 
 	var layer: CanvasLayer = _layer
 	_label = Label.new()
@@ -526,31 +541,39 @@ func _ready() -> void:
 
 
 ## A fighter for player `index`, driven by `input`, on `start_lane` at `start_x`:
-## team 1 with full health and every move, a view in the player's colour, and a
-## health bar. `fighter` is the scene's node for player 1, or null to make one.
-func _add_player(input: PlayerInput, fighter: Fighter, index: int, start_x: float, start_lane: int) -> Fighter:
+## team 1 with full health and its character's moves and numbers (issue #237), a view in the
+## player's colour, and a health bar. `fighter` is the scene's node for player 1, or null to
+## make one. While a replay plays, the character is the one it recorded.
+func _add_player(input: PlayerInput, fighter: Fighter, index: int, start_x: float, start_lane: int, character: CharacterData = null) -> Fighter:
 	if fighter == null:
 		fighter = Fighter.new()
 		add_child(fighter)
+	if session.playing:
+		character = Roster.by_id(StringName(session.replay.characters.get(index, String(Roster.JEANNE.id))))
+	elif character == null:
+		character = Roster.JEANNE
+	if not session.playing and character != Roster.JEANNE:
+		session.replay.characters[index] = String(character.id)
 	var color: Color = PLAYER_COLORS[(index - 1) % PLAYER_COLORS.size()]
 	fighter.team = 1
 	fighter.bounds = camera.player_bounds(MARGIN)
-	fighter.moves = _player_moves
-	fighter.max_health = 100
-	fighter.max_mana = 100
-	fighter.max_guard = TANK_GUARD if _tank and fighter == _fighter else GUARD_BAR
-	fighter.taunts = true  # the knight is a tank (Ben, 2026-10-17): its guard taunts
+	character.apply(fighter)  # Jeanne is a tank (Ben, 2026-10-17): only her guard taunts
+	if _tank and fighter == _fighter:
+		fighter.max_guard = TANK_GUARD
 	fighter.projectiles = _projectiles
+	characters.append(character)
 	fighter.setup(input, lanes(), start_lane, start_x)
-	fighter.mana = _starting_mana(fighter)
+	fighter.mana = _starting_mana(fighter, character)
 	fighter.set_lanes(lanes(), scales())
 	var view := FighterView.new()
-	view.skin = _skin
+	# A character with no skin folder is the plain figure, whatever skin the game was given.
+	view.skin = _skin if character.skin != "" else null
 	view.effects = _effects
 	if fighter.taunts:
 		view.taunt_effect = Vfx.sheet(TAUNT_EFFECT)
 		view.taunt_at = TAUNT_AT
-	view.body_color = color
+	view.body_color = _figure_color(character, color)
+	view.tag_color = color
 	view.tint = Color.WHITE if index == 1 else Color.WHITE.lerp(color, SKIN_TINT)
 	view.show_boxes = views[0].show_boxes if not views.is_empty() else false
 	fighter.add_child(view)
@@ -569,9 +592,22 @@ func _add_player(input: PlayerInput, fighter: Fighter, index: int, start_x: floa
 	return fighter
 
 
+## The plain figure's colour for `character` played by the player of `color`: the character's
+## own, leaning to the player's when someone already plays the same one; the player's for a
+## character that names none.
+func _figure_color(character: CharacterData, color: Color) -> Color:
+	if character.figure_color.a <= 0.0:
+		return color
+	var shared: bool = characters.count(character) > 1
+	return character.figure_color.lerp(color, SKIN_TINT) if shared else character.figure_color
+
+
 ## Where the bar starts (issue #60, proposed): empty in the melee, since hits
-## fill it; full in the boss fight and the sandbox, so motions can be tried at once.
-func _starting_mana(fighter: Fighter) -> int:
+## fill it; full in the boss fight and the sandbox, so motions can be tried at once. A
+## character whose bar fills by itself starts full everywhere (issue #237).
+func _starting_mana(fighter: Fighter, character: CharacterData) -> int:
+	if character.starts_full:
+		return fighter.max_mana
 	return 0 if mode == Mode.MELEE else fighter.max_mana
 
 
@@ -635,17 +671,26 @@ func _add_health_bar(slot: int, color: Color) -> void:
 		t.visible = players.size() > 1
 
 
-## What player 1 reads: the device the select seated first, or the keyboard and the first pad
-## together. Either way those devices are held from now on, and join nobody else.
-func _first_source() -> InputSource:
-	var given: PackedInt32Array = seat_devices
-	seat_devices = PackedInt32Array()
-	if given.is_empty():
+## What a player seated from the first tick reads: the device the select gave them, or, for
+## player 1 with none given, the keyboard and the first pad together. Those devices are held
+## from now on, and join nobody else.
+func _seated_source(player: int, given: PackedInt32Array) -> InputSource:
+	if player > given.size() or given[player - 1] == Devices.NONE:
+		if player > 1:
+			return InputSource.new()
 		_device_player[Devices.KEYBOARD] = 1
 		_device_player[0] = 1
 		return InputSource.Merged.new([InputSource.Device.new(Devices.KEYBOARD), InputSource.Device.new(0)] as Array[InputSource])
-	_device_player[given[0]] = 1
-	return InputSource.Device.new(given[0])
+	_device_player[given[player - 1]] = player
+	return _device_source(given[player - 1])
+
+
+## Who player `player` is: Jeanne for a player who is not in the fight.
+func character_of(player: int) -> CharacterData:
+	for i in players.size():
+		if players[i].input.player == player:
+			return characters[i]
+	return Roster.JEANNE
 
 
 ## The device player `player` holds: Devices.NONE for a player who holds several, and while a
@@ -710,10 +755,13 @@ func _seat_devices() -> void:
 ## A player joins with `input`, a step behind the first living player, in its
 ## lane, facing its way. The lobby hands the input over with the joining press
 ## already swallowed; a test may call this directly.
-func join(input: PlayerInput) -> Fighter:
+func join(input: PlayerInput, character: CharacterData = null) -> Fighter:
 	var leader: Fighter = _leader()
 	var at_x: float = clampf(leader.x - leader.facing * JOIN_GAP, leader.bounds.x, leader.bounds.y)
-	var fighter: Fighter = _add_player(input, null, input.player, at_x, leader.lane)
+	# Who joins in the middle of a fight is the first character nobody plays (issue #237).
+	if character == null:
+		character = Roster.first_free(characters)
+	var fighter: Fighter = _add_player(input, null, input.player, at_x, leader.lane, character)
 	fighter.facing = leader.facing
 	if run_log != null and device_of(input.player) != Devices.NONE:
 		run_log.used(input.player, Devices.label(device_of(input.player)))
@@ -1200,7 +1248,7 @@ func debug_key(keycode: Key, replayed: bool = false) -> void:
 				sounds.muted = not sounds.muted
 		KEY_F8:
 			_tank = not _tank
-			_fighter.max_guard = TANK_GUARD if _tank else GUARD_BAR
+			_fighter.max_guard = TANK_GUARD if _tank else character_of(1).max_guard
 			_fighter.guard = _fighter.max_guard
 		KEY_1:
 			crowd.spawn(_rng.randi_range(0, 2), _in_front(), -_leader().facing)
@@ -1342,7 +1390,10 @@ func _player_states() -> Array[Dictionary]:
 
 func _log_player(fighter: Fighter) -> void:
 	var number: int = fighter.input.player
-	run_log.player(_tick, number, "keyboard or pad 1" if number == 1 else "pad %d" % number, _skin_folder.get_file())
+	var device: int = device_of(number)
+	var held: String = Devices.label(device) if device != Devices.NONE else ("keyboard or pad 1" if number == 1 else "pad")
+	var who: CharacterData = character_of(number)
+	run_log.player(_tick, number, held, _skin_folder.get_file() if who.skin != "" else "", String(who.id))
 
 
 ## A player in a move that is not the one seen a tick ago, or the same one from an earlier
@@ -1575,7 +1626,7 @@ func _start_over() -> void:
 	for i in players.size():
 		var player: Fighter = players[i]
 		player.setup(player.input, lanes(), _start_lane(), SCREEN.x / 2.0 + START_GAP * (i - (players.size() - 1) / 2.0))
-		player.mana = _starting_mana(player)
+		player.mana = _starting_mana(player, characters[i])
 		player.spell_cut_ticks = 0
 		player.mana_short_ticks = 0
 		player.set_lanes(lanes(), scales())

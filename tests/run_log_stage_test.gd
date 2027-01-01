@@ -465,7 +465,7 @@ func _test_a_second_player_has_a_line() -> void:
 		return
 	var lines: Array[Dictionary] = _lines(run.path)
 	var players: Array[Dictionary] = _named(lines, "player")
-	_check(players.size() == 2 and players[1]["player"] == 2 and players[1]["device"] == "pad 2" and players[1]["t"] == 20, "a player who joins has a line, with their pad (%s)" % [players])
+	_check(players.size() == 2 and players[1]["player"] == 2 and players[1]["device"] == "pad" and players[1]["t"] == 20, "a player who joins has a line, with their pad (%s)" % [players])
 	_check(lines[-1]["players_most"] == 2 and ((lines[-1]["stretch"] as Dictionary)["players"] as Array).size() == 2, "and counts in the run from then on")
 	_check((Profile.read(PocStage.profile_path).get("runs", [{}]) as Array)[0].get("players") == 2, "the profile says the run had two players")
 

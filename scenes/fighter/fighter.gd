@@ -38,6 +38,9 @@ const SPELL_CUT_TICKS: int = 50
 @export_group("Mana")
 ## The mana bar (issue #60): hits pay, spells cost. 0 means no bar: every move is free, as for a dummy or a test.
 @export var max_mana: int = 0
+## One point of mana every this many ticks, by itself; 0 for none (issue #238, where it
+## starts to count: until then the number is only carried).
+@export var mana_regen_every: int = 0
 
 @export_group("Guard")
 ## The guard bar (issue #72): a blocked hit drains it by its damage, hits landed refill it, and

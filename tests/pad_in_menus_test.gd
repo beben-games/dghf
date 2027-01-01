@@ -189,7 +189,7 @@ func _test_the_select_takes_a_pad() -> void:
 	_check(select.cursor == 0, "left and up bring it back (%d)" % select.cursor)
 	select._unhandled_input(_button(JOY_BUTTON_DPAD_RIGHT))
 	select._unhandled_input(_button(JOY_BUTTON_A))
-	_check(select._shake > 0, "A on a cell nobody can pick only shakes it")
+	_check(select.shaking(), "A on a cell nobody can pick only shakes it")
 	select.free()
 
 

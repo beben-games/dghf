@@ -25,6 +25,12 @@ var random_seed: int = 0
 var ticks: int = 0
 ## What each player's input gave, by player index, in the order it was asked.
 var inputs: Dictionary[int, PackedInt32Array] = {}
+## Who each player is (issue #237), by player index, as a character's id. A player it does
+## not name is Jeanne, as every player was when the first replays were kept.
+var characters: Dictionary[int, String] = {}
+## How many players are in the fight from its first tick: those seated on the character
+## select. The others join when their input first shows a button.
+var seated: int = 1
 ## The debug keys that change the fight, as pairs: the tick after which the key
 ## was pressed, then its keycode.
 var keys: PackedInt32Array = PackedInt32Array()
@@ -44,11 +50,20 @@ func to_text() -> String:
 	var pressed: Array = []
 	for i in range(0, keys.size() - 1, 2):
 		pressed.append([keys[i], OS.get_keycode_string(keys[i + 1] as Key)])
-	return JSON.stringify({
+	var who: Dictionary = {}
+	for player: int in characters:
+		who[str(player)] = characters[player]
+	var data: Dictionary = {
 		"version": VERSION, "engine": engine, "machine": machine,
 		"mode": MODES[mode], "seed": random_seed, "ticks": ticks, "every": EVERY,
 		"inputs": players, "keys": pressed, "checks": Array(checks), "end": end,
-	}, "\t", false) + "\n"
+	}
+	# Only when they say something: a session of one Jeanne is written as it always was.
+	if seated > 1:
+		data["seated"] = seated
+	if not who.is_empty():
+		data["characters"] = who
+	return JSON.stringify(data, "\t", false) + "\n"
 
 
 ## The replay `text` describes, or null with the reason in `why` (an array that gets one line).
@@ -71,6 +86,10 @@ static func from_text(text: String, why: Array = []) -> Replay:
 	replay.random_seed = int(data.get("seed", 0))
 	replay.ticks = int(data.get("ticks", 0))
 	replay.end = int(data.get("end", 0))
+	replay.seated = maxi(int(data.get("seated", 1)), 1)
+	var who: Dictionary = data.get("characters", {})
+	for player: String in who:
+		replay.characters[int(player)] = str(who[player])
 	var players: Dictionary = data.get("inputs", {})
 	for player: String in players:
 		replay.inputs[int(player)] = _unpack(str(players[player]))

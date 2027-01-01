@@ -16,7 +16,7 @@ const AIR_HEIGHT: float = 200.0
 const TIMELINE := Rect2(160.0, 840.0, 1600.0, 120.0)
 ## Ticks between two looks at the move files for changes.
 const WATCH_EVERY: int = 20
-const HELP: String = "Left, Right: step a frame    Space: play or pause    Up, Down: another move    F: face the other way    click the timeline: jump to a frame
+const HELP: String = "Left, Right: step a frame    Space: play or pause    Up, Down: another move    C: another character    F: face the other way    click the timeline: jump to a frame
 Edit a move in the editor's inspector and save: it reloads here."
 ## The text keeps to the left of this, so it never covers the fighter.
 const TEXT_WIDTH: float = 1000.0
@@ -25,8 +25,11 @@ const HIT_COLOUR := Color(1.0, 0.25, 0.2)
 const CANCEL_COLOUR := Color(0.3, 0.85, 0.4)
 const PROJECTILE_COLOUR := Color(1.0, 0.65, 0.15)
 
-## The folder whose moves are shown.
+## The folder whose moves are shown: the character's (issue #237), or one a test names.
 var moves_dir: String = "res://data/moves/poc"
+## Whose moves they are, as an index into Roster.ALL: the fighter shown has that character's
+## numbers and skin, or the plain figure in its colour.
+var character_index: int = 0
 
 var paths: Array[String] = []
 var index: int = 0
@@ -51,6 +54,7 @@ func _ready() -> void:
 	_view.skin = FighterSkin.shared(PocStage.DEFAULT_SKIN)
 	_view.show_boxes = true
 	_fighter.add_child(_view)
+	_wear(Roster.ALL[character_index])
 
 	_label = _text(Vector2(24.0, 16.0), 24)
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -99,10 +103,37 @@ func _unhandled_input(event: InputEvent) -> void:
 				playing = not playing
 			KEY_F when not event.echo:
 				_fighter.facing = -_fighter.facing
+			KEY_C when not event.echo:
+				show_character(character_index + 1)
 	elif event is InputEventMouse and event.button_mask & MOUSE_BUTTON_MASK_LEFT and move != null:
 		if TIMELINE.grow(20.0).has_point(event.position):
 			playing = false
 			frame = clampi(int((event.position.x - TIMELINE.position.x) / _cell()), 0, move.total_frames - 1)
+
+
+## Shows the moves of another character of the roster (issue #237): the folder its first move
+## is in, on a fighter with its numbers, in its skin or as the plain figure in its colour.
+func show_character(to: int) -> void:
+	character_index = posmod(to, Roster.ALL.size())
+	var character: CharacterData = Roster.ALL[character_index]
+	if not character.moves.is_empty():
+		moves_dir = character.moves[0].resource_path.get_base_dir()
+	_wear(character)
+	_hashes.clear()
+	scan()
+	select(0)
+
+
+func character() -> CharacterData:
+	return Roster.ALL[character_index]
+
+
+func _wear(who: CharacterData) -> void:
+	who.apply(_fighter)
+	_fighter.moves = []
+	_view.skin = FighterSkin.shared(who.skin) if who.skin != "" else null
+	if who.figure_color.a > 0.0:
+		_view.body_color = who.figure_color
 
 
 ## Finds the move files in the folder. Called again by watch(), so new files appear.
@@ -195,6 +226,7 @@ func _describe() -> String:
 		return "No move files in %s." % moves_dir
 	var lines: Array[String] = []
 	lines.append("%s   (%d of %d: %s)%s" % [move.id, index + 1, paths.size(), paths[index], "   playing" if playing else ""])
+	lines.append("character: %s (%d of %d)" % [character().display_name, character_index + 1, Roster.ALL.size()])
 	lines.append("frame %d of %d   %s   animation \"%s\"%s%s" % [
 		frame, move.total_frames, phase(), move.animation,
 		"   air move" if move.air else "", ("   follow-up" if move.follow_up else "") + ("   ends its string" if move.ends_string else ""),

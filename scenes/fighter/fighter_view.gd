@@ -26,6 +26,9 @@ var shade: float = 1.0
 var tint: Color = Color.WHITE
 ## A short text floating over the head, such as P2. Empty for none.
 var tag: String = ""
+## The tag's colour: the player's (issue #237), when the figure is in its character's. Left
+## clear, the tag is drawn in the figure's colour, lightened.
+var tag_color: Color = Color(0.0, 0.0, 0.0, 0.0)
 ## Where the skin's one-shot effects are played (issue #104). Null plays none.
 var effects: Effects
 ## The effect of a guard that taunts (issue #63): one sheet shown over and over while the
@@ -166,7 +169,7 @@ func _draw() -> void:
 	if not tag.is_empty():
 		var at := Vector2(-60.0, -310.0 + sin(_fighter.state_ticks * 0.1) * 4.0)
 		draw_string_outline(ThemeDB.fallback_font, at, tag, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 34, 8, Color.BLACK)
-		draw_string(ThemeDB.fallback_font, at, tag, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 34, body_color.lightened(0.4))
+		draw_string(ThemeDB.fallback_font, at, tag, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 34, (tag_color if tag_color.a > 0.0 else body_color).lightened(0.4))
 	if show_boxes:
 		draw_circle(Vector2.ZERO, 6.0, Color.YELLOW)
 		if _fighter.can_be_hit():

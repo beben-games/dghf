@@ -11,10 +11,12 @@ extends SceneTree
 ## left out),
 ## --plain for the stage without the camp's art: the flat ground and sky it
 ## falls back to, for comparison,
-## --frames=N for how many frames are measured (600), after 120 of warm-up.
+## --frames=N for how many frames are measured (600), after 120 of warm-up,
+## --players=N for that many players (1 to 3, issue #237), each the next
+## character of the roster, each swinging and casting on their own.
 ##
-## The knight stands in the middle of the first screen and can't die; the small
-## fry come at it from both sides and every one that dies is replaced.
+## The players stand in the middle of the first screen and can't die; the small
+## fry come at them from both sides and every one that dies is replaced.
 
 const STAGE: String = "res://scenes/levels/poc_stage/poc_stage.tscn"
 const TICK_BUDGET_MS: float = 1000.0 / 60.0
@@ -24,6 +26,7 @@ const DEFAULT_COUNTS: Array[int] = [0, 48]
 var _counts: Array[int] = []
 var _frames: int = 600
 var _plain: bool = false
+var _players: int = 1
 var _kinds: Array[CrowdKind] = []
 
 var _run: int = -1
@@ -43,6 +46,8 @@ func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--plain":
 			_plain = true
+		elif arg.begins_with("--players="):
+			_players = clampi(arg.trim_prefix("--players=").to_int(), 1, PocStage.MAX_PLAYERS)
 		elif arg.begins_with("--frames="):
 			_frames = maxi(arg.trim_prefix("--frames=").to_int(), 1)
 		elif arg.is_valid_int():
@@ -56,8 +61,8 @@ func _initialize() -> void:
 		CampArt.backgrounds = ""
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
-	print("The stage's drawing benchmark: %d frames a run, %s, %s, %s" % [
-		_frames, "the plain ground and sky" if _plain else "the camp's art", OS.get_processor_name(), RenderingServer.get_video_adapter_name(),
+	print("The stage's drawing benchmark: %d frames a run, %d player%s, %s, %s, %s" % [
+		_frames, _players, "" if _players == 1 else "s", "the plain ground and sky" if _plain else "the camp's art", OS.get_processor_name(), RenderingServer.get_video_adapter_name(),
 	])
 	print("bodies | frames a second | frame ms | worst frame ms | of a tick | logic ms | draw calls")
 	_next_run()
@@ -68,7 +73,8 @@ func _process(_delta: float) -> bool:
 		return false
 	if not _prepared:
 		_prepared = true
-		_stage.players[0].max_health = 0  # it can't die, so the fight lasts
+		for player in _stage.players:
+			player.max_health = 0  # they can't die, so the fight lasts
 		_stage.debug_key(KEY_F5)  # the crowd fights back
 	var now: int = Time.get_ticks_usec()
 	if _frame > WARM_UP:
@@ -125,6 +131,34 @@ func _next_run() -> void:
 	var stage: PocStage = (load(STAGE) as PackedScene).instantiate()
 	# The bench plays the ticks itself, one a frame.
 	stage.frozen = true
+	if _players > 1:
+		# Made-up devices, one a player, each the next character of the roster.
+		var devices: PackedInt32Array = PackedInt32Array()
+		var who: Array[CharacterData] = []
+		for i in _players:
+			devices.append(90 + i)
+			who.append(Roster.ALL[i % Roster.ALL.size()])
+			stage.device_sources[90 + i] = Busy.new(i)
+		PocStage.seat_devices = devices
+		PocStage.seat_characters = who
 	root.add_child(stage)
 	_stage = stage
 	_prepared = false
+
+
+## A player who keeps busy: a light attack every 14 ticks, a heavy every 90 and a Special
+## every 150, each player a few ticks after the one before.
+class Busy:
+	extends InputSource
+	var _tick: int = 0
+
+	func _init(late: int) -> void:
+		_tick = late * 5
+
+	func sample(_player: int) -> int:
+		_tick += 1
+		if _tick % 150 == 0:
+			return Buttons.SPECIAL
+		if _tick % 90 == 0:
+			return Buttons.HEAVY
+		return Buttons.LIGHT if _tick % 14 == 0 else 0

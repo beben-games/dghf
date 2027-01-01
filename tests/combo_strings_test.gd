@@ -166,12 +166,9 @@ func _a_string(fighter: Fighter, buttons: Array[int]) -> Callable:
 		return buttons[next[0] - 1]
 
 
-## The moves every player has in the stage, in the stage's order.
+## Jeanne's moves, in her file's order: what every player had in the stage until issue #237.
 func _player_moves() -> Array[Move]:
-	var stage := PocStage.new()
-	var moves: Array[Move] = stage._player_moves.duplicate()
-	stage.free()
-	return moves
+	return Roster.JEANNE.moves.duplicate()
 
 
 ## Runs until `body` is in `state`, for `most` ticks at the longest. True when it got there.

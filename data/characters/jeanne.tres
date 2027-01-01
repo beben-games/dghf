@@ -1,7 +1,24 @@
 [gd_resource type="Resource" script_class="CharacterData" format=3]
 
 [ext_resource type="Script" path="res://systems/characters/character_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://systems/combat/move.gd" id="m_script"]
 [ext_resource type="Texture2D" path="res://assets/ui/portraits/jeanne_portrait.png" id="2_face"]
+
+[ext_resource type="Resource" path="res://data/moves/poc/super_fireball.tres" id="m_super_fireball"]
+[ext_resource type="Resource" path="res://data/moves/poc/fireball_heavy.tres" id="m_fireball_heavy"]
+[ext_resource type="Resource" path="res://data/moves/poc/fireball.tres" id="m_fireball"]
+[ext_resource type="Resource" path="res://data/moves/poc/missiles_heavy.tres" id="m_missiles_heavy"]
+[ext_resource type="Resource" path="res://data/moves/poc/missiles_light.tres" id="m_missiles_light"]
+[ext_resource type="Resource" path="res://data/moves/poc/blast_heavy.tres" id="m_blast_heavy"]
+[ext_resource type="Resource" path="res://data/moves/poc/blast_light.tres" id="m_blast_light"]
+[ext_resource type="Resource" path="res://data/moves/poc/light_3.tres" id="m_light_3"]
+[ext_resource type="Resource" path="res://data/moves/poc/light_2.tres" id="m_light_2"]
+[ext_resource type="Resource" path="res://data/moves/poc/light.tres" id="m_light"]
+[ext_resource type="Resource" path="res://data/moves/poc/heavy.tres" id="m_heavy"]
+[ext_resource type="Resource" path="res://data/moves/poc/air_light.tres" id="m_air_light"]
+[ext_resource type="Resource" path="res://data/moves/poc/air_heavy.tres" id="m_air_heavy"]
+[ext_resource type="Resource" path="res://data/moves/poc/dash_light.tres" id="m_dash_light"]
+[ext_resource type="Resource" path="res://data/moves/poc/dash_heavy.tres" id="m_dash_heavy"]
 
 [resource]
 script = ExtResource("1_data")
@@ -10,3 +27,5 @@ display_name = "Jeanne"
 portrait = ExtResource("2_face")
 playable = true
 skin = "res://assets/sprites/jeanne/auburn_lys"
+moves = Array[ExtResource("m_script")]([ExtResource("m_super_fireball"), ExtResource("m_fireball_heavy"), ExtResource("m_fireball"), ExtResource("m_missiles_heavy"), ExtResource("m_missiles_light"), ExtResource("m_blast_heavy"), ExtResource("m_blast_light"), ExtResource("m_light_3"), ExtResource("m_light_2"), ExtResource("m_light"), ExtResource("m_heavy"), ExtResource("m_air_light"), ExtResource("m_air_heavy"), ExtResource("m_dash_light"), ExtResource("m_dash_heavy")])
+taunts = true

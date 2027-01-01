@@ -1,7 +1,7 @@
 class_name MotionPrompt
 extends Control
 ## How to spend the mana a player has (issue #201): a word, the motion of the dearest spell they
-## can pay for drawn as arrows, then the Special button. Shown under the player's bars from a
+## can pay for drawn as arrows, then the heavy button: its key drawn as a key, and the pad's. Shown under the player's bars from a
 ## heavy spell's price up; the stage calls `show_for` each tick. A bigger one is shown over the
 ## player's head until they have cast that kind of spell once (Ben, 2026-12-31, after playing:
 ## "I did not see the prompt").
@@ -10,6 +10,8 @@ const GAP: float = 6.0
 const INK: Color = Color(1.0, 0.95, 0.7)
 const OUTLINE: Color = Color(0.0, 0.0, 0.0, 0.9)
 const TWICE: String = "x2"
+## Inside a key cap.
+const CAP: Color = Color(0.12, 0.12, 0.16)
 
 ## Where each direction of numpad notation points, on a screen whose y grows downwards.
 const WAYS: Dictionary = {
@@ -27,7 +29,13 @@ var motion: PackedInt32Array = PackedInt32Array()
 ## with "x2" after it, so the line stays short.
 var drawn: PackedInt32Array = PackedInt32Array()
 var twice: bool = false
-var button: String = "+ I or (LT)"
+## The button that ends the motion: heavy, by its key and by its pad button. It was Special, "+ I
+## or (LT)", until Ben's run of 2026-12-31: a capital I alone reads as a bar, and a dozen double
+## motions of his ended on light. Heavy is the button he casts every heavy spell with; Special
+## after the motion does the same. The key is drawn as a key cap, so a letter reads as a key.
+var key: String = "L"
+var pad: String = "or (Y)"
+const PLUS: String = "+"
 ## The way its player faces: a motion is written facing right, and mirrored when she faces left.
 var facing: int = 1
 ## The right edge it is drawn up to: it grows leftwards from there.
@@ -98,8 +106,17 @@ func _font() -> Font:
 
 func _width() -> float:
 	var font: Font = _font()
-	var text: float = font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + font.get_string_size(button, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	return text + GAP * 2.0 + drawn.size() * arrow + _twice_width()
+	var text: float = _text_width(word) + _text_width(PLUS) + _text_width(pad)
+	return text + GAP * 4.0 + drawn.size() * arrow + _twice_width() + _cap_size().x
+
+
+func _text_width(text: String) -> float:
+	return _font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+
+
+## The key cap: a little wider than its letter, and as tall as a line of text.
+func _cap_size() -> Vector2:
+	return Vector2(maxf(_text_width(key) + font_size * 0.7, font_size * 1.3), font_size * 1.3)
 
 
 func _twice_width() -> float:
@@ -125,8 +142,21 @@ func _draw() -> void:
 		draw_string(font, Vector2(at + GAP * 0.5, baseline), TWICE, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
 		at += _twice_width()
 	at += GAP
-	draw_string_outline(font, Vector2(at, baseline), button, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, OUTLINE)
-	draw_string(font, Vector2(at, baseline), button, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
+	_text(PLUS, at, baseline)
+	at += _text_width(PLUS) + GAP
+	var cap := Rect2(Vector2(at, (height - _cap_size().y) / 2.0), _cap_size())
+	var edge: float = maxf(2.0, font_size / 9.0)
+	draw_rect(cap.grow(edge), OUTLINE)
+	draw_rect(cap, INK)
+	draw_rect(cap.grow(-edge), CAP)
+	_text(key, cap.position.x + (cap.size.x - _text_width(key)) / 2.0, baseline)
+	at += cap.size.x + GAP
+	_text(pad, at, baseline)
+
+
+func _text(text: String, at: float, baseline: float) -> void:
+	draw_string_outline(_font(), Vector2(at, baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, OUTLINE)
+	draw_string(_font(), Vector2(at, baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
 
 
 ## One arrow centred on `centre`, pointing along `way`: dark underneath, then the ink.

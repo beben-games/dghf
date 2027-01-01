@@ -111,7 +111,7 @@ A landed hit frees you: after a swing connects, anything can follow at once. A m
 J or L while dashing is a running attack, and a jump out of a run keeps its speed.
 Strings: light, light, light ends in a strike behind you and in front that floors both sides; only a dash, a hop, a jump or a spell follows it.
 Light, light, heavy launches. A direction held since before a hit does not walk you off a string: press it after the hit to walk away.
-Spells, light and free, on Special, I or the left trigger: alone the fireball, with forward or back the missiles, with down the blast around you
+Spells, light and free, on Special (the I key, or the left trigger): alone the fireball, with forward or back the missiles, with down the blast around you
 The heavy version, bigger, harder, launching and clearing, 30 mana: the spell's motion, then Special or L. With J the motion gives the light one
 Fireball: down, down-forward, forward        Missiles, homing across lanes: forward, then down-forward        Blast around you, every lane: tap down twice
 Super fireball: the fireball motion twice, then Special or L: huge, sweeps every lane in front of you, goes through everyone

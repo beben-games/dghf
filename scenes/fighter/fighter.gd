@@ -498,6 +498,8 @@ func _try_moves(in_air: bool, free: bool = false, dashing: bool = false) -> bool
 			var chosen: Move = _affordable(candidate, free)
 			if chosen == null:
 				continue  # can't pay and nothing to fall back on: a move further down the list may answer the same press
+			if not candidate.motion.is_empty():
+				input.use_motion(input.press_age(asked_by))
 			input.consume(asked_by)
 			_pay_at_start(chosen)
 			if chosen != candidate:

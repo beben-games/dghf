@@ -15,6 +15,7 @@ var _history: PackedInt32Array = PackedInt32Array()  # newest last
 var _tick: int = 0
 var _last_press: Dictionary[int, int] = {}  # bit -> tick of its last unused press, moved along by a freeze
 var _pressed_on: Dictionary[int, int] = {}  # bit -> the tick that press really went down
+var _motion_used_on: int = -HISTORY  # the tick of the press whose motion last started a move
 
 
 func _init(player_index: int, input_source: InputSource) -> void:
@@ -60,6 +61,19 @@ func hold_presses() -> void:
 ## that waited gives the move it would have given at once (issue #106).
 func press_age(bit: int) -> int:
 	return _tick - _pressed_on.get(bit, _tick)
+
+
+## Call when the press `age` ticks old starts a move that has a motion: what the stick did up
+## to that press has been used, and no later motion is read from it. Without this a light
+## fireball followed by a heavy one, at a full bar, was the super's double motion.
+func use_motion(age: int) -> void:
+	_motion_used_on = _tick - age
+
+
+## How far back the stick may still be read for a motion: to the tick after the last press
+## whose motion started a move. Never more than the history.
+func unused_back() -> int:
+	return mini(_tick - _motion_used_on, HISTORY) - 1
 
 
 ## Marks the buffered press as used, so one press starts one thing.

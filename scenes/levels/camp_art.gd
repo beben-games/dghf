@@ -31,7 +31,8 @@ const TENTS_BOTTOM: float = 792.0
 const TENTS_PARTS: int = 4
 const TENTS_PERIOD: float = 2784.0
 const TENTS_SPEED: float = 0.5
-## The far layer, drawn once: at this speed its 2,376 pixels last three screens of stage.
+## The far layer, drawn once: at this speed its 2,376 pixels last three screens of stage. A
+## longer stage slows it so that they last to its end (issue #62): see `_far_speed`.
 const FAR_SCALE: float = 3.0
 const FAR_HORIZON_ROW: float = 243.0
 const FAR_HORIZON_Y: float = 575.0
@@ -76,6 +77,7 @@ func _init() -> void:
 ## Lays every layer for a stage `width` wide, with a rut on each of `lanes`.
 func setup(width: float, lanes: PackedFloat32Array) -> void:
 	_width = width
+	far.speed = _far_speed()
 	_lay_far()
 	tents.pieces.clear()
 	var panels: Array[Texture2D] = _parts(backgrounds.path_join("camp_tents_%d.png"), TENTS_PARTS)
@@ -141,6 +143,15 @@ static func smoke_region(frame: int) -> Rect2:
 ## How far right a layer of `speed` is ever seen: the view's right edge at the stage's end, and the bleed.
 func _reach(speed: float) -> float:
 	return (_width - SCREEN.x) * speed + SCREEN.x + BLEED
+
+
+## The far layer's speed for this stage: the note's, or slower on a stage so long that the
+## image would run out before its end and show its stretched edge.
+func _far_speed() -> float:
+	var image: Texture2D = _texture(backgrounds.path_join("camp_far.png"))
+	if image == null or _width <= SCREEN.x:
+		return FAR_SPEED
+	return minf(FAR_SPEED, (image.get_width() * FAR_SCALE - SCREEN.x) / (_width - SCREEN.x))
 
 
 ## The far image once, three times its size, its edge columns stretched into

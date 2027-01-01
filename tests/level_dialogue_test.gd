@@ -89,7 +89,7 @@ func _test_the_lines_are_data() -> void:
 	for arena in level.arenas:
 		for wave in arena.waves:
 			in_waves += wave.total()
-	_check(in_waves == 45 and in_waves + level.greeters.size() == 48, "with them the level is 48 enemies: 45 in its waves and the three (%d in waves)" % in_waves)
+	_check(in_waves == 83 and in_waves + level.greeters.size() == 86, "with them the level is 86 enemies: 83 in its waves and the three (%d in waves)" % in_waves)
 	for who in level.greeters:
 		_check(others.has(who.id), "%s, who stands there, speaks" % who.display_name)
 

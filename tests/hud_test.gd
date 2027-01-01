@@ -113,14 +113,14 @@ func _test_a_level_hides_the_test_readout() -> void:
 func _test_the_wave_line() -> void:
 	var stage: PocStage = _stage(PocStage.Mode.MELEE, 30)
 	_check(stage._arenas.locked and stage._arenas.waves_sent == 1, "the first arena locks and sends its first wave")
-	_check(stage.wave_line() == "Wave 1 of 4" and stage._wave_label.visible and stage._wave_label.text == "Wave 1 of 4", "the line counts the level's waves (%s)" % stage.wave_line())
+	_check(stage.wave_line() == "Wave 1 of 6" and stage._wave_label.visible and stage._wave_label.text == "Wave 1 of 6", "the line counts the level's waves (%s)" % stage.wave_line())
 	_check(stage._wave_label.position.y >= _rect(stage.bar_frames[0]).end.y, "under the bars")
 	stage._arenas.waves_sent = 2
-	_check(stage.wave_line() == "Wave 2 of 4", "the second wave of the first arena is the level's second")
+	_check(stage.wave_line() == "Wave 2 of 6", "the second wave of the first arena is the level's second")
 	stage._arenas.index = 1
 	stage._arenas.cleared = 1
 	stage._arenas.waves_sent = 1
-	_check(stage.wave_line() == "Wave 3 of 4", "the first wave of the second arena is the level's third (%s)" % stage.wave_line())
+	_check(stage.wave_line() == "Wave 3 of 6", "the first wave of the second arena is the level's third (%s)" % stage.wave_line())
 	stage._arenas.waves_sent = 0
 	_check(stage.wave_line() == "", "an arena that has locked and sent no wave yet shows no line (%s)" % stage.wave_line())
 	stage._arenas.locked = false
@@ -208,7 +208,7 @@ func _test_the_prompt_shows_the_spell_that_can_be_paid() -> void:
 	var box: Rect2 = Rect2(prompt.position, prompt.size)
 	_check(box.position.y >= frame.end.y and box.position.x >= frame.position.x and box.end.x <= frame.end.x + 0.5, "under its player's frame, inside its width (%s)" % box)
 	_check(box.end.y <= stage._readout.position.y, "over the test readout's line")
-	stage._wave_label.text = "Wave 4 of 4"
+	stage._wave_label.text = "Wave 4 of 6"
 	var wave_end: float = stage._wave_label.position.x + stage._wave_label.get_minimum_size().x
 	_check(box.position.x >= wave_end, "to the right of the wave line (%d against %d)" % [int(box.position.x), int(wave_end)])
 	player.mana = 10

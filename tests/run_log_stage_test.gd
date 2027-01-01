@@ -208,8 +208,8 @@ func _test_a_level_is_logged_from_its_start_to_its_clear() -> void:
 	var system: Dictionary = start.get("system", {})
 	_check(system.has("os") and system.has("processor") and system.has("graphics") and system.has("window"), "and the machine: system, processor, graphics card, window (%s)" % [system.keys()])
 	_check(lines[1]["player"] == 1 and lines[1]["device"] == "keyboard or pad 1" and lines[1]["skin"] == "auburn_lys", "player 1, on the keyboard or the first pad, in the default skin (%s)" % lines[1])
-	_check(lines[2]["t"] == 1 and lines[2]["arena"] == 1 and lines[2]["of"] == 2, "arena 1 of 2 locks on the first tick")
-	_check(lines[3]["wave"] == 1 and lines[3]["of"] == 4 and lines[3]["kinds"] == {"small_fry": 8.0, "fast": 2.0} and lines[3]["standing"] == 3, "wave 1 of 4: 8 plain and 2 fast, with the three who greet her standing (%s)" % lines[3])
+	_check(lines[2]["t"] == 1 and lines[2]["arena"] == 1 and lines[2]["of"] == 3, "arena 1 of 3 locks on the first tick")
+	_check(lines[3]["wave"] == 1 and lines[3]["of"] == 6 and lines[3]["kinds"] == {"small_fry": 8.0, "fast": 2.0} and lines[3]["standing"] == 3, "wave 1 of 6: 8 plain and 2 fast, with the three who greet her standing (%s)" % lines[3])
 
 	# A real light on a man with 1 health left: a move started, a hit landed, a kill.
 	stage.crowd.passive = true
@@ -289,8 +289,8 @@ func _test_a_level_is_logged_from_its_start_to_its_clear() -> void:
 	lines = _lines(run.path)
 	_check(run.ended and lines.size() == lines_at_end, "the run has ended, and nothing is written after it")
 	var waves: Array[Dictionary] = _named(lines, "wave")
-	_check(waves.map(func(line: Dictionary) -> int: return int(line["wave"])) == [1, 2, 3, 4], "the four waves, numbered through the level (%s)" % [waves.map(func(line: Dictionary) -> int: return int(line["wave"]))])
-	_check(_named(lines, "arena").map(func(line: Dictionary) -> int: return int(line["arena"])) == [1, 2] and _named(lines, "arena_clear").map(func(line: Dictionary) -> int: return int(line["arena"])) == [1, 2], "the two arenas, locked and cleared")
+	_check(waves.map(func(line: Dictionary) -> int: return int(line["wave"])) == [1, 2, 3, 4, 5, 6], "the six waves, numbered through the level (%s)" % [waves.map(func(line: Dictionary) -> int: return int(line["wave"]))])
+	_check(_named(lines, "arena").map(func(line: Dictionary) -> int: return int(line["arena"])) == [1, 2, 3] and _named(lines, "arena_clear").map(func(line: Dictionary) -> int: return int(line["arena"])) == [1, 2, 3], "the three arenas, locked and cleared")
 	if waves.size() >= 2:
 		var one: Dictionary = ((waves[1].get("stretch", {}) as Dictionary).get("players", [{}]) as Array)[0]
 		_check(one.get("hits") == 3 and one.get("damage") == dealt and one.get("kills") == 2, "the second wave's line counts the first wave's fight: 3 hits landed on men (not the barrel's), their damage, 2 kills (%s)" % one)

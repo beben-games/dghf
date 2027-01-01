@@ -216,7 +216,7 @@ Everything they react to is **proposed**. Don't defend it: their reaction is wha
 - **Proposed, Ben's positions, for the meeting:** 3 lanes with thickness, motion inputs, two attacks (light and heavy) plus guard with spells and later commands on their own pad buttons (Ben and T agree in writing, 2026-10-11; E to confirm; built on 2026-12-20 as one Special button, #96), block and dodge, fully unique move lists, damage numbers on every hit, no friendly fire. E has agreed to motion inputs in round three.
 - **Proposed, Ben's directions of 2026-10-17 and 2026-10-18, built and for the meeting:** the combat feel (a landed hit frees you, a dash with a running attack; the lights' step, built then, was taken out by Ben on 2026-12-31; `docs/design/2026-10-17-combat-feel.md`); classes through the bars, the knight a tank whose guard taunts; boss fights asymmetric, the boss much stronger and all three characters needed (how is Open, #90).
 - **Proposed and being explored:** a 1920 by 1080 screen with large sprites, see the next section.
-- **Open:** the three characters and who the bosses are (#33), how the three take part in a boss fight (#90), the licence (MIT or GPL), the store, the title.
+- **Open:** the three characters and who the bosses are (#33; Ben, 2027-01-01: the trio's story starts in Lorraine, and a list of historical candidates for the two companions and for later characters is in `docs/design/2027-01-01-character-candidates.md`, proposed), how the three take part in a boss fight (#90), the licence (MIT or GPL), the store, the title.
 
 ## The direction being explored: 1080p with large sprites
 

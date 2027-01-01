@@ -631,7 +631,7 @@ func _asked_by(candidate: Move) -> int:
 		# A motion begun inside its window, so a held direction never turns Special into a heavy spell.
 		if CommandReader.matches(input, candidate.motion, facing, candidate.motion_window, age, true):
 			return Buttons.SPECIAL
-	elif Move.special_pick(input.direction(facing, age)) == candidate.special:
+	elif candidate.special == Move.Special.ANY or Move.special_pick(input.direction(facing, age)) == candidate.special:
 		return Buttons.SPECIAL
 	return 0
 

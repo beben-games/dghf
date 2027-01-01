@@ -40,9 +40,12 @@ func _check(condition: bool, what: String) -> void:
 		printerr("FAILED: " + what)
 
 
+## The select with the keyboard seated: a first key, which takes a seat and does nothing else
+## (issue #237).
 func _select() -> CharacterSelect:
 	var select: CharacterSelect = (load(SELECT) as PackedScene).instantiate()
 	root.add_child(select)
+	select._unhandled_input(_key(KEY_K))
 	return select
 
 

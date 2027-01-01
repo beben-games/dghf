@@ -163,6 +163,13 @@ var device_sources: Dictionary[int, InputSource] = {}
 ## already held down or leaning when it is first seen joins nobody until it has come to rest.
 var _device_player: Dictionary[int, int] = {}
 var _device_rested: Dictionary[int, bool] = {}
+## Each player's place: what reads their device, so another device can take it over. And the
+## players whose only device is gone (a pad unplugged, a guest dropped by Parsec), lowest
+## first: the next device that presses is theirs, before anyone new joins.
+var _places: Dictionary[int, InputSource.Seat] = {}
+var _lost: Array[int] = []
+## The devices seen among those there are: only one that was there and no longer is, is gone.
+var _was_present: Dictionary[int, bool] = {}
 var _watched: Dictionary[int, InputSource] = {}
 ## The big dummies: full fighters of team 2, as many as the sandbox adds (one in the boss fight).
 var _dummies: Array[Fighter] = []
@@ -404,11 +411,16 @@ func _ready() -> void:
 	for index in range(1, MAX_PLAYERS + 1):
 		if index > seated:
 			var place := InputSource.Seat.new()
+			_places[index] = place
 			lobby.add(index, session.source(index, place), place)
 			continue
-		var live: InputSource = _seated_source(index, devices)
+		var live := InputSource.Seat.new()
+		live.sit(devices[index - 1] if index <= devices.size() else Devices.NONE, _seated_source(index, devices))
+		_places[index] = live
 		var character: CharacterData = picks[index - 1] if index <= picks.size() and picks[index - 1] != null else Roster.JEANNE
-		var at_x: float = SCREEN.x / 2.0 + START_GAP * (index - 1 - (seated - 1) / 2.0)
+		# From the middle back: whoever stands in front is where a lone player stands, no
+		# nearer to the men who wait at the level's start.
+		var at_x: float = SCREEN.x / 2.0 - START_GAP * (seated - index)
 		_add_player(PlayerInput.new(index, session.source(index, live)), _fighter if index == 1 else null, index, at_x, _start_lane(), character)
 
 	props = Props.new()
@@ -693,6 +705,13 @@ func _add_health_bar(slot: int, color: Color) -> void:
 ## player 1 with none given, the keyboard and the first pad together. Those devices are held
 ## from now on, and join nobody else.
 func _seated_source(player: int, given: PackedInt32Array) -> InputSource:
+	if mode == Mode.BOSS_FIGHT and player == 1 and player <= given.size() and given[0] != Devices.NONE:
+		# The boss fight is one player's: they hold the keyboard and a pad, the one they sat
+		# with or the first, as before the select seated anyone (issue #237).
+		var pad: int = given[0] if given[0] >= 0 else 0
+		_device_player[Devices.KEYBOARD] = 1
+		_device_player[pad] = 1
+		return InputSource.Merged.new([_device_source(Devices.KEYBOARD), _device_source(pad)] as Array[InputSource])
 	if player > given.size() or given[player - 1] == Devices.NONE:
 		if player > 1:
 			return InputSource.new()
@@ -754,7 +773,9 @@ func _device_source(device: int) -> InputSource:
 ## been seen at rest, sits on the lowest free player (issue #236). Lowest device first, so two
 ## that press on one tick each get their own seat.
 func _seat_devices() -> void:
-	for device in _devices():
+	var present: Array[int] = _devices()
+	_drop_lost_devices(present)
+	for device in present:
 		if _device_player.has(device):
 			continue
 		var mask: int = _device_source(device).sample(0)
@@ -763,11 +784,41 @@ func _seat_devices() -> void:
 			continue
 		if not _device_rested.get(device, false):
 			continue
-		var player: int = lobby.seat(device, _device_source(device), mask)
+		var player: int = 0
+		if not _lost.is_empty():
+			# A player whose device is gone comes first: this is most likely their pad, back
+			# under another number. The press is theirs, as any press of a held device is.
+			player = _lost.pop_front()
+			_places[player].sit(device, _device_source(device), mask)
+			if run_log != null:
+				run_log.used(player, Devices.label(device))
+		else:
+			player = lobby.seat(device, _device_source(device), mask)
 		if player == 0:
 			continue
 		_device_player[device] = player
 		_device_rested.erase(device)
+
+
+## A held device that is no longer there (issue #236) leaves its player without one: the
+## fighter stands, and the next device that presses takes it over. A player who holds another
+## device too loses nothing: player 1's keyboard with a first pad that was never plugged in.
+## Nor is a device gone that was never seen there: one a tool made up, which is held all the same.
+func _drop_lost_devices(present: Array[int]) -> void:
+	for device in present:
+		_was_present[device] = true
+	for device: int in _device_player.keys():
+		if present.has(device) or not _was_present.has(device):
+			continue
+		_was_present.erase(device)
+		var player: int = _device_player[device]
+		if device_of(player) == Devices.NONE:
+			continue
+		_device_player.erase(device)
+		_device_rested.erase(device)
+		if _places.has(player) and not _lost.has(player):
+			_lost.append(player)
+			_lost.sort()
 
 
 ## A player joins with `input`, a step behind the first living player, in its

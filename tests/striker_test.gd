@@ -62,6 +62,7 @@ func _tests() -> void:
 	_test_the_heavy_is_held_by_a_shield()
 	_test_the_pierce_breaks_a_shield()
 	_test_the_pierce_costs_its_mana()
+	_test_the_pierce_comes_out_on_the_move()
 	_test_the_frenzy()
 	_test_the_frenzy_is_on_the_dash_too()
 	_test_the_frenzy_by_its_motion()
@@ -252,7 +253,7 @@ func _test_the_moves() -> void:
 	_check(air.air and air.hit_boxes[0].damage == 12, "the air strike: 12")
 	var pierce: Move = _move(&"striker_pierce")
 	_check(pierce.hit_boxes[0].damage == 90 and pierce.hit_boxes[0].first_frame == 10 and pierce.hit_boxes[0].max_targets == 1, "the pierce: 90 on one target after 10 ticks")
-	_check(pierce.mana_cost == 30 and pierce.special == Move.Special.NEUTRAL and not pierce.hit_boxes[0].breaks_guard, "for 30 mana, on Special, and a shield's own rule decides")
+	_check(pierce.mana_cost == 30 and pierce.special == Move.Special.ANY and not pierce.hit_boxes[0].breaks_guard, "for 30 mana, on Special wherever the stick is, and a shield's own rule decides")
 	var frenzy: Move = _move(&"striker_frenzy")
 	_check(frenzy.mana_cost == 100 and frenzy.buff_ticks == 480 and frenzy.buff_damage == 1.6 and frenzy.buff_speed == 1.3, "the frenzy: 100 mana for 480 ticks of 1.6 times the damage and 1.3 times the speed")
 	_check(frenzy.motion == PackedInt32Array([2, 3, 6, 2, 3, 6]) and frenzy.button == H and frenzy.hit_boxes.is_empty() and frenzy.projectile_frame < 0, "on the fireball motion twice then heavy, and it hits nobody")
@@ -476,6 +477,20 @@ func _test_the_pierce_breaks_a_shield() -> void:
 	var near := _dummy(740.0)
 	_press(striker, S, 30)
 	_check(2000 - near.health == 90 and far.health == 2000, "the pierce does 90 to the nearest target and nothing to the one behind (%d, %d)" % [2000 - near.health, 2000 - far.health])
+
+
+## Special with the stick held anywhere is the pierce: a player on the move gets it too.
+func _test_the_pierce_comes_out_on_the_move() -> void:
+	for held: int in [0, R, L, D]:
+		_clear()
+		var striker := _player(STRIKER, 500.0)
+		striker.mana = 100
+		_run(2)
+		_hands[striker].mask = held
+		_run(3)
+		_hands[striker].mask = held | S
+		_run(2)
+		_check(striker.move != null and striker.move.id == &"striker_pierce", "Special with the stick at %d is the pierce" % held)
 
 
 func _test_the_pierce_costs_its_mana() -> void:

@@ -28,6 +28,7 @@ func _stage_tests() -> void:
 	_test_a_device_held_from_the_start_waits_for_a_fresh_press()
 	_test_two_devices_on_one_tick()
 	_test_a_device_that_goes_quiet()
+	_test_a_device_that_is_gone()
 	_test_nobody_joins_a_fight_that_is_over()
 	_test_the_select_seats_player_one()
 	_test_without_the_select_player_one_has_the_pair()
@@ -189,6 +190,62 @@ func _test_a_device_that_goes_quiet() -> void:
 	for i in 3:
 		stage.tick()
 	_check(stage.players.size() == 3, "and with every seat taken, a further device joins nobody")
+
+
+## A pad that is unplugged, or a guest Parsec drops and brings back: the pad is gone from the
+## machine, and returns under whatever number is free. Its player is taken over by the next
+## device that presses, before anyone new joins.
+func _test_a_device_that_is_gone() -> void:
+	PocStage.mode = PocStage.Mode.SANDBOX
+	PocStage.story = false
+	PocStage.seat_devices = PackedInt32Array([2, 3])
+	var stage: PocStage = (load(STAGE) as PackedScene).instantiate()
+	stage.device_sources = {2: _scripted([]), 3: _scripted([0, 0, R, R])}
+	root.add_child(stage)
+	_made.append(stage)
+	for i in 5:
+		stage.tick()
+	_check(stage.players.size() == 2 and stage.device_of(2) == 3 and stage._lost.is_empty(), "(two seated players, each with their pad)")
+	stage.device_sources.erase(3)
+	for i in 5:
+		stage.tick()
+	_check(stage.players.size() == 2 and stage.device_of(2) == Devices.NONE and stage._lost == ([2] as Array[int]), "a player whose pad is gone has no device, and their fighter stays")
+	_check(stage.players[1].state == Fighter.State.IDLE, "standing")
+	var was_x: float = stage.players[1].x
+	stage.device_sources[9] = _scripted([0, R, R, R, R, R, R])
+	for i in 6:
+		stage.tick()
+	_check(stage.players.size() == 2 and stage.device_of(2) == 9 and stage._lost.is_empty(), "the next pad that presses, whatever its number, is theirs again: nobody new joins (%d players)" % stage.players.size())
+	_check(stage.players[1].x > was_x, "and it moves their fighter, from its first press (%.0f from %.0f)" % [stage.players[1].x, was_x])
+	_check(stage.shows_of(2) == MotionPrompt.Shows.PAD, "shown a pad's buttons")
+	stage.device_sources[3] = _scripted([0, A, 0])
+	for i in 3:
+		stage.tick()
+	_check(stage.players.size() == 3 and stage.device_of(3) == 3, "with nobody waiting for a device, a pad that presses joins as a new player")
+	# Two gone, one back: the lower player first.
+	stage.device_sources.erase(9)
+	stage.device_sources.erase(3)
+	stage.tick()
+	_check(stage._lost == ([2, 3] as Array[int]), "(two players without a device)")
+	stage.device_sources[5] = _scripted([0, A, 0])
+	for i in 3:
+		stage.tick()
+	_check(stage.device_of(2) == 5 and stage._lost == ([3] as Array[int]), "of two players without a device, the lower takes the first pad back")
+	# Player 1's keyboard and first pad: a first pad that was never there is nothing lost.
+	PocStage.seat_devices = PackedInt32Array()
+	var alone := _stage(PocStage.Mode.SANDBOX, {KB: _scripted([])})
+	for i in 3:
+		alone.tick()
+	_check(alone._lost.is_empty() and alone.device_of(1) == Devices.NONE, "a lone player with the keyboard and no pad has lost nothing")
+	# A device that was never among those there (a tool's made-up pad) is held, not lost.
+	PocStage.seat_devices = PackedInt32Array([KB, 6])
+	var made_up: PocStage = (load(STAGE) as PackedScene).instantiate()
+	made_up.device_sources = {KB: _scripted([])}
+	root.add_child(made_up)
+	_made.append(made_up)
+	for i in 3:
+		made_up.tick()
+	_check(made_up._lost.is_empty() and made_up.device_of(2) == 6, "a device never seen there is not gone")
 
 
 func _test_nobody_joins_a_fight_that_is_over() -> void:

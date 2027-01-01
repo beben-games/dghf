@@ -1478,7 +1478,9 @@ func _update_head_prompt(i: int) -> void:
 	var player: Fighter = players[i]
 	var head: MotionPrompt = head_prompts[i]
 	var casting: Move = player.move
-	if casting != null and casting.mana_cost > 0 and not casting.motion.is_empty():
+	# Cast means the spell has left her hand: one she is knocked out of during its wind-up has
+	# shown her nothing, so it has taught nothing.
+	if casting != null and casting.mana_cost > 0 and not casting.motion.is_empty() and player.move_frame > casting.projectile_frame:
 		_spells_cast[i][MotionPrompt.word_for(casting, player.max_mana)] = true
 	if not mana_prompts[i].visible or _spells_cast[i].has(mana_prompts[i].word):
 		head.visible = false

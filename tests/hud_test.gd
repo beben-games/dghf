@@ -47,6 +47,11 @@ func _stage(mode: PocStage.Mode, ticks: int = 3) -> PocStage:
 	return stage
 
 
+func _ticks(stage: PocStage, ticks: int) -> void:
+	for i in ticks:
+		stage._physics_process(1.0 / 60.0)
+
+
 func _rect(control: Control) -> Rect2:
 	return Rect2(control.position, control.size)
 
@@ -258,9 +263,20 @@ func _test_the_prompt_is_over_her_head_until_the_spell_is_cast() -> void:
 	player.move = null
 	player.state = Fighter.State.IDLE
 	player.mana = 60
-	_check(player.start_move(load("res://data/moves/poc/fireball_heavy.tres")), "(she casts the heavy fireball)")
+	# A heavy spell she is knocked out of before it leaves teaches nothing either (Ben's run of
+	# 2026-12-31: hit on tick 19 of the heavy fireball's 22, he saw no sword and lost the prompt).
+	var heavy_fireball: Move = load("res://data/moves/poc/fireball_heavy.tres")
+	_check(player.start_move(heavy_fireball), "(she starts the heavy fireball)")
+	_ticks(stage, heavy_fireball.projectile_frame - 2)
+	_check(head.visible, "during the wind-up it is still there")
+	player.move = null
+	player.state = Fighter.State.IDLE
+	player.mana = 60
 	stage._physics_process(1.0 / 60.0)
-	_check(not head.visible and under.visible, "once she has cast a heavy spell it goes, and the one under the bars stays (%d mana)" % player.mana)
+	_check(head.visible, "and a spell cut short before it left leaves it there")
+	_check(player.start_move(heavy_fireball), "(she casts the heavy fireball)")
+	_ticks(stage, heavy_fireball.projectile_frame + 2)
+	_check(not head.visible and under.visible, "once a heavy spell has left her hand it goes, and the one under the bars stays (%d mana)" % player.mana)
 	player.move = null
 	player.state = Fighter.State.IDLE
 	player.mana = 40
@@ -269,8 +285,9 @@ func _test_the_prompt_is_over_her_head_until_the_spell_is_cast() -> void:
 	player.mana = 100
 	stage._physics_process(1.0 / 60.0)
 	_check(head.visible and head.word == "Super", "a full bar brings it back for the super, which she has not cast (%s)" % head.word)
-	_check(player.start_move(load("res://data/moves/poc/super_fireball.tres")), "(she casts the super)")
-	stage._physics_process(1.0 / 60.0)
+	var super_fireball: Move = load("res://data/moves/poc/super_fireball.tres")
+	_check(player.start_move(super_fireball), "(she casts the super)")
+	_ticks(stage, super_fireball.projectile_frame + 2)
 	player.move = null
 	player.state = Fighter.State.IDLE
 	player.mana = 100
@@ -287,8 +304,10 @@ func _test_the_prompt_is_over_her_head_until_the_spell_is_cast() -> void:
 		var over: float = player.position.y - (head.position.y + head.size.y)
 		_check(head.visible and absf(over - PocStage.HEAD_PROMPT_OVER * player.depth_scale) < 6.0, "in lane %d it sits %d over her feet, her height at that lane's size (scale %.2f)" % [to_lane, int(over), player.depth_scale])
 	# Starting over (R) starts it again, as the level does.
-	_check(player.start_move(load("res://data/moves/poc/super_fireball.tres")), "(she casts the super again)")
-	stage._physics_process(1.0 / 60.0)
+	player.move = null
+	player.state = Fighter.State.IDLE
+	_check(player.start_move(super_fireball), "(she casts the super again)")
+	_ticks(stage, super_fireball.projectile_frame + 2)
 	_check(stage._spells_cast[0].has("Super"), "(and it is counted)")
 	stage.debug_key(KEY_R)
 	player.mana = 100

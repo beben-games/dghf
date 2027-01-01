@@ -25,6 +25,7 @@ So the same line is also drawn in the world over the player's head, half as big 
 
 - It shows whenever the line under the bars shows, **until that player has cast a spell of that word once in this level**: a heavy spell for "Spell", the super for "Super". Then it never comes back for that word, and the line under the bars is what is left.
 - A light spell does not count: it is free, so it teaches nothing about mana.
+- A spell counts once it has left her hand. One she is knocked out of during its wind-up does not: in Ben's run of 2026-12-31 the one heavy fireball he tried was cut short on tick 19 of 22, so he saw no sword, and the prompt had gone.
 - It starts again with the level, and when the level is started over with R. Each player has their own.
 - It stays on the screen at the screen's edge, and sits above the tag when players wear one.
 
@@ -34,7 +35,6 @@ Where it shows that nobody asked for, for Ben to say (found in review):
 
 - **In the sandbox and the boss fight** a player starts with full mana, so "Super" is over her head from the first tick until she casts it. In the boss fight the camera's zoom enlarges it with the world (531 pixels wide at the closest zoom).
 - **In co-op** two players standing within about 350 pixels of each other have their prompts one over the other, which is how they stand when the second joins.
-- A heavy spell that is hit out of its wind-up counts as cast.
 
 ## How it picks
 

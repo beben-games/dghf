@@ -16,6 +16,19 @@ func total() -> int:
 	return n
 
 
+## The wave for more players (issue #241): the same kinds, each count times `factor`, rounded to
+## the nearest whole, a half rounding up. A factor of 1 is the wave itself.
+func grown(factor: float) -> WaveData:
+	if is_equal_approx(factor, 1.0):
+		return self
+	var wave := WaveData.new()
+	wave.kinds = kinds.duplicate()
+	wave.counts = counts.duplicate()
+	for i in wave.counts.size():
+		wave.counts[i] = int(floor(counts[i] * factor + 0.5))
+	return wave
+
+
 ## The kind of the `i`th body of the wave. The rarest kinds are placed first, each spread
 ## evenly over the wave, and the commonest fills what is left.
 func kind_at(i: int) -> CrowdKind:

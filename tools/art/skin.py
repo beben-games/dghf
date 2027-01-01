@@ -31,6 +31,12 @@ still need eyes on the review page.
 `specks` names, per version and animation, the largest group of stray pixels to drop from its frames
 (a few pixels a generation left beside the figure); anything that touches the figure is kept.
 
+A take's `retouch`, by version, repairs frames the model drew a slash across (`copy` a clean frame of the same pose
+over one, `erase` a stroke out of one), and its `trail` marks the blade where the cut starts and where
+it lands: the bake draws the slash from those marks, on the blade's own path, as an effect that goes
+with the fighter (`Skin.take`, `Skin.trails`, `blade_trail`). Both are keyed by the version whose
+generation they were read from. `below_feet` on an air take says its weapon ends under her soles.
+
 An attack whose entry says `hit: "reach"` is retimed against its move file: the bake writes one frame
 per tick of the move, so the first frame at full reach is on screen on the first tick the hit box is
 out. The game spreads an attack's frames evenly over its move, which no generation is timed for.
@@ -87,11 +93,12 @@ import hashlib
 import html
 import io
 import json
+import math
 import re
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -182,6 +189,124 @@ def without_specks(frame: Image.Image, largest: int) -> Image.Image:
             for at in members:
                 out.putpixel((at % width, at // width), (0, 0, 0, 0))
     return out
+
+
+def pale(pixel: tuple) -> bool:
+    """A trail's inks: white, cream and light gold. Armour's steel and its darker gold trim are not."""
+    r, g, b = pixel[:3]
+    return (r >= 225 and g >= 178 and b <= 225) or min(r, g, b) >= 245
+
+
+def erased(frame: Image.Image, strokes: list[dict]) -> Image.Image:
+    """The frame without what lies along each stroke: every pixel within half its `width` of its `line`
+    (points in the frame's own pixels), or with `ink: "pale"` only a trail's inks there, for a line the
+    model drew across the figure. A pixel taken out of the figure, one with kept pixels close above and
+    below it, takes the nearer one's colour, so a boot the line crossed is whole again."""
+    frame = frame.copy()
+    px = frame.load()
+    width, height = frame.size
+    gone: list[tuple[int, int]] = []
+    for stroke in strokes:
+        points, reach = stroke["line"], float(stroke.get("width", 6)) / 2.0
+        only_pale = stroke.get("ink") == "pale"
+        for (x0, y0), (x1, y1) in zip(points, points[1:]):
+            for y in range(max(int(min(y0, y1) - reach), 0), min(int(max(y0, y1) + reach) + 2, height)):
+                for x in range(max(int(min(x0, x1) - reach), 0), min(int(max(x0, x1) + reach) + 2, width)):
+                    if px[x, y][3] <= 40 or (only_pale and not pale(px[x, y])):
+                        continue
+                    dx, dy = x1 - x0, y1 - y0
+                    along = 0.0 if dx == dy == 0 else max(0.0, min(1.0, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy)))
+                    if math.hypot(x - (x0 + along * dx), y - (y0 + along * dy)) <= reach:
+                        gone.append((x, y))
+                        px[x, y] = (0, 0, 0, 0)
+    taken = set(gone)
+    for x, y in gone:
+        above = next(((x, y - d) for d in range(1, 5) if y - d >= 0 and (x, y - d) not in taken and px[x, y - d][3] > 40), None)
+        below = next(((x, y + d) for d in range(1, 5) if y + d < height and (x, y + d) not in taken and px[x, y + d][3] > 40), None)
+        if above and below:
+            px[x, y] = px[above] if y - above[1] <= below[1] - y else px[below]
+    return frame
+
+
+# A blade trail's frames, as the animation model draws one: it is there whole on the tick the cut
+# lands, steel-streaked where the blade has just been, then white, then it thins from its tail to a
+# line. `tail` is how far along the cut the trail starts, `depth` its thickness in blade lengths,
+# `lead` the streaks behind the blade.
+TRAIL_RIM = (227, 181, 100, 255)
+TRAIL_FRAMES = [
+    {"tail": 0.00, "depth": 1.05, "core": (251, 252, 252, 255), "lead": [(152, 166, 180, 255), (194, 208, 216, 255)]},
+    {"tail": 0.06, "depth": 0.95, "core": (251, 252, 252, 255), "lead": [(243, 208, 110, 255), (253, 238, 159, 255)]},
+    {"tail": 0.22, "depth": 0.70, "core": (251, 252, 252, 255), "lead": [(252, 242, 189, 255)]},
+    {"tail": 0.42, "depth": 0.38, "core": (251, 246, 221, 255), "lead": []},
+    {"tail": 0.60, "depth": 0.14, "core": (243, 208, 110, 255), "lead": []},
+]
+TRAIL_BEHIND_BLADE = 5  # pixels of the cut's end left to the blade itself
+
+
+def blade_trail(start: tuple, end: tuple, pivot: tuple, turn: str) -> tuple[list[Image.Image], tuple[int, int]]:
+    """A slash trail that lies where the blade went: `start` and `end` are the blade as (base, tip) in
+    one space, where the cut begins and where it lands, and the blade is turned between them about
+    `pivot`, "cw" or "ccw" as seen, its distance from the pivot growing or shrinking evenly. The trail's
+    outer edge is the tip's path and its inner edge the base's, closing on the tip's toward the tail.
+    Returns the frames, cropped to what they all cover, and where that crop's corner is in the space."""
+    def polar(point):
+        return math.hypot(point[0] - pivot[0], point[1] - pivot[1]), math.atan2(point[1] - pivot[1], point[0] - pivot[0])
+
+    def sweep(a, b):  # the angle from a to b the way the blade turns; y grows downward, so "cw" is rising angles
+        d = (b - a) % math.tau
+        return d if turn == "cw" else d - math.tau
+
+    paths = []
+    for first, last in ((start[0], end[0]), (start[1], end[1])):
+        (r0, a0), (r1, a1) = polar(first), polar(last)
+        paths.append((r0, r1, a0, sweep(a0, a1)))
+
+    def at(which: int, s: float) -> tuple[float, float]:
+        r0, r1, a0, da = paths[which]
+        r, a = r0 + (r1 - r0) * s, a0 + da * s
+        return pivot[0] + r * math.cos(a), pivot[1] + r * math.sin(a)
+
+    steps = 64
+    length = sum(math.dist(at(1, n / steps), at(1, (n + 1) / steps)) for n in range(steps))
+    head = 1.0 - TRAIL_BEHIND_BLADE / max(length, 1.0)
+    reach = [c for n in range(steps + 1) for p in (at(0, n / steps), at(1, n / steps)) for c in p]
+    pad = 4
+    left, top = int(min(reach[0::2])) - pad, int(min(reach[1::2])) - pad
+    size = (int(max(reach[0::2])) + pad - left, int(max(reach[1::2])) + pad - top)
+
+    def edge(s: float, tail: float, depth: float, across: float, inset: float = 0.0) -> tuple[float, float]:
+        """The point at `s` along the cut and `across` of the way from the tip's path to the inner edge."""
+        tip, base = at(1, s), at(0, s)
+        blade = math.dist(tip, base) or 1.0
+        thick = blade * depth * (max(s - tail, 0.0) / max(head - tail, 1e-6)) ** 0.6
+        inward = ((base[0] - tip[0]) / blade, (base[1] - tip[1]) / blade)
+        d = min(max(thick * across, inset), max(thick - inset, 0.0)) if inset else thick * across
+        return tip[0] + inward[0] * d - left, tip[1] + inward[1] * d - top
+
+    def band(draw, tail, depth, first, outer, inner, ink, inset=0.0, pointed=False):
+        """Fills the trail from `first` to the blade between two fractions of its thickness. A `pointed`
+        band starts as a point on its middle line and opens to its full width at the blade: a streak."""
+        ss = [first + (head - first) * n / steps for n in range(steps + 1)]
+        middle = (outer + inner) / 2.0
+
+        def open_at(s: float, side: float) -> float:
+            return middle + (side - middle) * (s - first) / max(head - first, 1e-6) if pointed else side
+
+        draw.polygon([edge(s, tail, depth, open_at(s, outer), inset) for s in ss]
+                     + [edge(s, tail, depth, open_at(s, inner), inset) for s in reversed(ss)], fill=ink)
+
+    frames = []
+    for look in TRAIL_FRAMES:
+        frame = Image.new("RGBA", size, (0, 0, 0, 0))
+        draw = ImageDraw.Draw(frame)
+        tail, depth = look["tail"], look["depth"]
+        band(draw, tail, depth, tail, 0.0, 1.0, TRAIL_RIM)
+        band(draw, tail, depth, tail + 0.03, 0.0, 1.0, look["core"], inset=2.0)
+        streaks = [(0.12, 0.24, 0.50), (0.34, 0.42, 0.34), (0.52, 0.64, 0.58), (0.74, 0.80, 0.30), (0.86, 0.94, 0.42)]
+        for n, (outer, inner, long) in enumerate(streaks if look["lead"] else []):
+            band(draw, tail, depth, head - long * (head - tail), outer, inner, look["lead"][n % len(look["lead"])], pointed=True)
+        frames.append(frame)
+    return frames, (left, top)
 
 
 def tip_of(cell: Image.Image) -> tuple[int, int]:
@@ -336,23 +461,110 @@ class Skin:
         if folder is None:
             return None
         room, width = self.room(anim), self.canvas + max(self.room(a) for a in self.animations)
-        feet_y = int(self.recipe["feet"][1])
         cells = []
-        for path in pick(frames_of(folder), use):
-            frame = Image.open(path).convert("RGBA")
-            specks = self.recipe.get("specks", {}).get(self.source(version), {}).get(source)
-            if specks:
-                frame = without_specks(frame, int(specks))
-            dy = 0
-            if entry.get("align") == "air" and frame.getbbox():
-                # In the air the body keeps its place and the legs tuck under it (docs/skins.md): the
-                # frame's top edge is held where the still's is, and the soles never pass the feet line.
-                dy = self.still(version).getbbox()[1] - frame.getbbox()[1]
-                dy = min(dy, feet_y - frame.getbbox()[3])
+        paths = frames_of(folder)
+        for path in pick(paths, use):
+            frame = self.take(version, source, paths, paths.index(path))
             cell = Image.new("RGBA", (width, self.canvas), (0, 0, 0, 0))
-            cell.paste(frame, (room, dy))
+            cell.paste(frame, (room, self.lift(version, entry, frame)))
             cells.append(cell)
         return cells
+
+    def take(self, version: str, source: str, paths: list[Path], number: int) -> Image.Image:
+        """Frame `number` of a generation as the bake uses it: without its specks, and retouched as the
+        take's entry says for the version that generated it. `retouch.copy` shows another frame in its
+        place (a clean frame of the same held pose for one the model drew a slash across);
+        `retouch.erase` takes strokes out of a frame, and is read for the frame that is shown, so
+        strokes for a frame that is itself copied over do nothing."""
+        retouch = self.by_version(version, source, "retouch")
+        number = int(retouch.get("copy", {}).get(str(number), number))
+        frame = Image.open(paths[number]).convert("RGBA")
+        strokes = retouch.get("erase", {}).get(str(number))
+        if strokes:
+            frame = erased(frame, strokes)
+        specks = self.recipe.get("specks", {}).get(self.source(version), {}).get(source)
+        if specks:
+            frame = without_specks(frame, int(specks))
+        return frame
+
+    def lift(self, version: str, entry: dict, frame: Image.Image) -> int:
+        """How far down the bake moves a frame on its cell. In the air the body keeps its place and the
+        legs tuck under it (docs/skins.md): the frame's top edge is held where the still's is, and the
+        soles never pass the feet line."""
+        if entry.get("align") != "air" or not frame.getbbox():
+            return 0
+        dy = self.still(version).getbbox()[1] - frame.getbbox()[1]
+        # The lowest pixel stands for her soles. On a take that says `below_feet`, a cut that ends with
+        # the blade under her, it is the blade: only the cell's edge stops that, or her body would
+        # be pushed up by as much as the blade passes the feet line.
+        floor = self.canvas if self.taken_from(entry).get("below_feet") else int(self.recipe["feet"][1])
+        return min(dy, floor - frame.getbbox()[3])
+
+    def taken_from(self, entry: dict) -> dict:
+        """The entry of the generation an animation's frames come from."""
+        return self.animations[entry["from"]["anim"]] if "from" in entry else entry
+
+    def by_version(self, version: str, source: str, key: str) -> dict:
+        """A take's `retouch` or `trail` for this version. Both are in one generation's own pixels, and
+        every version that is not based on another has its own generation of the take, so they are
+        keyed by the version that generated it, as `specks` is."""
+        return self.animations[source].get(key, {}).get(self.source(version), {})
+
+    def used_numbers(self, version: str, anim: str) -> list[int]:
+        """The number in its generation of each frame `used` returns."""
+        entry = self.animations[anim]
+        source = entry["from"]["anim"] if "from" in entry else anim
+        use = entry["from"].get("use", "0:") if "from" in entry else entry.get("use", "0:")
+        if isinstance(use, dict):
+            use = use[self.source(version)] if self.source(version) in use else use["default"]
+        paths = frames_of(self.call_dir(version, source))
+        return [paths.index(path) for path in pick(paths, use)]
+
+    def trails(self, version: str, out: Path) -> tuple[dict, dict]:
+        """The blade trails of the version's attacks (Ben, 2026-12-31: a slash lies where the spear's
+        blade goes). A take's `trail` marks the blade, base and tip, on the frame the cut starts from
+        and the frame it lands on, in that frame's own pixels, with the point the weapon turns about
+        and the way it turns. The trail is drawn from those marks (`blade_trail`), so it starts where
+        the blade started and ends on the blade, and is played as an effect of its own that goes with
+        the fighter: past the canvas, over the enemies, and no part of the frames. `on` is the frame
+        of the take the trail starts on (the landing frame if not given); it must be the frame the
+        animation's `hit_frame` shows. The sheets point right, as every effect's does."""
+        sheets, starts = {}, {}
+        feet = self.recipe["feet"]
+        for anim in self.names(version):
+            entry = self.animations[anim]
+            source = entry["from"]["anim"] if "from" in entry else anim
+            spec = self.by_version(version, source, "trail")
+            folder = self.call_dir(version, source)
+            if not spec or folder is None or not self.used(version, anim):
+                continue
+            paths, room = frames_of(folder), self.room(anim)
+
+            def on_cell(mark: dict) -> tuple:
+                dy = self.lift(version, entry, self.take(version, source, paths, int(mark["frame"])))
+                return tuple((x + room, y + dy) for x, y in (mark["base"], mark["tip"]))
+
+            start, end = on_cell(spec["from"]), on_cell(spec["to"])
+            lift = end[1][1] - spec["to"]["tip"][1]
+            pivot = (spec["pivot"][0] + room, spec["pivot"][1] + lift)
+            frames, corner = blade_trail(start, end, pivot, spec.get("turn", "cw"))
+            name = f"trail_{anim}"
+            row = Image.new("RGBA", (frames[0].width * len(frames), frames[0].height), (0, 0, 0, 0))
+            for n, frame in enumerate(frames):
+                row.paste(frame, (n * frame.width, 0))
+            row.save(out / f"fx_{name}.png")
+            sheets[name] = {"sheet": f"fx_{name}.png", "cell": list(frames[0].size), "frames": len(frames),
+                            "ticks": int(spec.get("ticks", 2)), "anchor": [feet[0] - corner[0], feet[1] - corner[1]]}
+            numbers = self.used_numbers(version, anim)
+            on = int(spec.get("on", spec["to"]["frame"]))
+            if on not in numbers:
+                raise SystemExit(f"{version}/{anim}: its trail starts on frame {on} of {source}, which the animation does not use")
+            landed = numbers.index(on)
+            timeline = self.timeline(version, anim)
+            if timeline and landed not in timeline:
+                raise SystemExit(f"{version}/{anim}: its trail starts on frame {on} of {source}, which the move's timing never shows")
+            starts[anim] = {"name": name, "from": timeline.index(landed) if timeline else landed, "at": [0, 0], "follow": True}
+        return sheets, starts
 
     def effects(self, version: str, out: Path) -> tuple[dict, dict]:
         """The version's effects for skin.json: the sheets, written into `out` as one row of the chosen
@@ -453,6 +665,9 @@ class Skin:
         for stale in out.glob("fx_*.png"):
             stale.unlink()
         effect_sheets, starts = self.effects(version, out)
+        trail_sheets, trail_starts = self.trails(version, out)
+        effect_sheets.update(trail_sheets)
+        starts.update(trail_starts)  # an attack with a blade trail plays it, and no effect of its weapon's set
         for anim, start in starts.items():
             entries[anim]["effect"] = start
         data = {"sheet": "sheet.png", "cell": [width, height], "feet": self.recipe["feet"], "columns": columns,

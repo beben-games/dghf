@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cgl68vtsv6t2m"
-path="res://.godot/imported/jeanne_taunt_aura_front.png-5170527cf31718c0948230fec6b14b09.ctex"
+uid="uid://cbtm2sv8eylct"
+path="res://.godot/imported/jeanne_taunt_pull.png-1e790921cda24c26139a667d66a8c26a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/jeanne_taunt_aura_front.png"
-dest_files=["res://.godot/imported/jeanne_taunt_aura_front.png-5170527cf31718c0948230fec6b14b09.ctex"]
+source_file="res://assets/vfx/jeanne_taunt_pull.png"
+dest_files=["res://.godot/imported/jeanne_taunt_pull.png-1e790921cda24c26139a667d66a8c26a.ctex"]
 
 [params]
 

@@ -67,9 +67,14 @@ const MARGIN: float = 120.0
 const HEAD_PROMPT_OVER: float = 262.0
 const HEAD_PROMPT_TAG: float = 92.0
 const HEAD_PROMPT_Z: int = 20
-## The aura of a guard that taunts (issue #63), in assets/vfx: drawn behind the fighter, and in front.
-const AURA_BEHIND: StringName = &"jeanne_taunt_aura_behind"
-const AURA_FRONT: StringName = &"jeanne_taunt_aura_front"
+## The effect of a guard that taunts (issue #63), in assets/vfx: a pull of light into her
+## shield, drawn in front of her. Ben's picks of 2026-12-31 were two, so the other can be
+## tried in the game: `scripts/run.sh -- --taunt=glare`.
+const TAUNT_EFFECT: StringName = &"jeanne_taunt_pull"
+const TAUNT_EFFECTS: Dictionary = {"pull": &"jeanne_taunt_pull", "glare": &"jeanne_taunt_glare"}
+## Where her shield is in her guard, from her feet, facing right: the effect's anchor goes
+## there. It belongs in the skin's data once a second character guards.
+const TAUNT_AT: Vector2 = Vector2(110.0, -146.0)
 ## Co-op (issue #59): how many may play, their colours, and where they stand.
 const MAX_PLAYERS: int = 3
 const PLAYER_COLORS: Array[Color] = [Color(0.35, 0.55, 0.85), Color(0.35, 0.75, 0.4), Color(0.9, 0.75, 0.3)]
@@ -333,7 +338,7 @@ func _ready() -> void:
 		for move: Move in [kind.attack, kind.special]:
 			if move != null:
 				crowd_moves.append(move)
-	Vfx.warm(Vfx.names_of(_player_moves) + Vfx.names_of(crowd_moves) + ([Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART, AURA_BEHIND, AURA_FRONT] as Array[StringName]))
+	Vfx.warm(Vfx.names_of(_player_moves) + Vfx.names_of(crowd_moves) + ([Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART, taunt_effect_name(OS.get_cmdline_user_args())] as Array[StringName]))
 
 	var layer: CanvasLayer = _layer
 	_label = Label.new()
@@ -476,8 +481,8 @@ func _add_player(input: PlayerInput, fighter: Fighter, index: int, start_x: floa
 	view.skin = _skin
 	view.effects = _effects
 	if fighter.taunts:
-		view.aura_behind = Vfx.sheet(AURA_BEHIND)
-		view.aura_front = Vfx.sheet(AURA_FRONT)
+		view.taunt_effect = Vfx.sheet(taunt_effect_name(OS.get_cmdline_user_args()))
+		view.taunt_at = TAUNT_AT
 	view.body_color = color
 	view.tint = Color.WHITE if index == 1 else Color.WHITE.lerp(color, SKIN_TINT)
 	view.show_boxes = views[0].show_boxes if not views.is_empty() else false
@@ -624,6 +629,14 @@ func _find_skin() -> FighterSkin:
 			return skin
 	_skin_folder = DEFAULT_SKIN
 	return FighterSkin.shared(DEFAULT_SKIN)
+
+
+## The taunt's effect a `--taunt=<name>` argument names ("pull" or "glare"), or the usual one.
+static func taunt_effect_name(args: PackedStringArray) -> StringName:
+	for arg in args:
+		if arg.begins_with("--taunt="):
+			return TAUNT_EFFECTS.get(arg.trim_prefix("--taunt="), TAUNT_EFFECT)
+	return TAUNT_EFFECT
 
 
 ## The folder a `--skin=<folder>` argument names, or "" for none. A path that

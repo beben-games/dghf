@@ -1,0 +1,313 @@
+{
+ "frames": [
+  {
+   "filename": "jeanne_taunt_pull 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 387,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 387,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 387,
+    "h": 192
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_pull 1.png",
+   "frame": {
+    "x": 387,
+    "y": 0,
+    "w": 387,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 387,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 387,
+    "h": 192
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_pull 2.png",
+   "frame": {
+    "x": 774,
+    "y": 0,
+    "w": 387,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 387,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 387,
+    "h": 192
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_pull 3.png",
+   "frame": {
+    "x": 1161,
+    "y": 0,
+    "w": 387,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 387,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 387,
+    "h": 192
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_pull 4.png",
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 387,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 387,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 387,
+    "h": 192
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_pull 5.png",
+   "frame": {
+    "x": 387,
+    "y": 192,
+    "w": 387,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 387,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 387,
+    "h": 192
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_pull 6.png",
+   "frame": {
+    "x": 774,
+    "y": 192,
+    "w": 387,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 387,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 387,
+    "h": 192
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_pull 7.png",
+   "frame": {
+    "x": 1161,
+    "y": 192,
+    "w": 387,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 387,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 387,
+    "h": 192
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_pull 8.png",
+   "frame": {
+    "x": 0,
+    "y": 384,
+    "w": 387,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 387,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 387,
+    "h": 192
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_pull 9.png",
+   "frame": {
+    "x": 387,
+    "y": 384,
+    "w": 387,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 387,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 387,
+    "h": 192
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_pull 10.png",
+   "frame": {
+    "x": 774,
+    "y": 384,
+    "w": 387,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 387,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 387,
+    "h": 192
+   },
+   "duration": 83
+  },
+  {
+   "filename": "jeanne_taunt_pull 11.png",
+   "frame": {
+    "x": 1161,
+    "y": 384,
+    "w": 387,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 387,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 387,
+    "h": 192
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "jeanne_taunt_pull.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1548,
+   "h": 576
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "shield",
+   "x": 16,
+   "y": 91
+  },
+  "frameTags": [
+   {
+    "name": "jeanne_taunt_pull",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ]
+ },
+ "source": {
+  "call": "taunt_pull/p_sprite_block",
+  "pack_name": "jeanne taunt pull on guard",
+  "clip": "whole",
+  "title": "the whole effect, no sprite",
+  "frames": 12,
+  "fps": 12,
+  "loop": true,
+  "pack_anchor": {
+   "kind": "feet",
+   "x": 155,
+   "y": 273
+  },
+  "pack_offset": {
+   "x": -20,
+   "y": -245
+  },
+  "note": "Ben's pick P1 of 2026-12-31, with P6. Built around the guard frame she had then; the anchor in meta is the point of her shield the ribbons run into, the centre of the pack's glare part.",
+  "job": "art/work/taunt_pull_2026-12-31/job_1.json",
+  "tool": "PixelLab's effects generator (/vfx), through tools/art/gen.py",
+  "prompt": "This knight holds her guard and it draws her enemies to her from the front: bold streams and motes of golden holy light are pulled in from far to the right of her and flow leftward into her shield, converging on it like a funnel, with a white-gold glare on the shield. The whole effect is in front of her, to the right, reaching about 250 pixels past her; nothing behind her back, no ring around her. 12 frames at 12 fps, loops. Keep the knight unchanged. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background."
+ }
+}

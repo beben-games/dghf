@@ -28,18 +28,18 @@ var tint: Color = Color.WHITE
 var tag: String = ""
 ## Where the skin's one-shot effects are played (issue #104). Null plays none.
 var effects: Effects
-## The aura of a guard that taunts (issue #63): two sheets shown over and over at the feet
-## while the guard is held, one drawn behind the fighter and one in front. Null draws none.
-var aura_behind: EffectSheet
-var aura_front: EffectSheet
-## The aura is drawn only in front of the fighter, since a guard stops nothing from behind
-## (issue #63: a ring all round read as a guard all round). True draws the whole of it.
-var aura_all_round: bool = false
-## How far behind the feet the front half starts, in the sheet's pixels: its cut edge then falls
-## behind her body and her rear leg, not in the gap between her legs.
-const AURA_BEHIND_FEET: float = 30.0
+## The effect of a guard that taunts (issue #63): one sheet shown over and over while the
+## guard is held, in front of the fighter only, since her guard stops nothing from behind. Its
+## anchor sits on `taunt_at`, the point of her shield from her feet when she faces right. Null
+## draws none.
+var taunt_effect: EffectSheet
+var taunt_at: Vector2 = Vector2.ZERO
+## The layer the taunt's effect is drawn on, over every body and effect on the stage: the
+## crowd a taunt draws in stands in front of her, and would hide it.
+const TAUNT_Z: int = 6
+var taunt_layer: TauntLayer
 
-var _aura_ticks: int = 0  # how long the aura has been showing
+var _taunt_ticks: int = 0  # how long the taunt's effect has been showing
 
 var _effect_move: Move  # the swing whose effect was last looked at, and the frame it was on
 var _effect_frame: int = -1
@@ -55,6 +55,10 @@ func _ready() -> void:
 	var flash := ShaderMaterial.new()
 	flash.shader = _flash_shader
 	material = flash
+	taunt_layer = TauntLayer.new()
+	taunt_layer.view = self
+	taunt_layer.z_index = TAUNT_Z
+	add_child(taunt_layer)
 
 
 func _physics_process(_delta: float) -> void:
@@ -63,7 +67,8 @@ func _physics_process(_delta: float) -> void:
 	var t: Color = tint if skin != null else Color.WHITE
 	modulate = Color(t.r * shade, t.g * shade, t.b * shade, 0.45 if _fighter.is_invincible() else 1.0)
 	_start_effect()
-	tick_aura()
+	tick_taunt()
+	taunt_layer.queue_redraw()
 	queue_redraw()
 
 
@@ -93,60 +98,55 @@ func _start_effect() -> void:
 	effects.spawn(skin.effects[spec["name"]], _fighter.position + Vector2(forward * way, float(spec["at"][1])) * _fighter.depth_scale, way, _fighter.depth_scale)
 
 
-## Whether the aura is drawn now: the fighter's guard taunts, and there is a sheet to draw.
-func shows_aura() -> bool:
-	return _fighter.taunting() and (aura_behind != null or aura_front != null)
+## Whether the taunt's effect is drawn now: the fighter's guard taunts, and there is a sheet.
+func shows_taunt() -> bool:
+	return _fighter.taunting() and taunt_effect != null
 
 
-## One tick of the aura: it runs while it shows, and a guard raised again starts it again.
-func tick_aura() -> void:
-	_aura_ticks = _aura_ticks + 1 if shows_aura() else 0
+## One tick of the effect: it runs while it shows, and a guard raised again starts it again.
+func tick_taunt() -> void:
+	_taunt_ticks = _taunt_ticks + 1 if shows_taunt() else 0
 
 
-## The frame of `sheet` the aura shows now.
-func aura_frame(sheet: EffectSheet) -> int:
+## The frame of its sheet the effect shows now.
+func taunt_frame() -> int:
 	@warning_ignore("integer_division")
-	return (_aura_ticks / sheet.ticks) % sheet.frames
+	return (_taunt_ticks / taunt_effect.ticks) % taunt_effect.frames
 
 
-## Where `sheet` is drawn, in this view's space: its anchor on the feet, mirrored about them
-## for a fighter facing left (a negative width is a mirrored draw).
-func aura_rect(sheet: EffectSheet) -> Rect2:
-	var front: float = sheet.cell.x - sheet.anchor.x
-	var rear: float = 0.0 if aura_all_round else minf(AURA_BEHIND_FEET, sheet.anchor.x)
-	if aura_all_round:
-		if _fighter.facing < 0:
-			return Rect2(Vector2(-front, -sheet.anchor.y), Vector2(-sheet.cell.x, sheet.cell.y))
-		return Rect2(-sheet.anchor, sheet.cell)
-	# The front half: from the feet forward, whichever way that is.
+## Where the effect is drawn, in this view's space: its anchor on her shield, the sheet
+## reaching forward from there. Facing left it is mirrored about her feet (a negative width
+## is a mirrored draw, and the rectangle's position is then its left edge).
+func taunt_rect() -> Rect2:
+	var corner: Vector2 = taunt_at - taunt_effect.anchor
 	if _fighter.facing < 0:
-		return Rect2(Vector2(-front, -sheet.anchor.y), Vector2(-(front + rear), sheet.cell.y))
-	return Rect2(Vector2(-rear, -sheet.anchor.y), Vector2(front + rear, sheet.cell.y))
+		return Rect2(Vector2(-corner.x - taunt_effect.cell.x, corner.y), Vector2(-taunt_effect.cell.x, taunt_effect.cell.y))
+	return Rect2(corner, taunt_effect.cell)
 
 
-## The part of `sheet`'s current frame that is drawn: from its anchor on, or all of it.
-func aura_region(sheet: EffectSheet) -> Rect2:
-	var whole: Rect2 = sheet.region(aura_frame(sheet))
-	if aura_all_round:
-		return whole
-	var rear: float = minf(AURA_BEHIND_FEET, sheet.anchor.x)
-	return Rect2(whole.position + Vector2(sheet.anchor.x - rear, 0.0), Vector2(sheet.cell.x - sheet.anchor.x + rear, sheet.cell.y))
+## Draws the effect on `layer`, a child of this view, so in this view's space.
+func draw_taunt_on(layer: CanvasItem) -> void:
+	if shows_taunt():
+		layer.draw_texture_rect_region(taunt_effect.texture, taunt_rect(), taunt_effect.region(taunt_frame()))
 
 
-func _draw_aura(sheet: EffectSheet) -> void:
-	if sheet != null and shows_aura():
-		draw_texture_rect_region(sheet.texture, aura_rect(sheet), aura_region(sheet))
+## The taunt's effect alone, on a layer of its own over the crowd.
+class TauntLayer:
+	extends Node2D
+
+	var view: FighterView
+
+	func _draw() -> void:
+		view.draw_taunt_on(self)
 
 
 func _draw() -> void:
 	_draw_shadow()
-	_draw_aura(aura_behind)
 	if skin != null and skin.has(_animation()):
 		_draw_skin()
 	else:
 		_draw_figure()
 	draw_set_transform(Vector2.ZERO)
-	_draw_aura(aura_front)
 	if _fighter.telegraphing():
 		# The tell of a telegraphed move (issue #67): a red mark over the head.
 		draw_colored_polygon(PackedVector2Array([Vector2(-18.0, -340.0), Vector2(18.0, -340.0), Vector2(0.0, -304.0)]), Color(1.0, 0.25, 0.2))

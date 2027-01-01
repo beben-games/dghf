@@ -3,13 +3,13 @@ extends SceneTree
 ## docs/design/2026-12-30-effects-wired.md): a sheet is read from PixelLab's own
 ## grid data, a projectile is drawn from the art its move names and as before
 ## when it names none, a hit plays its impact, and a guard that taunts shows its
-## aura behind and in front of the fighter. Nothing here changes the fight: these
+## taunt's effect in front of the fighter. Nothing here changes the fight: these
 ## are all about what is drawn.
 ## Run: godot --headless --path . -s tests/vfx_test.gd
 ## Exits with 1 if any check fails.
 
 const NAMES: Array[StringName] = [&"death_blood", &"hit_block", &"hit_blood", &"jeanne_fire_hit", &"jeanne_flame_sword",
-		&"jeanne_light_dart", &"jeanne_light_hit", &"jeanne_sun", &"jeanne_super_sword", &"jeanne_taunt_aura_behind", &"jeanne_taunt_aura_front", &"rock"]
+		&"jeanne_light_dart", &"jeanne_light_hit", &"jeanne_sun", &"jeanne_super_sword", &"jeanne_taunt_glare", &"jeanne_taunt_pull", &"rock"]
 
 const LANES: PackedFloat32Array = [900.0, 950.0, 1000.0]
 const SCALES: PackedFloat32Array = [0.9, 0.95, 1.0]
@@ -47,8 +47,8 @@ func _initialize() -> void:
 	_test_jeannes_spells_name_their_art()
 	_test_the_thrower_s_rock_is_drawn()
 	_test_the_sheets_a_set_of_moves_can_show()
-	_test_the_aura_has_no_figure_in_it()
-	_test_a_guard_that_taunts_shows_its_aura()
+	_test_the_taunt_sheets_have_no_figure_in_them()
+	_test_a_guard_that_taunts_shows_its_effect()
 	_stage_tests()
 
 
@@ -541,11 +541,11 @@ func _test_the_sheets_a_set_of_moves_can_show() -> void:
 	_check(names == ["hit_block", "jeanne_fire_hit", "jeanne_flame_sword", "jeanne_light_dart", "jeanne_light_hit"], "the projectiles' art and the hits' impacts, a swing's included, each once (%s)" % [names])
 
 
-## The aura was generated around a knight, and the sheet first committed had him in every
-## frame. PixelLab's pack has the effect alone, in two layers; these are those. The knight was
-## steel: grey pixels of middling brightness, of which fire and light have none.
-func _test_the_aura_has_no_figure_in_it() -> void:
-	for name: StringName in [&"jeanne_taunt_aura_behind", &"jeanne_taunt_aura_front"]:
+## An effect PixelLab builds around a figure has him in its main sheet (the first aura did);
+## the pack's own layer is the effect alone, and these are that. Her armour is steel: grey
+## pixels of middling brightness, of which fire and light have none.
+func _test_the_taunt_sheets_have_no_figure_in_them() -> void:
+	for name: StringName in [&"jeanne_taunt_pull", &"jeanne_taunt_glare"]:
 		var sheet: EffectSheet = Vfx.sheet(name)
 		_check(sheet != null and sheet.frames == 12 and sheet.columns == 4 and sheet.ticks == 5, "%s is 12 frames in rows of 4, 83 ms each" % name)
 		if sheet == null:
@@ -563,53 +563,55 @@ func _test_the_aura_has_no_figure_in_it() -> void:
 				if most - mini(c.r8, mini(c.g8, c.b8)) < 24 and most > 60 and most < 200:
 					greys += 1
 		_check(drawn > 1000 and greys == 0, "%s has no steel in it: no figure (%d grey of %d)" % [name, greys, drawn])
-	var behind: EffectSheet = Vfx.sheet(&"jeanne_taunt_aura_behind")
-	var front: EffectSheet = Vfx.sheet(&"jeanne_taunt_aura_front")
-	_check(behind.anchor == Vector2(165.0, 257.0), "the feet are on the centre of the aura's ground disc (%s)" % behind.anchor)
-	# In the pack the front layer's frames start 2 right of and 15 below the behind layer's.
-	_check(behind.anchor - front.anchor == Vector2(2.0, 15.0), "and the front layer lines up with the one behind (%s)" % front.anchor)
-	_check(not FileAccess.file_exists("res://assets/vfx/jeanne_taunt_aura.png"), "the sheet with the knight in it is gone")
+		# One-sided: the anchor is at the sheet's near end, so nearly all of it is in front of her.
+		_check(sheet.anchor.x <= 20.0 and sheet.cell.x >= 300.0, "%s reaches forward from its anchor, not round it (anchor %s of %s)" % [name, sheet.anchor, sheet.cell])
+	_check(Vfx.sheet(&"jeanne_taunt_pull").anchor == Vector2(16.0, 91.0), "the pull's anchor is where its ribbons meet, on her shield")
+	for old in ["jeanne_taunt_aura", "jeanne_taunt_aura_behind", "jeanne_taunt_aura_front"]:
+		_check(not FileAccess.file_exists("res://assets/vfx/%s.png" % old), "the ring all round her is gone (%s)" % old)
 
 
-func _test_a_guard_that_taunts_shows_its_aura() -> void:
+func _test_a_guard_that_taunts_shows_its_effect() -> void:
 	_fight()
 	var fighter: Fighter = _target()
 	fighter.facing = 1
 	var view := FighterView.new()
 	fighter.add_child(view)
 	view._fighter = fighter  # the test runs outside the tree, where the view would find it itself
-	var behind: EffectSheet = Vfx.sheet(&"jeanne_taunt_aura_behind")
-	view.aura_behind = behind
-	view.aura_front = Vfx.sheet(&"jeanne_taunt_aura_front")
+	var pull: EffectSheet = Vfx.sheet(&"jeanne_taunt_pull")
+	view.taunt_effect = pull
+	view.taunt_at = Vector2(110.0, -146.0)
 	fighter.taunts = true
-	_check(not view.shows_aura(), "standing, there is no aura")
+	_check(not view.shows_taunt(), "standing, there is no effect")
 	fighter.state = Fighter.State.BLOCK
-	_check(view.shows_aura(), "holding a guard that taunts, there is")
+	_check(view.shows_taunt(), "holding a guard that taunts, there is")
 	fighter.taunts = false
-	_check(not view.shows_aura(), "a guard that does not taunt shows none")
+	_check(not view.shows_taunt(), "a guard that does not taunt shows none")
 	fighter.taunts = true
-	# Only the half in front of her is drawn: her guard stops nothing from behind (issue #63).
-	_check(view.aura_rect(behind) == Rect2(-30.0, -257.0, 334.0 - 165.0 + 30.0, 284.0), "its front half is drawn, from just behind her feet forward (%s)" % view.aura_rect(behind))
-	_check(view.aura_region(behind) == Rect2(165.0 - 30.0, 0.0, 334.0 - 165.0 + 30.0, 284.0), "the part of its frame from 30 pixels before the anchor on (%s)" % view.aura_region(behind))
-	_check(view.aura_frame(behind) == 0, "from its first frame")
-	for i in behind.ticks * 3:
-		view.tick_aura()
-	_check(view.aura_frame(behind) == 3, "a frame every five ticks (%d)" % view.aura_frame(behind))
-	for i in behind.ticks * 10:
-		view.tick_aura()
-	_check(view.aura_frame(behind) == 1, "and round again after its twelve (%d)" % view.aura_frame(behind))
+	# Its anchor on her shield, the rest reaching forward: nothing of it behind her (issue #63).
+	var rect: Rect2 = view.taunt_rect()
+	_check(rect == Rect2(110.0 - 16.0, -146.0 - 91.0, 387.0, 192.0), "its anchor is on her shield and it reaches forward from there (%s)" % rect)
+	_check(rect.position.x > 0.0, "all of it in front of her feet")
+	_check(view.taunt_frame() == 0, "from its first frame")
+	for i in pull.ticks * 3:
+		view.tick_taunt()
+	_check(view.taunt_frame() == 3, "a frame every five ticks (%d)" % view.taunt_frame())
+	for i in pull.ticks * 10:
+		view.tick_taunt()
+	_check(view.taunt_frame() == 1, "and round again after its twelve (%d)" % view.taunt_frame())
 	fighter.facing = -1
-	_check(view.aura_rect(behind) == Rect2(-(334.0 - 165.0), -257.0, -(334.0 - 165.0 + 30.0), 284.0), "facing left it is mirrored about the feet, in front of her again (%s)" % view.aura_rect(behind))
-	view.aura_all_round = true
-	_check(view.aura_rect(behind) == Rect2(-(334.0 - 165.0), -257.0, -334.0, 284.0) and view.aura_region(behind) == behind.region(view.aura_frame(behind)), "a view told to draw it all round draws the whole frame, as before")
-	view.aura_all_round = false
+	rect = view.taunt_rect()
+	_check(rect == Rect2(-(110.0 - 16.0) - 387.0, -146.0 - 91.0, -387.0, 192.0), "facing left it is mirrored about her feet (%s)" % rect)
+	_check(rect.position.x + absf(rect.size.x) < 0.0, "in front of her again, which is now to the left")
 	fighter.state = Fighter.State.IDLE
-	view.tick_aura()
+	view.tick_taunt()
 	fighter.state = Fighter.State.BLOCK
-	_check(view.aura_frame(behind) == 0, "a guard raised again starts it again")
-	view.aura_behind = null
-	view.aura_front = null
-	_check(not view.shows_aura(), "and a view with no aura shows none")
+	_check(view.taunt_frame() == 0, "a guard raised again starts it again")
+	view.taunt_effect = null
+	_check(not view.shows_taunt(), "and a view with no effect shows none")
+	# The other of Ben's two picks can be asked for on the command line.
+	_check(PocStage.taunt_effect_name(PackedStringArray()) == &"jeanne_taunt_pull", "the pull is the usual one")
+	_check(PocStage.taunt_effect_name(PackedStringArray(["--taunt=glare"])) == &"jeanne_taunt_glare", "--taunt=glare asks for the glare")
+	_check(PocStage.taunt_effect_name(PackedStringArray(["--taunt=nonsense"])) == &"jeanne_taunt_pull", "and a name it does not know gives the usual one")
 
 
 func _test_the_stage_wires_the_effects() -> void:
@@ -631,6 +633,7 @@ func _test_the_stage_wires_the_effects() -> void:
 	_made.append(boss_stage)
 	_check(boss_stage._projectiles.lane_ys == boss_stage.lanes() and boss_stage._projectiles.lane_scales == boss_stage.scales(), "the boss fight's projectiles know its lanes (%s against %s)" % [boss_stage._projectiles.lane_ys, boss_stage.lanes()])
 	var view: FighterView = stage.views[0]
-	_check(stage.players[0].taunts and view.aura_behind == Vfx.sheet(PocStage.AURA_BEHIND) and view.aura_front == Vfx.sheet(PocStage.AURA_FRONT) and view.aura_behind != null and view.aura_front != null, "the stage gives the view of a player whose guard taunts its aura")
-	for name: StringName in [&"jeanne_sun", &"jeanne_flame_sword", &"jeanne_super_sword", &"jeanne_light_dart", &"jeanne_fire_hit", &"jeanne_light_hit", Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART, PocStage.AURA_BEHIND, PocStage.AURA_FRONT, &"rock"]:
+	_check(view.taunt_layer != null and view.taunt_layer.get_parent() == view and stage.players[0].z_index + view.taunt_layer.z_index > 2 + stage._effects.z_index, "the taunt's effect is drawn on a layer over every lane's bodies and the effects (%d)" % view.taunt_layer.z_index)
+	_check(stage.players[0].taunts and view.taunt_effect != null and view.taunt_effect == Vfx.sheet(PocStage.TAUNT_EFFECT) and view.taunt_at == PocStage.TAUNT_AT, "the stage gives the view of a player whose guard taunts its effect, and where her shield is")
+	for name: StringName in [&"jeanne_sun", &"jeanne_flame_sword", &"jeanne_super_sword", &"jeanne_light_dart", &"jeanne_fire_hit", &"jeanne_light_hit", Combat.HIT_ART, Combat.BLOCK_ART, Combat.DEATH_ART, PocStage.TAUNT_EFFECT, &"rock"]:
 		_check(Vfx.is_read(name), "the stage has read %s before the fight starts" % name)

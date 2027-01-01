@@ -749,8 +749,8 @@
     "trail_air_light": {
       "sheet": "fx_trail_air_light.png",
       "cell": [
-        153,
-        234
+        157,
+        245
       ],
       "frames": 5,
       "ticks": 2,
@@ -763,13 +763,13 @@
       "sheet": "fx_trail_air_heavy.png",
       "cell": [
         302,
-        307
+        308
       ],
       "frames": 5,
       "ticks": 2,
       "anchor": [
         75,
-        303
+        300
       ]
     }
   }

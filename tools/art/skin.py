@@ -31,10 +31,11 @@ still need eyes on the review page.
 `specks` names, per version and animation, the largest group of stray pixels to drop from its frames
 (a few pixels a generation left beside the figure); anything that touches the figure is kept.
 
-A take's `retouch` repairs frames the model drew a slash across (`copy` a clean frame of the same pose
+A take's `retouch`, by version, repairs frames the model drew a slash across (`copy` a clean frame of the same pose
 over one, `erase` a stroke out of one), and its `trail` marks the blade where the cut starts and where
 it lands: the bake draws the slash from those marks, on the blade's own path, as an effect that goes
-with the fighter (`Skin.take`, `Skin.trails`, `blade_trail`).
+with the fighter (`Skin.take`, `Skin.trails`, `blade_trail`). Both are keyed by the version whose
+generation they were read from. `below_feet` on an air take says its weapon ends under her soles.
 
 An attack whose entry says `hit: "reach"` is retimed against its move file: the bake writes one frame
 per tick of the move, so the first frame at full reach is on screen on the first tick the hit box is
@@ -471,9 +472,11 @@ class Skin:
 
     def take(self, version: str, source: str, paths: list[Path], number: int) -> Image.Image:
         """Frame `number` of a generation as the bake uses it: without its specks, and retouched as the
-        take's entry says. `retouch.copy` shows another frame in its place (a clean frame of the same
-        held pose for one the model drew a slash across); `retouch.erase` takes strokes out of it."""
-        retouch = self.animations[source].get("retouch", {})
+        take's entry says for the version that generated it. `retouch.copy` shows another frame in its
+        place (a clean frame of the same held pose for one the model drew a slash across);
+        `retouch.erase` takes strokes out of a frame, and is read for the frame that is shown, so
+        strokes for a frame that is itself copied over do nothing."""
+        retouch = self.by_version(version, source, "retouch")
         number = int(retouch.get("copy", {}).get(str(number), number))
         frame = Image.open(paths[number]).convert("RGBA")
         strokes = retouch.get("erase", {}).get(str(number))
@@ -491,7 +494,21 @@ class Skin:
         if entry.get("align") != "air" or not frame.getbbox():
             return 0
         dy = self.still(version).getbbox()[1] - frame.getbbox()[1]
-        return min(dy, int(self.recipe["feet"][1]) - frame.getbbox()[3])
+        # The lowest pixel stands for her soles. On a take that says `below_feet`, a cut that ends with
+        # the blade under her, it is the blade: only the cell's edge stops that, or her body would
+        # be pushed up by as much as the blade passes the feet line.
+        floor = self.canvas if self.taken_from(entry).get("below_feet") else int(self.recipe["feet"][1])
+        return min(dy, floor - frame.getbbox()[3])
+
+    def taken_from(self, entry: dict) -> dict:
+        """The entry of the generation an animation's frames come from."""
+        return self.animations[entry["from"]["anim"]] if "from" in entry else entry
+
+    def by_version(self, version: str, source: str, key: str) -> dict:
+        """A take's `retouch` or `trail` for this version. Both are in one generation's own pixels, and
+        every version that is not based on another has its own generation of the take, so they are
+        keyed by the version that generated it, as `specks` is."""
+        return self.animations[source].get(key, {}).get(self.source(version), {})
 
     def used_numbers(self, version: str, anim: str) -> list[int]:
         """The number in its generation of each frame `used` returns."""
@@ -509,13 +526,15 @@ class Skin:
         and the frame it lands on, in that frame's own pixels, with the point the weapon turns about
         and the way it turns. The trail is drawn from those marks (`blade_trail`), so it starts where
         the blade started and ends on the blade, and is played as an effect of its own that goes with
-        the fighter: past the canvas, over the enemies, and no part of the frames."""
+        the fighter: past the canvas, over the enemies, and no part of the frames. `on` is the frame
+        of the take the trail starts on (the landing frame if not given); it must be the frame the
+        animation's `hit_frame` shows. The sheets point right, as every effect's does."""
         sheets, starts = {}, {}
         feet = self.recipe["feet"]
         for anim in self.names(version):
             entry = self.animations[anim]
             source = entry["from"]["anim"] if "from" in entry else anim
-            spec = self.animations[source].get("trail")
+            spec = self.by_version(version, source, "trail")
             folder = self.call_dir(version, source)
             if not spec or folder is None or not self.used(version, anim):
                 continue
@@ -537,8 +556,13 @@ class Skin:
             sheets[name] = {"sheet": f"fx_{name}.png", "cell": list(frames[0].size), "frames": len(frames),
                             "ticks": int(spec.get("ticks", 2)), "anchor": [feet[0] - corner[0], feet[1] - corner[1]]}
             numbers = self.used_numbers(version, anim)
-            landed = numbers.index(int(spec.get("on", spec["to"]["frame"])))
+            on = int(spec.get("on", spec["to"]["frame"]))
+            if on not in numbers:
+                raise SystemExit(f"{version}/{anim}: its trail starts on frame {on} of {source}, which the animation does not use")
+            landed = numbers.index(on)
             timeline = self.timeline(version, anim)
+            if timeline and landed not in timeline:
+                raise SystemExit(f"{version}/{anim}: its trail starts on frame {on} of {source}, which the move's timing never shows")
             starts[anim] = {"name": name, "from": timeline.index(landed) if timeline else landed, "at": [0, 0], "follow": True}
         return sheets, starts
 

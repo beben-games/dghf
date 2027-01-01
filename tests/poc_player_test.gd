@@ -440,6 +440,52 @@ func _test_blade_trail_goes_with_her() -> void:
 			_check(after_the_swing.is_equal_approx(before), "once the swing is over the trail stays where it was (%s, was %s)" % [after_the_swing, before])
 	_check(started, "the trail was started")
 	_check(view.effects.count() == 0, "and is gone once it has played")
+	# Cancelled into another move, she is still attacking: the trail of the swing she left stays behind.
+	var chained := _fighter([A] + _repeat(0, 60))
+	var chained_view := FighterView.new()
+	chained_view.skin = skin
+	chained_view.effects = Effects.new()
+	chained.add_child(chained_view)
+	chained_view._fighter = chained
+	for tick in 60:
+		chained.tick()
+		chained_view._start_effect()
+		if chained_view.effects.count() == 1:
+			break
+	_check(chained_view.effects.count() == 1 and chained.is_attacking(), "(a second swing has its trail out)")
+	var left_at: Vector2 = chained_view.effects.rect_of(0).position
+	chained.move = load("res://data/moves/poc/heavy.tres") as Move
+	chained.move_frame = 0
+	chained_view._start_effect()
+	chained.position += Vector2(60.0, 0.0)
+	_check(chained.is_attacking() and chained_view.effects.rect_of(0).position.is_equal_approx(left_at), "a swing cancelled into another move leaves its trail where it was (%s, was %s)" % [chained_view.effects.rect_of(0).position, left_at])
+	chained_view.effects.free()
+	chained.free()
+	# Two at once: when the first ends, the one that takes its place in the pool still goes with its body.
+	var short := EffectSheet.new()
+	short.cell = Vector2(8.0, 8.0)
+	short.frames = 1
+	short.ticks = 2
+	var long := EffectSheet.new()
+	long.cell = Vector2(8.0, 8.0)
+	long.frames = 1
+	long.ticks = 20
+	var body := Node2D.new()
+	body.position = Vector2(200.0, 300.0)
+	var pool := Effects.new()
+	pool.spawn(short, Vector2(10.0, 10.0), 1)
+	pool.spawn(long, body.position, 1, 1.0, body)
+	for tick in 3:
+		pool.tick()
+	_check(pool.count() == 1 and pool.sheet_of(0) == long, "(the short one has ended, the long one is left)")
+	body.position = Vector2(260.0, 280.0)
+	_check(pool.rect_of(0).position.is_equal_approx(body.position), "the one left still goes with its body")
+	pool.tick()
+	body.free()
+	_check(pool.rect_of(0).position.is_equal_approx(Vector2(260.0, 280.0)), "and stays where it last was if its body is gone (%s)" % pool.rect_of(0).position)
+	pool.tick()
+	_check(pool.rect_of(0).position.is_equal_approx(Vector2(260.0, 280.0)), "tick after tick")
+	pool.free()
 	# The thrust's streak, which does not say `follow`, stays where it was started (the test above).
 	var loose := Effects.new()
 	loose.spawn(skin.effects["trail"], Vector2(100.0, 100.0), 1)

@@ -499,42 +499,47 @@
             "pose": "in mid-air at the top of a jump, legs tucked, shield and {weapon} forward",
             "motion": "in mid-air, both legs tucked under her the whole time: first she lifts her right hand beside her ear, the spear slanting up and forward with its blade high in front of her head; then she cuts down and forward, her right arm coming down across her front and her shoulders turning with it, until her arm is fully extended and the spear slants down and forward with its blade far in front of her, below the height of her feet; she holds that for a moment, then brings the spear back up; a bright crescent of white-gold light trails behind the blade along the path of the cut and fades at once; she stays in the air with her knees bent and her feet off the ground in every frame, her hips and legs covered in the same steel plate; every frame drawn crisp and sharp",
             "retouch": {
-                "copy": {
-                    "3": 6,
-                    "4": 6,
-                    "5": 6
+                "auburn_lys": {
+                    "copy": {
+                        "3": 6,
+                        "4": 6,
+                        "5": 6
+                    }
                 }
             },
             "trail": {
-                "from": {
-                    "frame": 2,
-                    "base": [
-                        122,
-                        27
+                "auburn_lys": {
+                    "from": {
+                        "frame": 2,
+                        "base": [
+                            122,
+                            27
+                        ],
+                        "tip": [
+                            157,
+                            3
+                        ]
+                    },
+                    "to": {
+                        "frame": 6,
+                        "base": [
+                            219,
+                            212
+                        ],
+                        "tip": [
+                            251,
+                            248
+                        ]
+                    },
+                    "pivot": [
+                        88,
+                        53
                     ],
-                    "tip": [
-                        157,
-                        3
-                    ]
-                },
-                "to": {
-                    "frame": 6,
-                    "base": [
-                        219,
-                        212
-                    ],
-                    "tip": [
-                        251,
-                        248
-                    ]
-                },
-                "pivot": [
-                    88,
-                    53
-                ],
-                "turn": "cw",
-                "on": 3
-            }
+                    "turn": "cw",
+                    "on": 3
+                }
+            },
+            "below_feet": true
         },
         "_block_g": {
             "frames": 8,
@@ -558,283 +563,287 @@
             "room": 48,
             "motion": "a rising cut with the blade of her spear, her feet planted wide apart: first she bends her knees and drops her right hand to her hip, the spear slanting down and forward from her hand with its blade low in front of her shins; then she straightens her legs and brings her right arm forward and up, the blade climbing in front of her from her shins past her chest, until her arm is stretched up and forward and the spear points up and forward with its blade higher than her head; she holds that for a moment; then she lowers the spear into her stance; the blade stays in front of her in every frame; while the blade travels through the cut, and only then, a bright crescent of white-gold light trails behind the blade along its path, staying close to the blade; it is gone as soon as the blade stops; every frame drawn crisp and sharp",
             "retouch": {
-                "copy": {
-                    "5": 4,
-                    "6": 9,
-                    "7": 9,
-                    "8": 9
-                },
-                "erase": {
-                    "9": [
-                        {
-                            "line": [
-                                [
-                                    238,
-                                    17
+                "auburn_lys": {
+                    "copy": {
+                        "5": 4,
+                        "6": 9,
+                        "7": 9,
+                        "8": 9
+                    },
+                    "erase": {
+                        "9": [
+                            {
+                                "line": [
+                                    [
+                                        238,
+                                        17
+                                    ],
+                                    [
+                                        241,
+                                        36
+                                    ],
+                                    [
+                                        246,
+                                        52
+                                    ],
+                                    [
+                                        250,
+                                        72
+                                    ],
+                                    [
+                                        251,
+                                        100
+                                    ],
+                                    [
+                                        249,
+                                        116
+                                    ],
+                                    [
+                                        245,
+                                        132
+                                    ],
+                                    [
+                                        240,
+                                        146
+                                    ],
+                                    [
+                                        234,
+                                        160
+                                    ],
+                                    [
+                                        226,
+                                        172
+                                    ],
+                                    [
+                                        217,
+                                        184
+                                    ],
+                                    [
+                                        206,
+                                        196
+                                    ],
+                                    [
+                                        192,
+                                        208
+                                    ],
+                                    [
+                                        172,
+                                        220
+                                    ],
+                                    [
+                                        160,
+                                        226
+                                    ]
                                 ],
-                                [
-                                    241,
-                                    36
+                                "width": 15
+                            },
+                            {
+                                "line": [
+                                    [
+                                        160,
+                                        226
+                                    ],
+                                    [
+                                        143,
+                                        230
+                                    ]
                                 ],
-                                [
-                                    246,
-                                    52
+                                "width": 5
+                            },
+                            {
+                                "line": [
+                                    [
+                                        64,
+                                        229.5
+                                    ],
+                                    [
+                                        85,
+                                        234.5
+                                    ],
+                                    [
+                                        100,
+                                        236.5
+                                    ]
                                 ],
-                                [
-                                    250,
-                                    72
+                                "width": 7
+                            },
+                            {
+                                "line": [
+                                    [
+                                        168,
+                                        223
+                                    ],
+                                    [
+                                        158,
+                                        227
+                                    ],
+                                    [
+                                        150,
+                                        230
+                                    ],
+                                    [
+                                        136,
+                                        233.5
+                                    ],
+                                    [
+                                        122,
+                                        236
+                                    ],
+                                    [
+                                        95,
+                                        236.5
+                                    ],
+                                    [
+                                        85,
+                                        234.5
+                                    ],
+                                    [
+                                        66,
+                                        230
+                                    ]
                                 ],
-                                [
-                                    251,
-                                    100
+                                "width": 9,
+                                "ink": "pale"
+                            }
+                        ],
+                        "10": [
+                            {
+                                "line": [
+                                    [
+                                        234,
+                                        8
+                                    ],
+                                    [
+                                        240,
+                                        25
+                                    ],
+                                    [
+                                        243,
+                                        30
+                                    ]
                                 ],
-                                [
-                                    249,
-                                    116
+                                "width": 8,
+                                "ink": "pale"
+                            },
+                            {
+                                "line": [
+                                    [
+                                        244,
+                                        32
+                                    ],
+                                    [
+                                        245,
+                                        41
+                                    ],
+                                    [
+                                        249,
+                                        57
+                                    ],
+                                    [
+                                        252,
+                                        73
+                                    ],
+                                    [
+                                        253,
+                                        97
+                                    ],
+                                    [
+                                        251,
+                                        113
+                                    ],
+                                    [
+                                        250,
+                                        125
+                                    ],
+                                    [
+                                        246,
+                                        137
+                                    ],
+                                    [
+                                        241,
+                                        153
+                                    ],
+                                    [
+                                        235,
+                                        165
+                                    ],
+                                    [
+                                        227,
+                                        177
+                                    ],
+                                    [
+                                        219,
+                                        185
+                                    ],
+                                    [
+                                        210,
+                                        195
+                                    ],
+                                    [
+                                        200,
+                                        204
+                                    ],
+                                    [
+                                        190,
+                                        212
+                                    ],
+                                    [
+                                        180,
+                                        218
+                                    ]
                                 ],
-                                [
-                                    245,
-                                    132
+                                "width": 10
+                            }
+                        ],
+                        "11": [
+                            {
+                                "line": [
+                                    [
+                                        238,
+                                        12
+                                    ],
+                                    [
+                                        247,
+                                        40
+                                    ]
                                 ],
-                                [
-                                    240,
-                                    146
-                                ],
-                                [
-                                    234,
-                                    160
-                                ],
-                                [
-                                    226,
-                                    172
-                                ],
-                                [
-                                    217,
-                                    184
-                                ],
-                                [
-                                    206,
-                                    196
-                                ],
-                                [
-                                    192,
-                                    208
-                                ],
-                                [
-                                    172,
-                                    220
-                                ],
-                                [
-                                    160,
-                                    226
-                                ]
-                            ],
-                            "width": 15
-                        },
-                        {
-                            "line": [
-                                [
-                                    160,
-                                    226
-                                ],
-                                [
-                                    143,
-                                    230
-                                ]
-                            ],
-                            "width": 5
-                        },
-                        {
-                            "line": [
-                                [
-                                    64,
-                                    229.5
-                                ],
-                                [
-                                    85,
-                                    234.5
-                                ],
-                                [
-                                    100,
-                                    236.5
-                                ]
-                            ],
-                            "width": 7
-                        },
-                        {
-                            "line": [
-                                [
-                                    168,
-                                    223
-                                ],
-                                [
-                                    158,
-                                    227
-                                ],
-                                [
-                                    150,
-                                    230
-                                ],
-                                [
-                                    136,
-                                    233.5
-                                ],
-                                [
-                                    122,
-                                    236
-                                ],
-                                [
-                                    95,
-                                    236.5
-                                ],
-                                [
-                                    85,
-                                    234.5
-                                ],
-                                [
-                                    66,
-                                    230
-                                ]
-                            ],
-                            "width": 9,
-                            "ink": "pale"
-                        }
-                    ],
-                    "10": [
-                        {
-                            "line": [
-                                [
-                                    234,
-                                    8
-                                ],
-                                [
-                                    240,
-                                    25
-                                ],
-                                [
-                                    243,
-                                    30
-                                ]
-                            ],
-                            "width": 8,
-                            "ink": "pale"
-                        },
-                        {
-                            "line": [
-                                [
-                                    244,
-                                    32
-                                ],
-                                [
-                                    245,
-                                    41
-                                ],
-                                [
-                                    249,
-                                    57
-                                ],
-                                [
-                                    252,
-                                    73
-                                ],
-                                [
-                                    253,
-                                    97
-                                ],
-                                [
-                                    251,
-                                    113
-                                ],
-                                [
-                                    250,
-                                    125
-                                ],
-                                [
-                                    246,
-                                    137
-                                ],
-                                [
-                                    241,
-                                    153
-                                ],
-                                [
-                                    235,
-                                    165
-                                ],
-                                [
-                                    227,
-                                    177
-                                ],
-                                [
-                                    219,
-                                    185
-                                ],
-                                [
-                                    210,
-                                    195
-                                ],
-                                [
-                                    200,
-                                    204
-                                ],
-                                [
-                                    190,
-                                    212
-                                ],
-                                [
-                                    180,
-                                    218
-                                ]
-                            ],
-                            "width": 10
-                        }
-                    ],
-                    "11": [
-                        {
-                            "line": [
-                                [
-                                    238,
-                                    12
-                                ],
-                                [
-                                    247,
-                                    40
-                                ]
-                            ],
-                            "width": 10
-                        }
-                    ]
+                                "width": 10
+                            }
+                        ]
+                    }
                 }
             },
             "trail": {
-                "from": {
-                    "frame": 4,
-                    "base": [
-                        94,
-                        200
+                "auburn_lys": {
+                    "from": {
+                        "frame": 4,
+                        "base": [
+                            94,
+                            200
+                        ],
+                        "tip": [
+                            117,
+                            243
+                        ]
+                    },
+                    "to": {
+                        "frame": 9,
+                        "base": [
+                            202,
+                            33
+                        ],
+                        "tip": [
+                            237,
+                            7
+                        ]
+                    },
+                    "pivot": [
+                        54,
+                        144
                     ],
-                    "tip": [
-                        117,
-                        243
-                    ]
-                },
-                "to": {
-                    "frame": 9,
-                    "base": [
-                        202,
-                        33
-                    ],
-                    "tip": [
-                        237,
-                        7
-                    ]
-                },
-                "pivot": [
-                    54,
-                    144
-                ],
-                "turn": "ccw",
-                "on": 6
+                    "turn": "ccw",
+                    "on": 6
+                }
             }
         },
         "_air_heavy_i": {
@@ -864,42 +873,47 @@
             "pose": "in mid-air at the top of a jump, legs tucked, shield and {weapon} forward",
             "motion": "in mid-air, both legs tucked under her the whole time: first she arches her back and swings her right arm up and back, the spear slanting up and back over her shoulder with its blade behind and above her head, and holds that for a moment; then she throws her right arm over and down in front of her, the spear turning with her arm through upright and through level, until her arm is fully extended and the spear points steeply down and forward with its blade far below and in front of her feet, her chest leaning forward over her knees; she holds that pose; a bright crescent of white-gold light trails behind the blade along the path of the cut and fades at once; she stays in the air with her knees bent and her feet off the ground in every frame, her hips and legs covered in the same steel plate; every frame drawn crisp and sharp",
             "retouch": {
-                "copy": {
-                    "3": 6,
-                    "4": 6,
-                    "5": 6
+                "auburn_lys": {
+                    "copy": {
+                        "3": 6,
+                        "4": 6,
+                        "5": 6
+                    }
                 }
             },
             "trail": {
-                "from": {
-                    "frame": 2,
-                    "base": [
-                        32,
-                        33
+                "auburn_lys": {
+                    "from": {
+                        "frame": 2,
+                        "base": [
+                            32,
+                            33
+                        ],
+                        "tip": [
+                            6,
+                            3
+                        ]
+                    },
+                    "to": {
+                        "frame": 6,
+                        "base": [
+                            222,
+                            203
+                        ],
+                        "tip": [
+                            253,
+                            245
+                        ]
+                    },
+                    "pivot": [
+                        113,
+                        101
                     ],
-                    "tip": [
-                        6,
-                        3
-                    ]
-                },
-                "to": {
-                    "frame": 6,
-                    "base": [
-                        222,
-                        203
-                    ],
-                    "tip": [
-                        253,
-                        245
-                    ]
-                },
-                "pivot": [
-                    113,
-                    101
-                ],
-                "turn": "cw",
-                "on": 3
-            }
+                    "turn": "cw",
+                    "on": 3
+                }
+            },
+            "below_feet": true
         }
     },
     "out": "art/work/skins/jeanne",

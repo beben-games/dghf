@@ -1,10 +1,10 @@
 class_name Effects
 extends Node2D
-## One-shot sheet effects: a thrust's streak (issue #104), a hit's impact
-## (issue #63). Each plays once where
-## it was started and then goes, whatever its owner does next, and the stage
-## draws this node over every fighter, so a streak shows across the enemies it
-## passes through. One pooled system with plain arrays and one draw call site,
+## One-shot sheet effects: a thrust's streak and a blade's trail (issue #104), a
+## hit's impact (issue #63). Each plays once and then goes, whatever its owner
+## does next: where it was started, or, for a trail, with the body it was
+## started on until that body's swing is over. The stage draws this node over
+## every fighter, so a streak shows across the enemies it passes through. One pooled system with plain arrays and one draw call site,
 ## never a node per effect (docs/architecture.md, section 7).
 
 ## A blast can land on a whole wave at once, each hit with its impact and some with a death.
@@ -62,8 +62,9 @@ func let_go(body: Node2D) -> void:
 func tick() -> void:
 	var i: int = 0
 	while i < _count:
-		if _follow[i] != null and not is_instance_valid(_follow[i]):
-			_follow[i] = null
+		# Kept each tick, so an effect whose body is gone stays where it last was.
+		if is_instance_valid(_follow[i]):
+			_at[i] = _follow[i].position + _offset[i]
 		_age[i] += 1
 		if _age[i] >= _sheet[i].duration():
 			# Fill the hole with the last one: order doesn't matter.
@@ -85,7 +86,7 @@ func tick() -> void:
 ## Where effect `i`'s anchor is now: where it was started, or where the body it goes with has
 ## taken it. Read when it is drawn, so a trail is never a tick behind the blade it is on.
 func at_of(i: int) -> Vector2:
-	if _follow[i] != null and is_instance_valid(_follow[i]):
+	if is_instance_valid(_follow[i]):
 		return _follow[i].position + _offset[i]
 	return _at[i]
 

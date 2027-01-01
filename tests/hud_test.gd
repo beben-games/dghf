@@ -435,6 +435,13 @@ func _test_the_level_teaches_the_guard_and_the_running_attack() -> void:
 	player.input.source = stage.session.source(1, InputSource.Held.new(Buttons.GUARD))
 	_ticks(stage, PocStage.GUARD_LEARNT_TICKS / 2)
 	_check(player.state == Fighter.State.BLOCK and head.word == PocStage.LESSON_GUARD, "a guard held for a moment leaves it there (%s)" % Fighter.STATE_NAMES[player.state])
+	# Taps do not add up: let go, then held again for as long, it is still not learnt.
+	for tap in 3:
+		player.input.source = stage.session.source(1, InputSource.new())
+		_ticks(stage, 6)
+		player.input.source = stage.session.source(1, InputSource.Held.new(Buttons.GUARD))
+		_ticks(stage, PocStage.GUARD_LEARNT_TICKS / 2)
+	_check(not stage._spells_cast[0].has(PocStage.LESSON_GUARD) and head.word == PocStage.LESSON_GUARD, "three more such taps do not add up to the guard learnt")
 	_ticks(stage, PocStage.GUARD_LEARNT_TICKS)
 	_check(head.word != PocStage.LESSON_GUARD, "held for a third of a second, it is learnt and goes (%s)" % head.word)
 	_check(head.visible and head.word == "Spell" and head.line.is_empty(), "and the spell's prompt has its place (%s)" % head.word)

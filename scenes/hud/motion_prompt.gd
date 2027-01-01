@@ -63,6 +63,8 @@ const PLATE_PAD: float = 10.0
 ## a pad's button drawn as a button, or an arrow (its value the way it points, 1 or -1).
 enum Piece { WORDS, KEY, PAD, ARROW }
 var line: Array = []
+## What the line shown was asked as: the stage compares it before building the pieces again.
+var line_key: String = ""
 
 
 ## The prompt shown over a player's head: half as big again, and placed by the stage.
@@ -106,6 +108,7 @@ func show_for(fighter: Fighter) -> void:
 		return
 	note = ""
 	line = []
+	line_key = ""
 	word = new_word
 	motion = move.motion
 	var half: int = motion.size() / 2
@@ -125,6 +128,7 @@ func show_note(text: String) -> void:
 		return
 	note = text
 	line = []
+	line_key = ""
 	word = ""
 	motion = PackedInt32Array()
 	drawn = PackedInt32Array()
@@ -136,10 +140,11 @@ func show_note(text: String) -> void:
 
 ## Shows a lesson's `pieces` in the prompt's place, under the name `lesson`, until `show_for` or
 ## `show_note` is called again. The same pieces again change nothing.
-func show_line(lesson: String, pieces: Array) -> void:
+func show_line(lesson: String, pieces: Array, key: String = "") -> void:
 	if visible and word == lesson and line == pieces:
 		return
 	note = ""
+	line_key = key
 	word = lesson
 	line = pieces.duplicate(true)
 	motion = PackedInt32Array()

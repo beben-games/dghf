@@ -92,7 +92,7 @@ From Ben's five runs of 2026-12-31: 0 to 2 hits blocked a run against 22 to 46 t
 - **The guard**, as the level's first wave walks in: `Guard: hold [K] or (B)`.
 - **The running attack**, when a stone thrower is on the screen: `Run: [Shift] or (RT) + → then [J] or (X)`, the arrow pointing at the nearest thrower. It is the answer to him that #97 asks the playtesters about.
 - Both are drawn over the player's head by the prompt that shows the spells, each key as a key and each pad button as a button; the trigger, whose name is two letters, is a pill.
-- **A lesson goes** when its player has done it once in the level: the guard held for 20 ticks (a press meant, not a brush of the key), or a running light or heavy started. R teaches again, as it does the spells.
+- **A lesson goes** when its player has done it once in the level: the guard held for 20 ticks in one go (a press meant: taps do not add up), or a running light or heavy started. R teaches again, as it does the spells.
 - **Or after ten seconds on the screen** (600 ticks shown, not 600 ticks of the level). The spell's prompt shares the place, and a player who never guards must still be told of the spells. This is where it differs from the spell's prompt, which stays until the spell is cast.
 - **One at a time**, in this order: a spell cut short, the guard, the running attack, then the spell's prompt. While a lesson shows, the spell's prompt is still under the bars.
 - Each player has their own; one who joins is taught from then. In the level only: the sandbox and the boss fight teach nothing.

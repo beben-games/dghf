@@ -219,7 +219,7 @@ var _spells_cast: Array[Dictionary] = []
 ## The lessons over a head (issue #223): what the level teaches besides the spells, each until
 ## its player has done it once, or has been shown it for `LESSON_TICKS`. Done ones are kept in
 ## `_spells_cast` under their names; `_lessons` counts, for each player, the ticks each was
-## shown and the ticks the guard was held.
+## shown and the ticks the guard has been held in one go.
 const LESSON_GUARD: String = "Guard"
 const LESSON_RUN: String = "Run"
 const LESSONS: Array[String] = [LESSON_GUARD, LESSON_RUN]
@@ -1541,7 +1541,10 @@ func _update_head_prompt(i: int) -> void:
 		# Hit out of a spell before it left: said where she is looking, for a moment.
 		head.show_note(SPELL_CUT)
 	elif lesson != "":
-		head.show_line(lesson, lesson_pieces(lesson, _lesson_way[i]))
+		# The pieces are built when the lesson or its arrow changes, not every tick.
+		var key: String = "%s %d" % [lesson, _lesson_way[i]]
+		if not head.visible or head.line_key != key:
+			head.show_line(lesson, lesson_pieces(lesson, _lesson_way[i]), key)
 	elif not mana_prompts[i].visible or _spells_cast[i].has(mana_prompts[i].word):
 		head.visible = false
 		return
@@ -1566,6 +1569,8 @@ func _lesson(i: int) -> String:
 		shown[GUARD_HELD] = int(shown.get(GUARD_HELD, 0)) + 1
 		if int(shown[GUARD_HELD]) >= GUARD_LEARNT_TICKS:
 			done[LESSON_GUARD] = true
+	else:
+		shown[GUARD_HELD] = 0  # held in one go: taps do not add up
 	if player.move != null and player.is_attacking() and RUN_ATTACKS.has(player.move.id):
 		done[LESSON_RUN] = true
 	if mode != Mode.MELEE or fight_over() or player.health <= 0 or player.is_dying():

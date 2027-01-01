@@ -64,6 +64,8 @@ const MARGIN: float = 120.0
 ## The prompt over a player's head: how far over her feet it sits at full size, how much
 ## higher when she wears a tag (the tag's letters reach 344 over her feet), and its layer,
 ## over every body and effect.
+## What is written over a player hit out of a spell before it left her hand.
+const SPELL_CUT: String = "Interrupted"
 const HEAD_PROMPT_OVER: float = 262.0
 const HEAD_PROMPT_TAG: float = 92.0
 const HEAD_PROMPT_Z: int = 20
@@ -1513,10 +1515,14 @@ func _update_head_prompt(i: int) -> void:
 	# shown her nothing, so it has taught nothing.
 	if casting != null and casting.mana_cost > 0 and not casting.motion.is_empty() and player.move_frame > casting.projectile_frame:
 		_spells_cast[i][MotionPrompt.word_for(casting, player.max_mana)] = true
-	if not mana_prompts[i].visible or _spells_cast[i].has(mana_prompts[i].word):
+	if player.spell_cut_ticks > 0 and not player.is_dying():
+		# Hit out of a spell before it left: said where she is looking, for a moment.
+		head.show_note(SPELL_CUT)
+	elif not mana_prompts[i].visible or _spells_cast[i].has(mana_prompts[i].word):
 		head.visible = false
 		return
-	head.show_for(player)
+	else:
+		head.show_for(player)
 	var centre: float = clampf(player.position.x, camera.left() + head.size.x / 2.0 + 8.0, camera.right() - head.size.x / 2.0 - 8.0)
 	var top: float = player.position.y - HEAD_PROMPT_OVER * player.depth_scale - head.size.y
 	if not views[i].tag.is_empty():

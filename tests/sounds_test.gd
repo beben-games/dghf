@@ -128,8 +128,11 @@ func _test_fights_play_their_cues() -> void:
 	_check(_sounds.played.has(&"death"), "the killing blow plays the death (%s)" % [_sounds.played])
 	_fight(_repeat(X | R, 3))
 	_check(_sounds.played.has(&"dash"), "the dash plays its cue (%s)" % [_sounds.played])
-	_fight(_repeat(Buttons.DOWN, 3) + _repeat(Buttons.DOWN | R, 3) + _repeat(R, 2) + [R | A], [], 12)
-	_check(_sounds.played.has(&"fireball"), "a fireball plays its cue (%s)" % [_sounds.played])
+	# Heard as the fireball leaves her hand, not as she starts it: a cast cut short is not heard as one.
+	_fight(_repeat(Buttons.DOWN, 3) + _repeat(Buttons.DOWN | R, 3) + _repeat(R, 2) + [R | A], [], 10)
+	_check(not _sounds.played.has(&"fireball"), "a fireball's wind-up does not play the cast (%s)" % [_sounds.played])
+	_fight(_repeat(Buttons.DOWN, 3) + _repeat(Buttons.DOWN | R, 3) + _repeat(R, 2) + [R | A], [], 40)
+	_check(_sounds.played.has(&"fireball"), "a fireball plays its cue as it leaves (%s)" % [_sounds.played])
 
 
 func _test_props_play_their_cues() -> void:

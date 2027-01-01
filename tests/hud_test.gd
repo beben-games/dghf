@@ -290,6 +290,21 @@ func _test_the_prompt_is_over_her_head_until_the_spell_is_cast() -> void:
 	player.mana = 60
 	stage._physics_process(1.0 / 60.0)
 	_check(head.visible, "and a spell cut short before it left leaves it there")
+	# Hit out of the wind-up for real, she is told so where she is looking (Ben, twice on
+	# 2026-12-31: "the sword doesn't render". Two of his three heavy fireballs never left).
+	_check(player.start_move(heavy_fireball), "(she starts the heavy fireball again)")
+	_ticks(stage, 8)
+	player.take_hit(HitBox.new(), -player.facing)
+	stage._physics_process(1.0 / 60.0)
+	_check(head.visible and head.note == PocStage.SPELL_CUT and head.motion.is_empty(), "a spell cut short by a hit says so over her head (%s)" % head.note)
+	_check(absf(head.position.x + head.size.x / 2.0 - player.position.x) < 1.0 and head.size.x > 40.0, "centred over her, as wide as its word (%.0f)" % head.size.x)
+	_ticks(stage, Fighter.SPELL_CUT_TICKS + 1)
+	_check(head.visible and head.note.is_empty() and head.word == "Spell", "for a moment, then the prompt is back (%s)" % head.word)
+	player.move = null
+	player.state = Fighter.State.IDLE
+	player.hitstop = 0
+	player.mana = 60
+	stage._physics_process(1.0 / 60.0)
 	_check(player.start_move(heavy_fireball), "(she casts the heavy fireball)")
 	_ticks(stage, heavy_fireball.projectile_frame + 2)
 	_check(not head.visible and under.visible, "once a heavy spell has left her hand it goes, and the one under the bars stays (%d mana)" % player.mana)

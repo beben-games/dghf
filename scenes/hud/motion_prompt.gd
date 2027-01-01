@@ -24,6 +24,9 @@ var arrow: float = 22.0
 var font_size: int = 18
 var height: float = 28.0
 var word: String = ""
+## A few words shown in place of the prompt (a spell cut short), or empty for the prompt itself.
+var note: String = ""
+const NOTE_INK: Color = Color(1.0, 0.62, 0.5)
 var motion: PackedInt32Array = PackedInt32Array()
 ## What is drawn of it: a motion that is one half done twice (the super's) is drawn once,
 ## with "x2" after it, so the line stays short.
@@ -85,8 +88,9 @@ func show_for(fighter: Fighter) -> void:
 			visible = false
 		return
 	var new_word: String = word_for(move, fighter.max_mana)
-	if visible and move.motion == motion and new_word == word and fighter.facing == facing:
+	if visible and note.is_empty() and move.motion == motion and new_word == word and fighter.facing == facing:
 		return
+	note = ""
 	word = new_word
 	motion = move.motion
 	var half: int = motion.size() / 2
@@ -97,6 +101,20 @@ func show_for(fighter: Fighter) -> void:
 	size = Vector2(_width(), height)
 	if not placed_by_stage:
 		position.x = right_edge - size.x
+	queue_redraw()
+
+
+## Shows `text` alone, in the prompt's place and on its plate, until `show_for` is called again.
+func show_note(text: String) -> void:
+	if visible and note == text:
+		return
+	note = text
+	word = ""
+	motion = PackedInt32Array()
+	drawn = PackedInt32Array()
+	twice = false
+	visible = true
+	size = Vector2(_text_width(note), height)
 	queue_redraw()
 
 
@@ -128,6 +146,10 @@ func _draw() -> void:
 	if plate:
 		draw_rect(Rect2(Vector2(-PLATE_PAD, -3.0), size + Vector2(PLATE_PAD * 2.0, 6.0)), PLATE)
 	var baseline: float = height / 2.0 + font_size * 0.35
+	if not note.is_empty():
+		draw_string_outline(font, Vector2(0.0, baseline), note, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, OUTLINE)
+		draw_string(font, Vector2(0.0, baseline), note, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, NOTE_INK)
+		return
 	var at: float = 0.0
 	draw_string_outline(font, Vector2(at, baseline), word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, OUTLINE)
 	draw_string(font, Vector2(at, baseline), word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)

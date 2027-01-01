@@ -18,6 +18,8 @@ const VERSION: int = 1
 const FOLDER: String = "user://runs"
 ## What is counted for each player, in a stretch and in the run.
 const COUNTS: Array[String] = ["hits_taken", "damage_taken", "blocked", "hits", "damage", "kills"]
+## The name a hit is counted under when its enemy or its blow cannot be named.
+const UNKNOWN: String = "unknown"
 
 var path: String = ""
 ## The last line is written: the run takes nothing more.
@@ -182,7 +184,9 @@ func key(tick: int, name: String) -> void:
 
 ## A hit was settled, `by` a player and `on` a player (0: not a player): it landed for
 ## `damage`, or it was blocked. Counted, not written: a line a hit would be thousands a run.
-func hit(by: int, on: int, landed: bool, damage: int) -> void:
+## A hit on a player is also counted under what gave it (issue #222): `kind`, the enemy's, and
+## `move`, the name of its blow.
+func hit(by: int, on: int, landed: bool, damage: int, kind: String = "", move: String = "") -> void:
 	if ended:
 		return
 	if by > 0 and landed:
@@ -194,6 +198,7 @@ func hit(by: int, on: int, landed: bool, damage: int) -> void:
 			_add(on, "damage_taken", damage)
 		else:
 			_add(on, "blocked", 1)
+		_took(on, kind, move, landed, damage)
 
 
 ## A player started a move or a spell.
@@ -287,9 +292,25 @@ func _count(tick: int, event: String, tally: String, data: Dictionary) -> void:
 	_write(tick, event, data)
 
 
+## What a player took, under what gave it: "small_fry.jab" holds the hits that landed, their
+## damage, and the ones blocked. A blow nobody can be named for goes under "unknown".
+func _took(number: int, kind: String, move: String, landed: bool, damage: int) -> void:
+	var from: String = "%s.%s" % [kind if kind != "" else UNKNOWN, move if move != "" else UNKNOWN]
+	for counts: Dictionary in [_counts(_stretch, number), _counts(_run, number)]:
+		var taken: Dictionary = counts["taken"]
+		if not taken.has(from):
+			taken[from] = {"hits": 0, "damage": 0, "blocked": 0}
+		var entry: Dictionary = taken[from]
+		if landed:
+			entry["hits"] = int(entry["hits"]) + 1
+			entry["damage"] = int(entry["damage"]) + damage
+		else:
+			entry["blocked"] = int(entry["blocked"]) + 1
+
+
 func _counts(of: Dictionary[int, Dictionary], number: int) -> Dictionary:
 	if not of.has(number):
-		var counts: Dictionary = {"moves": {}}
+		var counts: Dictionary = {"moves": {}, "taken": {}}
 		for what in COUNTS:
 			counts[what] = 0
 		of[number] = counts
@@ -311,6 +332,7 @@ func _player_lines(of: Dictionary[int, Dictionary], players: Array[Dictionary]) 
 		for what in COUNTS:
 			line[what] = counts[what]
 		line["moves"] = (counts["moves"] as Dictionary).duplicate()
+		line["taken"] = (counts["taken"] as Dictionary).duplicate(true)
 		lines.append(line)
 	return lines
 

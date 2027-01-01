@@ -110,8 +110,8 @@ func _test_a_stretch_counts_what_happened_in_it() -> void:
 	run.started(1, "fireball")
 	run.hit(1, 0, true, 12)
 	run.hit(1, 0, true, 9)
-	run.hit(0, 1, true, 8)
-	run.hit(0, 1, false, 0)
+	run.hit(0, 1, true, 8, "small_fry", "jab")
+	run.hit(0, 1, false, 0, "shielded", "bash")
 	run.kill(200, "small_fry", "light_1", false, 1)
 	run.wave(250, 2, 2, {"fast": 1}, 1, _players(92))
 	# The second wave's fight: one more hit, and it is over.
@@ -128,11 +128,18 @@ func _test_a_stretch_counts_what_happened_in_it() -> void:
 	_check(one.get("health") == 92 and one.get("mana") == 40 and one.get("guard") == 100, "with the player's health, mana and guard at its end (%s)" % one)
 	_check(one.get("hits") == 2 and one.get("damage") == 21, "the hits landed and their damage (%s)" % one)
 	_check(one.get("hits_taken") == 1 and one.get("damage_taken") == 8 and one.get("blocked") == 1, "the hits taken, their damage, and the hits blocked")
+	var taken: Dictionary = one.get("taken", {})
+	_check(taken.get("small_fry.jab") == {"hits": 1.0, "damage": 8.0, "blocked": 0.0} and taken.get("shielded.bash") == {"hits": 0.0, "damage": 0.0, "blocked": 1.0} and taken.size() == 2, "and what each was taken from: the enemy's kind and its blow, landed or blocked (%s)" % taken)
 	_check(one.get("kills") == 1 and one.get("moves") == {"light_1": 2.0, "fireball": 1.0}, "the kills, and each move started with its count (%s)" % [one.get("moves")])
 	var two: Dictionary = (last.get("players", [{}]) as Array)[0]
 	_check(last.get("ticks") == 60 and two.get("hits") == 1 and two.get("damage") == 5 and two.get("hits_taken") == 0 and two.get("moves") == {}, "the next stretch counts from nothing (%s)" % two)
+	_check(two.get("taken") == {}, "and has taken nothing yet (%s)" % [two.get("taken")])
+	# A blow with no name for its enemy is still counted, under "unknown".
+	run.hit(0, 1, true, 4, "", "shot")
+	run.hit(0, 1, true, 6, "small_fry", "jab")
 	var summary: Dictionary = run.finish(400, "clear", {"ticks": 400, "hits_taken": [1], "best_combo": 3}, _players(92))
 	var all: Dictionary = (summary.get("players", [{}]) as Array)[0]
+	_check((all.get("taken") as Dictionary).get("small_fry.jab") == {"hits": 2, "damage": 14, "blocked": 0} and (all.get("taken") as Dictionary).get("unknown.shot") == {"hits": 1, "damage": 4, "blocked": 0}, "the summary adds up what was taken from each (%s)" % [all.get("taken")])
 	_check(all.get("hits") == 3 and all.get("damage") == 26 and all.get("kills") == 2 and all.get("moves") == {"light_1": 2, "fireball": 1}, "the summary adds the stretches up (%s)" % all)
 	_check(summary.get("kills") == {"small_fry": 1, "fast": 1}, "with the kills by kind (%s)" % [summary.get("kills")])
 	_check(summary.get("ticks") == 400 and summary.get("results") == {"ticks": 400, "hits_taken": [1], "best_combo": 3}, "the run's length and the results screen's numbers")

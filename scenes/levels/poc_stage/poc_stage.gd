@@ -99,11 +99,11 @@ const HELP: String = "Tab or (Start): pause menu, with every control and key"
 const JOIN_HELP: String = "        Any button on another pad joins, up to 3 players"
 const PAUSE_HELP: String = """PAUSED        Tab, Esc or (Start): back to the fight        M or (Back): main menu
 
-Move: A, D or the stick         Jump: W, Space or (A)         Crouch: S         Change lane: Q, E or the shoulders
+Move: A, D or the stick       Jump: W, Space or (A); a direction held steers it       Crouch: S         Change lane: Q, E or the shoulders
 Light attack: J or (X)          Heavy attack, a launcher: L or (Y)          Both work in a jump
 Guard: hold K or (B)            Dash: Shift or the right trigger with a direction, held to keep running; alone, a step back
 A landed hit frees you: after a swing connects, anything can follow at once. A miss commits you to the swing.
-J or L while dashing is a running attack. Lights step you forward.
+J or L while dashing is a running attack, and a jump out of a run keeps its speed. Lights step you forward.
 Strings: light, light, light ends in a strike behind you and in front that floors both sides; only a dash, a hop, a jump or a spell follows it.
 Light, light, heavy launches. A direction held since before a hit does not walk you off a string: press it after the hit to walk away.
 Spells, light and free, on Special, I or the left trigger: alone the fireball, with forward or back the missiles, with down the blast around you

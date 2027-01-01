@@ -64,13 +64,13 @@ Ben handed the how to Claude; these are Claude's picks.
 
 ### Joining
 
-- On the select screen, the device that chose on the menu holds the first seat, so one player alone presses nothing more than before. Any button on another device, the keyboard or a pad, joins: that device is the next free player (2, then 3) and gets a cursor in its player's colour with its tag. The joining press only joins.
+- On the select screen, nobody is seated until they press. The first seat goes to the first device that presses, and that press counts, so one player alone presses nothing more than before, and someone who chose on the menu with the keyboard and plays on a pad is still one player. Any button on another device, the keyboard or a pad, joins: that device is the next free player (2, then 3) and gets a cursor in its player's colour with its tag. The joining press only joins. With more than one player, a line names each seat's device.
 - Each player moves their own cursor and confirms. Two players may pick the same character. Back (Esc, or B) takes a confirmed pick back, then leaves the seat; when the last player leaves, the menu returns.
 - The fight starts when every seated player has confirmed, so the first player waits for the others to sit before picking: someone who presses after the fight has started joins it as below, not as their pick. In the boss fight only the first device is seated.
 - During a fight in the level or the sandbox, a press on a device nobody holds joins as before, a step behind the first living player. Its character is the first in the roster's order that nobody plays, or Jeanne when all are taken. Nobody joins once the fight is over (today a pad pressed after everyone is down joins and starts the fight again: a bug, fixed here).
 - A stage started without the select (a tool, a test, a replay) seats player 1 as today, on the keyboard and the first pad together, as Jeanne, so nothing that exists changes.
 - A pad that connects later is watched from then on. There is still no leaving a fight.
-- The run's log names each player's one device and character. **Not built yet:** the lessons and the spell prompt showing a player only the keys or only the pad's buttons, whichever they hold; they still show both.
+- The run's log names each player's one device and character. The lessons and the spell prompt show a player the keys or the pad's buttons, whichever they hold; a player who holds both is shown both.
 
 ### A player who is down
 

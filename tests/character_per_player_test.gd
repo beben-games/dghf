@@ -31,9 +31,9 @@ func _tests() -> void:
 	_test_a_replay_keeps_who_was_who()
 	_test_a_replay_seats_its_players()
 	_test_two_pads_pick_and_start()
+	_test_one_player_picks_with_the_device_they_play_on()
 	await _test_back_leaves_a_seat_then_the_menu()
 	_test_the_boss_fight_seats_one()
-	_test_the_menu_hands_its_device_over()
 	PocStage.mode = PocStage.Mode.BOSS_FIGHT
 	PocStage.story = false
 	PocStage.skin_choice = ""
@@ -213,18 +213,23 @@ func _key(keycode: Key) -> InputEventKey:
 	return event
 
 
-func _select(opened_by: int) -> CharacterSelect:
-	CharacterSelect.opener = opened_by
+## The select, with its first seat taken by `first`: a press that moves its cursor nowhere.
+func _select(first: int) -> CharacterSelect:
 	var select: CharacterSelect = (load(SELECT) as PackedScene).instantiate()
 	root.add_child(select)
 	current_scene = select
+	_check(select.seats.size() == 1 and select.seats[0].device == Devices.NONE, "nobody is seated until they press")
+	if first == Devices.KEYBOARD:
+		select._unhandled_input(_key(KEY_K))
+	else:
+		select._unhandled_input(_button(first, JOY_BUTTON_Y))
 	return select
 
 
 func _test_two_pads_pick_and_start() -> void:
 	PocStage.mode = PocStage.Mode.MELEE
 	var select := _select(4)
-	_check(select.seats.size() == 1 and select.seats[0].device == 4 and CharacterSelect.opener == Devices.NONE, "the device that chose on the menu holds the first seat")
+	_check(select.seats.size() == 1 and select.seats[0].device == 4 and not select.seats[0].confirmed, "the first device that presses holds the first seat")
 	select._unhandled_input(_button(6, JOY_BUTTON_X))
 	_check(select.seats.size() == 2 and select.seats[1].device == 6 and select.seats[1].cursor == 0 and not select.seats[1].confirmed, "any button on another pad takes the next seat, and does nothing else")
 	select._unhandled_input(_button(6, JOY_BUTTON_DPAD_RIGHT))
@@ -287,10 +292,16 @@ func _test_the_boss_fight_seats_one() -> void:
 	stage.free()
 
 
-func _test_the_menu_hands_its_device_over() -> void:
-	var menu: Node = (load(MENU) as PackedScene).instantiate()
-	root.add_child(menu)
-	current_scene = menu
-	menu._unhandled_input(_button(5, JOY_BUTTON_A))
-	_check(CharacterSelect.opener == 5, "the pad that chose on the menu is handed to the select (%d)" % CharacterSelect.opener)
-	CharacterSelect.opener = Devices.NONE
+## Someone who chose on the menu with the keyboard and plays on a pad is one player: the pad's
+## first press on the select is the first seat's, and it counts.
+func _test_one_player_picks_with_the_device_they_play_on() -> void:
+	PocStage.mode = PocStage.Mode.MELEE
+	var select: CharacterSelect = (load(SELECT) as PackedScene).instantiate()
+	root.add_child(select)
+	current_scene = select
+	select._unhandled_input(_button(5, JOY_BUTTON_A))
+	_check(PocStage.seat_devices == PackedInt32Array([5]) and PocStage.seat_characters == ([Roster.JEANNE] as Array[CharacterData]), "one press on a pad picks Jeanne and starts, with that pad as player 1 (%s)" % [PocStage.seat_devices])
+	PocStage.seat_devices = PackedInt32Array()
+	PocStage.seat_characters = []
+	current_scene = null
+	select.free()

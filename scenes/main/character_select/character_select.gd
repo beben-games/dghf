@@ -4,11 +4,13 @@ extends Node2D
 ## fight. Only the fighters of the roster are lit and can be picked; every other cell is the
 ## same black bust with no name.
 ##
-## It is also where players sit down (issue #237). The device that chose on the menu holds
-## the first seat. Any button on another device, a pad or the keyboard, takes the next one: a
-## cursor in that player's colour, moved and confirmed by that device alone. Two players may
-## pick the same fighter. The fight starts when everyone seated has confirmed, with each
-## player on their device as their fighter. Keys read directly on purpose, as in the menu.
+## It is also where players sit down (issue #237). The first seat goes to the first device
+## that presses anything here, and that press counts, so one player picks as before, on the
+## device they will play with, whatever they chose with on the menu. Any button on another
+## device, a pad or the keyboard, takes the next seat: a cursor in that player's colour, moved
+## and confirmed by that device alone. Two players may pick the same fighter. The fight starts
+## when everyone seated has confirmed, with each player on their device as their fighter.
+## Keys read directly on purpose, as in the menu.
 
 const STAGE: String = "res://scenes/levels/poc_stage/poc_stage.tscn"
 const MENU: String = "res://scenes/main/main.tscn"
@@ -35,11 +37,7 @@ const PANEL := Color(0.07, 0.08, 0.11)
 const LIT_PANEL := Color(0.2, 0.24, 0.36)
 const FRAME_COLOR := Color(0.32, 0.34, 0.42)
 const CURSOR_COLOR := Color(1.0, 0.85, 0.3)
-const HELP: String = "Any button on another pad, or the keyboard, joins.    Arrows, the d-pad or the stick: move.    Enter, Space, J or (A): pick.    Esc or (B): back."
-
-## The device that opened this screen from the menu: it holds the first seat. Read once.
-static var opener: int = Devices.NONE
-
+const HELP: String = "Any button on another gamepad, or the keyboard, joins.    Arrows, the d-pad or the stick: move.    Enter, Space, J or (A): pick.    Esc or (B): back."
 
 ## One player at the select: the device that holds the seat (Devices.NONE for the first seat
 ## until a device claims it), where its cursor is, and whether it has confirmed.
@@ -66,10 +64,7 @@ var _input_read: MenuInput = MenuInput.new()
 
 
 func _ready() -> void:
-	var first := Picker.new()
-	first.device = opener
-	opener = Devices.NONE
-	seats.append(first)
+	seats.append(Picker.new())
 	var title := _text(Vector2(0.0, 100.0), 72, "CHOOSE YOUR FIGHTER")
 	title.add_theme_color_override("font_color", Color.WHITE)
 	_name = _text(Vector2(0.0, cell_rect(SLOTS - 1).end.y + 36.0), 64, "")
@@ -304,7 +299,12 @@ func _show_cursor() -> void:
 	for seat in seats:
 		if not seat.confirmed:
 			waiting += 1
-	_ready_line.text = "" if seats.size() < 2 else ("%d of %d players have picked" % [seats.size() - waiting, seats.size()])
+	# With more than one player, who sits where: a device that joined by mistake is seen, and
+	# leaves with back.
+	var who: PackedStringArray = PackedStringArray()
+	for i in seats.size():
+		who.append("P%d: %s" % [i + 1, Devices.label(seats[i].device)])
+	_ready_line.text = "" if seats.size() < 2 else ("%s     %d of %d have picked" % ["   ".join(who), seats.size() - waiting, seats.size()])
 	queue_redraw()
 
 

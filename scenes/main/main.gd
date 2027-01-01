@@ -48,22 +48,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			_choice = posmod(_choice + 1, CHOICES.size())
 			_show_choice()
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_J:
-			_start(Devices.of_event(event))
+			_start()
 		KEY_1:
 			_choice = 0
-			_start(Devices.of_event(event))
+			_start()
 		KEY_2:
 			_choice = 1
-			_start(Devices.of_event(event))
+			_start()
 		KEY_3:
 			_choice = 2
-			_start(Devices.of_event(event))
+			_start()
 
 
-## `device` is what chose: it holds the first seat of the character select (issue #237).
-func _start(device: int = Devices.NONE) -> void:
+func _start() -> void:
 	PocStage.mode = MODES[_choice]
-	CharacterSelect.opener = device
 	# The character select comes first (issue #175), and starts the fight.
 	get_tree().change_scene_to_file(CHARACTER_SELECT)
 	# A run started here writes its log and counts in the profile (issue #172).

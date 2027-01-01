@@ -12,6 +12,10 @@ const STAGE: String = "res://scenes/levels/poc_stage/poc_stage.tscn"
 const A: int = Buttons.LIGHT
 const H: int = Buttons.HEAVY
 const G: int = Buttons.GUARD
+## The presses, in ticks after the dash, that must land the running light on a thrower at his
+## stopping distance (issue #97).
+const LUNGE_FROM: int = 9
+const LUNGE_TO: int = 18
 
 var _failures: int = 0
 var _combat: Combat
@@ -29,6 +33,11 @@ func _initialize() -> void:
 	_test_a_broken_shield_makes_another_man()
 	_test_the_overhead_chop_can_be_blocked()
 	_test_thrower_keeps_back_and_throws()
+	_test_thrower_gives_a_step_then_stands()
+	_test_a_walked_up_light_still_lands_on_a_thrower()
+	_test_the_running_light_catches_a_thrower()
+	_test_one_thrower_winds_up_at_a_time()
+	_test_a_thrower_hit_in_his_throw_frees_the_others()
 	_stage_tests()
 
 
@@ -271,6 +280,163 @@ func _test_thrower_keeps_back_and_throws() -> void:
 	thrower = _crowd.spawn(1, 1000.0, -1, _kind("thrower"))
 	_run(150)
 	_check(thrower.x > 1000.0, "a player closing in makes it back off (to %d)" % int(thrower.x))
+
+
+## Issue #97: a thrower gives a step of ground, slower than he walks, then holds it for a
+## while before he may give more. He used to back off for as long as a player came on.
+func _test_thrower_gives_a_step_then_stands() -> void:
+	var kind: CrowdKind = _kind("thrower")
+	_check(kind.back_off_step > 0.0 and kind.back_off_rest > 0, "the thrower's step back has a length and a rest after it (%s px, %d ticks)" % [kind.back_off_step, kind.back_off_rest])
+	_check(kind.back_off_speed > 0.0 and kind.back_off_speed < kind.walk_speed, "and he backs off slower than he walks (%s against %s)" % [kind.back_off_speed, kind.walk_speed])
+	# A player standing well inside his keep-away: far enough in that a whole step leaves the
+	# thrower still crowded, so what stops him is the step and not the distance.
+	var gap: float = kind.keep_away - kind.back_off_step - 60.0
+	_fight(600.0)
+	_check(gap > _crowd.wall_gap + 10.0, "the test has room for a whole step inside his keep-away (a gap of %s)" % gap)
+	# No rocks here: one that lands knocks the player back.
+	_crowd.projectiles = null
+	var thrower: CrowdBody = _crowd.spawn(1, 600.0 + gap, -1, kind)
+	var start: float = thrower.x
+	var fastest: float = 0.0
+	var given_at: int = -1
+	var given: float = 0.0
+	var held: int = -1
+	var longest: int = int(kind.back_off_step / kind.back_off_speed) + kind.back_off_rest + kind.attack.total_frames + 10 * _crowd.think_every
+	for i in longest:
+		var before: float = thrower.x
+		_run(1)
+		fastest = maxf(fastest, thrower.x - before)
+		if given_at < 0 and not thrower.may_back_off():
+			given_at = i
+			given = thrower.x - start
+		elif given_at >= 0 and held < 0 and thrower.x != before:
+			held = i - given_at - 1
+	_check(is_equal_approx(fastest, kind.back_off_speed), "he backs off at his back-off speed (%s a tick at most)" % fastest)
+	_check(given_at >= 0 and is_equal_approx(given, kind.back_off_step), "he gives his step and no more (%s px)" % given)
+	# He may be in a throw when his rest is over, and he thinks one tick in a few.
+	_check(held >= kind.back_off_rest - 1 and held <= kind.back_off_rest + kind.attack.total_frames + _crowd.think_every, "then holds his ground for his rest with the player still inside his keep-away (%d ticks)" % held)
+	_check(held >= 0 and thrower.x > start + given, "and gives ground again once he has stood (to %s px)" % (thrower.x - start))
+
+
+## He starts to back off before a standing light can touch him, so alone he is seen to react
+## (Ben, 2026-12-31: at 220 "it starts walking away too late"), and a light after a walk up to
+## him still lands. A guard on his keep-away and on the light's reach: the walked-up light
+## landed before issue #97 too.
+func _test_a_walked_up_light_still_lands_on_a_thrower() -> void:
+	var kind: CrowdKind = _kind("thrower")
+	_fight(600.0)
+	var light: Move = _player.moves[0]
+	var light_reach: float = light.hit_boxes[0].rect.end.x + _player.hurt_box.end.x
+	_check(kind.keep_away >= light_reach, "his keep-away is no shorter than the standing light's reach (%s against %s)" % [kind.keep_away, light_reach])
+	# The walk and the press, for each place a player might stop: from the edge of the light's
+	# reach to well inside it.
+	var missed: Array[int] = []
+	for inside in range(0, 120, 20):
+		_fight(600.0)
+		var held := InputSource.Held.new(0)
+		_player.input = PlayerInput.new(1, held)
+		# No rocks: this is about his feet. A rock that lands stops the walk or the swing.
+		_crowd.projectiles = null
+		var thrower: CrowdBody = _crowd.spawn(1, 600.0 + kind.reach, -1, kind)
+		var pressed: int = -1
+		for i in 200:
+			if pressed < 0 and thrower.x - _player.x <= light_reach - inside:
+				pressed = i
+			held.mask = Buttons.RIGHT if pressed < 0 else (A if i == pressed else 0)
+			_run(1)
+			if pressed >= 0 and i >= pressed + light.total_frames:
+				break
+		if thrower.health == kind.max_health:
+			missed.append(inside)
+	_check(missed.is_empty(), "a light pressed after walking up to him lands, from the edge of its reach to 100 px inside (missed at %s px inside)" % [missed])
+
+
+## The knight's answer to him from range: a dash and the running light, from where he stops.
+## A guard on his stopping distance, his keep-away and the lunge's reach: the same presses
+## landed before issue #97.
+func _test_the_running_light_catches_a_thrower() -> void:
+	var kind: CrowdKind = _kind("thrower")
+	var lunge: Move = load("res://data/moves/poc/dash_light.tres")
+	var landed: Array[int] = []
+	for press in range(1, 40):
+		var samples: Array[int] = [0]
+		samples.append_array(_repeat(Buttons.RIGHT | Buttons.DODGE, press))
+		samples.append(Buttons.RIGHT | Buttons.DODGE | A)
+		samples.append_array(_repeat(0, lunge.total_frames + 10))
+		_fight(600.0, samples)
+		_player.moves = [lunge, load("res://data/moves/poc/light.tres"), load("res://data/moves/poc/heavy.tres")]
+		var thrower: CrowdBody = _crowd.spawn(1, 600.0 + kind.reach, -1, kind)
+		_run(samples.size())
+		if thrower.health == kind.max_health - lunge.hit_boxes[0].damage:
+			landed.append(press)
+	var window: bool = true
+	for press in range(LUNGE_FROM, LUNGE_TO + 1):
+		window = window and landed.has(press)
+	_check(window, "from his stopping distance the running light lands for every press from %d to %d ticks after the dash (landed on %s)" % [LUNGE_FROM, LUNGE_TO, landed])
+
+
+## Only one thrower at a time holds a token on a player, however many there are; the other
+## tokens stay for the men who come close.
+func _test_one_thrower_winds_up_at_a_time() -> void:
+	var kind: CrowdKind = _kind("thrower")
+	_fight(960.0)
+	_player.max_health = 100000
+	_player.health = 100000
+	_check(_crowd.thrower_tokens == 1 and _crowd.thrower_tokens < _crowd.attack_tokens, "one of the %d tokens on a player can be a thrower's (%d)" % [_crowd.attack_tokens, _crowd.thrower_tokens])
+	var throwers: Array[CrowdBody] = [
+		_crowd.spawn(1, 960.0 + kind.reach, -1, kind), _crowd.spawn(1, 960.0 - kind.reach, 1, kind),
+		_crowd.spawn(0, 960.0 + kind.reach, -1, kind),
+	]
+	_crowd.spawn(1, 960.0 + 150.0, -1, _kind("small_fry"))
+	_crowd.spawn(1, 960.0 - 150.0, 1, _kind("small_fry"))
+	var threw: Dictionary[CrowdBody, bool] = {}
+	var most: int = 0
+	var with_a_jab: bool = false
+	for i in 1200:
+		_run(1)
+		var winding: int = 0
+		var jabbing: int = 0
+		for body in _crowd.alive():
+			if body.has_token or body.state == Body.State.ATTACK:
+				if throwers.has(body):
+					winding += 1
+					threw[body] = true
+				else:
+					jabbing += 1
+		most = maxi(most, winding)
+		with_a_jab = with_a_jab or (winding == 1 and jabbing >= 1)
+	_check(most == 1, "three throwers on one player: one winds up at a time (%d at most)" % most)
+	_check(threw.size() == throwers.size(), "and each gets his turn (%d of %d threw)" % [threw.size(), throwers.size()])
+	_check(with_a_jab, "while a man beside the player still swings at the same time")
+
+
+## A thrower knocked out of his throw no longer counts against the throwers' token, or the one
+## token would stay with a man who is not throwing and no rock would fly at that player again.
+func _test_a_thrower_hit_in_his_throw_frees_the_others() -> void:
+	var kind: CrowdKind = _kind("thrower")
+	var lunge: Move = load("res://data/moves/poc/dash_light.tres")
+	var samples: Array[int] = [0]
+	samples.append_array(_repeat(Buttons.RIGHT | Buttons.DODGE, 12))
+	samples.append(Buttons.RIGHT | Buttons.DODGE | A)
+	_fight(600.0, samples)
+	_player.max_health = 100000
+	_player.health = 100000
+	_player.moves = [lunge, load("res://data/moves/poc/light.tres"), load("res://data/moves/poc/heavy.tres")]
+	var first: CrowdBody = _crowd.spawn(1, 600.0 + kind.reach, -1, kind)
+	var others: Array[CrowdBody] = [_crowd.spawn(0, 600.0 + kind.reach, -1, kind), _crowd.spawn(2, 600.0 + kind.reach, -1, kind)]
+	var interrupted: bool = false
+	for i in samples.size() + lunge.total_frames:
+		var throwing: bool = first.state == Body.State.ATTACK
+		_run(1)
+		interrupted = interrupted or (throwing and first.state == Body.State.HITSTUN)
+	_check(interrupted and first.health > 0, "the running light knocks the first thrower out of his throw, and he lives (health %d)" % first.health)
+	var threw: int = 0
+	for i in 600:
+		_run(1)
+		for other in others:
+			if other.state == Body.State.ATTACK and other.move_frame == 1:
+				threw += 1
+	_check(threw > 0, "the other throwers still take their turns (%d throws in ten seconds)" % threw)
 
 
 func _test_waves_mix_the_kinds() -> void:

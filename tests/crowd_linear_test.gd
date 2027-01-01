@@ -38,6 +38,9 @@ class BothWays:
 	func _tokens_on(target: Body) -> int:
 		return _same(super(target), _plainly(func() -> int: return super._tokens_on(target)))
 
+	func _throwers_on(target: Body) -> int:
+		return _same(super(target), _plainly(func() -> int: return super._throwers_on(target)))
+
 	func _on_side(target: Body, side: int) -> int:
 		return _same(super(target, side), _plainly(func() -> int: return super._on_side(target, side)))
 

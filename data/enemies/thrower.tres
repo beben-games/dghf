@@ -14,3 +14,6 @@ skin = "res://assets/sprites/footsoldier/stone"
 attack = ExtResource("2_rock")
 reach = 520.0
 keep_away = 320.0
+back_off_speed = 2.5
+back_off_step = 140.0
+back_off_rest = 90

@@ -21,6 +21,7 @@ func _stage_tests() -> void:
 	_test_a_level_hides_the_test_readout()
 	_test_the_wave_line()
 	_test_two_players_have_a_frame_each()
+	_test_a_maximum_of_zero_is_an_empty_bar()
 	PocStage.mode = PocStage.Mode.SANDBOX
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
@@ -141,4 +142,30 @@ func _test_two_players_have_a_frame_each() -> void:
 		var frame: Rect2 = _rect(stage.bar_frames[i])
 		_check(tag.visible and tag.text == "P%d" % (i + 1), "player %d has a tag" % (i + 1))
 		_check(frame.has_point(tag.position) and tag.position.y + tag.get_minimum_size().y <= frame.end.y + 1.0, "inside its frame (%s in %s)" % [tag.position, frame])
+	stage.free()
+
+
+## A maximum of 0 is the fighters' own "none": no health to lose (Body.is_dying), spells for
+## free, a block without a bar. The benchmarks give their knight no health that way, and the
+## stage divided by it: a bar's length that is not a number, which the engine refuses with an
+## error on every tick (issue #144). scripts/test.sh fails this test on that error line too.
+func _test_a_maximum_of_zero_is_an_empty_bar() -> void:
+	var stage: PocStage = _stage(PocStage.Mode.BOSS_FIGHT)
+	var player: Fighter = stage.players[0]
+	player.max_health = 0
+	player.max_mana = 0
+	player.max_guard = 0
+	player.guard = 0
+	stage.boss.max_health = 0
+	stage._physics_process(1.0 / 60.0)
+	_check(player.health == 100 and not player.is_dying(), "a player with no maximum health keeps what it had and can't die (%d)" % player.health)
+	_check(stage.health_bars[0].size.x == 0.0, "its health bar is empty (%s)" % stage.health_bars[0].size.x)
+	_check(stage.mana_bars[0].size.x == 0.0, "no maximum mana is an empty mana bar (%s)" % stage.mana_bars[0].size.x)
+	_check(stage.guard_bars[0].size.x == 0.0, "no guard bar is an empty guard bar (%s)" % stage.guard_bars[0].size.x)
+	_check(stage._boss_bar.visible and stage._boss_bar.size.x == 0.0, "and so is the bar of a boss with no maximum health (%s)" % stage._boss_bar.size.x)
+	# The bars come back with their maximums.
+	player.max_health = 100
+	player.health = 25
+	stage._physics_process(1.0 / 60.0)
+	_check(is_equal_approx(stage.health_bars[0].size.x, PocStage.BAR_WIDTH * 0.25), "a quarter of the health is a quarter of the bar again (%s)" % stage.health_bars[0].size.x)
 	stage.free()

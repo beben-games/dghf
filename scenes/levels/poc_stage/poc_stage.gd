@@ -2,7 +2,7 @@ class_name PocStage
 extends Node2D
 ## The sandbox stage (issues #17, #9, #48, #54, #58, #59): one to three
 ## players on a 1080p stage with three lanes, against the big dummy (the boss
-## fight) or waves of small fry in arenas along a stage three screens wide
+## fight) or waves of small fry in arenas along a stage several screens wide
 ## (the melee), under a camera that follows them all. It tests positions that
 ## are still proposed. Nothing here is a decision.
 ##
@@ -639,7 +639,7 @@ static func skin_folder(args: PackedStringArray) -> String:
 
 
 ## The boss fight: one screen, the dummy fights back and the lanes are closest (the camera "closer").
-## The melee: a stage three screens wide with two arenas of waves. The sandbox: the same stage, free.
+## The melee: the level's own stage and arenas of waves (`MELEE_LEVEL`). The sandbox: a stage three screens wide, free.
 func _apply_mode() -> void:
 	_clear_dummies()
 	var width: float = SCREEN.x if mode == Mode.BOSS_FIGHT else STAGE_WIDTH

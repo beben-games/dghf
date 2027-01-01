@@ -197,9 +197,21 @@ func _test_the_prompt_shows_the_spell_that_can_be_paid() -> void:
 	_check(prompt.visible and prompt.motion == PackedInt32Array([2, 3, 6]) and prompt.word == "Spell", "at a heavy spell's price it shows the fireball's motion (%s, %s)" % [prompt.word, prompt.motion])
 	# Heavy, the button he casts heavy spells with, and never a lone capital I (Ben's run of
 	# 2026-12-31: a dozen double motions ended on light under "+ I or (LT)").
-	_check(prompt.key == "L" and "(Y)" in prompt.pad, "and the heavy button by its key and its pad button (%s %s)" % [prompt.key, prompt.pad])
+	var heavy_keys: Array[String] = []
+	var heavy_pads: Array[int] = []
+	for event in InputMap.action_get_events("p1_heavy"):
+		if event is InputEventKey:
+			heavy_keys.append(OS.get_keycode_string((event as InputEventKey).physical_keycode if (event as InputEventKey).keycode == KEY_NONE else (event as InputEventKey).keycode))
+		elif event is InputEventJoypadButton:
+			heavy_pads.append((event as InputEventJoypadButton).button_index)
+	_check(heavy_keys.has(prompt.key) and heavy_pads.has(JOY_BUTTON_Y) and "(Y)" in prompt.pad, "and the heavy button by the key and the pad button it is on (%s %s; keys %s)" % [prompt.key, prompt.pad, heavy_keys])
+	_check(prompt.key != "I" and not "I" in prompt.pad, "with no lone capital I in it")
 	_check((load("res://data/moves/poc/super_fireball.tres") as Move).button == Buttons.HEAVY and (load("res://data/moves/poc/fireball_heavy.tres") as Move).button == Buttons.HEAVY, "which is the button both spells it shows are on")
-	_check(prompt.size.x > 0.0 and is_equal_approx(prompt.size.x, prompt._width()), "and it is as wide as what it draws (%.0f)" % prompt.size.x)
+	var font: Font = ThemeDB.fallback_font
+	var parts: float = 0.0
+	for text: String in [prompt.word, MotionPrompt.PLUS, prompt.key, prompt.pad]:
+		parts += font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, prompt.font_size).x
+	_check(prompt.size.x >= parts + prompt.drawn.size() * prompt.arrow + prompt.font_size * 0.7, "and it is wide enough for its words, its arrows and the key's cap (%.0f for %.0f)" % [prompt.size.x, parts + prompt.drawn.size() * prompt.arrow])
 	player.mana = 100
 	stage._physics_process(1.0 / 60.0)
 	_check(prompt.visible and prompt.motion == PackedInt32Array([2, 3, 6, 2, 3, 6]) and prompt.word == "Super", "a full bar shows the super's (%s, %s)" % [prompt.word, prompt.motion])

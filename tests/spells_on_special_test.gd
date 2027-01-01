@@ -27,6 +27,7 @@ func _initialize() -> void:
 	_test_the_heavy_form_is_paid_for()
 	_test_a_heavy_you_cannot_pay_for()
 	_test_the_super_may_take_the_ticks_its_move_asks()
+	_test_a_motion_that_cast_a_spell_is_used_up()
 	_test_walking_then_down_is_the_blast()
 	_test_crouching_then_walking_is_the_missiles()
 	_test_the_old_ways_still_work()
@@ -202,6 +203,34 @@ func _test_the_super_may_take_the_ticks_its_move_asks() -> void:
 	# The other motions are as strict as they were.
 	var slow_single: Array = _hold(D, 4) + _hold(D | R, 14) + _hold(R, 4)
 	_check(_cast([0, 0] + slow_single + [R | H]) != &"fireball_heavy", "a quarter circle whose down is 18 ticks old is still too slow for the heavy fireball's 16 (got %s)" % _cast([0, 0] + slow_single + [R | H]))
+
+
+## From a review of the longer window: with a full bar, a light fireball and then a heavy one,
+## entered one after the other, read as the super's double motion and emptied the bar. A motion
+## that has started a move is used up: the next move's motion begins after it.
+func _test_a_motion_that_cast_a_spell_is_used_up() -> void:
+	for gap: int in [20, 24, 26, 27, 28, 30, 34]:
+		_clear()
+		var samples: Array = [0, D, D | R, R, R | A, R | A] + _hold(0, gap) + [D, D | R, R] + _hold(R | H, 8)
+		var caster := _fighter(400.0, 1, samples)
+		caster.mana = 100
+		var seen: Array[StringName] = []
+		for i in samples.size() + 2:
+			_run(1)
+			if caster.move != null and not seen.has(caster.move.id):
+				seen.append(caster.move.id)
+		_check(seen.has(&"fireball") and not seen.has(&"super_fireball"), "a light fireball, then a quarter circle and heavy %d ticks on, is never the super (%s)" % [gap, seen])
+	# The light fireball lasts longer than some of those gaps: when the second press comes
+	# once she is free, it is the heavy fireball, for 30.
+	_clear()
+	var free_at: int = (load("res://data/moves/poc/fireball.tres") as Move).total_frames
+	var both: Array = [0, D, D | R, R, R | A, R | A] + _hold(0, free_at) + [D, D | R, R, R | H, R | H]
+	var caster2 := _fighter(400.0, 1, both)
+	caster2.mana = 100
+	_run(both.size())
+	_check(_doing(caster2) == &"fireball_heavy", "and once she is free it is the heavy fireball (got %s)" % _doing(caster2))
+	# A buffered press is still read with the motion that came before it.
+	_check(_cast([0, 0] + _hold(D, 3) + _hold(D | R, 3) + _hold(R, 2) + [R | H]) == &"fireball_heavy", "(a quarter circle and heavy is still the heavy fireball)")
 
 
 func _test_a_heavy_you_cannot_pay_for() -> void:

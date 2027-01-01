@@ -27,6 +27,8 @@ static func matches(input: PlayerInput, motion: PackedInt32Array, facing: int, w
 	var step: int = 0
 	var left_it: bool = true  # whether the stick has left the previous step's direction
 	var oldest: int = mini(press_age + mini(window, LONGEST_WINDOW), PlayerInput.HISTORY) - 1
+	# A motion that has already started a move is used up (see PlayerInput.use_motion).
+	oldest = mini(oldest, input.unused_back())
 	for ago in range(oldest, press_age - 1, -1):
 		var direction: int = input.direction(facing, ago)
 		if step > 0 and direction != motion[step - 1]:

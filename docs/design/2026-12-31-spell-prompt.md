@@ -61,13 +61,17 @@ Whether the one over her head is seen, and whether it is in the way: it covers w
 
 ## The button nobody misreads, and a super that can be entered (2026-12-31, night, proposed)
 
-Ben's third play: "What's the super supposed to be? I'm not sure I was able to cast it." His run (19:04) has a full bar for 4,627 of its 6,565 ticks and a dozen double quarter circles, every one ended on **light**: eleven light fireballs. He never pressed Special once in the run; his three heavy fireballs were all on heavy.
+Ben's third play: "What's the super supposed to be? I'm not sure I was able to cast it." His run (19:04) has a full bar for 4,627 of its 6,565 ticks and twelve double quarter circles ended on a button: eleven on **light**, which gave light fireballs, and one on heavy. He never pressed Special once in the run; his three heavy fireballs were all on heavy.
 
 Two causes, both fixed here:
 
 - **The prompt named Special as "+ I or (LT)".** A capital I alone, in the game's font, is a bar. The prompt now names **heavy**, the button he already casts heavy spells with (Special after the motion still does the same): "+", then L in a drawn key cap, then "or (Y)".
-- **The reader cut every motion to 30 ticks** (`CommandReader.LONGEST_WINDOW`), whatever its move asked, and the super asks for 40. His double motions took 30 to 36 ticks. Played again with heavy in place of light, two of four of his tries would have cast the super, and none by Special, which also wants the first direction to begin inside the window. With the cut at 40, three of the four cast it by either button; the fourth pressed the button a tick before reaching forward.
+- **The reader cut every motion to 30 ticks** (`CommandReader.LONGEST_WINDOW`), whatever its move asked, and the super asks for 40. Read again by the reader alone, his eleven tries on light: cut at 30 ticks, five would have been the super with heavy in light's place and one with Special (which also wants the first direction to begin inside the window); cut at 40, nine with either. The two others were pressed too early in the second quarter circle. The one he ended on heavy (tick 3,988) was too slow for 30 ticks and is the super at 40: played back now, the super starts there, and a hit stops it on the same tick.
+
+**A motion is used up by the move it starts** (`PlayerInput.use_motion`). A review of the longer cut found that, with a full bar, a light fireball followed by a quarter circle and heavy read as the double motion and spent the bar on a super: what the stick did up to a press that started a move is no longer read for the next one.
 
 Not changed: 40 ticks (two thirds of a second) is still what the super asks. A first-time player on a keyboard may want more; that is a number for play to settle (`motion_window` in `data/moves/poc/super_fireball.tres`, and the cut with it). The pad's players are told (Y) where the left trigger also works.
 
-Tested: `tests/spells_on_special_test.gd` plays two of his double motions tick for tick, by heavy and by Special; `tests/hud_test.gd` holds the prompt's button to the button the spells are on.
+Also for play to settle: the heavy fireball's own quarter circle must fit in 16 ticks; slower, heavy gives the plain heavy attack. His second quarter circles took 12 to 15.
+
+Tested: `tests/spells_on_special_test.gd` plays two of his double motions tick for tick, by heavy and by Special, and a light fireball followed by a heavy one at seven spacings; `tests/hud_test.gd` holds the prompt's key to the key heavy is on.

@@ -33,9 +33,9 @@ var twice: bool = false
 ## or (LT)", until Ben's run of 2026-12-31: a capital I alone reads as a bar, and a dozen double
 ## motions of his ended on light. Heavy is the button he casts every heavy spell with; Special
 ## after the motion does the same. The key is drawn as a key cap, so a letter reads as a key.
-const PLUS: String = "+"
 var key: String = "L"
 var pad: String = "or (Y)"
+const PLUS: String = "+"
 ## The way its player faces: a motion is written facing right, and mirrored when she faces left.
 var facing: int = 1
 ## The right edge it is drawn up to: it grows leftwards from there.

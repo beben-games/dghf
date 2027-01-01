@@ -118,3 +118,13 @@ Step 6 of the first level slice, issue #63. Ben on 2026-12-30: each of the three
 - The ash fades with the body after about 80 ticks on the ground. Nothing is left on the floor.
 
 **Not decided:** whether a burning body thrown into another sets it on fire too.
+
+## The taunt's aura, in front of her only (2026-12-31, proposed)
+
+A first-time player, 2026-12-31 (#63): "Taunt animation shouldn't be 360 because it gives a false sense that blocking is 360." Her guard stops nothing from behind. Ben picked "draw only the front half of the aura, or generate a one-sided one" from a list before the weekend's playtest; this is the first, which needs no new art.
+
+`FighterView` draws each of the aura's two layers from 30 pixels behind her feet forward (`AURA_BEHIND_FEET`), on whichever side she faces, and leaves the rest of the frame out. The 30 pixels put the cut behind her body and her rear leg. `aura_all_round` on a view draws the whole frame as before, for a character whose guard would cover every side.
+
+**Faults for Ben to judge in play:** the cut is a straight vertical edge, and it shows on the flames between her legs and at the ground disc; the ring's arc stops dead above her head. A one-sided aura generated for the purpose would have neither, and is the other half of what he picked: not made yet.
+
+**Tested:** `tests/vfx_test.gd` (the rectangle and the part of the frame drawn, both ways she faces, and the whole frame when told to).

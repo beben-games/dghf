@@ -42,3 +42,4 @@ fallback = &"blast_light"
 projectile_art = &"jeanne_blast"
 projectile_art_scale = 1.45
 projectile_art_flat = 0.885
+projectile_art_full_frame = 10

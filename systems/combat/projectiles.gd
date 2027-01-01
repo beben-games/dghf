@@ -10,6 +10,9 @@ enum Kind { FIREBALL, BURST, MISSILE }
 
 const CAPACITY: int = 64
 const RADIUS: float = 34.0
+## The fewest ticks a burst's sheet takes to reach its full-size frame, when its move names
+## one: a burst that hits at full size at once is still seen to spread.
+const SPREAD_LEAST: int = 4
 ## Where what lies on the ground is drawn: at the height of the stage's own drawing and of the
 ## back lane's bodies. The stage puts this node before everything that fights, so at that
 ## height the ground's layer comes after the stage's plain ground and lines, and before every
@@ -42,6 +45,7 @@ var _lane_reach: PackedByteArray = PackedByteArray()  # lanes to each side of it
 var _homing: PackedFloat32Array = PackedFloat32Array()  # how hard a missile turns toward its target, 0 for none
 var _homing_from: PackedInt32Array = PackedInt32Array()  # the age from which it turns
 var _grow: PackedInt32Array = PackedInt32Array()  # ticks a burst takes to reach full size; 0 for 60% of its life
+var _art_full: PackedInt32Array = PackedInt32Array()  # the frame of a burst's sheet shown when it is at full size; 0 for an even spread
 var _target: Array[Body] = []  # what a missile homes on
 var _owner: Array[Body] = []  # who sent it, for the combo count; null for nobody in particular
 var _already_hit: Array[PackedInt64Array] = []  # the bodies a piercing one has hit, by instance id
@@ -81,7 +85,7 @@ func _init() -> void:
 	ground.z_index = GROUND_Z
 	ground.draw.connect(_draw_ground)
 	add_child(ground)
-	for arr in [_kind, _age, _life, _lane, _team, _homing_from, _grow]:
+	for arr in [_kind, _age, _life, _lane, _team, _homing_from, _grow, _art_full]:
 		arr.resize(CAPACITY)
 	for arr in [_x, _y, _vx, _vy, _scale, _homing, _art_scale]:
 		arr.resize(CAPACITY)
@@ -113,7 +117,7 @@ func spawn_from(move: Move, at: Vector2, lane: int, team: int, facing: int, dept
 			move.projectile_pierce, move.projectile_kind, move.projectile_lifetime, move.projectile_all_lanes,
 			move.projectile_homing, vy, move.projectile_homing_delay, owner, move.projectile_grow,
 			Vfx.sheet(move.projectile_art), move.projectile_art_scale * depth, move.projectile_lane_reach,
-			move.projectile_art_flat)
+			move.projectile_art_flat, move.projectile_art_full_frame)
 
 
 ## `hit` is what it does to a target of another team in its lane, or null for none. `art` is
@@ -122,7 +126,7 @@ func spawn(at: Vector2, velocity_x: float, in_lane: int = 0, of_team: int = 0, h
 		pierce: bool = false, kind: Kind = Kind.FIREBALL, life: int = 0, all_lanes: bool = false, homing: float = 0.0,
 		velocity_y: float = 0.0, homing_delay: int = 0, owner: Body = null, grow: int = 0,
 		art: EffectSheet = null, art_scale: float = 1.0, lane_reach: int = 0,
-		flat: float = 0.0) -> void:
+		flat: float = 0.0, art_full: int = 0) -> void:
 	if _count == CAPACITY:
 		return
 	_kind[_count] = kind
@@ -148,6 +152,7 @@ func spawn(at: Vector2, velocity_x: float, in_lane: int = 0, of_team: int = 0, h
 	_art[_count] = art
 	_art_scale[_count] = art_scale
 	_flat[_count] = flat
+	_art_full[_count] = art_full
 	_count += 1
 
 
@@ -227,6 +232,12 @@ func radius(i: int) -> float:
 		if grow > 0.0:
 			r *= minf(float(_age[i] + 1) / grow, 1.0)
 	return r
+
+
+## The ticks burst `i` takes to reach its full size, counted as `radius` does: it is there on
+## the tick whose age is one less.
+func _grow_ticks(i: int) -> int:
+	return _grow[i] if _grow[i] > 0 else ceili(_life[i] * 0.6)
 
 
 func lane(i: int) -> int:
@@ -355,7 +366,7 @@ func _draw_shown() -> void:
 func remove(i: int) -> void:
 	# Fill the hole with the last one: order doesn't matter.
 	_count -= 1
-	for arr in [_kind, _age, _life, _lane, _team, _homing_from, _grow]:
+	for arr in [_kind, _age, _life, _lane, _team, _homing_from, _grow, _art_full]:
 		arr[i] = arr[_count]
 	for arr in [_x, _y, _vx, _vy, _scale, _homing, _art_scale]:
 		arr[i] = arr[_count]
@@ -387,6 +398,15 @@ func art_of(i: int) -> EffectSheet:
 func art_frame(i: int) -> int:
 	var sheet: EffectSheet = _art[i]
 	if _kind[i] == Kind.BURST and _life[i] > 0:
+		var full: int = _art_full[i]
+		if full > 0 and full < sheet.frames and _life[i] > SPREAD_LEAST:
+			# Up to the full-size frame while the hit grows, then the rest over what is left of its life.
+			var spread: int = clampi(_grow_ticks(i) - 1, SPREAD_LEAST, _life[i] - 1)
+			if _age[i] < spread:
+				@warning_ignore("integer_division")
+				return _age[i] * full / spread
+			@warning_ignore("integer_division")
+			return mini(full + (_age[i] - spread) * (sheet.frames - full) / (_life[i] - spread), sheet.frames - 1)
 		@warning_ignore("integer_division")
 		return mini(_age[i] * sheet.frames / _life[i], sheet.frames - 1)
 	@warning_ignore("integer_division")

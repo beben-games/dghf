@@ -124,6 +124,11 @@ enum Special { NONE, MOTION, NEUTRAL, SIDE, DOWN }
 ## widest (0.74 for the round sun): that much of it is made as deep as the lanes, around the
 ## sheet's anchor. 0 draws the sheet upright.
 @export var projectile_art_flat: float = 0.0
+## The frame of a burst's sheet on which it is at its full size (issue #227). Over 0, the
+## sheet is on that frame by the tick the burst's hit reaches its full size, so the fire is
+## where it hits, and no sooner than a few ticks in, so it is seen to spread; its other frames
+## take the rest of the burst's life. 0 spreads the whole sheet evenly over that life.
+@export var projectile_art_full_frame: int = 0
 
 
 ## Where the stick is for the Special button, from a numpad direction relative to the

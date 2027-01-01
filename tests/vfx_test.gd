@@ -340,6 +340,52 @@ func _test_the_blasts_are_one_sheet_laid_on_the_ground() -> void:
 	var light: Move = load("res://data/moves/poc/blast_light.tres")
 	var heavy: Move = load("res://data/moves/poc/blast_heavy.tres")
 	_check(heavy.projectile_art_scale > light.projectile_art_scale, "the heavy blast is drawn the larger")
+	# The fire is where the hit is (Ben, 2027-01-01: "Speed up the fire"): the sheet is on its
+	# widest frame by the tick the blast's hit is at its full size, and no sooner than 4 ticks
+	# after it appears, so it is still seen to spread. Then it plays on to its last frame.
+	for id: String in ["blast_light", "blast_heavy"]:
+		var move: Move = load("res://data/moves/poc/%s.tres" % id)
+		var full: int = move.get("projectile_art_full_frame")
+		var used: int = image.get_region(Rect2i(sheet.region(full))).get_used_rect().size.x
+		_check(full > 0 and used >= widest - 8, "%s names the frame where its fire is at its widest (frame %d, %d of %d)" % [id, full, used, widest])
+		var projectiles: Projectiles = _with_lanes()
+		projectiles.spawn_from(move, Vector2(400.0, 820.0), 1, 0, 1, 1.0)
+		var reach: float = Projectiles.RADIUS * move.projectile_size
+		var hit_full_on: int = -1
+		var fire_full_on: int = -1
+		var last: int = -1
+		var forward: bool = true
+		var shown: Array[int] = []
+		for tick in move.projectile_lifetime:
+			if hit_full_on < 0 and is_equal_approx(projectiles.radius(0), reach):
+				hit_full_on = tick
+			var frame: int = projectiles.art_frame(0)
+			if fire_full_on < 0 and frame >= full:
+				fire_full_on = tick
+			forward = forward and frame >= last
+			last = frame
+			shown.append(frame)
+			projectiles.tick([])
+		_check(fire_full_on >= 0 and fire_full_on <= maxi(hit_full_on, 4), "%s's fire is at its widest by the tick its hit is, or 4 ticks in (fire on %d, hit on %d)" % [id, fire_full_on, hit_full_on])
+		_check(fire_full_on >= 3 and shown[0] == 0 and shown[1] > 0 and shown[1] < full, "it is still seen to spread: from its first frame, through frames between (%s)" % str(shown.slice(0, 6)))
+		_check(forward and last == sheet.frames - 1, "and it plays forward to its last frame by the end of its life (%d)" % last)
+		projectiles.free()
+	var slow: Move = _ring()
+	var slow_pool: Projectiles = _with_lanes()
+	slow_pool.spawn_from(slow, Vector2(400.0, 820.0), 1, 0, 1, 1.0)
+	for tick in 12:
+		slow_pool.tick([])
+	_check(slow_pool.art_frame(0) == 8, "a burst that names no such frame spreads its sheet evenly over its life, as before (%d)" % slow_pool.art_frame(0))
+	# One moved into another's place in the pool keeps its own timing.
+	var quick: Move = _ring()
+	quick.set("projectile_art_full_frame", 10)
+	quick.projectile_grow = 1
+	slow_pool.spawn_from(quick, Vector2(400.0, 820.0), 1, 0, 1, 1.0)
+	for tick in 4:
+		slow_pool.tick([])
+	slow_pool.remove(0)
+	_check(slow_pool.count() == 1 and slow_pool.art_frame(0) == 10, "a quick one moved into a slow one's place in the pool keeps its own timing (%d)" % slow_pool.art_frame(0))
+	slow_pool.free()
 	var sweep: Move = load("res://data/moves/poc/super_fireball.tres")
 	_check(sweep.get("projectile_art_flat") == 0.0, "the super is drawn as it was")
 

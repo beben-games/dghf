@@ -6,7 +6,7 @@ Read `docs/game-bible.md` ("Look and sound") first. Decided there: the music is 
 
 ## How it works today
 
-Every cue is a short OGG in `assets/sfx/`, played by `systems/audio/sounds.gd` from one pool of players. The cue table there (`Sounds.CUES`) maps a name to a file, a volume and how far its pitch wanders each time; replacing a sound is replacing the file, or adding a row and a call. Today's ten cues and the loop are synthesized placeholders from `tools/audio/make_placeholders.py` (`docs/design/2026-10-18-placeholder-sound.md`). F9 mutes.
+Every cue is a short OGG in `assets/sfx/`, played by `systems/audio/sounds.gd` from one pool of players. The cue table there (`Sounds.CUES`) maps a name to a file, a volume and how far its pitch wanders each time; replacing a sound is replacing the file, or adding a row and a call. Today's eleven cues and the loop are synthesized placeholders from `tools/audio/make_placeholders.py` (`docs/design/2026-10-18-placeholder-sound.md`). F9 mutes.
 
 ## How to deliver
 
@@ -39,6 +39,7 @@ Names in `code` are today's cue names; the rest are new cues to add.
 | lane hop | The hop between lanes: a short jump and a landing. |
 | jump, land | The full jump and its landing, heavier than the hop. |
 | hurt (two takes) | A grunt on taking a hit. |
+| `low_health` | A player has dropped to three tenths of their health: a warning that reads under a fight, once, as they cross the line (issue #225). The placeholder is two low thumps, a heartbeat. |
 | knockdown, get up | Hitting the ground, and rising. |
 | death | Going down for good. |
 | `fireball` cast, fireball loop, fireball impact | The light fireball: a flash of fire leaving the hand, a crackle while it flies, a burst on landing. |

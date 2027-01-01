@@ -99,3 +99,14 @@ Nothing marked an arena cleared but GO, which comes once the last body is gone. 
 Claude's calls: every number, that the level's last is longer, and that there is no sound or flash of its own. The other route was a longer freeze on the blow (its hitstop), which is a tick's business: it would change the fight and every replay, for the same look.
 
 Tested in `tests/arena_finish_test.gd`. Not judged in play: whether 0.9 seconds is a finish or a stall is Ben's to say, and a finish in every arena may be one too many.
+
+## A warning at low health (2027-01-01, issue #225, proposed)
+
+Nothing told a player they were nearly down. In four of Ben's five runs of 2026-12-31 he went down in the last arena. Picked by Ben on 2027-01-01 for the weekend's playtest.
+
+- **When.** A living player at or under three tenths of their health (30 of 100), while the fight is on. Not once the level is cleared, and never a fighter with no health to lose.
+- **What shows.** The health bar pulses between the player's colour and red, a beat every 50 ticks. The player's own body pulses towards red too, less (four tenths of the way at most), since the bars are in a corner and the eyes are on her (Ben, 2026-12-31, of the spell's prompt: "I did not see the prompt"). Players 2 and 3 pulse from their own tint.
+- **What sounds.** `low_health`, once, as the player drops under the line, and again if they are healed over it and drop again. The placeholder is two low thumps made by `tools/audio/make_placeholders.py low_health`; E's list in `docs/audio.md` has its line. The script now remakes only the cues named after it, since some are made from random numbers and a run of all of them changes every file.
+- Drawing and sound only: the fight does not read it, and the kept replays are untouched.
+
+Claude's calls: the three tenths (a bowl of gruel heals 25, so one bowl takes a player at the line back over it), the pulse on the body, and that there is no vignette or screen edge. Tested in `tests/hud_test.gd`. Not judged in play: whether the red on her body reads as a warning or as a hit, which flashes her white.

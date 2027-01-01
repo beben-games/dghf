@@ -244,6 +244,18 @@ var finish_slows: bool = DisplayServer.get_name() != "headless"
 var finishes: int = 0
 var _finish_frames: int = 0
 var _finish_shake: float = 0.0
+## The warning at low health (issue #225): at or under three tenths of their health, a living
+## player's bar and body pulse towards red, and a cue sounds as they drop under the line.
+const LOW_HEALTH_TENTHS: int = 3
+const LOW_HEALTH_COLOR := Color(1.0, 0.22, 0.18)
+const LOW_HEALTH_CUE: StringName = &"low_health"
+## How far the bar and the body go towards the red at the top of a pulse.
+const LOW_HEALTH_BAR: float = 0.85
+const LOW_HEALTH_BODY: float = 0.4
+## Each player's own colours, to pulse from, and whether they were low a tick ago.
+var _bar_colors: Array[Color] = []
+var _view_tints: Array[Color] = []
+var _was_low: Array[bool] = []
 var _lessons: Array[Dictionary] = []
 ## The way each player's running-attack lesson points: towards the thrower it is about.
 var _lesson_way: Array[int] = []
@@ -529,6 +541,9 @@ func _add_player(input: PlayerInput, fighter: Fighter, index: int, start_x: floa
 	fighter.add_child(view)
 	players.append(fighter)
 	views.append(view)
+	_bar_colors.append(color)
+	_view_tints.append(view.tint)
+	_was_low.append(false)
 	_party.append(fighter)
 	_add_health_bar(players.size() - 1, color)
 	# With company, everyone wears a tag.
@@ -1660,6 +1675,29 @@ static func lesson_pieces(lesson: String, way: int = 1) -> Array:
 	]
 
 
+## Whether a player is to be warned (issue #225): alive, in a fight that is not over, at or
+## under three tenths of their health. A fighter with no health to lose is never low.
+func low_health(player: Fighter) -> bool:
+	if player.max_health <= 0 or player.health <= 0 or player.is_dying() or fight_over():
+		return false
+	return player.health * 10 <= player.max_health * LOW_HEALTH_TENTHS
+
+
+## The pulse of the warning on this tick, 0 to 1: a beat a little under a second long.
+func low_health_pulse() -> float:
+	return 0.5 + 0.5 * sin(_tick * TAU / 50.0)
+
+
+func _warn_low_health(i: int) -> void:
+	var low: bool = low_health(players[i])
+	var pulse: float = low_health_pulse() if low else 0.0
+	health_bars[i].color = _bar_colors[i].lerp(LOW_HEALTH_COLOR, LOW_HEALTH_BAR * pulse)
+	views[i].tint = _view_tints[i].lerp(LOW_HEALTH_COLOR, LOW_HEALTH_BODY * pulse)
+	if low and not _was_low[i]:
+		Sounds.play(LOW_HEALTH_CUE)
+	_was_low[i] = low
+
+
 ## The counter shows the best combo going, in the colour of the player who has
 ## it, from the second hit. The health bars follow their players; the fight is
 ## over when the last player is down.
@@ -1668,6 +1706,7 @@ func _update_combo() -> void:
 	var best: int = 0
 	for i in players.size():
 		health_bars[i].size.x = _bar_length(players[i].health, players[i].max_health, BAR_WIDTH)
+		_warn_low_health(i)
 		mana_bars[i].size.x = _bar_length(players[i].mana, players[i].max_mana, BAR_WIDTH)
 		if players[i].mana_short_ticks > 0:
 			mana_bars[i].color = MANA_SHORT_COLOR

@@ -28,6 +28,7 @@ func _stage_tests() -> void:
 	_test_the_level_teaches_the_guard_and_the_running_attack()
 	_test_a_lesson_gives_way_after_a_while()
 	_test_a_lesson_is_each_players_own()
+	_test_a_player_low_on_health_is_warned()
 	PocStage.mode = PocStage.Mode.SANDBOX
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
@@ -510,6 +511,67 @@ func _test_a_lesson_is_each_players_own() -> void:
 	stage._physics_process(1.0 / 60.0)
 	_check(stage.head_prompts.size() == 2 and not (stage.head_prompts[0].visible and stage.head_prompts[0].word == PocStage.LESSON_GUARD) and stage.head_prompts[1].visible and stage.head_prompts[1].word == PocStage.LESSON_GUARD, "player 2, who joins, is taught the guard; player 1, who knows it, is not")
 	stage.free()
+
+
+## A player at or under three tenths of their health is warned (issue #225): the bar and the
+## body pulse towards red, and a cue sounds once as they drop under the line.
+func _test_a_player_low_on_health_is_warned() -> void:
+	var stage: PocStage = _stage(PocStage.Mode.MELEE)
+	var player: Fighter = stage.players[0]
+	var bar: ColorRect = stage.health_bars[0]
+	var own: Color = PocStage.PLAYER_COLORS[0]
+	var sounds: Sounds = Sounds.instance()
+	var reddest: float = 0.0
+	player.health = 31
+	for i in 60:
+		stage._physics_process(1.0 / 60.0)
+		player.health = 31
+		reddest = maxf(reddest, absf(bar.color.r - own.r))
+	_check(not stage.low_health(player) and reddest == 0.0 and stage.views[0].tint == Color.WHITE, "over three tenths of her health nothing pulses")
+	_check(sounds != null and not sounds.played.has(PocStage.LOW_HEALTH_CUE), "and nothing sounds")
+	var body_reddest: float = 0.0
+	var calmest: float = 1.0
+	for i in 60:
+		player.health = 30
+		stage._physics_process(1.0 / 60.0)
+		reddest = maxf(reddest, bar.color.r - own.r)
+		calmest = minf(calmest, bar.color.r - own.r)
+		body_reddest = maxf(body_reddest, 1.0 - stage.views[0].tint.g)
+	_check(stage.low_health(player) and reddest > 0.4 and calmest < 0.05, "at three tenths the bar pulses between her colour and red (%.2f to %.2f)" % [calmest, reddest])
+	_check(body_reddest > 0.2 and body_reddest < 0.5, "and so does she, less (%.2f)" % body_reddest)
+	_check(sounds.played.count(PocStage.LOW_HEALTH_CUE) == 1, "the cue sounds once as she drops under the line, not every tick (%d)" % sounds.played.count(PocStage.LOW_HEALTH_CUE))
+	# A bowl of gruel takes her back over the line; dropping under it again warns again.
+	player.health = 55
+	stage._physics_process(1.0 / 60.0)
+	_check(bar.color.is_equal_approx(own) and stage.views[0].tint == Color.WHITE, "healed over the line, the bar and she have their own colours back")
+	player.health = 20
+	stage._physics_process(1.0 / 60.0)
+	_check(sounds.played.count(PocStage.LOW_HEALTH_CUE) == 2, "and under it again, the cue again")
+	# Down, or with the level cleared, there is nothing to warn of.
+	stage._arenas.done = true
+	stage._physics_process(1.0 / 60.0)
+	_check(not stage.low_health(player) and bar.color.is_equal_approx(own), "a cleared level warns of nothing")
+	stage._arenas.done = false
+	player.health = 0
+	stage._physics_process(1.0 / 60.0)
+	_check(not stage.low_health(player) and stage.views[0].tint == Color.WHITE, "nor is a player who is down warned")
+	# A fighter with no health to lose (the benchmark's) is never low.
+	player.max_health = 0
+	_check(not stage.low_health(player), "a fighter with no health to lose is never low")
+	stage.free()
+	# Each player is warned for themselves, in their own colour.
+	var two: PocStage = _stage(PocStage.Mode.MELEE)
+	two.join(PlayerInput.new(2, InputSource.new()))
+	two.players[1].health = 10
+	var second_reddest: float = 0.0
+	for i in 60:
+		two.players[0].health = 100
+		two.players[1].health = 10
+		two._physics_process(1.0 / 60.0)
+		second_reddest = maxf(second_reddest, two.health_bars[1].color.r - PocStage.PLAYER_COLORS[1].r)
+	_check(second_reddest > 0.4 and two.health_bars[0].color.is_equal_approx(PocStage.PLAYER_COLORS[0]), "player 2's bar pulses, player 1's does not (%.2f)" % second_reddest)
+	_check(two.views[1].tint != Color.WHITE and two.views[0].tint == Color.WHITE, "(and player 2 keeps a tint of their own under the pulse)")
+	two.free()
 
 
 func _test_the_prompt_picks_the_dearest_spell() -> void:

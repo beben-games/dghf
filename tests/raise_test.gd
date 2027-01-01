@@ -48,6 +48,7 @@ func _stage_tests() -> void:
 	_test_nobody_is_raised_once_the_level_is_cleared()
 	_test_nobody_is_raised_once_everyone_is_down()
 	_test_starting_over_forgets_the_hold()
+	_test_the_casters_heal_raises()
 	_test_a_solo_fight_is_the_fight_it_was()
 	_free_stages()
 	PocStage.log_runs = false
@@ -221,8 +222,8 @@ func _test_a_held_guard_raises() -> void:
 	_check(stage.players.size() == 2, "(two players are in the fight)")
 	var one: Fighter = stage.players[0]
 	var two: Fighter = stage.players[1]
-	_check(PocStage.RAISE_REACH == 90.0 and PocStage.RAISE_TICKS == 120 and PocStage.RAISE_HEALTH_TENTHS == 3, "90 pixels, 120 ticks, three tenths")
-	_down(stage, two, one.x + 90.0)
+	_check(PocStage.RAISE_REACH == 150.0 and PocStage.RAISE_TICKS == 120 and PocStage.RAISE_HEALTH_TENTHS == 3, "150 pixels, 120 ticks, three tenths")
+	_down(stage, two, one.x + 150.0)
 	_ticks(stage, 30)
 	_check(two.state == DEAD and stage.raise_progress(2) == 0, "an ally who stands there without guarding raises nobody")
 	var quiet: int = stage.state_hash()
@@ -299,19 +300,19 @@ func _test_out_of_reach_or_in_another_lane() -> void:
 	var stage: PocStage = _stage(PocStage.Mode.SANDBOX)
 	var one: Fighter = stage.players[0]
 	var two: Fighter = stage.players[1]
-	_down(stage, two, one.x + 91.0)
+	_down(stage, two, one.x + 151.0)
 	_pads[0].mask = G
 	_ticks(stage, 130)
-	_check(two.state == DEAD and stage.raise_progress(2) == 0, "a guard held 91 pixels away raises nobody")
-	_down(stage, two, one.x - 91.0)
+	_check(two.state == DEAD and stage.raise_progress(2) == 0, "a guard held 151 pixels away raises nobody")
+	_down(stage, two, one.x - 151.0)
 	_ticks(stage, 130)
 	_check(two.state == DEAD and stage.raise_progress(2) == 0, "on either side")
 	_down(stage, two, one.x, 0)
 	_ticks(stage, 130)
 	_check(one.lane == 1 and two.state == DEAD and stage.raise_progress(2) == 0, "nor one held on the same spot in another lane")
-	_down(stage, two, one.x - 90.0, 1)
+	_down(stage, two, one.x - 150.0, 1)
 	_ticks(stage, 120)
-	_check(two.state == GETUP, "(at 90 pixels in the same lane it does)")
+	_check(two.state == GETUP, "(at 150 pixels in the same lane it does)")
 	# The one who is down cannot raise themselves, whatever their pad holds.
 	_down(stage, two, one.x + 400.0)
 	_pads[0].mask = 0
@@ -362,7 +363,7 @@ func _test_a_third_player_can_be_the_one() -> void:
 	var two: Fighter = stage.players[1]
 	var three: Fighter = stage.players[2]
 	_down(stage, one, two.x - 80.0)
-	three.x = two.x + 60.0
+	three.x = two.x + 100.0
 	_pads[2].mask = G
 	_ticks(stage, 60)
 	_check(stage.raise_progress(1) == 0, "an ally guarding out of reach does nothing, with another standing in reach (%d)" % stage.raise_progress(1))
@@ -536,3 +537,38 @@ func _test_a_solo_fight_is_the_fight_it_was() -> void:
 			hashes.append(stage.state_hash())
 	_check(stage.players.size() == 1 and stage.players[0].hits_taken > 0 and stage.crowd.count() < 13, "(one player fought the level's first wave for 600 ticks)")
 	_check(hashes == SOLO_HASHES, "a solo fight hashes as it did before a raise existed (%s)" % [hashes])
+
+
+## The caster's heal (issue #238) raises a downed player it touches, with the heal's amount,
+## and the log says who did it.
+func _test_the_casters_heal_raises() -> void:
+	PocStage.mode = PocStage.Mode.SANDBOX
+	PocStage.story = false
+	PocStage.replay = null
+	PocStage.log_runs = true
+	PocStage.log_folder = _folder.path_join("heal")
+	PocStage.profile_path = _folder.path_join("save/profile.json")
+	_free_stages()
+	var hand := InputSource.Held.new(0)
+	PocStage.seat_devices = PackedInt32Array([7, 8])
+	PocStage.seat_characters = [Roster.CASTER, Roster.JEANNE]
+	var stage: PocStage = (load(STAGE) as PackedScene).instantiate()
+	stage.frozen = true
+	stage.device_sources = {7: hand, 8: InputSource.Held.new(0)}
+	root.add_child(stage)
+	_made.append(stage)
+	var caster: Fighter = stage.players[0]
+	var two: Fighter = stage.players[1]
+	stage.tick()
+	_down(stage, two, caster.x + 120.0)
+	hand.mask = Buttons.DOWN | Buttons.SPECIAL
+	stage.tick()
+	hand.mask = 0
+	_ticks(stage, 29)
+	_check(two.state == DEAD, "(the heal winds up: still down)")
+	_ticks(stage, 12)
+	_check(two.state != DEAD and two.health == 35, "the caster's heal gets a downed player up with the heal's 35 (state %d, health %d)" % [two.state, two.health])
+	_check(caster.mana < caster.max_mana, "(and cost its mana: %d)" % caster.mana)
+	var raised: Array[Dictionary] = _lines(stage.run_log.path, "raise")
+	_check(raised.size() == 1 and raised[0].get("how", "") == "heal" and int(raised[0].get("by", 0)) == 1 and int(raised[0].get("player", 0)) == 2, "and the log says player 1's heal raised player 2 (%s)" % [raised])
+	PocStage.log_runs = false

@@ -270,8 +270,11 @@ const LOW_HEALTH_BODY: float = 0.4
 ## Raising the downed (issue #240, proposed): a living ally within `RAISE_REACH` pixels in the
 ## same lane who holds the guard for `RAISE_TICKS` ticks in one go gets a downed player up with
 ## `RAISE_HEALTH_TENTHS` tenths of their health. The clear of an arena does the same for
-## everyone who is down. Nobody is raised once the fight is over.
-const RAISE_REACH: float = 90.0
+## everyone who is down. Nobody is raised once the fight is over. The reach was 90 pixels as
+## first written: a blocked hit pushes the blocker back, so an ally guarding with the downed
+## between them and the crowd slid out of it (1 raise in 12 tries; 9 in 12 at 150, as many
+## as with the downed behind them).
+const RAISE_REACH: float = 150.0
 const RAISE_TICKS: int = 120
 const RAISE_HEALTH_TENTHS: int = 3
 ## What is said over a downed player while an ally stands in reach without holding the guard.
@@ -421,6 +424,7 @@ func _ready() -> void:
 	_combat.fighters = [_fighter]
 	_apply_mode()
 	_combat.projectiles = _projectiles
+	_combat.on_heal_downed = _heal_raises
 	_combat.sparks = _sparks
 	_combat.impacts = _effects  # a hit's art (issue #63); the sparks stay for what has none
 	# Read now, not at the first cast: a large sheet alone takes longer than a frame to read.
@@ -1163,6 +1167,16 @@ func raise_player(downed: Fighter, health: int, by: int, how: String) -> void:
 	downed.raise_up(health)
 	if run_log != null:
 		run_log.raise(_tick, downed.input.player, by, how)
+
+
+## A heal that touches a downed player raises them with the heal's amount (issue #240): set
+## as the combat's `on_heal_downed`. Nobody is raised once the fight is over.
+func _heal_raises(target: Body, amount: int, by: Body) -> void:
+	var downed: Fighter = target as Fighter
+	if downed == null or not players.has(downed) or fight_over():
+		return
+	var healer: Fighter = by as Fighter
+	raise_player(downed, amount, healer.input.player if healer != null and players.has(healer) else 0, "heal")
 
 
 ## The ally raising `downed` on this tick, or null: the first player in reach who is holding

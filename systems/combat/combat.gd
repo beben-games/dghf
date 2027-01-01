@@ -71,6 +71,11 @@ var _carry_loose: PackedInt32Array = PackedInt32Array()
 var _carry_found: PackedInt32Array = PackedInt32Array()
 
 
+## Called when a hit that heals touches a body that is down (issue #240), with the body, the
+## heal's amount and who sent it: the stage sets it, to raise a downed player.
+var on_heal_downed: Callable = Callable()
+
+
 func resolve() -> void:
 	_tick += 1
 	shake = 0.0
@@ -354,7 +359,7 @@ func _resolve_healing_boxes() -> void:
 					continue
 				if reach.intersects(target.hurt_rect()):
 					healer.mark_hit(target, box.group)
-					_heal(target, box)
+					_heal(target, box, healer)
 
 
 ## A projectile that heals (issue #238, the caster's heal): every body of its team it
@@ -368,14 +373,18 @@ func _resolve_healing_projectile(i: int, hit: HitBox) -> void:
 			continue
 		if box.intersects(target.hurt_rect()):
 			projectiles.mark_hit(i, target)
-			_heal(target, hit)
+			_heal(target, hit, projectiles.owner_of(i))
 
 
 ## Gives `target` the damage of a hit that heals back as health, up to its maximum. No
-## stun, freeze, push or shake, and nothing counted: it is not a hit taken. A dead body
-## gets nothing here: raising the downed is issue #240's.
-func _heal(target: Body, hit: HitBox) -> void:
-	if target.state != Body.State.DEAD and target.max_health > 0:
+## stun, freeze, push or shake, and nothing counted: it is not a hit taken. A body that is
+## down gets no health here: whoever runs the fight is told, and raises it if it can be
+## (issue #240: a downed player gets up with the heal's amount).
+func _heal(target: Body, hit: HitBox, by: Body = null) -> void:
+	if target.state == Body.State.DEAD:
+		if on_heal_downed.is_valid():
+			on_heal_downed.call(target, hit.damage, by)
+	elif target.max_health > 0:
 		target.health = maxi(target.health, mini(target.health + hit.damage, target.max_health))
 
 

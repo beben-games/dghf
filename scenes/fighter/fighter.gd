@@ -268,6 +268,22 @@ func blocked_hitstop(hit: HitBox) -> int:
 	return maxi(2, int(hit.hitstop * block_hitstop))
 
 
+## Gets a downed fighter up (issue #240): from DEAD only, with `amount` of health, at least 1
+## and never over its most, through the get-up every knockdown ends in, so nothing can hit it
+## until it stands. Whoever raises it says how much: the stage, or a heal.
+func raise_up(amount: int) -> void:
+	if state != State.DEAD:
+		return
+	health = clampi(amount, 1, maxi(max_health, 1))
+	move = null
+	hitstop = 0
+	height = 0.0
+	vertical_speed = 0.0
+	_knock_speed = 0.0
+	_blockstun = 0
+	_enter(State.GETUP)
+
+
 func _tick_standing() -> void:
 	var direction: int = int(input.held(Buttons.RIGHT)) - int(input.held(Buttons.LEFT))
 	if direction != 0 and direction != facing:

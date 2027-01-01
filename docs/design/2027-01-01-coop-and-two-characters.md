@@ -76,7 +76,7 @@ Ben handed the how to Claude; these are Claude's picks.
 
 Claude's proposal; Ben said yes to it as a starting point.
 
-- A downed player lies where they fell. An ally standing within 90 pixels in the same lane who holds guard for 120 ticks (2 seconds) raises them: they get up with 30% of their health, and nothing can hit them until they are on their feet.
+- A downed player lies where they fell. An ally standing within 150 pixels in the same lane (90 as first written: a blocked hit pushes the blocker back, and an ally guarding with the downed between them and the crowd slid out of reach before the hold was done) who holds guard for 120 ticks (2 seconds) raises them: they get up with 30% of their health, and nothing can hit them until they are on their feet.
 - The hold starts over if the ally lets go, moves off, or is hit (a blocked hit does not count as being hit). So Jeanne, whose guard taunts, raises someone while holding the crowd; the others need a clear moment.
 - The caster's heal raises any downed ally it reaches at once, with the heal's amount as their health.
 - Shown: a ring that fills over the downed player, and "Hold guard" over them while a living ally stands in reach and is not holding it.

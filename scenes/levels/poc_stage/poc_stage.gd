@@ -267,6 +267,21 @@ const LOW_HEALTH_CUE: StringName = &"low_health"
 ## How far the bar and the body go towards the red at the top of a pulse.
 const LOW_HEALTH_BAR: float = 0.85
 const LOW_HEALTH_BODY: float = 0.4
+## Raising the downed (issue #240, proposed): a living ally within `RAISE_REACH` pixels in the
+## same lane who holds the guard for `RAISE_TICKS` ticks in one go gets a downed player up with
+## `RAISE_HEALTH_TENTHS` tenths of their health. The clear of an arena does the same for
+## everyone who is down. Nobody is raised once the fight is over. The reach was 90 pixels as
+## first written: a blocked hit pushes the blocker back, so an ally guarding with the downed
+## between them and the crowd slid out of it (1 raise in 12 tries; 9 in 12 at 150, as many
+## as with the downed behind them).
+const RAISE_REACH: float = 150.0
+const RAISE_TICKS: int = 120
+const RAISE_HEALTH_TENTHS: int = 3
+## What is said over a downed player while an ally stands in reach without holding the guard.
+const RAISE_PROMPT: String = "Hold guard"
+## The ticks each downed player's raise has been held for, by the player's number. Only the
+## holds under way are kept: with none, the fight's state is what it was before there were any.
+var _raise_ticks: Dictionary[int, int] = {}
 ## Each player's own colours, to pulse from, and whether they were low a tick ago.
 var _bar_colors: Array[Color] = []
 var _view_tints: Array[Color] = []
@@ -409,6 +424,7 @@ func _ready() -> void:
 	_combat.fighters = [_fighter]
 	_apply_mode()
 	_combat.projectiles = _projectiles
+	_combat.on_heal_downed = _heal_raises
 	_combat.sparks = _sparks
 	_combat.impacts = _effects  # a hit's art (issue #63); the sparks stay for what has none
 	# Read now, not at the first cast: a large sheet alone takes longer than a frame to read.
@@ -1089,10 +1105,12 @@ func tick() -> void:
 		camera.frame_fight(_fighting_bodies())
 	else:
 		camera.follow(players, MARGIN)
+	var cleared_before: int = _arenas.cleared
 	if _anyone_alive():
 		if not _arenas.done:
 			_level_ticks += 1
 		_arenas.tick(_tick, camera.left(), camera.right(), crowd.count(), _spawn_level_wave)
+	_raise_the_downed(_arenas.cleared > cleared_before)
 	var limits: Vector2 = _arenas.limits()
 	camera.set_limits(limits.x, limits.y)
 	art.follow(camera.x, _tick)
@@ -1104,6 +1122,79 @@ func tick() -> void:
 		_log_level()
 	strip.tick(players)
 	_update_readout()
+
+
+## How long player `player`'s raise has been held, in ticks (issue #240): 0 for a player
+## nobody is raising.
+func raise_progress(player: int) -> int:
+	return _raise_ticks.get(player, 0)
+
+
+## Once a tick, after the hits have landed and the arenas have looked (issue #240). Each downed
+## player's hold grows by a tick while an ally raises them, and is lost on a tick nobody does;
+## at `RAISE_TICKS` they get up. On the tick an arena is cleared, everyone still down gets up
+## as well: the camera follows the living and the next arena's walls shut the way back, so a
+## player left down could never be reached again. A fight that is over raises nobody.
+func _raise_the_downed(arena_cleared: bool) -> void:
+	if fight_over():
+		_raise_ticks.clear()
+		return
+	for downed in players:
+		var number: int = downed.input.player
+		if downed.state != Fighter.State.DEAD:
+			_raise_ticks.erase(number)
+			continue
+		var raiser: Fighter = _raiser_of(downed)
+		var held: int = raise_progress(number) + 1 if raiser != null else 0
+		@warning_ignore("integer_division")
+		var health: int = downed.max_health * RAISE_HEALTH_TENTHS / 10
+		if held >= RAISE_TICKS:
+			raise_player(downed, health, raiser.input.player, "guard")
+		elif arena_cleared:
+			raise_player(downed, health, 0, "arena")
+		elif held > 0:
+			_raise_ticks[number] = held
+		else:
+			_raise_ticks.erase(number)
+
+
+## Gets the downed player `downed` up with `health`, and tells the log: raised by player `by`
+## (0 for nobody), and `how`, one of RunLog.raise's.
+func raise_player(downed: Fighter, health: int, by: int, how: String) -> void:
+	if downed.state != Fighter.State.DEAD:
+		return
+	_raise_ticks.erase(downed.input.player)
+	downed.raise_up(health)
+	if run_log != null:
+		run_log.raise(_tick, downed.input.player, by, how)
+
+
+## A heal that touches a downed player raises them with the heal's amount (issue #240): set
+## as the combat's `on_heal_downed`. Nobody is raised once the fight is over.
+func _heal_raises(target: Body, amount: int, by: Body) -> void:
+	var downed: Fighter = target as Fighter
+	if downed == null or not players.has(downed) or fight_over():
+		return
+	var healer: Fighter = by as Fighter
+	raise_player(downed, amount, healer.input.player if healer != null and players.has(healer) else 0, "heal")
+
+
+## The ally raising `downed` on this tick, or null: the first player in reach who is holding
+## the guard. Asked after the hits have landed, and a hit that lands takes its target out of
+## the guard, so an ally hit on this tick is not holding it: only a blocked hit leaves the hold.
+func _raiser_of(downed: Fighter) -> Fighter:
+	for ally in players:
+		if ally.state == Fighter.State.BLOCK and _in_raise_reach(ally, downed):
+			return ally
+	return null
+
+
+## Whether `ally` is a living player close enough to raise `downed`: in their lane, within
+## `RAISE_REACH` pixels along it.
+func _in_raise_reach(ally: Fighter, downed: Fighter) -> bool:
+	if ally == downed or ally.state == Fighter.State.DEAD or ally.is_dying():
+		return false
+	return ally.lane == downed.lane and absf(ally.x - downed.x) <= RAISE_REACH
 
 
 ## The living players and the big dummies: what the fighting-game camera frames.
@@ -1524,10 +1615,18 @@ func state_hash() -> int:
 	bodies.append_array(_dummies)
 	bodies.append_array(crowd.alive())
 	bodies.append_array(props.alive())
-	return StateHash.of(bodies, _projectiles, [
+	var more: Array = [
 		_tick, mode, _preset, _fighting, _dummy_guards, _tank, _level_ticks, _best_combo,
 		_arenas.index, _arenas.locked, _arenas.waves_sent, _arenas.cleared, _arenas.done,
-	])
+	]
+	if not _raise_ticks.is_empty():
+		# A raise under way (issue #240), in the players' order. Only then: a fight nobody is
+		# being raised in hashes as it did before, and the kept replays need no blessing.
+		var raises: Array[int] = []
+		for player in players:
+			raises.append(raise_progress(player.input.player))
+		more.append(raises)
+	return StateHash.of(bodies, _projectiles, more)
 
 
 ## Starts the session: playing the replay the stage was given, or the one named on the
@@ -1622,6 +1721,7 @@ func _start_over() -> void:
 	finishes = 0
 	_finish_frames = 0
 	_finish_shake = 0.0
+	_raise_ticks.clear()
 	for i in players.size():
 		var player: Fighter = players[i]
 		player.setup(player.input, lanes(), _start_lane(), SCREEN.x / 2.0 + START_GAP * (i - (players.size() - 1) / 2.0))
@@ -1744,8 +1844,18 @@ func _update_head_prompt(i: int) -> void:
 	if casting != null and casting.mana_cost > 0 and not casting.motion.is_empty() and player.move_frame > casting.projectile_frame:
 		_spells_cast[i][MotionPrompt.word_for(casting, player.max_mana)] = true
 	var lesson: String = _lesson(i)
-	head.set_shows(shows_of(player.input.player))
-	if player.spell_cut_ticks > 0 and player.health > 0 and not player.is_dying() and not fight_over():
+	# Down, in a fight that goes on (issue #240): a ring over the body that fills with the hold.
+	var down: bool = player.state == Fighter.State.DEAD and not fight_over()
+	views[i].raise_share = float(raise_progress(player.input.player)) / RAISE_TICKS if down else -1.0
+	var helper: Fighter = _ally_in_raise_reach(player) if down else null
+	# The line over a downed player is for the ally who can raise them: it shows their buttons.
+	head.set_shows(shows_of((helper if helper != null else player).input.player))
+	if helper != null and raise_progress(player.input.player) == 0:
+		# An ally stands in reach and does not hold the guard: told what to do, over the one to raise.
+		var raise_key: String = "%s %d" % [RAISE_PROMPT, head.shows]
+		if not head.visible or head.line_key != raise_key:
+			head.show_line(RAISE_PROMPT, raise_pieces(head.shows), raise_key)
+	elif player.spell_cut_ticks > 0 and player.health > 0 and not player.is_dying() and not fight_over():
 		# Hit out of a spell before it left: said where she is looking, for a moment.
 		head.show_note(SPELL_CUT)
 	elif lesson != "":
@@ -1831,6 +1941,20 @@ static func lesson_pieces(lesson: String, way: int = 1, shows: int = MotionPromp
 		[p.WORDS, "Run:"], [p.KEY, "Shift"], [p.WORDS, "or"], [p.PAD, "RT"], [p.WORDS, "+"], [p.ARROW, way],
 		[p.WORDS, "then"], [p.KEY, "J"], [p.WORDS, "or"], [p.PAD, "X"],
 	], shows)
+
+
+## The first living ally who stands close enough to `downed` to raise them, or null.
+func _ally_in_raise_reach(downed: Fighter) -> Fighter:
+	for ally in players:
+		if _in_raise_reach(ally, downed):
+			return ally
+	return null
+
+
+## The line over a downed player (issue #240), drawn as a lesson's is.
+static func raise_pieces(shows: int = MotionPrompt.Shows.BOTH) -> Array:
+	var p := MotionPrompt.Piece
+	return MotionPrompt.only([[p.WORDS, RAISE_PROMPT + ":"], [p.KEY, "K"], [p.WORDS, "or"], [p.PAD, "B"]], shows)
 
 
 ## Whether a player is to be warned (issue #225): alive, in a fight that is not over, at or

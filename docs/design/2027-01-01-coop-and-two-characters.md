@@ -64,12 +64,14 @@ Ben handed the how to Claude; these are Claude's picks.
 
 ### Joining
 
-- On the select screen, nobody is seated until they press. The first seat goes to the first device that presses, and that press counts, so one player alone presses nothing more than before, and someone who chose on the menu with the keyboard and plays on a pad is still one player. Any button on another device, the keyboard or a pad, joins: that device is the next free player (2, then 3) and gets a cursor in its player's colour with its tag. The joining press only joins. With more than one player, a line names each seat's device.
+- On the select screen, nobody is seated until they press, and the screen says "Press any button to join". Any button on a device, the keyboard or a pad, takes the next free seat (1, 2, then 3), with a cursor in its player's colour and its tag. The joining press only joins, the first seat's too: so someone who chose on the menu with the keyboard and plays on a pad is one player, and nobody's first press of A starts the fight before the others have sat. With more than one player, a line names each seat's device.
 - Each player moves their own cursor and confirms. Two players may pick the same character. Back (Esc, or B) takes a confirmed pick back, then leaves the seat; when the last player leaves, the menu returns.
-- The fight starts when every seated player has confirmed, so the first player waits for the others to sit before picking: someone who presses after the fight has started joins it as below, not as their pick. In the boss fight only the first device is seated.
+- The fight starts when every seated player has confirmed, so everyone sits before the last one picks: someone who presses after the fight has started joins it as below, not as their pick. In the boss fight only the first device is seated, and its player holds the keyboard too, with the pad they sat with or the first one.
 - During a fight in the level or the sandbox, a press on a device nobody holds joins as before, a step behind the first living player. Its character is the first in the roster's order that nobody plays, or Jeanne when all are taken. Nobody joins once the fight is over (today a pad pressed after everyone is down joins and starts the fight again: a bug, fixed here).
 - A stage started without the select (a tool, a test, a replay) seats player 1 as today, on the keyboard and the first pad together, as Jeanne, so nothing that exists changes.
 - A pad that connects later is watched from then on. There is still no leaving a fight.
+- A pad that is gone from the machine (unplugged, or a guest Parsec dropped) leaves its player without a device: the fighter stands, and the next device that presses takes that player over, before anyone new joins. Of two players without a device, the lower number is taken first, so two guests who come back in the other order swap fighters.
+- Seated players start side by side from the middle of the screen back, so whoever stands in front is where a lone player stands.
 - The run's log names each player's one device and character. The lessons and the spell prompt show a player the keys or the pad's buttons, whichever they hold; a player who holds both is shown both.
 
 ### A player who is down
@@ -172,6 +174,18 @@ In this order, each cut from the one before, one issue and one pull request each
 6. **Waves grow with the number of players** (#241).
 
 Then, on Ben's word: a seventh build in the shared folder, and lines in the Google Doc on how to join over Parsec and what to try with each character.
+
+## Changed while building
+
+Each is his Claude's call, made on 2027-01-01 from a test, a measure or the review of the whole; none is judged in play.
+
+- **The raise reaches 150 pixels** (90 above, as first written): measured inside a crowd, 1 raise in 12 tries at 90 with the downed between the ally and the crowd, 9 in 12 at 150.
+- **The select seats on the first press and picks on the next**, and **a lost device's player is taken over by the next device**: see Joining, rewritten.
+- **The fast one's dash hits the crowd only.** The boss and the big dummies were never held at a player, and a hit with its stun on every pass never let the boss act. Its speed is 32 with invincible ticks to 9, so one dash crosses three small fry, about 300 pixels; the dash's hit does not freeze it and skips barrels.
+- **The fast one's pierce comes out on Special wherever the stick is**, and also on the fireball motion with light, so the spell prompt shows it. **Its frenzy cannot be hit for its 20 ticks.** Its running and air strikes hit everyone in reach; only the string, the heavy and the pierce count their targets.
+- **The caster's tempest marches forward from the caster**, twelve bolts 160 pixels apart from 80 ahead, not spread over the screen's width. The storm's and the tempest's bolts push little (3 and 6), so a bolt does not throw its target into the next one. Its bursts cannot be blocked, as Jeanne's blasts cannot; the bolt can. A heal also reaches an ally on the floor or in a dash, and saves one who is falling with no health left.
+- **The run lesson** is learnt with any attack from a run and not shown to a character with none.
+- **A wave's counts are rounded per kind**, so the level's six waves at 1.5 are 15, 19, 20, 23, 21 and 31.
 
 ## Left to the builder
 

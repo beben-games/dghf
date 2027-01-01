@@ -12,7 +12,8 @@ var columns: int = 1
 var faces_left: bool = false
 ## name -> {"frames": Array of cell numbers, "ticks": ticks per frame, "loop": bool}
 ## An attack may add "effect": {"name": one of `effects`, "from": the index in "frames" it starts
-## on, "at": where its anchor goes, relative to the feet, for the way the sheet faces} (issue #104).
+## on, "at": where its anchor goes, relative to the feet, for the way the sheet faces} (issue #104),
+## and "follow": true for one that goes with the fighter while the swing lasts: a blade's trail.
 var animations: Dictionary = {}
 ## name -> the sheet of a one-shot effect this skin plays over an animation.
 var effects: Dictionary[String, EffectSheet] = {}

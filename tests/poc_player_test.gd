@@ -33,6 +33,7 @@ func _initialize() -> void:
 	_test_skin_select()
 	_test_the_default_skin()
 	_test_skin_effect()
+	_test_blade_trail_goes_with_her()
 	_test_a_skin_s_own_animation_for_a_move()
 	_test_jeanne_s_running_attacks_and_casts()
 	_projectiles.free()
@@ -330,6 +331,10 @@ func _test_the_default_skin() -> void:
 	var lacking: Array[StringName] = asked.filter(func(animation: StringName) -> bool: return not skin.has(animation))
 	_check(lacking.is_empty(), "the default skin has every animation the player asks for (lacking: %s)" % [lacking])
 	_check(not skin.effects.is_empty(), "the default skin carries its thrust's streak")
+	for cut: String in ["heavy", "air_light", "air_heavy"]:
+		var trail: Dictionary = skin.animations[cut].get("effect", {})
+		_check(bool(trail.get("follow", false)) and skin.effects.has(String(trail.get("name", ""))), "her %s is a cut whose trail is built on the blade's path and goes with her" % cut)
+	_check(not skin.animations["light"]["effect"].get("follow", false), "a thrust's streak stays where it was started")
 	var stage := PocStage.new()
 	PocStage.skin_choice = ""
 	_check(stage._find_skin() == skin, "with nothing picked, the stage's player wears the default skin")
@@ -387,6 +392,65 @@ func _test_skin_effect() -> void:
 	view.effects.free()
 	fighter.free()
 	for file in ["sheet.png", "fx_streak.png", "skin.json"]:
+		DirAccess.remove_absolute(folder.path_join(file))
+
+
+## A blade's trail (issue #104; Ben, 2026-12-31: a slash lies where the spear's blade goes) is an
+## effect that says `follow`: it goes with the fighter while the swing it belongs to lasts, so it
+## stays on the blade of a body that moves or falls, and stays where it was once the swing is over.
+func _test_blade_trail_goes_with_her() -> void:
+	var folder: String = OS.get_user_data_dir().path_join("test_skin_trail")
+	DirAccess.make_dir_recursive_absolute(folder)
+	Image.create_empty(8, 4, false, Image.FORMAT_RGBA8).save_png(folder.path_join("sheet.png"))
+	Image.create_empty(120, 30, false, Image.FORMAT_RGBA8).save_png(folder.path_join("fx_trail.png"))
+	var json := FileAccess.open(folder.path_join("skin.json"), FileAccess.WRITE)
+	json.store_string('{"sheet": "sheet.png", "cell": [4, 4], "feet": [2, 4], "columns": 2, "effects": {"trail": {"sheet": "fx_trail.png", "cell": [40, 30], "frames": 3, "ticks": 4, "anchor": [-10, 28]}}, "animations": {"idle": {"frames": [0], "ticks": 6, "loop": true}, "light": {"frames": [0, 0, 0, 1, 1, 1, 1, 1, 1], "ticks": 3, "loop": false, "effect": {"name": "trail", "from": 3, "at": [0, 0], "follow": true}}}}')
+	json.close()
+	var skin: FighterSkin = FighterSkin.load_from(folder)
+	var fighter := _fighter([A] + _repeat(0, 60))
+	var view := FighterView.new()
+	view.skin = skin
+	view.effects = Effects.new()
+	fighter.add_child(view)
+	view._fighter = fighter
+	var started: bool = false
+	var after_the_swing: Vector2 = Vector2.INF
+	for tick in 60:
+		fighter.tick()
+		view._start_effect()
+		view.effects.tick()
+		if view.effects.count() == 0:
+			if started:
+				break
+			continue
+		if not started:
+			started = true
+			_check(view.effects.rect_of(0).position.is_equal_approx(fighter.position + Vector2(10.0, -28.0)), "the trail starts with its feet point on hers (%s, her %s)" % [view.effects.rect_of(0), fighter.position])
+			fighter.position += Vector2(30.0, -12.0)  # she is carried on, as a jump carries her
+			_check(view.effects.rect_of(0).position.is_equal_approx(fighter.position + Vector2(10.0, -28.0)), "it is where she is the moment she has moved, never a tick behind")
+			view.effects.tick()
+			_check(view.effects.rect_of(0).position.is_equal_approx(fighter.position + Vector2(10.0, -28.0)), "and goes with her while the swing lasts (%s, her %s)" % [view.effects.rect_of(0), fighter.position])
+			var before: Vector2 = view.effects.rect_of(0).position
+			fighter.move = null  # the swing is over: she is hit out of it, or it is cancelled
+			fighter.state = Fighter.State.IDLE
+			view._start_effect()
+			fighter.position += Vector2(-80.0, 0.0)
+			view.effects.tick()
+			after_the_swing = view.effects.rect_of(0).position
+			_check(after_the_swing.is_equal_approx(before), "once the swing is over the trail stays where it was (%s, was %s)" % [after_the_swing, before])
+	_check(started, "the trail was started")
+	_check(view.effects.count() == 0, "and is gone once it has played")
+	# The thrust's streak, which does not say `follow`, stays where it was started (the test above).
+	var loose := Effects.new()
+	loose.spawn(skin.effects["trail"], Vector2(100.0, 100.0), 1)
+	var there: Vector2 = loose.rect_of(0).position
+	fighter.position += Vector2(50.0, 0.0)
+	loose.tick()
+	_check(loose.rect_of(0).position.is_equal_approx(there), "an effect started without a body to follow never moves")
+	loose.free()
+	view.effects.free()
+	fighter.free()
+	for file in ["sheet.png", "fx_trail.png", "skin.json"]:
 		DirAccess.remove_absolute(folder.path_join(file))
 	DirAccess.remove_absolute(folder)
 

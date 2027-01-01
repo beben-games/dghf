@@ -230,11 +230,35 @@ In the game, for him to play:
 - **The thrust's steel streak no longer plays on the heavy** (`effect_sets`): it is a thrust's effect.
 - **The air heavy is unchanged** (the overhead thrust tried that day): he has not picked one. S-AH4 is the take that matches.
 
-What comes with a trail drawn into her frames, as the review page said:
+What came with a trail drawn into her frames, as the review page said (the next section takes them out again):
 
 - **It stops where her canvas stops**, about 180 pixels in front of her feet. The heavy's hit box reaches 265, so the last 85 pixels hit with nothing drawn there. A separate trail sheet over the attack (T1 on the page) would cover it; that needs `skin.py`'s effects to take a place, a start tick and an anchor by hand. Or the box comes in, which changes her reach.
 - **It is part of her sprite**: it flashes with her when she is hit and goes when the move is cancelled.
 - **`skin.py check` reports it** (five faults: colours the still lacks and oversized frames, on heavy frames 6 and 7 and air light frame 2). Here they are the trail he picked.
 
 The running heavy keeps its own animation. The sheet is still 3,952 by 4,096, 202 cells of 208.
+
+## The trails are built on the blade (2026-12-31, late night; proposed)
+
+Ben, on seeing the two cuts above in the game: "let's align the slashes for all animations with the actual spear blades if possible", and of the air heavies: "They look very similar but AH6 also clips the hair (not sure if this is an artifact of the review page of the actual frames".
+
+What the frames showed:
+
+- **The clipping is in the frames.** Every air take starts from a jump frame whose head is on row 1 of the 256 pixel canvas, so a spear or a ponytail lifted above her head is cut off at the top: S-AH6's hair, S-AL3's, and the crescents of S-AL4, S-AH4 and S-AH6 at the top and the right edge.
+- **A crescent the model draws ends on the blade but does not start where the blade did.** The heavy's ran from behind her back foot, under the ground line, where the spear never was.
+
+So the crescents the model drew are taken out of her frames, and each cut's trail is built from the blade itself:
+
+- **`retouch`** on a take: `copy` shows a clean frame of the same held pose in place of one with a crescent across it, and `erase` takes a leftover line out along a stroke. The heavy's landing pose is its frame 9 with the line removed, shown from frame 6; the air cuts' is their frame 6, shown from frame 3. The in-between frame the model drew with a crescent is gone: she goes from the wind-up to the landed cut in one tick, with the trail across the gap.
+- **`trail`** on a take: the blade, base and tip, marked by hand on the frame the cut starts from and the frame it lands on, the point the spear turns about, and the way it turns. `blade_trail` draws five frames from those marks: the outer edge is the tip's path, the inner edge the base's. It starts where the blade started and ends on the blade, by construction. Nothing is generated.
+- **It is an effect of its own** (`docs/skins.md`: effects are not part of the character), played over the enemies and past the canvas, and it says `follow`: it goes with her while the swing lasts, so it stays on the blade as she rises and falls, and stays where it was once the swing is over (`Effects.spawn`'s `follow`, `let_go`).
+- **The air heavy is S-AH4** (`_slash_air_heavy_d`), the one without the hair fault. Its arc goes 67 pixels over the top of her canvas, which only a trail of its own can draw.
+
+What this answers from the section above: the trail no longer stops at her canvas, no longer flashes with her, and `skin.py check` measures no fault on the three attacks. What it does not: the trail is as long as the blade's real path, 174 pixels in front of her feet for the heavy, and the heavy's box still reaches 265. That is now a question about the box (a move value), not about the drawing.
+
+The thrusts were already placed by measurement: the streak's left end goes on the weapon's tip (`overlap` pixels back). The running heavy has no effect of its own yet.
+
+To mark a new cut: enlarge the two frames on a grid, read the blade's base (the crossguard) and tip, take the pivot where the two spear lines cross (or between the hands when they are opposite), and look at the bake.
+
+Tested in `tests/poc_player_test.gd`: a trail goes with her, is where she is the moment she moves, stays put once the swing is over, and her three cuts carry one. The sheet is 192 cells, 3,952 by 3,840.
 

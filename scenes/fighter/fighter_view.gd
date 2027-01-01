@@ -44,6 +44,7 @@ var _taunt_ticks: int = 0  # how long the taunt's effect has been showing
 var _effect_move: Move  # the swing whose effect was last looked at, and the frame it was on
 var _effect_frame: int = -1
 var _effect_started: bool = false
+var _effect_follows: bool = false  # the effect last started goes with the fighter
 
 @onready var _fighter: Fighter = get_parent()
 
@@ -75,11 +76,14 @@ func _physics_process(_delta: float) -> void:
 ## Starts the effect the skin names for the attack being played, once a swing, on the tick its
 ## animation reaches the effect's frame. The effect then lives in `effects`, so cancelling the
 ## attack or a hit's freeze doesn't cut it, and the stage draws it over the enemies it crosses.
+## One that says `follow`, a blade's trail, goes with the fighter while that swing lasts.
 func _start_effect() -> void:
 	if skin == null or effects == null or not _fighter.is_attacking():
+		_let_go()
 		_effect_move = null
 		return
 	if _fighter.move != _effect_move or _fighter.move_frame < _effect_frame:
+		_let_go()
 		_effect_started = false  # a new swing
 	_effect_move = _fighter.move
 	_effect_frame = _fighter.move_frame
@@ -95,7 +99,16 @@ func _start_effect() -> void:
 	var way: int = _fighter.facing
 	var forward: float = float(spec["at"][0]) * (-1.0 if skin.faces_left else 1.0)
 	# The fighter's own position: effects share the stage's space with the hit boxes and the sparks.
-	effects.spawn(skin.effects[spec["name"]], _fighter.position + Vector2(forward * way, float(spec["at"][1])) * _fighter.depth_scale, way, _fighter.depth_scale)
+	# A blade's trail says `follow`: it goes with her until the swing is over.
+	_effect_follows = bool(spec.get("follow", false))
+	effects.spawn(skin.effects[spec["name"]], _fighter.position + Vector2(forward * way, float(spec["at"][1])) * _fighter.depth_scale, way, _fighter.depth_scale, _fighter if _effect_follows else null)
+
+
+## The swing is over, or another has begun: the trail that went with it stays where it is.
+func _let_go() -> void:
+	if _effect_follows and effects != null:
+		effects.let_go(_fighter)
+	_effect_follows = false
 
 
 ## Whether the taunt's effect is drawn now: the fighter's guard taunts, and there is a sheet.

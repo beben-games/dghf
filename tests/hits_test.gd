@@ -34,6 +34,7 @@ func _initialize() -> void:
 	_test_crouching_hurtbox()
 	_test_air_attack()
 	_test_air_attack_ends_on_landing()
+	_test_the_air_light_reaches_a_standing_man()
 	_test_jump_in_combo()
 	_test_air_juggle()
 	_test_three_hit_combo()
@@ -335,6 +336,28 @@ func _test_air_attack() -> void:
 	attacker = _fighter(600.0, 1, [A])
 	_run(1)
 	_check(attacker.move.animation == &"light", "on the ground, attack is still the ground light")
+
+
+## Issue #23: the air light stabs down and forward, so it reaches a man standing in front
+## from any height of the jump, its top included.
+func _test_the_air_light_reaches_a_standing_man() -> void:
+	var missed: Array[int] = []
+	for wait in [1, 4, 8, 12, 14, 16, 20, 24]:
+		_clear()
+		var attacker := _fighter(600.0, 1, [U] + _repeat(0, wait) + [A])
+		var target := _fighter(720.0, 2, [])
+		_run(wait + 2 + 14)
+		if target.combo_hits == 0:
+			missed.append(wait)
+		attacker = null
+	_check(missed.is_empty(), "an air light pressed at any moment of a jump hits a standing man in front (missed when pressed %s ticks in)" % str(missed))
+	# A man a lane away is still out of it, and so is one behind her.
+	_clear()
+	var behind_attacker := _fighter(600.0, 1, [U] + _repeat(0, 8) + [A])
+	var behind := _fighter(480.0, 2, [])
+	_run(8 + 2 + 14)
+	_check(behind.combo_hits == 0, "and does not reach a man behind her")
+	behind_attacker = null
 
 
 func _test_air_attack_ends_on_landing() -> void:

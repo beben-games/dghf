@@ -51,6 +51,8 @@ Asked for by Ben after playing the dummy. Light and heavy also work during a jum
 
 **A side effect.** Attack pressed just before landing used to be kept and come out as a ground attack. It now starts an air attack. A press made during an air move is still kept for the landing.
 
+**The air light reaches down (2026-12-31, proposed).** A first-time player: "Jump attacks are currently useless." The air light's box sat 125 to 235 pixels above her feet, level with her chest, and a standing man is 260 tall: pressed in the first half of a jump, whose top is 237 up, it passed over his head, and it only reached him in the last ticks before landing. The box now follows the stab her animation shows, down and forward: from her feet to 190 above them, 40 to 190 in front (`Rect2(40, -190, 150, 200)`, where it was `Rect2(30, -235, 135, 110)`), so it hits a man standing in front from any height of the jump. Its damage, frames and cancel are unchanged. The air heavy already reached her feet. Not played by Ben yet; what she tried in the air is not known, so this may not be all of "useless".
+
 ## Cancels between moves (issue #8)
 
 Asked for by Ben. A move can now be cut short by starting another one, which is what makes combos. This follows the decided design: cancel windows are part of a move's data (`docs/architecture.md`, section 3).

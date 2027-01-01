@@ -35,6 +35,7 @@ func _initialize() -> void:
 	_test_an_every_lane_fireball_is_drawn_once_per_lane()
 	_test_a_missile_is_turned_along_its_flight()
 	_test_a_projectile_that_hits_at_once_is_still_seen()
+	_test_a_sword_spent_flying_left_is_drawn_mirrored()
 	_test_a_landed_blow_plays_the_blood_burst()
 	_test_a_hit_plays_the_impact_it_names()
 	_test_a_blocked_hit_plays_the_clang()
@@ -234,6 +235,23 @@ func _end_fight() -> void:
 ## Ben, 2026-12-31: "the sword should always render if it's hitting enemies". In his run of
 ## that evening 15 of his 19 projectile hits (every missile, two light swords) came from a
 ## projectile that hit on the tick it appeared and was removed before it was ever drawn.
+## Spent flying left, it is drawn mirrored, as it was in flight.
+func _test_a_sword_spent_flying_left_is_drawn_mirrored() -> void:
+	_fight()
+	var target := _target()
+	var sword: Move = _spell(&"jeanne_flame_sword")
+	sword.projectile_hit = _blow()
+	_projectiles.spawn_from(sword, target.hurt_rect().get_center(), target.lane, 0, -1, 1.0)
+	_combat.resolve()
+	_check(target.hits_taken == 1 and _projectiles.shown_count() == 1, "(a sword sent left into a body is spent and shown: %d hits, %d shown)" % [target.hits_taken, _projectiles.shown_count()])
+	if _projectiles.shown_count() == 1:
+		var rect: Rect2 = _projectiles.shown_rects(0)[0]
+		_check(rect.size.x < 0.0, "a sword spent flying left is drawn mirrored (%s)" % rect)
+		var before: float = rect.position.x
+		_projectiles.tick()
+		_check(_projectiles.shown_count() == 1 and _projectiles.shown_rects(0)[0].position.x < before, "and goes on to the left")
+
+
 func _test_a_projectile_that_hits_at_once_is_still_seen() -> void:
 	_fight()
 	var target := _target()

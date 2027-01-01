@@ -45,7 +45,7 @@ var _art_scale: PackedFloat32Array = PackedFloat32Array()  # how large the sheet
 ## A projectile that hits is seen (Ben, 2026-12-31: "the sword should always render if it's
 ## hitting enemies"). Sent into a body at arm's length it hits on the tick it appears and is
 ## spent before it is ever drawn: every missile of his run that evening, and two fire swords.
-## One spent before it has been on screen this many ticks is drawn on until it has, flying
+## One spent fewer than this many ticks after it appeared is drawn on until then, flying
 ## through what it hit and fading.
 const SHOWN_AT_LEAST: int = 10
 ## What is only drawn. The fight never reads it, and neither does a replay's check.

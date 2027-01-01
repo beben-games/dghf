@@ -10,6 +10,18 @@ enum Kind { FIREBALL, BURST, MISSILE }
 
 const CAPACITY: int = 64
 const RADIUS: float = 34.0
+## A sheet laid on the ground (issue #227): the share of its cell's height that its ring fills
+## at its widest (the sun's), and so what is made as deep as the lanes a burst reaches.
+const FLAT_FILL: float = 0.74
+## What a burst sends out along each lane it reaches: in how many places, how many ticks a
+## frame stays (quicker than the sheet's own, so all of it plays within the burst's life), how
+## far out the last one stands against the burst's reach, how high its anchor is over the
+## ground against its cell's height, and how far each lane's row is shifted sideways.
+const LANE_ART_PLACES: int = 6
+const LANE_ART_TICKS: int = 2
+const LANE_ART_REACH: float = 0.85
+const LANE_ART_LIFT: float = 0.42
+const LANE_ART_SKEW: float = 18.0
 
 var bounds: Vector2 = Vector2(0.0, 1920.0)  # they die outside this x range
 ## The screen y of each lane, from the stage: a fireball that hits in every lane is drawn once
@@ -42,6 +54,9 @@ var _owner: Array[Body] = []  # who sent it, for the combo count; null for nobod
 var _already_hit: Array[PackedInt64Array] = []  # the bodies a piercing one has hit, by instance id
 var _art: Array[EffectSheet] = []  # the sheet it is drawn from (issue #63); null draws the plain shape
 var _art_scale: PackedFloat32Array = PackedFloat32Array()  # how large the sheet is drawn, the lane's depth included
+var _flat: PackedByteArray = PackedByteArray()  # 1 for a burst whose sheet is laid on the ground
+var _lane_art: Array[EffectSheet] = []  # what a burst sends out along the lanes it reaches; null for nothing
+var _lane_art_scale: PackedFloat32Array = PackedFloat32Array()  # its size, the caster's lane's depth included
 
 
 ## A projectile that hits is seen (Ben, 2026-12-31: "the sword should always render if it's
@@ -69,9 +84,11 @@ class Shown:
 func _init() -> void:
 	for arr in [_kind, _age, _life, _lane, _team, _homing_from, _grow]:
 		arr.resize(CAPACITY)
-	for arr in [_x, _y, _vx, _vy, _scale, _homing, _art_scale]:
+	for arr in [_x, _y, _vx, _vy, _scale, _homing, _art_scale, _lane_art_scale]:
 		arr.resize(CAPACITY)
 	_art.resize(CAPACITY)
+	_lane_art.resize(CAPACITY)
+	_flat.resize(CAPACITY)
 	_hit.resize(CAPACITY)
 	_target.resize(CAPACITY)
 	_owner.resize(CAPACITY)
@@ -97,7 +114,8 @@ func spawn_from(move: Move, at: Vector2, lane: int, team: int, facing: int, dept
 	spawn(at, move.projectile_speed * facing, lane, team, move.projectile_hit, depth * move.projectile_size,
 			move.projectile_pierce, move.projectile_kind, move.projectile_lifetime, move.projectile_all_lanes,
 			move.projectile_homing, vy, move.projectile_homing_delay, owner, move.projectile_grow,
-			Vfx.sheet(move.projectile_art), move.projectile_art_scale * depth, move.projectile_lane_reach)
+			Vfx.sheet(move.projectile_art), move.projectile_art_scale * depth, move.projectile_lane_reach,
+			move.projectile_art_flat, Vfx.sheet(move.projectile_lane_art), move.projectile_lane_art_scale * depth)
 
 
 ## `hit` is what it does to a target of another team in its lane, or null for none. `art` is
@@ -105,7 +123,8 @@ func spawn_from(move: Move, at: Vector2, lane: int, team: int, facing: int, dept
 func spawn(at: Vector2, velocity_x: float, in_lane: int = 0, of_team: int = 0, hit: HitBox = null, size: float = 1.0,
 		pierce: bool = false, kind: Kind = Kind.FIREBALL, life: int = 0, all_lanes: bool = false, homing: float = 0.0,
 		velocity_y: float = 0.0, homing_delay: int = 0, owner: Body = null, grow: int = 0,
-		art: EffectSheet = null, art_scale: float = 1.0, lane_reach: int = 0) -> void:
+		art: EffectSheet = null, art_scale: float = 1.0, lane_reach: int = 0,
+		flat: bool = false, lane_art: EffectSheet = null, lane_art_scale: float = 1.0) -> void:
 	if _count == CAPACITY:
 		return
 	_kind[_count] = kind
@@ -130,6 +149,9 @@ func spawn(at: Vector2, velocity_x: float, in_lane: int = 0, of_team: int = 0, h
 	_already_hit[_count] = PackedInt64Array()
 	_art[_count] = art
 	_art_scale[_count] = art_scale
+	_flat[_count] = 1 if flat else 0
+	_lane_art[_count] = lane_art
+	_lane_art_scale[_count] = lane_art_scale
 	_count += 1
 
 
@@ -338,10 +360,13 @@ func remove(i: int) -> void:
 	_count -= 1
 	for arr in [_kind, _age, _life, _lane, _team, _homing_from, _grow]:
 		arr[i] = arr[_count]
-	for arr in [_x, _y, _vx, _vy, _scale, _homing, _art_scale]:
+	for arr in [_x, _y, _vx, _vy, _scale, _homing, _art_scale, _lane_art_scale]:
 		arr[i] = arr[_count]
 	_art[i] = _art[_count]
 	_art[_count] = null
+	_lane_art[i] = _lane_art[_count]
+	_lane_art[_count] = null
+	_flat[i] = _flat[_count]
 	_hit[i] = _hit[_count]
 	_hit[_count] = null
 	_target[i] = _target[_count]
@@ -398,9 +423,62 @@ func art_rects(i: int) -> Array[Rect2]:
 		for k in lane_ys.size():
 			var s: float = _art_scale[i] * lane_scales[k] / own if own > 0.0 else _art_scale[i]
 			rects.append(_art_rect(i, Vector2(_x[i], _y[i] + lane_ys[k] - lane_ys[_lane[i]]), s))
+	elif _kind[i] == Kind.BURST and _flat[i] == 1 and _in_the_lanes(i):
+		rects.append(_flat_rect(i))
 	else:
 		rects.append(_art_rect(i, Vector2(_x[i], _y[i]), _art_scale[i]))
 	return rects
+
+
+## Whether the stage has said where the lanes are, and projectile `i` is in one of them.
+func _in_the_lanes(i: int) -> bool:
+	return _lane[i] >= 0 and _lane[i] < lane_ys.size()
+
+
+## The first and the last lane projectile `i` hits.
+func lanes_reached(i: int) -> Vector2i:
+	if _all_lanes[i] == 1:
+		return Vector2i(0, lane_ys.size() - 1)
+	return Vector2i(maxi(_lane[i] - _lane_reach[i], 0), mini(_lane[i] + _lane_reach[i], lane_ys.size() - 1))
+
+
+## A burst's sheet laid on the ground: as wide as upright, around its caster, and its ring
+## from half a lane behind the first lane it reaches to half a lane in front of the last.
+func _flat_rect(i: int) -> Rect2:
+	var lanes: Vector2i = lanes_reached(i)
+	var half_a_lane: float = (lane_ys[1] - lane_ys[0]) / 2.0 if lane_ys.size() > 1 else 25.0
+	var width: float = _art[i].cell.x * _art_scale[i]
+	var height: float = (lane_ys[lanes.y] - lane_ys[lanes.x] + 2.0 * half_a_lane) / FLAT_FILL
+	var middle: float = (lane_ys[lanes.y] + lane_ys[lanes.x]) / 2.0
+	return Rect2(_x[i] - width / 2.0, middle - height / 2.0, width, height)
+
+
+## What burst `i` sends out along the lanes it reaches, as it is drawn now: for each, where
+## (a rectangle), which frame of its sheet, and in which lane. The nearest to the caster come
+## out at once and the farthest last, each playing its sheet once and all of them done by the
+## burst's last tick. Nothing for one that names no such sheet, or without the stage's lanes.
+func lane_art_draws(i: int) -> Array:
+	var draws: Array = []
+	var sheet: EffectSheet = _lane_art[i]
+	if sheet == null or not _in_the_lanes(i):
+		return draws
+	var lanes: Vector2i = lanes_reached(i)
+	var reach: float = RADIUS * _scale[i] * LANE_ART_REACH
+	var spare: int = maxi(_life[i] - sheet.frames * LANE_ART_TICKS, 0)
+	var scaled: bool = lane_scales.size() == lane_ys.size() and lane_scales[_lane[i]] > 0.0
+	for lane in range(lanes.x, lanes.y + 1):
+		var s: float = _lane_art_scale[i] * (lane_scales[lane] / lane_scales[_lane[i]] if scaled else 1.0)
+		for place in LANE_ART_PLACES:
+			# From -1 to 1 along the lane, none on the caster; 0 for the nearest pair, 1 for the farthest.
+			var along: float = (place * 2.0 + 1.0) / LANE_ART_PLACES - 1.0
+			var rank: float = (absf(along) * LANE_ART_PLACES - 1.0) / maxf(LANE_ART_PLACES - 2.0, 1.0)
+			@warning_ignore("integer_division")
+			var frame: int = (_age[i] - roundi(rank * spare)) / LANE_ART_TICKS
+			if _age[i] < roundi(rank * spare) or frame >= sheet.frames:
+				continue
+			var at := Vector2(_x[i] + along * reach + (lane - _lane[i]) * LANE_ART_SKEW, lane_ys[lane] - LANE_ART_LIFT * sheet.cell.y * s)
+			draws.append([_sheet_rect(sheet, at, s, false), frame, lane])
+	return draws
 
 
 ## Projectile `i`'s sheet at scale `s` with its anchor on `at`, mirrored if it flies left.
@@ -423,6 +501,8 @@ func _draw_art(i: int) -> void:
 		draw_set_transform(Vector2(_x[i], _y[i]), art_angle(i))
 	for target in art_rects(i):
 		draw_texture_rect_region(sheet.texture, target, region)
+	for draw: Array in lane_art_draws(i):
+		draw_texture_rect_region(_lane_art[i].texture, draw[0], _lane_art[i].region(draw[1]))
 	if _kind[i] == Kind.MISSILE:
 		draw_set_transform(Vector2.ZERO)
 

@@ -293,6 +293,9 @@ func _test_the_layers_scroll_at_their_fractions() -> void:
 	_check(stage.find_children("*", "Parallax2D", true, false).is_empty(), "and the placeholder layers are gone")
 	# The ruts mark the lanes (Ben, 2026-12-20: "Ruts only"): no line is drawn over the road.
 	_check(not stage.draws_lane_lines(), "over the road's art the stage draws no lane lines")
+	# Nor the grey-box posts at the arenas' walls (Ben, 2026-12-31: "weird black lines (poles)
+	# a couple times on the stage... not sure what they're supposed to be").
+	_check(not stage.draws_posts(), "nor a post at each arena's wall")
 	# Starting over puts the view, and the layers, back.
 	stage.debug_key(KEY_R)
 	_check(art.tents.position.x == 0.0 and art.far.position.x == 0.0, "R brings the layers back with the view")
@@ -358,6 +361,7 @@ func _test_the_stage_builds_without_the_art() -> void:
 		return
 	_check(art.ground.pieces.is_empty() and art.tents.pieces.is_empty() and art.far.pieces.is_empty() and art.smoke.texture == null, "and nothing to draw from")
 	_check(stage.draws_lane_lines(), "and the plain ground keeps its lane lines")
+	_check(stage.draws_posts(), "and its posts")
 	_check(art.far.backing.has_area() and art.far.backing.position.y <= 0.0 and art.far.backing.end.y >= 1080.0, "a plain sky stands in for the far layer")
 	stage.players[0].input.source = InputSource.Held.new(Buttons.RIGHT)
 	for i in 120:

@@ -157,7 +157,7 @@ python3 tools/art/strip.py rut assets/tiles/camp/camp_rut.png --strength 0.65
 ## What this round is not
 
 - **Not wired** in this round. The stage drew its floor and backdrop in code until issue #139 ("In the game", above).
-- **Not the props.** Barrels in three states, the arena posts and anything Jeanne can break are issue #64's and later.
+- **Not the props.** Barrels in three states, the arena posts and anything Jeanne can break are issue #64's and later. (2026-12-31, proposed: until they are props, the stage's plain dark posts are no longer drawn over the camp's art. Ben, playing: "weird black lines (poles) a couple times on the stage, and characters walk in the foreground of it, not sure what they're supposed to be". They stood just inside each arena's wall, at 2,362, 3,390, 5,722 and 6,750 pixels, to show where the camera holds. Nothing marks a wall now but the camera stopping; a stake or a banner there is #64's to draw.)
 - **Not the second arena's look.** One camp for the whole level; a change of scenery along the stage is a later choice.
 - **Not final.** A placeholder for the first demo, like the footsoldier.
 

@@ -1446,9 +1446,16 @@ func draws_lane_lines() -> bool:
 	return not art.has_floor()
 
 
-## The arenas' posts, over the camp's art (`art`, which draws the road with its ruts, the tents
-## and the sky). The plain ground, the whole stage long, and its lane lines only if the road's
-## art is missing.
+## The posts at the arenas' walls are grey-box marks too: plain dark bars, drawn under everyone.
+## Over the camp's art they read as a fault (Ben, 2026-12-31: "weird black lines (poles)"), so
+## they are drawn only where the road's art is missing. The camera's hold says where a wall is.
+func draws_posts() -> bool:
+	return not art.has_floor()
+
+
+## What the stage draws itself where the camp's art (`art`: the road with its ruts, the tents
+## and the sky) is missing: the plain ground, the whole stage long, its lane lines, and a post
+## at each arena's wall. Over the art, nothing.
 func _draw() -> void:
 	# Drawn past the stage's ends, so a shake never shows an edge.
 	var bleed: float = 64.0
@@ -1461,6 +1468,8 @@ func _draw() -> void:
 	if draws_lane_lines():
 		for y in lanes():
 			draw_line(Vector2(-bleed, y), Vector2(width + bleed, y), LANE_LINE, 3.0)
+	if not draws_posts():
+		return
 	# A post just inside each arena wall, so the player sees where the camera holds.
 	for arena in _arenas.arenas:
 		for wall in [[arena["left"], 1.0], [arena["right"], -1.0]]:

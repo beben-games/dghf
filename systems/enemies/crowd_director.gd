@@ -31,7 +31,8 @@ const COUNT_LANE: int = 32
 @export var think_every: int = 6
 ## How many may attack the same player at the same time.
 @export var attack_tokens: int = 3
-## How many of those may be throwers' (issue #97): the rest stay for the bodies that come close.
+## How many throwers may be in their throw at the same player at the same time (issue #97):
+## the other tokens stay for the bodies that come close.
 @export var thrower_tokens: int = 1
 ## How close a body walks before it stops and waits, in pixels.
 @export var reach: float = 170.0
@@ -99,7 +100,7 @@ var _near: PackedInt32Array = PackedInt32Array()  # per target and lane: bodies 
 var _right: PackedInt32Array = PackedInt32Array()  # per target: of those in its lane, on its right
 var _left: PackedInt32Array = PackedInt32Array()  # and on its left
 var _tokens: PackedInt32Array = PackedInt32Array()  # per target: tokens held on it, and swings at it
-var _throwers: PackedInt32Array = PackedInt32Array()  # per target: of those, the throwers'
+var _throwers: PackedInt32Array = PackedInt32Array()  # per target: throwers in their throw at it
 var _going_round: int = 0
 var _counted_as: PackedInt32Array = PackedInt32Array()  # per body and target: what it is counted as
 var _counted_to: int = 0  # the bodies before this one are counted as they are now
@@ -490,17 +491,17 @@ func _tokens_on(target: Body) -> int:
 	return n
 
 
-## How many of those are throwers.
+## How many throwers are in their throw at `target`, or about to start it.
 func _throwers_on(target: Body) -> int:
 	var n: int = 0
 	if _counts_serve(target):
 		var me: CrowdBody = _alive[_thinker]
 		n = _throwers[_asked_slot]
-		if me.target == target and (me.has_token or me.state == Body.State.ATTACK) and me.throws():
+		if me.target == target and me.throwing():
 			n += 1
 		return n
 	for body in _alive:
-		if body.target == target and (body.has_token or body.state == Body.State.ATTACK) and body.throws():
+		if body.target == target and body.throwing():
 			n += 1
 	return n
 
@@ -593,7 +594,7 @@ func _recount(up_to: int) -> void:
 		var x: float = body.x
 		var lane: int = body.lane
 		var token: bool = body.has_token or body.state == Body.State.ATTACK
-		var thrower: bool = token and body.throws()
+		var thrower: bool = body.throwing()
 		var going_round: bool = body.flank_lane >= 0 and body.flank_dist == flank_past
 		for slot in slots:
 			var now: int = 0

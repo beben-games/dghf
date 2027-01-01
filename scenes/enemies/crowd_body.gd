@@ -87,9 +87,16 @@ func may_back_off() -> bool:
 	return kind == null or kind.back_off_step <= 0.0 or backed < kind.back_off_step
 
 
-## Its usual attack is thrown: it counts against the director's thrower tokens.
+## Its usual attack is thrown.
 func throws() -> bool:
 	return attack != null and attack.projectile_frame >= 0
+
+
+## In its throw, or handed the token for it and about to start: what the director's thrower
+## tokens count. A thrower knocked out of his throw keeps `has_token`, as any body hit in its
+## swing does, and must not keep the throwers' one token with it.
+func throwing() -> bool:
+	return throws() and (state == State.ATTACK or (has_token and wants_attack))
 
 
 ## Brings a pooled body back to life on a lane, as `new_kind` (null for the plain small fry).
@@ -234,7 +241,8 @@ func _tick_state() -> void:
 
 
 ## How far it backs off this tick: its back-off speed, and no further than what is left of its
-## step. The tick that gives the last of the step is the last it walks.
+## step. The tick that gives the last of the step is the last it walks. Against the stage's edge
+## the step is spent without ground to give, so a cornered thrower turns and throws.
 func _back_off() -> float:
 	var pace: float = walk_speed
 	if kind == null:

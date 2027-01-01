@@ -36,7 +36,8 @@ enum Look { PLAIN, FAST, SHIELD, THROWER }
 ## off for as long as the target comes on.
 @export var back_off_step: float = 0.0
 ## Ticks it holds its ground once the step is given, before it may give another. As many
-## ticks without backing off give it a whole step again.
+## ticks without backing off give it a whole step again. 0: it never holds, so the step is
+## no limit.
 @export var back_off_rest: int = 0
 ## A shield that stops hits from the front, drained by their damage until it breaks. 0 none.
 @export var shield: int = 0

@@ -22,6 +22,8 @@ func _stage_tests() -> void:
 	_test_the_wave_line()
 	_test_two_players_have_a_frame_each()
 	_test_a_maximum_of_zero_is_an_empty_bar()
+	_test_the_prompt_shows_the_spell_that_can_be_paid()
+	_test_the_prompt_picks_the_dearest_spell()
 	PocStage.mode = PocStage.Mode.SANDBOX
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
@@ -169,3 +171,63 @@ func _test_a_maximum_of_zero_is_an_empty_bar() -> void:
 	stage._physics_process(1.0 / 60.0)
 	_check(is_equal_approx(stage.health_bars[0].size.x, PocStage.BAR_WIDTH * 0.25), "a quarter of the health is a quarter of the bar again (%s)" % stage.health_bars[0].size.x)
 	stage.free()
+
+
+## Issue #201: under the bars, the motion of the dearest spell the player can pay for.
+func _test_the_prompt_shows_the_spell_that_can_be_paid() -> void:
+	var stage: PocStage = _stage(PocStage.Mode.MELEE)
+	var player: Fighter = stage.players[0]
+	_check(stage.mana_prompts.size() == 1, "one prompt for the one player")
+	if stage.mana_prompts.is_empty():
+		stage.free()
+		return
+	var prompt: MotionPrompt = stage.mana_prompts[0]
+	_check(player.mana == 0 and not prompt.visible, "a level starts with no mana, and no prompt")
+	player.mana = 29
+	stage._physics_process(1.0 / 60.0)
+	_check(not prompt.visible, "one short of a heavy spell, still none")
+	player.mana = 30
+	stage._physics_process(1.0 / 60.0)
+	_check(prompt.visible and prompt.motion == PackedInt32Array([2, 3, 6]) and prompt.word == "Spell", "at a heavy spell's price it shows the fireball's motion (%s, %s)" % [prompt.word, prompt.motion])
+	_check("I" in prompt.button and "LT" in prompt.button, "and Special by its key and its pad button (%s)" % prompt.button)
+	player.mana = 100
+	stage._physics_process(1.0 / 60.0)
+	_check(prompt.visible and prompt.motion == PackedInt32Array([2, 3, 6, 2, 3, 6]) and prompt.word == "Super", "a full bar shows the super's (%s, %s)" % [prompt.word, prompt.motion])
+	_check(prompt.twice and prompt.drawn == PackedInt32Array([2, 3, 6]), "drawn as the fireball's motion, twice (%s)" % prompt.drawn)
+	player.facing = -1
+	stage._physics_process(1.0 / 60.0)
+	_check(prompt.facing == -1, "the arrows follow the way she faces")
+	# It sits under the player's frame, inside its width, and the wave line keeps its place.
+	var frame: Rect2 = _rect(stage.bar_frames[0])
+	var box: Rect2 = Rect2(prompt.position, prompt.size)
+	_check(box.position.y >= frame.end.y and box.position.x >= frame.position.x and box.end.x <= frame.end.x + 0.5, "under its player's frame, inside its width (%s)" % box)
+	_check(box.end.y <= stage._readout.position.y, "over the test readout's line")
+	stage._wave_label.text = "Wave 4 of 4"
+	var wave_end: float = stage._wave_label.position.x + stage._wave_label.get_minimum_size().x
+	_check(box.position.x >= wave_end, "to the right of the wave line (%d against %d)" % [int(box.position.x), int(wave_end)])
+	player.mana = 10
+	stage._physics_process(1.0 / 60.0)
+	_check(not prompt.visible, "spent, it goes")
+	stage.free()
+
+
+func _test_the_prompt_picks_the_dearest_spell() -> void:
+	var cheap := Move.new()
+	cheap.mana_cost = 30
+	cheap.motion = PackedInt32Array([2, 3, 6])
+	var second := Move.new()
+	second.mana_cost = 30
+	second.motion = PackedInt32Array([6, 3])
+	var dear := Move.new()
+	dear.mana_cost = 100
+	dear.motion = PackedInt32Array([2, 3, 6, 2, 3, 6])
+	var free := Move.new()
+	free.motion = PackedInt32Array([2, 2])
+	var no_motion := Move.new()
+	no_motion.mana_cost = 10
+	var moves: Array[Move] = [free, no_motion, dear, second, cheap]
+	_check(MotionPrompt.pick(moves, 0, 100) == null, "nothing to pay with, nothing shown")
+	_check(MotionPrompt.pick(moves, 20, 100) == null, "a priced move without a motion is not shown")
+	_check(MotionPrompt.pick(moves, 60, 100) == second, "of the spells at one price, the first in her list")
+	_check(MotionPrompt.pick(moves, 100, 100) == dear, "the dearest she can pay")
+	_check(MotionPrompt.pick(moves, 100, 0) == null, "a fighter with no bar has no prompt")

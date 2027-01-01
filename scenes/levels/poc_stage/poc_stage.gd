@@ -196,6 +196,8 @@ const BARS_STEP: float = 440.0
 var bar_frames: Array[ColorRect] = []
 var health_bars: Array[ColorRect] = []
 var mana_bars: Array[ColorRect] = []
+## Under each player's frame, how to spend the mana they have (issue #201).
+var mana_prompts: Array[MotionPrompt] = []
 var guard_bars: Array[ColorRect] = []
 ## Whether player 1 has the tank's guard bar (F8).
 var _tank: bool = false
@@ -517,6 +519,13 @@ func _add_health_bar(slot: int, color: Color) -> void:
 	guard_bar.color = GUARD_COLOR
 	_layer.add_child(guard_bar)
 	guard_bars.append(guard_bar)
+	var prompt := MotionPrompt.new()
+	prompt.right_edge = left + BAR_WIDTH + 4.0
+	prompt.position = Vector2(left, top + 64.0)
+	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	prompt.visible = false
+	_layer.add_child(prompt)
+	mana_prompts.append(prompt)
 	# The tag, over the health bar's left end: only when there is more than one player.
 	var tag := Label.new()
 	tag.position = Vector2(left + 8.0, top + 2.0)
@@ -1457,6 +1466,7 @@ func _update_combo() -> void:
 			mana_bars[i].color = MANA_SHORT_COLOR
 		else:
 			mana_bars[i].color = MANA_FULL_COLOR if players[i].mana >= players[i].max_mana else MANA_COLOR
+		mana_prompts[i].show_for(players[i])
 		guard_bars[i].size.x = _bar_length(players[i].guard, players[i].max_guard, BAR_WIDTH)
 		guard_bars[i].color = GUARD_COLOR if players[i].can_guard() else GUARD_LOW_COLOR
 		var combo: int = _combat.combo_of(players[i])

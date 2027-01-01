@@ -195,7 +195,11 @@ func _test_the_prompt_shows_the_spell_that_can_be_paid() -> void:
 	player.mana = 30
 	stage._physics_process(1.0 / 60.0)
 	_check(prompt.visible and prompt.motion == PackedInt32Array([2, 3, 6]) and prompt.word == "Spell", "at a heavy spell's price it shows the fireball's motion (%s, %s)" % [prompt.word, prompt.motion])
-	_check("I" in prompt.button and "LT" in prompt.button, "and Special by its key and its pad button (%s)" % prompt.button)
+	# Heavy, the button he casts heavy spells with, and never a lone capital I (Ben's run of
+	# 2026-12-31: a dozen double motions ended on light under "+ I or (LT)").
+	_check(prompt.key == "L" and "(Y)" in prompt.pad, "and the heavy button by its key and its pad button (%s %s)" % [prompt.key, prompt.pad])
+	_check((load("res://data/moves/poc/super_fireball.tres") as Move).button == Buttons.HEAVY and (load("res://data/moves/poc/fireball_heavy.tres") as Move).button == Buttons.HEAVY, "which is the button both spells it shows are on")
+	_check(prompt.size.x > 0.0 and is_equal_approx(prompt.size.x, prompt._width()), "and it is as wide as what it draws (%.0f)" % prompt.size.x)
 	player.mana = 100
 	stage._physics_process(1.0 / 60.0)
 	_check(prompt.visible and prompt.motion == PackedInt32Array([2, 3, 6, 2, 3, 6]) and prompt.word == "Super", "a full bar shows the super's (%s, %s)" % [prompt.word, prompt.motion])

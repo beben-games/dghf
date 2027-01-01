@@ -10,7 +10,7 @@ The logs of the first playtest (#152) show mana at 100 at every checkpoint after
 
 Under a player's bars, right-aligned with their frame, one line:
 
-- **From a heavy spell's price (30):** "Spell", the fireball's motion as three arrows (down, down-forward, forward), then "+ I or (LT)", Special by its key and its pad button.
+- **From a heavy spell's price (30):** "Spell", the fireball's motion as three arrows (down, down-forward, forward), then the heavy button: "+", its key L drawn as a key cap, "or (Y)". (It was "+ I or (LT)", Special, until the evening: see the last section.)
 - **With a full bar:** "Super", the same three arrows and "x2", then the button.
 - **Below a heavy spell's price:** nothing.
 - **For a player who is down, and once the fight is over:** nothing.
@@ -58,3 +58,16 @@ And for the one over her head: shown at 30 mana with what the line under the bar
 ## For Ben to judge in play
 
 Whether the one over her head is seen, and whether it is in the way: it covers whoever stands behind her head in the lane above. Whether "until cast once" is the right moment to stop, or a few seconds would do. Whether "Spell" should name the spell, and whether showing only the fireball is enough.
+
+## The button nobody misreads, and a super that can be entered (2026-12-31, night, proposed)
+
+Ben's third play: "What's the super supposed to be? I'm not sure I was able to cast it." His run (19:04) has a full bar for 4,627 of its 6,565 ticks and a dozen double quarter circles, every one ended on **light**: eleven light fireballs. He never pressed Special once in the run; his three heavy fireballs were all on heavy.
+
+Two causes, both fixed here:
+
+- **The prompt named Special as "+ I or (LT)".** A capital I alone, in the game's font, is a bar. The prompt now names **heavy**, the button he already casts heavy spells with (Special after the motion still does the same): "+", then L in a drawn key cap, then "or (Y)".
+- **The reader cut every motion to 30 ticks** (`CommandReader.LONGEST_WINDOW`), whatever its move asked, and the super asks for 40. His double motions took 30 to 36 ticks. Played again with heavy in place of light, two of four of his tries would have cast the super, and none by Special, which also wants the first direction to begin inside the window. With the cut at 40, three of the four cast it by either button; the fourth pressed the button a tick before reaching forward.
+
+Not changed: 40 ticks (two thirds of a second) is still what the super asks. A first-time player on a keyboard may want more; that is a number for play to settle (`motion_window` in `data/moves/poc/super_fireball.tres`, and the cut with it). The pad's players are told (Y) where the left trigger also works.
+
+Tested: `tests/spells_on_special_test.gd` plays two of his double motions tick for tick, by heavy and by Special; `tests/hud_test.gd` holds the prompt's button to the button the spells are on.

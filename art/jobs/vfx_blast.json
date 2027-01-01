@@ -1,6 +1,6 @@
 {
  "concept": "vfx_blast",
- "note": "Issue #227, 2027-01-01. First four calls: Ben asked for sheets made for the blast's ring and flames; two ground rings drawn already lying down and two flames. He rejected the flames on sight (\"Flame pillars are ugly as hell, and the Jeanne blast shouldn't have projectiles conceptually. It's a single fireblast expanding outward\"), so none of the four is in the game.",
+ "note": "Issue #227, 2027-01-01. First four calls: Ben asked for sheets made for the blast's ring and flames; two ground rings drawn already lying down and two flames. He rejected the flames on sight (\"Flame pillars are ugly as hell, and the Jeanne blast shouldn't have projectiles conceptually. It's a single fireblast expanding outward\"), so none of the four is in the game. Next three calls: one single fireblast expanding outward, three ways (a rolling wall of flame as a flat ellipse, a filled wash of fire over the ground, a low dome), for Ben to pick from in play.",
  "calls": [
   {
    "id": "ring_ground_a",
@@ -44,6 +44,39 @@
     "artist": "pro",
     "game_pack": true,
     "description": "A low wave of fire erupting from the ground and rolling outward: a white-gold flash at the base, flames leaping up to waist height in a ragged crest, then falling back into embers and a wisp of smoke. Canvas 160 by 160, 8 frames at 20 fps, plays once, anchored at the bottom centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background."
+   }
+  },
+  {
+   "id": "blast_nova",
+   "endpoint": "/vfx",
+   "estimate": 8,
+   "body": {
+    "name": "jeanne fireblast nova",
+    "artist": "pro",
+    "game_pack": true,
+    "description": "One blast of fire bursting outward from a point on the ground in every direction, seen from the side at the low angle of a side-scrolling beat 'em up: a white-gold flash, then one thick rolling wall of orange-red flame, knee high, racing outward as a wide flat ellipse three times as wide as it is deep, to the canvas edges, then tearing into embers. One single shape, no separate flames. Canvas 512 by 224, 16 frames at 20 fps, plays once, anchored at the centre of the ellipse. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background."
+   }
+  },
+  {
+   "id": "blast_wash",
+   "endpoint": "/vfx",
+   "estimate": 8,
+   "body": {
+    "name": "jeanne fireblast wash",
+    "artist": "pro",
+    "game_pack": true,
+    "description": "A flood of fire washing outward over flat ground from its centre, seen from the side at a low angle so it is a wide flat ellipse: one filled sheet of flame, white-gold in the middle and orange-red at its ragged rim, growing until it fills the 512 by 192 canvas, then its middle burns out and the rim breaks into embers. Nothing rises higher than a shin. 16 frames at 20 fps, plays once, anchored at the centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background."
+   }
+  },
+  {
+   "id": "blast_dome",
+   "endpoint": "/vfx",
+   "estimate": 8,
+   "body": {
+    "name": "jeanne fireblast dome",
+    "artist": "pro",
+    "game_pack": true,
+    "description": "A fire explosion swelling outward from a point on the ground: a white-gold core, then one low wide dome of roiling orange-red fire, three times as wide as it is tall, growing to the left and right canvas edges, its base flat on the ground, then thinning to embers and a little smoke. Canvas 512 by 256, 16 frames at 20 fps, plays once, anchored at the bottom centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background."
    }
   }
  ]

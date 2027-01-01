@@ -402,6 +402,21 @@
             "seed": 2,
             "motion": "she turns her chest toward the viewer, lifts her face to the sky and spreads her arms wide: her right hand keeps its grip on the {weapon} and swings far out behind her, so the {weapon} lies level across her body at waist height with its point toward the front, and her shield arm swings far out in front of her with the shield held away from her body; she holds that open pose for a moment; then she brings her arms back in and returns to her stance; the {weapon} stays in her right hand in every frame; only her body, her shield and her {weapon} move; every frame drawn crisp and sharp"
         },
+        "_blast_f": {
+            "frames": 12,
+            "end": "still",
+            "motion": "she lifts the {weapon} upright in her right hand, its point to the sky, raising her fist to the height of her head; then she brings it straight down and sets its butt on the ground just in front of her feet, bending her knees as it lands, her shield held at her side; she holds that pose for a moment, the {weapon} standing upright on the ground with her hand on its shaft; then she straightens and returns to her stance; the {weapon} stays in her right hand in every frame; only her body, her shield and her {weapon} move; every frame drawn crisp and sharp"
+        },
+        "_blast_g": {
+            "frames": 12,
+            "end": "still",
+            "motion": "she drops onto her right knee and bows her head, and lays her open left hand flat on the ground in front of her, the shield on that forearm resting its rim on the ground; her right hand keeps the {weapon} upright beside her with its butt on the ground; she holds that kneeling pose for a moment; then she rises and returns to her stance; the {weapon} stays in her right hand in every frame; only her body, her shield and her {weapon} move; every frame drawn crisp and sharp"
+        },
+        "_blast_h": {
+            "frames": 12,
+            "end": "still",
+            "motion": "she turns the {weapon} in her right hand so that its point is down and lifts it to the height of her head; then she sinks onto one knee and pushes the point straight down into the ground in front of her feet; she holds that pose for a moment, kneeling with the {weapon} standing upright in the ground and her hand high on its shaft, her shield held at her side; then she rises, pulls the {weapon} out and returns to her stance; the {weapon} stays in her right hand in every frame; only her body, her shield and her {weapon} move; every frame drawn crisp and sharp"
+        },
         "_dash_heavy_c": {
             "frames": 12,
             "end": "still",

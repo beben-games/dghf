@@ -161,10 +161,18 @@ func _test_a_jump_out_of_a_run_keeps_its_speed() -> void:
 	_check(running["travel"] > walking["travel"] * 1.5, "so it carries much further than a walking jump (%.0f against %.0f)" % [running["travel"], walking["travel"]])
 	var held: Dictionary = _landing(run_up + _repeat(R | Buttons.DODGE | U, 2) + _repeat(R, 60))
 	_check(is_equal_approx(held["fastest"], run), "forward held in it neither slows nor speeds it (%.2f)" % held["fastest"])
-	# The dash's first, invincible ticks and the step back are not a run: no jump out of them.
+	# The dash's first, invincible ticks are not a run: no jump out of them.
 	f = _fighter([R | Buttons.DODGE, R | Buttons.DODGE | U, R | Buttons.DODGE | U])
 	_run(f, 3)
 	_check(f.state == Fighter.State.DODGE, "up in the dash's first ticks does not jump")
+	f.free()
+	# The step back, the dash with no direction, is held past its invincible ticks with up.
+	f = _fighter([Buttons.DODGE] + _repeat(Buttons.DODGE | U, 14))
+	var jumped: bool = false
+	for i in 14:
+		_run(f, 1)
+		jumped = jumped or f.state == Fighter.State.JUMP
+	_check(not jumped and f.state == Fighter.State.DODGE and f.state_ticks > f.dodge_invincible_to, "up held through the step back does not jump out of it")
 	f.free()
 
 

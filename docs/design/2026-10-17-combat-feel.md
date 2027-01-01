@@ -78,6 +78,6 @@ Issue #196. Ben, 2026-12-31: the jump "feels a little clunkier than I would expe
 
 **Not built, still open on the issue:** a short hop on a tap and a full jump on a hold; a quicker rise or fall (measured here, the jump tops out at 252 pixels, under a standing man's 260, and lasts 33 ticks, both unchanged; the issue's 237 is the arc's height without the game's ticks); and everything about getting behind an enemy.
 
-**What it may cost:** on a pad's stick, a run with the stick more than 22.5 degrees above level now jumps, as a walk already did (#182). A motion begun in the air (for a spell on landing) steers the jump a little.
+**What it may cost:** the jump can start on the run's first tick, so a dash with up held is eleven invincible ticks and then a jump at the run's speed, with none of the dash's slide to a stop: a dash jump. Whether that is wanted, or the run should last a few ticks first, is Ben's to say after playing. On a pad's stick, a run with the stick more than 22.5 degrees above level now jumps, as a walk already did (#182). A motion begun in the air (for a spell on landing) steers the jump a little.
 
 **Tested:** `tests/poc_player_test.gd` (a straight jump, a jump left alone, steering forward and back, the speed never past a walk's, no turning, the jump out of a run and its reach, none from the dash's first ticks).

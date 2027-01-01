@@ -1,0 +1,50 @@
+{
+ "concept": "vfx_blast",
+ "note": "Issue #227, 2027-01-01. First four calls: Ben asked for sheets made for the blast's ring and flames; two ground rings drawn already lying down and two flames. He rejected the flames on sight (\"Flame pillars are ugly as hell, and the Jeanne blast shouldn't have projectiles conceptually. It's a single fireblast expanding outward\"), so none of the four is in the game.",
+ "calls": [
+  {
+   "id": "ring_ground_a",
+   "endpoint": "/vfx",
+   "estimate": 8,
+   "body": {
+    "name": "jeanne blast ground ring A",
+    "artist": "pro",
+    "game_pack": true,
+    "description": "A shockwave of fire spreading along flat ground, seen from the side at the low angle of a side-scrolling beat 'em up, so its circle is a wide flat ellipse about three times as wide as it is deep: a white-gold flash at the centre, then a ring of orange-red flame racing outward along the ground to the canvas edge, low licks of flame on the ring, breaking into sparks. Fills the whole 512 by 192 canvas, 16 frames at 20 fps, plays once, anchored at the centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background."
+   }
+  },
+  {
+   "id": "ring_ground_b",
+   "endpoint": "/vfx",
+   "estimate": 8,
+   "body": {
+    "name": "jeanne blast ground ring B",
+    "artist": "pro",
+    "game_pack": true,
+    "description": "A small sun igniting on the ground, seen from the side so everything lies flat as a wide ellipse: a golden corona flares from a white core, then a ring of fire expands along the ground to the left and right canvas edges and breaks into sparks and embers. Nothing rises higher than a knee. Fills the whole 512 by 192 canvas, 16 frames at 20 fps, plays once, anchored at the centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background."
+   }
+  },
+  {
+   "id": "flame_pillar",
+   "endpoint": "/vfx",
+   "estimate": 8,
+   "body": {
+    "name": "jeanne blast flame pillar",
+    "artist": "pro",
+    "game_pack": true,
+    "description": "A gout of fire bursting up from the ground: a quick white-gold flash at the base, then a tongue of orange-red flame shooting up to the height of a person and curling, then breaking into sparks and embers that fade. Canvas 128 by 224, 8 frames at 20 fps, plays once, anchored at the bottom centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background."
+   }
+  },
+  {
+   "id": "flame_wave",
+   "endpoint": "/vfx",
+   "estimate": 6,
+   "body": {
+    "name": "jeanne blast flame wave",
+    "artist": "pro",
+    "game_pack": true,
+    "description": "A low wave of fire erupting from the ground and rolling outward: a white-gold flash at the base, flames leaping up to waist height in a ragged crest, then falling back into embers and a wisp of smoke. Canvas 160 by 160, 8 frames at 20 fps, plays once, anchored at the bottom centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background."
+   }
+  }
+ ]
+}

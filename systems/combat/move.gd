@@ -118,14 +118,12 @@ enum Special { NONE, MOTION, NEUTRAL, SIDE, DOWN }
 ## How large that sheet is drawn, against its own pixels, before the lane's depth. Its own
 ## number, apart from `projectile_size`, which is how far the projectile reaches.
 @export var projectile_art_scale: float = 1.0
-## A burst's sheet is laid on the ground (issue #227): as wide as it is upright, and only as
-## deep as the lanes the burst reaches, so it is not drawn over a lane it does not hit.
-@export var projectile_art_flat: bool = false
-## A second sheet, played several times along each lane the burst reaches, going out from
-## where it left (the blast's flames). Empty for none.
-@export var projectile_lane_art: StringName = &""
-## How large that sheet is drawn in the middle lane, against its own pixels.
-@export var projectile_lane_art_scale: float = 1.0
+## Over 0, a burst's sheet is laid on the ground (issue #227): as wide as it is upright, and
+## only as deep as the lanes the burst reaches, so it is not drawn over a lane it does not
+## hit. The number is the share of the sheet's cell height that lies on the ground at its
+## widest (0.74 for the round sun): that much of it is made as deep as the lanes, around the
+## sheet's anchor. 0 draws the sheet upright.
+@export var projectile_art_flat: float = 0.0
 
 
 ## Where the stick is for the Special button, from a numpad direction relative to the

@@ -34,8 +34,8 @@ func _initialize() -> void:
 	_test_a_fireball_flying_left_is_mirrored()
 	_test_an_every_lane_fireball_is_drawn_once_per_lane()
 	_test_a_flat_burst_lies_over_the_lanes_it_reaches()
-	_test_a_burst_sends_its_lane_art_out_along_the_lanes_it_reaches()
-	_test_the_blasts_lie_flat_and_send_flames_out()
+	_test_a_flat_burst_keeps_lying_when_the_pool_is_reshuffled()
+	_test_the_blasts_are_one_sheet_laid_on_the_ground()
 	_test_a_missile_is_turned_along_its_flight()
 	_test_a_projectile_that_hits_at_once_is_still_seen()
 	_test_a_sword_spent_flying_left_is_drawn_mirrored()
@@ -244,7 +244,7 @@ func _test_a_flat_burst_lies_over_the_lanes_it_reaches() -> void:
 	var burst: Move = _ring()
 	projectiles.spawn_from(burst, Vector2(400.0, 870.0), 1, 0, 1, 1.0)
 	_check(projectiles.art_rects(0) == [Rect2(Vector2(400.0, 870.0) - sun.anchor, sun.cell)], "a burst that does not say so is drawn upright, as before")
-	burst.projectile_art_flat = true
+	burst.projectile_art_flat = 0.74
 	burst.projectile_art_scale = 1.5
 	# Lanes 50 apart, as in the level, and 70 apart: half a lane is 25 and 35.
 	for lanes: PackedFloat32Array in [LANE_YS, PackedFloat32Array([860.0, 930.0, 1000.0])]:
@@ -260,7 +260,7 @@ func _test_a_flat_burst_lies_over_the_lanes_it_reaches() -> void:
 			_check(is_equal_approx(rect.get_center().y - ring, lanes[span[1]] - half) and is_equal_approx(rect.get_center().y + ring, lanes[span[2]] + half), "and with lanes %d apart its ring goes from half a lane behind lane %d to half a lane in front of lane %d (%.1f to %.1f)" % [int(half * 2.0), span[1], span[2], rect.get_center().y - ring, rect.get_center().y + ring])
 	projectiles.lane_ys = LANE_YS
 	var all: Move = _ring()
-	all.projectile_art_flat = true
+	all.projectile_art_flat = 0.74
 	all.projectile_all_lanes = true
 	projectiles.spawn_from(all, Vector2(400.0, 870.0), 2, 0, 1, 1.0)
 	var whole: Rect2 = projectiles.art_rects(projectiles.count() - 1)[0]
@@ -268,9 +268,18 @@ func _test_a_flat_burst_lies_over_the_lanes_it_reaches() -> void:
 	# Only a burst lies down: a fireball whose move said so flies upright.
 	var sword: Move = _spell(&"jeanne_flame_sword")
 	projectiles.spawn_from(sword, Vector2(400.0, 820.0), 1, 0, 1, 1.0)
-	sword.projectile_art_flat = true
+	sword.projectile_art_flat = 0.74
 	projectiles.spawn_from(sword, Vector2(400.0, 820.0), 1, 0, 1, 1.0)
 	_check(projectiles.art_rects(projectiles.count() - 1) == projectiles.art_rects(projectiles.count() - 2), "a fireball is drawn upright whatever its move says")
+	# What lies on the ground is around the sheet's anchor: a sheet whose anchor is off its
+	# middle (the taunt's pull, at 16 by 91 of its 387 by 192) is placed by it, both ways.
+	var off: Move = _ring()
+	off.projectile_art = &"jeanne_taunt_pull"
+	off.projectile_art_flat = 0.5
+	projectiles.spawn_from(off, Vector2(400.0, 820.0), 1, 0, 1, 1.0)
+	var placed: Rect2 = projectiles.art_rects(projectiles.count() - 1)[0]
+	var pull: EffectSheet = Vfx.sheet(&"jeanne_taunt_pull")
+	_check(is_equal_approx(placed.size.y, 300.0) and is_equal_approx(placed.position.x + pull.anchor.x, 400.0) and is_equal_approx(placed.position.y + placed.size.y * pull.anchor.y / pull.cell.y, 950.0), "a flat sheet's anchor is on its caster and on the middle of its lanes (%s)" % placed)
 	var nowhere := Projectiles.new()
 	nowhere.spawn_from(burst, Vector2(400.0, 870.0), 1, 0, 1, 1.0)
 	_check(nowhere.art_rects(0) == [Rect2(Vector2(400.0, 870.0) - sun.anchor * 1.5, sun.cell * 1.5)], "without the stage's lanes it is drawn upright")
@@ -278,114 +287,36 @@ func _test_a_flat_burst_lies_over_the_lanes_it_reaches() -> void:
 	projectiles.free()
 
 
-## A burst can name a second sheet, played several times along each lane it reaches, going out
-## from its caster (issue #227: the blast's flames). None in a lane it does not hit.
-func _test_a_burst_sends_its_lane_art_out_along_the_lanes_it_reaches() -> void:
-	var flame: EffectSheet = Vfx.sheet(&"jeanne_fire_hit")
-	var burst: Move = _ring()
-	burst.projectile_lane_art = &"jeanne_fire_hit"
-	burst.projectile_lane_art_scale = 2.0
-	for cast_from: int in [1, 2]:
-		var projectiles: Projectiles = _with_lanes()
-		projectiles.spawn_from(burst, Vector2(400.0, LANE_YS[cast_from] - 130.0), cast_from, 0, 1, LANE_SCALES[cast_from])
-		var reach: float = Projectiles.RADIUS * 7.0 * LANE_SCALES[cast_from]
-		var frames: Dictionary = {}  # "lane place" to the frames it showed
-		var first_on: Dictionary = {}  # to the tick it first showed on
-		var where: Dictionary = {}  # to [its lane, how far along the lane from the caster]
-		var most: int = 0
-		var fits: bool = true
-		for tick in burst.projectile_lifetime:
-			var draws: Array = projectiles.lane_art_draws(0)
-			most = maxi(most, draws.size())
-			for draw: Array in draws:
-				var rect: Rect2 = draw[0]
-				var lane: int = draw[2]
-				var s: float = 2.0 * LANE_SCALES[lane]
-				var key: String = "%d %d" % [lane, roundi(rect.get_center().x)]
-				if not frames.has(key):
-					frames[key] = []
-					first_on[key] = tick
-					where[key] = [lane, rect.get_center().x - 400.0]
-				frames[key].append(draw[1])
-				fits = fits and draw[1] >= 0 and draw[1] < flame.frames and absi(lane - cast_from) <= 1 and absf(rect.get_center().x - 400.0) <= reach + 18.0
-				# The fire sheet's flame ends at row 62 of its 96: its base is over the ground, under a man's waist.
-				var base: float = rect.position.y + 62.0 * s
-				fits = fits and is_equal_approx(rect.size.x, flame.cell.x * s) and base < LANE_YS[lane] - 30.0 * LANE_SCALES[lane] and base > LANE_YS[lane] - 70.0 * LANE_SCALES[lane]
-			projectiles.tick([])
-		var lanes: int = 3 if cast_from == 1 else 2
-		_check(frames.size() == lanes * 6, "cast from lane %d its flames show in 6 places along each of %d lanes (%d)" % [cast_from, lanes, frames.size()])
-		_check(fits, "each a frame of the sheet, at its lane's size, its flame at a body's height over a lane the burst reaches, within its reach")
-		_check(most <= frames.size(), "never more at once than there are places (%d)" % most)
-		var whole: bool = true
-		var in_order: bool = true
-		var apart: bool = true
-		var shifted: bool = true
-		for lane in range(cast_from - 1, mini(cast_from + 1, 2) + 1):
-			var row: Array = []  # [how far from the row's middle, the tick it first showed on]
-			var sum: float = 0.0
-			for key: String in where:
-				if where[key][0] == lane:
-					sum += where[key][1]
-			var middle: float = sum / 6.0
-			shifted = shifted and is_equal_approx(middle, (lane - cast_from) * 18.0)
-			for key: String in where:
-				if where[key][0] == lane:
-					row.append([absf(where[key][1] - middle), first_on[key]])
-					whole = whole and (frames[key] as Array).has(0) and (frames[key] as Array).has(flame.frames - 1)
-			row.sort()
-			apart = apart and row[0][0] > 20.0
-			in_order = in_order and row[0][1] == 0 and row[5][1] > row[0][1]
-			for k in range(1, row.size()):
-				in_order = in_order and row[k][1] >= row[k - 1][1]
-		_check(in_order, "in each lane the nearest to the caster come out on the first tick and the farther ones later")
-		_check(apart, "none stands on the caster")
-		_check(shifted, "each lane's row is shifted 18 pixels sideways from the next")
-		_check(whole, "and every one plays from its first frame to its last before the burst ends")
-		_check(projectiles.count() == 0, "(the burst is over after its %d ticks)" % burst.projectile_lifetime)
-		projectiles.free()
-	var plain: Projectiles = _with_lanes()
-	plain.spawn_from(_ring(), Vector2(400.0, 820.0), 1, 0, 1, 1.0)
-	_check(plain.lane_art_draws(0).is_empty(), "a burst that names none has none")
-	# One moved into another's place in the pool keeps its own drawing.
+## One moved into another's place in the pool keeps its own drawing (issue #227).
+func _test_a_flat_burst_keeps_lying_when_the_pool_is_reshuffled() -> void:
+	var projectiles: Projectiles = _with_lanes()
 	var flat: Move = _ring()
-	flat.projectile_art_flat = true
-	flat.projectile_lane_art = &"jeanne_fire_hit"
-	flat.projectile_lane_art_scale = 2.0
-	plain.spawn_from(flat, Vector2(400.0, 820.0), 1, 0, 1, 1.0)
-	plain.remove(0)
-	var moved: Array = plain.lane_art_draws(0)
-	_check(plain.count() == 1 and not moved.is_empty() and is_equal_approx((moved[0][0] as Rect2).size.x, flame.cell.x * 2.0 * LANE_SCALES[(moved[0][2] as int)]) and plain.art_rects(0)[0].size.y < plain.art_rects(0)[0].size.x, "a flat burst with flames moved into a plain one's place is still flat, with its flames at their size")
-	plain.spawn_from(_ring(), Vector2(400.0, 820.0), 1, 0, 1, 1.0)
-	plain.remove(0)
-	_check(plain.count() == 1 and plain.lane_art_draws(0).is_empty() and plain.art_rects(0)[0].size.y == plain.art_rects(0)[0].size.x, "and a plain one moved into its place is upright, with none")
-	# Only a burst sends them out.
-	var sword: Move = _spell(&"jeanne_flame_sword")
-	sword.projectile_lane_art = &"jeanne_fire_hit"
-	plain.spawn_from(sword, Vector2(400.0, 820.0), 1, 0, 1, 1.0)
-	_check(plain.lane_art_draws(plain.count() - 1).is_empty(), "a fireball that names the sheet sends none out")
-	plain.free()
-	# A stage that gives the lanes and no sizes for them: every lane's flames at the move's size.
-	var unsized := Projectiles.new()
-	unsized.lane_ys = LANE_YS
-	unsized.spawn_from(flat, Vector2(400.0, 820.0), 1, 0, 1, 1.0)
-	var even: bool = not unsized.lane_art_draws(0).is_empty()
-	for draw: Array in unsized.lane_art_draws(0):
-		even = even and is_equal_approx((draw[0] as Rect2).size.x, flame.cell.x * 2.0)
-	_check(even, "without sizes for the lanes the flames are all the move's size")
-	unsized.free()
+	flat.projectile_art_flat = 0.74
+	projectiles.spawn_from(_ring(), Vector2(400.0, 820.0), 1, 0, 1, 1.0)
+	projectiles.spawn_from(flat, Vector2(400.0, 820.0), 1, 0, 1, 1.0)
+	projectiles.remove(0)
+	var moved: Rect2 = projectiles.art_rects(0)[0]
+	_check(projectiles.count() == 1 and is_equal_approx(moved.size.y * 0.74, 150.0), "a flat burst moved into an upright one's place still lies over its lanes (%s)" % moved)
+	projectiles.spawn_from(_ring(), Vector2(400.0, 820.0), 1, 0, 1, 1.0)
+	projectiles.remove(0)
+	var upright: Rect2 = projectiles.art_rects(0)[0]
+	_check(projectiles.count() == 1 and upright.size.y == upright.size.x, "and an upright one moved into its place is upright")
+	projectiles.free()
 
 
-func _test_the_blasts_lie_flat_and_send_flames_out() -> void:
+## The blasts' own drawing (issue #227): one sheet, laid on the ground over the lanes each
+## reaches. Ben, 2027-01-01: "It's a single fireblast expanding outward".
+func _test_the_blasts_are_one_sheet_laid_on_the_ground() -> void:
 	for id: String in ["blast_light", "blast_heavy"]:
 		var move: Move = load("res://data/moves/poc/%s.tres" % id)
-		_check(move.get("projectile_art_flat") == true and move.get("projectile_lane_art") == &"jeanne_fire_hit", "%s lies on the ground and sends the fire sheet out along its lanes" % id)
-		var flame: EffectSheet = Vfx.sheet(&"jeanne_fire_hit")
-		_check(move.projectile_lifetime >= flame.frames * Projectiles.LANE_ART_TICKS, "%s lasts long enough for a flame to play through (%d ticks)" % [id, move.projectile_lifetime])
-	var named := Move.new()
-	named.projectile_lane_art = &"rock"
-	_check(Vfx.names_of([named]) == [&"rock"], "what a move sends out along its lanes is among the sheets it can show")
+		var flat: float = move.get("projectile_art_flat")
+		_check(Vfx.sheet(move.projectile_art) != null and flat > 0.0 and flat <= 1.0, "%s is drawn from one sheet, laid on the ground (%s, %.2f)" % [id, move.projectile_art, flat])
+		_check(move.projectile_count <= 1 and move.projectile_lane_reach == 1, "and sends one thing out, to its lane and the lanes beside it")
+	var light: Move = load("res://data/moves/poc/blast_light.tres")
+	var heavy: Move = load("res://data/moves/poc/blast_heavy.tres")
+	_check(heavy.projectile_art_scale > light.projectile_art_scale, "the heavy blast is drawn the larger")
 	var sweep: Move = load("res://data/moves/poc/super_fireball.tres")
-	_check(sweep.get("projectile_art_flat") == false and sweep.get("projectile_lane_art") == &"", "the super is drawn as it was")
+	_check(sweep.get("projectile_art_flat") == 0.0, "the super is drawn as it was")
 
 
 func _test_a_missile_is_turned_along_its_flight() -> void:

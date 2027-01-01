@@ -20,12 +20,11 @@ static func sheet(name: StringName) -> EffectSheet:
 	return _sheets[name]
 
 
-## Every sheet `moves` can show, each once: their projectiles' art, what those send out along
-## their lanes, and their hits' impacts.
+## Every sheet `moves` can show, each once: their projectiles' art and their hits' impacts.
 static func names_of(moves: Array[Move]) -> Array[StringName]:
 	var names: Array[StringName] = []
 	for move in moves:
-		var named: Array[StringName] = [move.projectile_art, move.projectile_lane_art]
+		var named: Array[StringName] = [move.projectile_art]
 		if move.projectile_hit != null:
 			named.append(move.projectile_hit.impact_art)
 		for box in move.hit_boxes:

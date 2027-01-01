@@ -39,6 +39,4 @@ projectile_pierce = true
 projectile_grow = 1
 projectile_art = &"jeanne_sun"
 projectile_art_scale = 1.0
-projectile_art_flat = true
-projectile_lane_art = &"jeanne_fire_hit"
-projectile_lane_art_scale = 2.2
+projectile_art_flat = 0.74

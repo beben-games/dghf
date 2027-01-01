@@ -21,6 +21,7 @@ func _initialize() -> void:
 	_test_tokens_and_damage()
 	_test_a_body_hit_in_its_swing_swings_again()
 	_test_bodies_hit_in_their_swings_do_not_silence_the_crowd()
+	_test_a_body_hit_before_its_swing_begins_gives_the_token_back()
 	_test_death_and_pool()
 	_test_player_dies()
 	_test_spacing()
@@ -174,6 +175,8 @@ func _test_bodies_hit_in_their_swings_do_not_silence_the_crowd() -> void:
 				body.take_hit(_tap(), -body.facing)
 				cut += 1
 	_check(cut >= _crowd.attack_tokens, "more swings were cut short than the crowd has tokens (%d)" % cut)
+	# One tick with no tap: a body tapped on the loop's last tick gives its token back on this one.
+	_run(1)
 	var holding: int = 0
 	for body in _crowd.alive():
 		if body.has_token and body.state != Body.State.ATTACK and not body.wants_attack:
@@ -186,6 +189,23 @@ func _test_bodies_hit_in_their_swings_do_not_silence_the_crowd() -> void:
 			if body.state == Body.State.ATTACK and body.move_frame == 1:
 				swings += 1
 	_check(swings >= 6, "left alone, the crowd goes on attacking (%d swings in ten seconds)" % swings)
+
+
+## The other half of issue #200: handed the token and hit before the swing began.
+func _test_a_body_hit_before_its_swing_begins_gives_the_token_back() -> void:
+	_fight()
+	_player.max_health = 100000
+	_player.health = 100000
+	var body: CrowdBody = _crowd.spawn(1, 960.0 + _crowd.reach - 20.0, -1)
+	_run(1)
+	# As the director leaves it when it lets a body swing, before the body's own tick.
+	body.has_token = true
+	body.wants_attack = true
+	body.take_hit(_tap(), 1)
+	_check(body.state == Body.State.HITSTUN and body.has_token, "hit with the token in hand, before the swing")
+	_run(1)
+	_check(not body.has_token and not body.wants_attack, "it gives the token back, and no longer means to swing")
+	_check(_until_swinging(body, 600), "and swings again within ten seconds")
 
 
 func _test_death_and_pool() -> void:

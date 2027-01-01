@@ -10,6 +10,9 @@ extends Body
 # Tuning, in pixels and ticks. Starting points to tune by playing.
 @export var walk_speed: float = 7.0
 @export var jump_speed: float = 30.0
+## How much a direction held in a jump changes its speed along the lane each tick, in pixels
+## per tick (issue #196). It steers up to a walk's speed; a jump out of a run keeps the run's.
+@export var air_steer: float = 0.35
 ## Ticks the other way must be held before the fighter turns around. A quick tap, as in
 ## a motion input, does not turn it, so a motion read relative to the facing holds up.
 @export var turn_ticks: int = 4
@@ -251,6 +254,7 @@ func _tick_crouch() -> void:
 
 func _tick_jump() -> void:
 	_try_moves(true)
+	_steer()
 	if _fall():
 		move = null
 		_enter(State.IDLE)
@@ -260,6 +264,7 @@ func _tick_jump() -> void:
 ## the jump carries on.
 func _tick_air_attack() -> void:
 	var cancelled: bool = _try_moves(true)
+	_steer()
 	if _fall():
 		move = null
 		_enter(State.IDLE)
@@ -270,6 +275,16 @@ func _tick_air_attack() -> void:
 	if move_frame >= move.total_frames:
 		move = null
 		_enter(State.JUMP)
+
+
+## A direction held in a jump steers it (issue #196): towards a walk's speed that way, a little
+## each tick. A jump already faster that way, out of a run, keeps its speed. Nothing held
+## leaves the jump as it is. She does not turn round in the air.
+func _steer() -> void:
+	var direction: int = int(input.held(Buttons.RIGHT)) - int(input.held(Buttons.LEFT))
+	if direction == 0 or _air_speed * direction >= walk_speed:
+		return
+	_air_speed = move_toward(_air_speed, direction * walk_speed, air_steer)
 
 
 ## One tick of the jump's arc. True on the tick it lands.
@@ -385,6 +400,11 @@ func _tick_dodge() -> void:
 		x = clampf(x + dodge_direction * dodge_speed, bounds.x, bounds.y)
 	elif input.held(Buttons.DODGE) and not _dodge_back:
 		facing = dodge_direction
+		if _wants_jump():
+			# A jump out of the run keeps the run's speed (issue #196).
+			_start_jump(dodge_direction)
+			_air_speed = dodge_direction * run_speed
+			return
 		x = clampf(x + dodge_direction * run_speed, bounds.x, bounds.y)
 		return
 	else:

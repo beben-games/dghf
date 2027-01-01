@@ -100,6 +100,7 @@ const JOIN_HELP: String = "        Any button on another pad joins, up to 3 play
 const PAUSE_HELP: String = """PAUSED        Tab, Esc or (Start): back to the fight        M or (Back): main menu
 
 Move: A, D or the stick         Jump: W, Space or (A)         Crouch: S         Change lane: Q, E or the shoulders
+A direction held in a jump steers it. A jump out of a run keeps the run's speed.
 Light attack: J or (X)          Heavy attack, a launcher: L or (Y)          Both work in a jump
 Guard: hold K or (B)            Dash: Shift or the right trigger with a direction, held to keep running; alone, a step back
 A landed hit frees you: after a swing connects, anything can follow at once. A miss commits you to the swing.

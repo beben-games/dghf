@@ -17,6 +17,8 @@ var _projectiles: Projectiles
 func _initialize() -> void:
 	_test_walk()
 	_test_jump()
+	_test_steering_in_the_air()
+	_test_a_jump_out_of_a_run_keeps_its_speed()
 	_test_crouch()
 	_test_lane_change()
 	_test_light_attack()
@@ -96,6 +98,73 @@ func _test_jump() -> void:
 	_check(ticks < 60, "the jump lands within a second (took %d ticks)" % ticks)
 	_check(f.height == 0.0 and f.state == Fighter.State.IDLE, "landing returns to idle on the ground")
 	_check(f.previous_state == Fighter.State.JUMP, "after landing, the state before idle is the jump")
+	f.free()
+
+
+## Where a fighter fed `samples` lands, and the fastest it moved along the lane on the way.
+func _landing(samples: Array) -> Dictionary:
+	var f := _fighter(samples)
+	var jumped: bool = false
+	var fastest: float = 0.0
+	var start: float = f.x
+	var ticks: int = 0
+	while ticks < 300 and not (jumped and f.state != Fighter.State.JUMP):
+		var before: float = f.x
+		_run(f, 1)
+		if f.state == Fighter.State.JUMP:
+			if not jumped:
+				start = before
+			jumped = true
+			fastest = maxf(fastest, absf(f.x - before))
+		ticks += 1
+	var out: Dictionary = {"jumped": jumped, "travel": f.x - start, "fastest": fastest}
+	f.free()
+	return out
+
+
+## Issue #196: a direction held in the air steers the jump, up to a walk's speed.
+func _test_steering_in_the_air() -> void:
+	var straight: Dictionary = _landing([U] + _repeat(0, 60))
+	_check(straight["jumped"] and straight["travel"] == 0.0, "a jump with nothing held goes straight up and down")
+	var forward: Dictionary = _landing(_repeat(U | R, 2) + _repeat(0, 60))
+	var probe := _fighter([])
+	var walk: float = probe.walk_speed
+	probe.free()
+	_check(forward["travel"] > 150.0 and is_equal_approx(forward["fastest"], walk), "a jump started with forward held, then let go, drifts at a walk's speed all the way, as before (%.0f)" % forward["travel"])
+	var steered: Dictionary = _landing([U] + _repeat(R, 60))
+	_check(steered["travel"] > 80.0 and steered["travel"] < forward["travel"], "forward held after a straight take-off carries her forward, less far than a jump that left forward (%.0f against %.0f)" % [steered["travel"], forward["travel"]])
+	_check(steered["fastest"] <= walk + 0.001, "and never faster than a walk (%.2f)" % steered["fastest"])
+	var pulled: Dictionary = _landing(_repeat(U | R, 2) + _repeat(L, 60))
+	_check(pulled["travel"] < forward["travel"] - 60.0, "back held in a forward jump shortens it (%.0f against %.0f)" % [pulled["travel"], forward["travel"]])
+	# She does not turn round in the air.
+	var f := _fighter(_repeat(U | R, 2) + _repeat(L, 20))
+	_run(f, 15)
+	_check(f.state == Fighter.State.JUMP and f.facing == 1, "she keeps facing the way she left")
+	f.free()
+
+
+func _test_a_jump_out_of_a_run_keeps_its_speed() -> void:
+	# Dash right and keep it held to run, then up.
+	var run_up: Array[int] = _repeat(R | Buttons.DODGE, 24)
+	var f := _fighter(run_up + _repeat(R | Buttons.DODGE | U, 2) + _repeat(0, 60))
+	_run(f, 24)
+	_check(f.state == Fighter.State.DODGE, "the dash held is a run")
+	var run: float = f.run_speed
+	_run(f, 1)
+	_check(f.state == Fighter.State.JUMP, "up in a run is a jump")
+	var before: float = f.x
+	_run(f, 1)
+	_check(is_equal_approx(f.x - before, run), "that keeps the run's speed (%.1f a tick)" % (f.x - before))
+	f.free()
+	var running: Dictionary = _landing(run_up + _repeat(R | Buttons.DODGE | U, 2) + _repeat(0, 60))
+	var walking: Dictionary = _landing(_repeat(U | R, 2) + _repeat(0, 60))
+	_check(running["travel"] > walking["travel"] * 1.5, "so it carries much further than a walking jump (%.0f against %.0f)" % [running["travel"], walking["travel"]])
+	var held: Dictionary = _landing(run_up + _repeat(R | Buttons.DODGE | U, 2) + _repeat(R, 60))
+	_check(is_equal_approx(held["fastest"], run), "forward held in it neither slows nor speeds it (%.2f)" % held["fastest"])
+	# The dash's first, invincible ticks and the step back are not a run: no jump out of them.
+	f = _fighter([R | Buttons.DODGE, R | Buttons.DODGE | U, R | Buttons.DODGE | U])
+	_run(f, 3)
+	_check(f.state == Fighter.State.DODGE, "up in the dash's first ticks does not jump")
 	f.free()
 
 

@@ -66,3 +66,18 @@ After playing the spike: the character moves a little when hitting, but it isn't
 - **Walking off needs a held direction**, and happens on the tick after the hitstop; the active frames that remain are dropped. A multi-hit move cut this way loses its later hits.
 - **No double-tap dash yet**, only the button. A double tap is a reading problem on the keyboard's A and D and can come later.
 - **Ben's quirks from the spike are not fixed here**; they go on issue #80 as he lists them.
+
+## The jump: steering, and a jump out of a run (2026-12-31, proposed)
+
+Issue #196. Ben, 2026-12-31: the jump "feels a little clunkier than I would expect for fighting game mechanics". Of the four things the issue lists as possible causes, he picked two to build before the weekend's playtest, as a proposal on a branch; which of them it is, and the rest, stays open. **Jumping over an enemy is not touched:** an enemy in her lane still stays on the side of her it was on, and that question goes to the meeting as the issue says.
+
+- **A direction held in the air steers the jump.** Each tick it moves her speed along the lane by 0.35 (`Fighter.air_steer`) towards a walk's speed that way, 7. A straight jump with forward held from take-off lands 164 pixels forward, where a jump that left with forward held lands 231; back held through a forward jump shortens it to 46. With nothing held the jump is exactly as it was, so a jump aimed at take-off and left alone has not changed. (At 0.6, tried first, back held through a forward jump landed her 61 pixels behind where she left, which is a platformer's jump more than a fighting game's.)
+- **A jump out of a run keeps the run's speed.** Up (or the jump button) while the dash is held as a run jumps at 12 a tick, 396 pixels, where a jump could not start from a run at all: she had to let go, slide to a stop and jump at a walk's pace. Forward held in it neither slows nor speeds it; back held shortens it to 211. The dash's first, invincible ticks and the step back do not jump.
+- She still does not turn round in the air, and an air attack follows the steered arc.
+- A rising move (the launcher followed with up held) is not steered until it has ended and become a jump.
+
+**Not built, still open on the issue:** a short hop on a tap and a full jump on a hold; a quicker rise or fall (measured here, the jump tops out at 252 pixels, under a standing man's 260, and lasts 33 ticks, both unchanged; the issue's 237 is the arc's height without the game's ticks); and everything about getting behind an enemy.
+
+**What it may cost:** on a pad's stick, a run with the stick more than 22.5 degrees above level now jumps, as a walk already did (#182). A motion begun in the air (for a spell on landing) steers the jump a little.
+
+**Tested:** `tests/poc_player_test.gd` (a straight jump, a jump left alone, steering forward and back, the speed never past a walk's, no turning, the jump out of a run and its reach, none from the dash's first ticks).

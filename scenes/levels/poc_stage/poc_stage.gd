@@ -1255,7 +1255,7 @@ func _log_hit(target: Body, attacker: Body, cause: StringName, landed: bool, dam
 		if landed and (target as Prop).broken():
 			run_log.barrel(_tick, by)
 		return
-	run_log.hit(by if target.fights() else 0, on, landed, damage)
+	run_log.hit(by if target.fights() else 0, on, landed, damage, _kind_name(attacker), String(cause))
 	if not landed:
 		return
 	if broke:

@@ -295,6 +295,16 @@ func _test_a_level_is_logged_from_its_start_to_its_clear() -> void:
 		var one: Dictionary = ((waves[1].get("stretch", {}) as Dictionary).get("players", [{}]) as Array)[0]
 		_check(one.get("hits") == 3 and one.get("damage") == dealt and one.get("kills") == 2, "the second wave's line counts the first wave's fight: 3 hits landed on men (not the barrel's), their damage, 2 kills (%s)" % one)
 		_check(one.get("hits_taken") == 2 and one.get("blocked") == 1 and one.get("damage_taken") == taken, "2 hits taken, 1 blocked, the health they cost")
+		var from: Dictionary = one.get("taken", {})
+		var from_hits: int = 0
+		var from_damage: int = 0
+		var from_blocked: int = 0
+		for entry: Dictionary in from.values():
+			from_hits += int(entry["hits"])
+			from_damage += int(entry["damage"])
+			from_blocked += int(entry["blocked"])
+		_check(from_hits == 2 and from_blocked == 1 and from_damage == taken, "each counted under the enemy and the blow it came from, adding up to the same (%s)" % from)
+		_check(int((from.get("small_fry.jab", {}) as Dictionary).get("blocked", 0)) == 1 and int((from.get("small_fry.shield_bash", {}) as Dictionary).get("hits", 0)) == 1, "the jab blocked and the bash that broke the guard, by name (%s)" % from)
 		_check(one.get("moves") == {"light": 1.0}, "and the one move started (%s)" % [one.get("moves")])
 	var last: Dictionary = lines[-1]
 	_check(last["e"] == "run_end" and last["how"] == "clear" and last["test_key"] == false and last["t"] == end_tick, "the last line: cleared, on the tick it was, with no test key (%s, %s, tick %s)" % [last["e"], last.get("how"), last["t"]])

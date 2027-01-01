@@ -1,4 +1,4 @@
-# Combat feel: a landed hit frees you, a dash with a running attack, lights that step forward
+# Combat feel: a landed hit frees you, a dash with a running attack, lights that stepped forward (until 2026-12-31)
 
 **Date:** 2026-10-17. **Issue:** #80. **Agreed with:** Ben, after playing the enemy kinds ("the feel is too clunky because our character can't move and hit at the same time") and a spike of this on a branch ("much better, a few minor quirks to fix"). The rule is Ben's and his Claude's together; the numbers are Claude's, to tune by playing.
 
@@ -34,9 +34,24 @@ The alternative, for the meeting: a blocked swing as a plain whiff, with no canc
 
 Shift (the right trigger) with a direction is the dodge as before: a short dash along the lane with invincible ticks in the middle. Kept held past them, it is a **run** along the lane until let go, with no invincibility. Light or heavy during the dash or the run is a **running attack**: a lunge that carries the fighter on (`dash_light`, which chains into the second light, the heavy and the fireball on hit; `dash_heavy`, a launcher). Shift alone is still the step back, and never runs.
 
-## Lights that step forward
+## Lights that step forward (taken out on 2026-12-31)
 
-The light and the second light carry the fighter forward a little during their hits, so a chain walks into the crowd on its own.
+The light and the second light carried the fighter forward a little during their hits, so a chain walked into the crowd on its own.
+
+**Taken out (Ben, 2026-12-31, after playing the level):** "the standing light attack should never move the character, it feels very bad gameplay wise". The light and the second light have no `travel` any more, as the third light and the heavy never had: a standing attack leaves her where she stands. The running attacks still carry her, which is what they are for. The crowd's swings and the boss's have their own files and keep their steps; the sandbox's big dummies swing the player's lights, so theirs are gone too. `travel` and its easing stay in `Move`.
+
+What it changes in play: a lone light moved her 41 pixels, whether it touched or not, so a poke at the edge of her reach slid her into the crowd. That is gone.
+
+**What it costs, measured in review against a standing man** (today's moves against copies that step as before): the step was also what kept a slow string connected, since a landed light slides the body back 54 pixels and the second light 44, and she no longer follows.
+
+| Case | With the step | Without |
+|---|---|---|
+| Farthest gap a lone light reaches | 340 px | 318 px |
+| Light, light, light pressed 14 ticks apart or faster | connects | the same, but the second light misses at gaps of 280 to 286 |
+| Pressed 18 ticks apart | connects | the third hit is lost at gaps of 226 to 247, the second at 271 to 319 |
+| Pressed 24 ticks apart | connects | the third hit is lost from a gap of 223, the second and third from 267 |
+
+So a player who presses slowly, from mid range, drops the string where a fast one does not. **For Ben to judge in play.** If it shows, the fix that keeps her still is less knockback on the first two lights (9 and 7 today) or a little more reach (265), not a step.
 
 ## Eased travel (Ben's quirk, 2026-10-17)
 
@@ -48,7 +63,7 @@ After playing the spike: the character moves a little when hitting, but it isn't
 |---|---|---|
 | Run speed | 12 px a tick | `Fighter.run_speed` |
 | The dodge's speed and invincible ticks | 18, ticks 2 to 11 of 16, as before | `Fighter.dodge_*` |
-| Light, second light step | 4, 5 px a tick at full speed, eased over the hits, settling over 6 frames (about 40 px in all) | `travel`, `travel_settle` in `light.tres`, `light_2.tres` |
+| Light, second light step | none since 2026-12-31 (it was 4 and 5 px a tick, eased, about 40 px in all) | `travel`, `travel_settle` in a move's file |
 | Running light | 12 damage, hits frames 4 to 12 of 22, travels 9 a tick at the run's pace, settling over 8 | `dash_light.tres` |
 | Running heavy | 20 damage, a launch of 24, hits frames 8 to 16 of 30, travels 11, settling over 10 | `dash_heavy.tres` |
 | The shield bash's lunge | 6 a tick eased, settling over 8 | `shield_bash.tres` |

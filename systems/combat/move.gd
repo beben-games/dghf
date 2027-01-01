@@ -60,8 +60,8 @@ enum Special { NONE, MOTION, NEUTRAL, SIDE, DOWN }
 @export var rise: float = 0.0
 @export var rise_frame: int = 0
 @export var rise_forward: float = 0.0
-## Pixels a tick, at full speed, the user moves forward during the move (a spinning kick that
-## travels; a light that steps). Eased (issue #80, Ben's quirk): it rises over the hit frames
+## Pixels a tick, at full speed, the user moves forward during the move (a running attack,
+## an enemy's chop). The player's standing lights have none (Ben, 2026-12-31). Eased (issue #80, Ben's quirk): it rises over the hit frames
 ## and settles to nothing over `travel_settle` frames after them, so the fighter never
 ## starts or stops in one tick. A running attack sets `travel_ease_in` false to keep the
 ## run's pace into the hit.

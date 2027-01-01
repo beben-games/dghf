@@ -1,0 +1,96 @@
+{
+ "concept": "vfx_blast",
+ "note": "Issue #227, 2027-01-01. First four calls: Ben asked for sheets made for the blast's ring and flames; two ground rings drawn already lying down and two flames. He rejected the flames on sight (\"Flame pillars are ugly as hell, and the Jeanne blast shouldn't have projectiles conceptually. It's a single fireblast expanding outward\"), so none of the four is in the game. Next three calls: one single fireblast expanding outward, three ways (a rolling wall of flame as a flat ellipse, a filled wash of fire over the ground, a low dome), for Ben to pick from in play. Ben picked the wash (\"Use the wash, but make sure it doesn't get trimmed on its bigger size\"): its later frames were cut at the canvas edges, so the next call asks the same effect, through its conversation, to stay inside the canvas.",
+ "calls": [
+  {
+   "id": "ring_ground_a",
+   "endpoint": "/vfx",
+   "estimate": 8,
+   "body": {
+    "name": "jeanne blast ground ring A",
+    "artist": "pro",
+    "game_pack": true,
+    "description": "A shockwave of fire spreading along flat ground, seen from the side at the low angle of a side-scrolling beat 'em up, so its circle is a wide flat ellipse about three times as wide as it is deep: a white-gold flash at the centre, then a ring of orange-red flame racing outward along the ground to the canvas edge, low licks of flame on the ring, breaking into sparks. Fills the whole 512 by 192 canvas, 16 frames at 20 fps, plays once, anchored at the centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background."
+   }
+  },
+  {
+   "id": "ring_ground_b",
+   "endpoint": "/vfx",
+   "estimate": 8,
+   "body": {
+    "name": "jeanne blast ground ring B",
+    "artist": "pro",
+    "game_pack": true,
+    "description": "A small sun igniting on the ground, seen from the side so everything lies flat as a wide ellipse: a golden corona flares from a white core, then a ring of fire expands along the ground to the left and right canvas edges and breaks into sparks and embers. Nothing rises higher than a knee. Fills the whole 512 by 192 canvas, 16 frames at 20 fps, plays once, anchored at the centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background."
+   }
+  },
+  {
+   "id": "flame_pillar",
+   "endpoint": "/vfx",
+   "estimate": 8,
+   "body": {
+    "name": "jeanne blast flame pillar",
+    "artist": "pro",
+    "game_pack": true,
+    "description": "A gout of fire bursting up from the ground: a quick white-gold flash at the base, then a tongue of orange-red flame shooting up to the height of a person and curling, then breaking into sparks and embers that fade. Canvas 128 by 224, 8 frames at 20 fps, plays once, anchored at the bottom centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background."
+   }
+  },
+  {
+   "id": "flame_wave",
+   "endpoint": "/vfx",
+   "estimate": 6,
+   "body": {
+    "name": "jeanne blast flame wave",
+    "artist": "pro",
+    "game_pack": true,
+    "description": "A low wave of fire erupting from the ground and rolling outward: a white-gold flash at the base, flames leaping up to waist height in a ragged crest, then falling back into embers and a wisp of smoke. Canvas 160 by 160, 8 frames at 20 fps, plays once, anchored at the bottom centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background."
+   }
+  },
+  {
+   "id": "blast_nova",
+   "endpoint": "/vfx",
+   "estimate": 8,
+   "body": {
+    "name": "jeanne fireblast nova",
+    "artist": "pro",
+    "game_pack": true,
+    "description": "One blast of fire bursting outward from a point on the ground in every direction, seen from the side at the low angle of a side-scrolling beat 'em up: a white-gold flash, then one thick rolling wall of orange-red flame, knee high, racing outward as a wide flat ellipse three times as wide as it is deep, to the canvas edges, then tearing into embers. One single shape, no separate flames. Canvas 512 by 224, 16 frames at 20 fps, plays once, anchored at the centre of the ellipse. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background."
+   }
+  },
+  {
+   "id": "blast_wash",
+   "endpoint": "/vfx",
+   "estimate": 8,
+   "body": {
+    "name": "jeanne fireblast wash",
+    "artist": "pro",
+    "game_pack": true,
+    "description": "A flood of fire washing outward over flat ground from its centre, seen from the side at a low angle so it is a wide flat ellipse: one filled sheet of flame, white-gold in the middle and orange-red at its ragged rim, growing until it fills the 512 by 192 canvas, then its middle burns out and the rim breaks into embers. Nothing rises higher than a shin. 16 frames at 20 fps, plays once, anchored at the centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background."
+   }
+  },
+  {
+   "id": "blast_dome",
+   "endpoint": "/vfx",
+   "estimate": 8,
+   "body": {
+    "name": "jeanne fireblast dome",
+    "artist": "pro",
+    "game_pack": true,
+    "description": "A fire explosion swelling outward from a point on the ground: a white-gold core, then one low wide dome of roiling orange-red fire, three times as wide as it is tall, growing to the left and right canvas edges, its base flat on the ground, then thinning to embers and a little smoke. Canvas 512 by 256, 16 frames at 20 fps, plays once, anchored at the bottom centre. Pixel art for a 1080p beat 'em up with 230 px tall characters, lit from the top left, transparent background."
+   }
+  },
+  {
+   "id": "blast_wash_whole",
+   "endpoint": "/vfx",
+   "estimate": 4,
+   "body": {
+    "name": "jeanne fireblast wash",
+    "artist": "pro",
+    "game_pack": true,
+    "description": "The fire is cut off by the canvas edges in the later frames. Keep the same animation, colours and timing, but make it fit inside the same 512 by 192 canvas: at its largest the fire is an ellipse 470 wide and 170 deep, centred, with an empty transparent margin all round. Nothing touches any canvas edge in any frame, embers included.",
+    "effect_id": "6e687d89-676e-469a-abda-985337daf4d2",
+    "conversation": "Nl07w45qAQNl3rHKbg4dOA.995f78815421ae361e1373709cf10d5e381cf6ee021ce1d83fa9934454a14e78"
+   }
+  }
+ ]
+}

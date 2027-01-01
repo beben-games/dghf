@@ -296,7 +296,7 @@ func _resolve_moves() -> void:
 				continue
 			var hurt: Rect2 = target.hurt_rect()
 			for box in attacker.move.hit_boxes:
-				if attacker.has_hit(target, box.group):
+				if attacker.has_hit(target, box.group) or (box.grounded_only and target.is_off_the_ground()):
 					continue
 				if box.active_on(attacker.move_frame) and attacker.hit_rect(box).intersects(hurt):
 					attackers.append(attacker)
@@ -334,9 +334,11 @@ func _resolve_projectiles() -> void:
 			var box: Rect2 = projectiles.rect(i)
 			var spent: bool = false
 			for target in fighters:
-				var in_lane: bool = projectiles.hits_every_lane(i) or target.lane == projectiles.lane(i)
+				var in_lane: bool = projectiles.reaches_lane(i, target.lane)
 				if target.team == projectiles.team(i) or not in_lane or not target.can_be_hit() or projectiles.has_hit(i, target):
 					continue
+				if hit.grounded_only and target.is_off_the_ground():
+					continue  # it runs over the ground, under a body in the air
 				var after: Body = projectiles.target_of(i)
 				if after != null and after != target:
 					continue  # a missile flies through the others to the one it is after

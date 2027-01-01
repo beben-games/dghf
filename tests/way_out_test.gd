@@ -4,8 +4,8 @@ extends SceneTree
 ## does, F5, and the hop, the dash and the light blast tried in turn from the
 ## pile, each on the first tick the player can act. Then the blast's own rules:
 ## out at once, invincible while it comes out, launching everything around the
-## player in every lane, a shove that no shield stops, free, and a boss that
-## stands through it.
+## player in its lane and the lanes beside it (issue #227), a shove that no shield stops,
+## free, and a boss that stands through it.
 ## Run: godot --headless --path . -s tests/way_out_test.gd --quit-after 8000
 ## Exits with 1 if any check fails.
 
@@ -68,6 +68,9 @@ func _initialize() -> void:
 	_test_the_blast_from_the_pile()
 	_test_blast_out_at_once_under_a_swing()
 	_test_blast_launches_every_lane_and_behind()
+	_test_a_blast_from_a_side_lane_misses_the_far_lane()
+	_test_a_blast_passes_under_a_body_in_the_air()
+	_test_a_ring_keeps_its_reach_when_the_pool_is_reshuffled()
 	_test_blast_shoves_a_shield_without_breaking_it()
 	_test_blast_is_free()
 	_test_a_boss_stands_through_the_light_blast()
@@ -90,16 +93,16 @@ func _free_all() -> void:
 	_projectiles = null
 
 
-## A player at `x` in the middle lane with the sandbox's kit and bars, driven by `source`
+## A player at `x` in `lane` (the middle one unless said) with the sandbox's kit and bars, driven by `source`
 ## (or by `samples`, one a tick), and a crowd aimed at it.
-func _fight(source: InputSource = null, samples: Array = [], x: float = 960.0) -> Fighter:
+func _fight(source: InputSource = null, samples: Array = [], x: float = 960.0, lane: int = 1) -> Fighter:
 	_free_all()
 	_projectiles = Projectiles.new()
 	_combat = Combat.new()
 	_combat.projectiles = _projectiles
 	_crowd = CrowdDirector.new()
 	_crowd.setup(LANES, SCALES, Vector2(120.0, 1800.0))
-	_player = _fighter(x, 1, source, samples)
+	_player = _fighter(x, 1, source, samples, lane)
 	_player.max_health = 100
 	_player.health = 100
 	_crowd.targets = [_player]
@@ -292,6 +295,92 @@ func _test_blast_launches_every_lane_and_behind() -> void:
 	_run(40)
 	_check(front.x > 1250.0 and behind.x < 670.0, "they fly away from the player and land out of the pile (front at %d, behind at %d)" % [int(front.x), int(behind.x)])
 	_check(front.state == Body.State.KNOCKDOWN and front.health == 30 - _blast_damage(), "the blast's damage is a shove's, not a kill's (%d health left)" % front.health)
+
+
+## An area spell reaches its caster's lane and the lanes beside it (issue #227): all three
+## from the middle lane, as the test above has it, and two from a side lane.
+func _test_a_blast_from_a_side_lane_misses_the_far_lane() -> void:
+	for input: Array in [BLAST, [D, 0, D | H]]:
+		var which: StringName = &"blast_light" if input == BLAST else &"blast_heavy"
+		for side: int in [0, 2]:
+			_fight(null, input, 960.0, side)
+			_crowd.passive = true
+			var own: CrowdBody = _crowd.spawn(side, 1100.0, -1)
+			var beside: CrowdBody = _crowd.spawn(1, 1050.0, -1)
+			var far: CrowdBody = _crowd.spawn(2 - side, 1050.0, -1)
+			_run(4)
+			_check(_player.move != null and _player.move.id == which, "the input from lane %d casts %s (%s)" % [side, which, _player.move.id if _player.move != null else &"nothing"])
+			# To the end of the ring's life and past it: what it did is read from hits, not from a state at one tick.
+			_run(70)
+			_check(_projectiles.count() == 0 and own.hits_taken == 1 and beside.hits_taken == 1, "%s from lane %d hits its own lane and the one beside it, once each (%d, %d)" % [which, side, own.hits_taken, beside.hits_taken])
+			_check(far.hits_taken == 0 and far.state == Body.State.IDLE and far.health == far.max_health, "and leaves the far lane alone for the ring's whole life (%d hits, %s, %d health)" % [far.hits_taken, Body.STATE_NAMES[far.state], far.health])
+	for file: String in ["blast_light", "blast_heavy"]:
+		var move: Move = load("res://data/moves/poc/%s.tres" % file)
+		_check(move.get("projectile_lane_reach") == 1 and not move.projectile_all_lanes, "%s says it reaches one lane to each side" % file)
+	var sweep: Move = load("res://data/moves/poc/super_fireball.tres")
+	_check(sweep.projectile_all_lanes, "the super's move still says every lane")
+
+
+## Jeanne's blast runs over the ground (Ben, 2027-01-01: "hit only enemies on the ground"):
+## a body that is in the air for the ring's whole life is not touched, one standing beside
+## it is. Any other hit still reaches a body in the air.
+func _test_a_blast_passes_under_a_body_in_the_air() -> void:
+	var toss := HitBox.new()
+	toss.launch = 45.0  # in the air for some 47 ticks, past the end of either ring, and low enough to be inside it
+	for input: Array in [BLAST, [D, 0, D | H]]:
+		var which: StringName = &"blast_light" if input == BLAST else &"blast_heavy"
+		_fight(null, input)
+		_crowd.passive = true
+		var thrown: CrowdBody = _crowd.spawn(1, 1100.0, -1)
+		var standing: CrowdBody = _crowd.spawn(1, 820.0, 1)
+		thrown.take_hit(toss, 1)
+		_check(thrown.state == Body.State.LAUNCHED and thrown.is_off_the_ground() and not standing.is_off_the_ground(), "a launched body is off the ground, a standing one is not")
+		var in_the_air: bool = true
+		for tick in 50:
+			_run(1)
+			if _projectiles.count() > 0:
+				in_the_air = in_the_air and thrown.state == Body.State.LAUNCHED
+		_check(in_the_air and _projectiles.count() == 0, "(the thrown body is in the air for the whole of %s's ring)" % which)
+		_check(standing.hits_taken == 1, "%s hits the body standing beside her (%d)" % [which, standing.hits_taken])
+		_check(thrown.hits_taken == 1 and thrown.health == thrown.max_health, "and passes under the one in the air (%d hits, %d health)" % [thrown.hits_taken, thrown.health])
+	for file: String in ["blast_light", "blast_heavy"]:
+		var move: Move = load("res://data/moves/poc/%s.tres" % file)
+		_check(move.projectile_hit.get("grounded_only") == true, "%s's hit says it only reaches what is on the ground" % file)
+	for file: String in ["fireball", "fireball_heavy", "super_fireball"]:
+		var other: Move = load("res://data/moves/poc/%s.tres" % file)
+		_check(other.projectile_hit.get("grounded_only") == false, "%s still reaches a body in the air" % file)
+	# The same ring without the rule hits the body in the air: the rule is the hit's, not the ring's.
+	_fight()
+	_crowd.passive = true
+	var flier: CrowdBody = _crowd.spawn(1, 1100.0, -1)
+	flier.take_hit(toss, 1)
+	var plain := HitBox.new()
+	plain.damage = 1
+	_projectiles.spawn(Vector2(960.0, 870.0), 0.0, 1, 0, plain, 7.0, true, Projectiles.Kind.BURST, 24, false, 0.0, 0.0, 0, null, 1)
+	_run(6)
+	_check(flier.hits_taken == 2, "a ring whose hit does not say so hits a body in the air (%d hits)" % flier.hits_taken)
+	plain.set("grounded_only", true)
+	_fight()
+	_crowd.passive = true
+	flier = _crowd.spawn(1, 1100.0, -1)
+	flier.take_hit(toss, 1)
+	_projectiles.spawn(Vector2(960.0, 870.0), 0.0, 1, 0, plain, 7.0, true, Projectiles.Kind.BURST, 24, false, 0.0, 0.0, 0, null, 1)
+	_run(30)
+	_check(flier.hits_taken == 1, "and one whose hit says so does not (%d hits)" % flier.hits_taken)
+
+
+## A projectile's reach moves with it when another is taken out of the pool before it: the
+## last one fills the hole, and must keep its own reach, not take the one that was there.
+func _test_a_ring_keeps_its_reach_when_the_pool_is_reshuffled() -> void:
+	var pool := Projectiles.new()
+	pool.spawn(Vector2(400.0, 900.0), 10.0, 0)
+	pool.spawn(Vector2(400.0, 900.0), 0.0, 0, 0, null, 7.0, true, Projectiles.Kind.BURST, 24, false, 0.0, 0.0, 0, null, 1, null, 1.0, 1)
+	pool.remove(0)
+	_check(pool.count() == 1 and pool.kind(0) == Projectiles.Kind.BURST and pool.reaches_lane(0, 1) and not pool.reaches_lane(0, 2), "a ring moved into a fireball's place still reaches the lane beside it, and no further")
+	pool.spawn(Vector2(400.0, 900.0), 10.0, 0)
+	pool.remove(0)
+	_check(pool.count() == 1 and pool.kind(0) == Projectiles.Kind.FIREBALL and pool.reaches_lane(0, 0) and not pool.reaches_lane(0, 1), "and a fireball moved into a ring's place keeps to its own lane")
+	pool.free()
 
 
 func _test_blast_shoves_a_shield_without_breaking_it() -> void:

@@ -39,6 +39,9 @@ extends Resource
 ## A shove (issue #94): no guard or shield stops it, and none breaks. The target takes the
 ## hit as it stands and keeps its guard bar or its shield.
 @export var unblockable: bool = false
+## A hit that runs over the ground (issue #227, Jeanne's blast): it passes under a target that
+## is in the air, launched or jumping, and hits it only once it is back on its feet.
+@export var grounded_only: bool = false
 ## The push goes away from the attacker, whichever way the attacker faces (issue #142): a
 ## swing that reaches behind sends a body there backward. Without it, the way the attacker faces.
 @export var away: bool = false

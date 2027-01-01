@@ -116,7 +116,7 @@ Strings: light, light, light ends in a strike behind you and in front that floor
 Light, light, heavy launches. A direction held since before a hit does not walk you off a string: press it after the hit to walk away.
 Spells, light and free, on Special (the I key, or the left trigger): alone the fireball, with forward or back the missiles, with down the blast around you
 The heavy version, bigger, harder, launching and clearing, 30 mana: the spell's motion, then Special or L. With J the motion gives the light one
-Fireball: down, down-forward, forward        Missiles, homing across lanes: forward, then down-forward        Blast around you, every lane: tap down twice
+Fireball: down, down-forward, forward        Missiles, homing across lanes: forward, then down-forward        Blast around you, your lane and the lanes beside it: tap down twice
 Super fireball: the fireball motion twice, then Special or L: huge, sweeps every lane in front of you, goes through everyone
 Mana: hits fill the blue bar; light, light, heavy pays one heavy spell. Light specials are free; heavy ones cost 30 and the super all of it.
 A heavy you can't pay for comes out as its light version, and the bar flashes red. The level starts empty.
@@ -294,6 +294,10 @@ func _ready() -> void:
 	_projectiles.bounds = Vector2(0.0, SCREEN.x)
 	_projectiles.z_index = 3
 	add_child(_projectiles)
+	# First of the stage's children: what it lays on the ground (issue #227) is at the height of
+	# the stage's own ground and of the back lane, and so must come before every body, the
+	# player of the scene included, to be drawn under them. The rest of it is drawn at 3, over all.
+	move_child(_projectiles, 0)
 
 	_sparks = HitSparks.new()
 	_sparks.z_index = 3
@@ -335,7 +339,7 @@ func _ready() -> void:
 	_combat.projectiles = _projectiles
 	_combat.sparks = _sparks
 	_combat.impacts = _effects  # a hit's art (issue #63); the sparks stay for what has none
-	# Read now, not at the first cast: the sun alone takes longer than a frame to read.
+	# Read now, not at the first cast: a large sheet alone takes longer than a frame to read.
 	# The small fry's own moves name art too: the thrower's rock.
 	var crowd_moves: Array[Move] = []
 	for kind: CrowdKind in [KIND_FAST, KIND_SHIELDED, KIND_THROWER]:

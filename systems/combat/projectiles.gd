@@ -2,13 +2,22 @@ class_name Projectiles
 extends Node2D
 ## Everything a move sends out, in one pooled system: plain arrays and one
 ## draw call site, never a node per projectile. Three kinds: a fireball that
-## flies along its lane, a burst that grows around a point and reaches every
-## lane, and a missile that homes on the nearest enemy across lanes.
+## flies along its lane, a burst that grows around a point and reaches its lane
+## and as many beside it as its move says, and a missile that homes on the
+## nearest enemy across lanes.
 
 enum Kind { FIREBALL, BURST, MISSILE }
 
 const CAPACITY: int = 64
 const RADIUS: float = 34.0
+## The fewest ticks a burst's sheet takes to reach its full-size frame, when its move names
+## one: a burst that hits at full size at once is still seen to spread.
+const SPREAD_LEAST: int = 4
+## Where what lies on the ground is drawn: at the height of the stage's own drawing and of the
+## back lane's bodies. The stage puts this node before everything that fights, so at that
+## height the ground's layer comes after the stage's plain ground and lines, and before every
+## body and its shadow. Lower, and a stage that paints its own ground would cover it.
+const GROUND_Z: int = 0
 
 var bounds: Vector2 = Vector2(0.0, 1920.0)  # they die outside this x range
 ## The screen y of each lane, from the stage: a fireball that hits in every lane is drawn once
@@ -32,14 +41,17 @@ var _hit: Array[HitBox] = []  # null for a projectile that can't hit
 var _scale: PackedFloat32Array = PackedFloat32Array()  # drawn size: the move's size times the lane's depth
 var _pierce: PackedByteArray = PackedByteArray()  # 1 for one that goes through what it hits
 var _all_lanes: PackedByteArray = PackedByteArray()  # 1 for one that hits in every lane
+var _lane_reach: PackedByteArray = PackedByteArray()  # lanes to each side of its own it also hits
 var _homing: PackedFloat32Array = PackedFloat32Array()  # how hard a missile turns toward its target, 0 for none
 var _homing_from: PackedInt32Array = PackedInt32Array()  # the age from which it turns
 var _grow: PackedInt32Array = PackedInt32Array()  # ticks a burst takes to reach full size; 0 for 60% of its life
+var _art_full: PackedInt32Array = PackedInt32Array()  # the frame of a burst's sheet shown when it is at full size; 0 for an even spread
 var _target: Array[Body] = []  # what a missile homes on
 var _owner: Array[Body] = []  # who sent it, for the combo count; null for nobody in particular
 var _already_hit: Array[PackedInt64Array] = []  # the bodies a piercing one has hit, by instance id
 var _art: Array[EffectSheet] = []  # the sheet it is drawn from (issue #63); null draws the plain shape
 var _art_scale: PackedFloat32Array = PackedFloat32Array()  # how large the sheet is drawn, the lane's depth included
+var _flat: PackedFloat32Array = PackedFloat32Array()  # over 0 for a burst whose sheet is laid on the ground: the share of it made as deep as its lanes
 
 
 ## A projectile that hits is seen (Ben, 2026-12-31: "the sword should always render if it's
@@ -50,6 +62,9 @@ var _art_scale: PackedFloat32Array = PackedFloat32Array()  # how large the sheet
 const SHOWN_AT_LEAST: int = 10
 ## What is only drawn. The fight never reads it, and neither does a replay's check.
 var _shown: Array[Shown] = []
+## The layer a burst laid on the ground is drawn on, under the bodies (issue #227). Everything
+## else is drawn by this node itself, which the stage puts over them.
+var ground: Node2D
 
 
 ## A spent projectile still being drawn.
@@ -65,16 +80,23 @@ class Shown:
 
 
 func _init() -> void:
-	for arr in [_kind, _age, _life, _lane, _team, _homing_from, _grow]:
+	ground = Node2D.new()
+	ground.z_as_relative = false
+	ground.z_index = GROUND_Z
+	ground.draw.connect(_draw_ground)
+	add_child(ground)
+	for arr in [_kind, _age, _life, _lane, _team, _homing_from, _grow, _art_full]:
 		arr.resize(CAPACITY)
 	for arr in [_x, _y, _vx, _vy, _scale, _homing, _art_scale]:
 		arr.resize(CAPACITY)
 	_art.resize(CAPACITY)
+	_flat.resize(CAPACITY)
 	_hit.resize(CAPACITY)
 	_target.resize(CAPACITY)
 	_owner.resize(CAPACITY)
 	_pierce.resize(CAPACITY)
 	_all_lanes.resize(CAPACITY)
+	_lane_reach.resize(CAPACITY)
 	_already_hit.resize(CAPACITY)
 	for i in CAPACITY:
 		_already_hit[i] = PackedInt64Array()
@@ -94,7 +116,8 @@ func spawn_from(move: Move, at: Vector2, lane: int, team: int, facing: int, dept
 	spawn(at, move.projectile_speed * facing, lane, team, move.projectile_hit, depth * move.projectile_size,
 			move.projectile_pierce, move.projectile_kind, move.projectile_lifetime, move.projectile_all_lanes,
 			move.projectile_homing, vy, move.projectile_homing_delay, owner, move.projectile_grow,
-			Vfx.sheet(move.projectile_art), move.projectile_art_scale * depth)
+			Vfx.sheet(move.projectile_art), move.projectile_art_scale * depth, move.projectile_lane_reach,
+			move.projectile_art_flat, move.projectile_art_full_frame)
 
 
 ## `hit` is what it does to a target of another team in its lane, or null for none. `art` is
@@ -102,7 +125,8 @@ func spawn_from(move: Move, at: Vector2, lane: int, team: int, facing: int, dept
 func spawn(at: Vector2, velocity_x: float, in_lane: int = 0, of_team: int = 0, hit: HitBox = null, size: float = 1.0,
 		pierce: bool = false, kind: Kind = Kind.FIREBALL, life: int = 0, all_lanes: bool = false, homing: float = 0.0,
 		velocity_y: float = 0.0, homing_delay: int = 0, owner: Body = null, grow: int = 0,
-		art: EffectSheet = null, art_scale: float = 1.0) -> void:
+		art: EffectSheet = null, art_scale: float = 1.0, lane_reach: int = 0,
+		flat: float = 0.0, art_full: int = 0) -> void:
 	if _count == CAPACITY:
 		return
 	_kind[_count] = kind
@@ -118,6 +142,7 @@ func spawn(at: Vector2, velocity_x: float, in_lane: int = 0, of_team: int = 0, h
 	_scale[_count] = size
 	_pierce[_count] = 1 if pierce else 0
 	_all_lanes[_count] = 1 if all_lanes else 0
+	_lane_reach[_count] = clampi(lane_reach, 0, 255)
 	_homing[_count] = homing
 	_homing_from[_count] = homing_delay
 	_grow[_count] = grow
@@ -126,6 +151,8 @@ func spawn(at: Vector2, velocity_x: float, in_lane: int = 0, of_team: int = 0, h
 	_already_hit[_count] = PackedInt64Array()
 	_art[_count] = art
 	_art_scale[_count] = art_scale
+	_flat[_count] = flat
+	_art_full[_count] = art_full
 	_count += 1
 
 
@@ -148,6 +175,7 @@ func tick(bodies: Array[Body] = []) -> void:
 			i += 1
 	_tick_shown()
 	queue_redraw()
+	ground.queue_redraw()
 
 
 ## A missile keeps its speed and turns toward the nearest enemy body it can
@@ -161,7 +189,7 @@ func _home(i: int, bodies: Array[Body]) -> void:
 		for body in bodies:
 			if body.team == _team[i] or not body.fights() or not body.can_be_hit() or _already_hit[i].has(body.get_instance_id()):
 				continue
-			if not _all_lanes[i] and body.lane != _lane[i]:
+			if not reaches_lane(i, body.lane):
 				continue
 			var d: float = Vector2(_x[i], _y[i]).distance_to(body.hurt_rect().get_center())
 			# A body with a missile already on it, or still reeling from one, counts as far away.
@@ -206,6 +234,12 @@ func radius(i: int) -> float:
 	return r
 
 
+## The ticks burst `i` takes to reach its full size, counted as `radius` does: it is there on
+## the tick whose age is one less.
+func _grow_ticks(i: int) -> int:
+	return _grow[i] if _grow[i] > 0 else ceili(_life[i] * 0.6)
+
+
 func lane(i: int) -> int:
 	return _lane[i]
 
@@ -222,8 +256,10 @@ func hit(i: int) -> HitBox:
 	return _hit[i]
 
 
-func hits_every_lane(i: int) -> bool:
-	return _all_lanes[i] == 1
+## Whether projectile `i` hits a body standing in `in_lane`: every lane for some, and for the
+## rest its own lane and as many to each side as its move says (issue #227).
+func reaches_lane(i: int, in_lane: int) -> bool:
+	return _all_lanes[i] == 1 or absi(in_lane - _lane[i]) <= _lane_reach[i]
 
 
 ## The body a missile is after, or null: a missile with a target hits only that target.
@@ -330,12 +366,13 @@ func _draw_shown() -> void:
 func remove(i: int) -> void:
 	# Fill the hole with the last one: order doesn't matter.
 	_count -= 1
-	for arr in [_kind, _age, _life, _lane, _team, _homing_from, _grow]:
+	for arr in [_kind, _age, _life, _lane, _team, _homing_from, _grow, _art_full]:
 		arr[i] = arr[_count]
 	for arr in [_x, _y, _vx, _vy, _scale, _homing, _art_scale]:
 		arr[i] = arr[_count]
 	_art[i] = _art[_count]
 	_art[_count] = null
+	_flat[i] = _flat[_count]
 	_hit[i] = _hit[_count]
 	_hit[_count] = null
 	_target[i] = _target[_count]
@@ -344,9 +381,11 @@ func remove(i: int) -> void:
 	_owner[_count] = null
 	_pierce[i] = _pierce[_count]
 	_all_lanes[i] = _all_lanes[_count]
+	_lane_reach[i] = _lane_reach[_count]
 	_already_hit[i] = _already_hit[_count]
 	_already_hit[_count] = PackedInt64Array()
 	queue_redraw()
+	ground.queue_redraw()
 
 
 ## The sheet projectile `i` is drawn from, or null for the plain shape.
@@ -359,6 +398,15 @@ func art_of(i: int) -> EffectSheet:
 func art_frame(i: int) -> int:
 	var sheet: EffectSheet = _art[i]
 	if _kind[i] == Kind.BURST and _life[i] > 0:
+		var full: int = _art_full[i]
+		if full > 0 and full < sheet.frames and _life[i] > SPREAD_LEAST:
+			# Up to the full-size frame while the hit grows, then the rest over what is left of its life.
+			var spread: int = clampi(_grow_ticks(i) - 1, SPREAD_LEAST, _life[i] - 1)
+			if _age[i] < spread:
+				@warning_ignore("integer_division")
+				return _age[i] * full / spread
+			@warning_ignore("integer_division")
+			return mini(full + (_age[i] - spread) * (sheet.frames - full) / (_life[i] - spread), sheet.frames - 1)
 		@warning_ignore("integer_division")
 		return mini(_age[i] * sheet.frames / _life[i], sheet.frames - 1)
 	@warning_ignore("integer_division")
@@ -391,9 +439,48 @@ func art_rects(i: int) -> Array[Rect2]:
 		for k in lane_ys.size():
 			var s: float = _art_scale[i] * lane_scales[k] / own if own > 0.0 else _art_scale[i]
 			rects.append(_art_rect(i, Vector2(_x[i], _y[i] + lane_ys[k] - lane_ys[_lane[i]]), s))
+	elif lies_on_the_ground(i):
+		rects.append(_flat_rect(i))
 	else:
 		rects.append(_art_rect(i, Vector2(_x[i], _y[i]), _art_scale[i]))
 	return rects
+
+
+## Whether projectile `i` is a burst with a sheet that is laid on the ground: drawn as deep as
+## its lanes, and under the bodies. Never without the stage's lanes.
+func lies_on_the_ground(i: int) -> bool:
+	return _kind[i] == Kind.BURST and _art[i] != null and _flat[i] > 0.0 and _in_the_lanes(i)
+
+
+## What lies on the ground, drawn on the layer under the bodies.
+func _draw_ground() -> void:
+	for i in _count:
+		if lies_on_the_ground(i):
+			ground.draw_texture_rect_region(_art[i].texture, _flat_rect(i), _art[i].region(art_frame(i)))
+
+
+## Whether the stage has said where the lanes are, and projectile `i` is in one of them.
+func _in_the_lanes(i: int) -> bool:
+	return _lane[i] >= 0 and _lane[i] < lane_ys.size()
+
+
+## The first and the last lane projectile `i` hits.
+func lanes_reached(i: int) -> Vector2i:
+	if _all_lanes[i] == 1:
+		return Vector2i(0, lane_ys.size() - 1)
+	return Vector2i(maxi(_lane[i] - _lane_reach[i], 0), mini(_lane[i] + _lane_reach[i], lane_ys.size() - 1))
+
+
+## A burst's sheet laid on the ground: as wide as upright, around its caster, and its ring
+## from half a lane behind the first lane it reaches to half a lane in front of the last.
+func _flat_rect(i: int) -> Rect2:
+	var lanes: Vector2i = lanes_reached(i)
+	var half_a_lane: float = (lane_ys[1] - lane_ys[0]) / 2.0 if lane_ys.size() > 1 else 25.0
+	var width: float = _art[i].cell.x * _art_scale[i]
+	var height: float = (lane_ys[lanes.y] - lane_ys[lanes.x] + 2.0 * half_a_lane) / _flat[i]
+	var middle: float = (lane_ys[lanes.y] + lane_ys[lanes.x]) / 2.0
+	var anchor: Vector2 = _art[i].anchor / _art[i].cell
+	return Rect2(_x[i] - width * anchor.x, middle - height * anchor.y, width, height)
 
 
 ## Projectile `i`'s sheet at scale `s` with its anchor on `at`, mirrored if it flies left.
@@ -426,6 +513,8 @@ func _draw_art(i: int) -> void:
 func _draw() -> void:
 	_draw_shown()
 	for i in _count:
+		if lies_on_the_ground(i):
+			continue  # drawn by the ground's layer, under the bodies
 		if _art[i] != null:
 			_draw_art(i)
 			continue

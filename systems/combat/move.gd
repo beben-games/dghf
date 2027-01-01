@@ -90,11 +90,16 @@ enum Special { NONE, MOTION, NEUTRAL, SIDE, DOWN }
 ## A piercing projectile goes through everything it hits, hitting each body once.
 @export var projectile_pierce: bool = false
 ## A fireball flies along the lane; a burst grows around the point it leaves from and
-## hits every lane; a missile homes on the nearest enemy, across lanes.
+## hits the lanes its move says (`projectile_lane_reach`); a missile homes on the nearest
+## enemy, across lanes.
 @export var projectile_kind: Projectiles.Kind = Projectiles.Kind.FIREBALL
 ## Ticks it lasts, or 0 for until it leaves the screen.
 @export var projectile_lifetime: int = 0
+## Hits in every lane, wherever it leaves from (the super's sweep, a homing missile).
 @export var projectile_all_lanes: bool = false
+## How many lanes to each side of its own it also hits (issue #227): 1 is the lane it leaves
+## from and the lanes beside it, so all three only from the middle one. An area spell's rule.
+@export var projectile_lane_reach: int = 0
 ## How hard a missile turns toward its target each tick (pixels a tick of speed change). 0 flies straight.
 @export var projectile_homing: float = 0.0
 ## How many leave, one every `projectile_interval` ticks from `projectile_frame`, fanned out
@@ -113,6 +118,17 @@ enum Special { NONE, MOTION, NEUTRAL, SIDE, DOWN }
 ## How large that sheet is drawn, against its own pixels, before the lane's depth. Its own
 ## number, apart from `projectile_size`, which is how far the projectile reaches.
 @export var projectile_art_scale: float = 1.0
+## Over 0, a burst's sheet is laid on the ground (issue #227): as wide as it is upright, and
+## only as deep as the lanes the burst reaches, so it is not drawn over a lane it does not
+## hit. The number is the share of the sheet's cell height that lies on the ground at its
+## widest (0.74 for the round sun): that much of it is made as deep as the lanes, around the
+## sheet's anchor. 0 draws the sheet upright.
+@export var projectile_art_flat: float = 0.0
+## The frame of a burst's sheet on which it is at its full size (issue #227). Over 0, the
+## sheet is on that frame by the tick the burst's hit reaches its full size, so the fire is
+## where it hits, and no sooner than a few ticks in, so it is seen to spread; its other frames
+## take the rest of the burst's life. 0 spreads the whole sheet evenly over that life.
+@export var projectile_art_full_frame: int = 0
 
 
 ## Where the stick is for the Special button, from a numpad direction relative to the

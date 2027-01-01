@@ -1,0 +1,460 @@
+{
+ "frames": [
+  {
+   "filename": "jeanne-fireblast-wash 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 512,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 50
+  },
+  {
+   "filename": "jeanne-fireblast-wash 1.png",
+   "frame": {
+    "x": 512,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 512,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 50
+  },
+  {
+   "filename": "jeanne-fireblast-wash 2.png",
+   "frame": {
+    "x": 1024,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 512,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 50
+  },
+  {
+   "filename": "jeanne-fireblast-wash 3.png",
+   "frame": {
+    "x": 1536,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 512,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 50
+  },
+  {
+   "filename": "jeanne-fireblast-wash 4.png",
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 512,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 512,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 50
+  },
+  {
+   "filename": "jeanne-fireblast-wash 5.png",
+   "frame": {
+    "x": 512,
+    "y": 192,
+    "w": 512,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 512,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 50
+  },
+  {
+   "filename": "jeanne-fireblast-wash 6.png",
+   "frame": {
+    "x": 1024,
+    "y": 192,
+    "w": 512,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 512,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 50
+  },
+  {
+   "filename": "jeanne-fireblast-wash 7.png",
+   "frame": {
+    "x": 1536,
+    "y": 192,
+    "w": 512,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 512,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 50
+  },
+  {
+   "filename": "jeanne-fireblast-wash 8.png",
+   "frame": {
+    "x": 0,
+    "y": 384,
+    "w": 512,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 512,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 50
+  },
+  {
+   "filename": "jeanne-fireblast-wash 9.png",
+   "frame": {
+    "x": 512,
+    "y": 384,
+    "w": 512,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 512,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 50
+  },
+  {
+   "filename": "jeanne-fireblast-wash 10.png",
+   "frame": {
+    "x": 1024,
+    "y": 384,
+    "w": 512,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 512,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 50
+  },
+  {
+   "filename": "jeanne-fireblast-wash 11.png",
+   "frame": {
+    "x": 1536,
+    "y": 384,
+    "w": 512,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 512,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 50
+  },
+  {
+   "filename": "jeanne-fireblast-wash 12.png",
+   "frame": {
+    "x": 0,
+    "y": 576,
+    "w": 512,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 512,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 50
+  },
+  {
+   "filename": "jeanne-fireblast-wash 13.png",
+   "frame": {
+    "x": 512,
+    "y": 576,
+    "w": 512,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 512,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 50
+  },
+  {
+   "filename": "jeanne-fireblast-wash 14.png",
+   "frame": {
+    "x": 1024,
+    "y": 576,
+    "w": 512,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 512,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 50
+  },
+  {
+   "filename": "jeanne-fireblast-wash 15.png",
+   "frame": {
+    "x": 1536,
+    "y": 576,
+    "w": 512,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 512,
+    "h": 192
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "jeanne-fireblast-wash.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 2048,
+   "h": 768
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 256,
+   "y": 96
+  },
+  "frameTags": [
+   {
+    "name": "jeanne-fireblast-wash",
+    "from": 0,
+    "to": 15,
+    "direction": "forward"
+   }
+  ]
+ },
+ "source": {
+  "effect_id": "6e687d89-676e-469a-abda-985337daf4d2",
+  "call": "vfx_blast/blast_wash_whole",
+  "job": "art/jobs/vfx_blast.json",
+  "canvas": {
+   "h": 192,
+   "w": 512
+  },
+  "frames": 16,
+  "fps": 20,
+  "loop": false,
+  "anchor": {
+   "x": 256,
+   "y": 96,
+   "kind": "origin"
+  }
+ }
+}

@@ -93,8 +93,8 @@ func throws() -> bool:
 
 
 ## In its throw, or handed the token for it and about to start: what the director's thrower
-## tokens count. A thrower knocked out of his throw keeps `has_token`, as any body hit in its
-## swing does, and must not keep the throwers' one token with it.
+## tokens count. A thrower knocked out of his throw gives his token back on the director's next
+## tick, as any body hit in its swing does (issue #200).
 func throwing() -> bool:
 	return throws() and (state == State.ATTACK or (has_token and wants_attack))
 

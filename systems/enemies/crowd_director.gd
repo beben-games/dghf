@@ -223,6 +223,12 @@ func tick() -> void:
 			# The swing is over: the token goes back, and the body rests.
 			body.has_token = false
 			body.rest = _rng.randi_range(rest_min, rest_max)
+		elif body.has_token and body.state != Body.State.ATTACK and not (body.wants_attack and (body.state == Body.State.IDLE or body.state == Body.State.WALK)):
+			# Knocked out of its swing, or before it began (issue #200): the token goes back
+			# at once, for another body or for this one when it is on its feet again. No rest:
+			# it has not had its swing.
+			body.has_token = false
+			body.wants_attack = false
 		if body.target != null:
 			body.off_lane_ticks = body.off_lane_ticks + 1 if body.lane != body.target.lane else 0
 		if body.taunt_wait > 0:

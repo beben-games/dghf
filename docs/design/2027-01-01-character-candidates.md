@@ -14,7 +14,9 @@ The two roles the companions fill are in `docs/design/2027-01-01-coop-and-two-ch
 
 - Asked whether the caster is Hauviette, with magic from the Fairy Tree: "Yes, Hauviette".
 
-So the caster is his pick, as a proposal for the meeting. He has not picked the fast one.
+- Asked who the fast one is, with Jean de Metz and Pierre d'Arc laid out: "Jean de Metz".
+
+So both companions are his picks, as a proposal for the meeting.
 
 ## What history gives
 
@@ -57,10 +59,10 @@ Others Claude named in passing, all from memory: Jean d'Aulon (her squire), Jean
 
 ## Claude's suggested pair for a start in Lorraine
 
-Ben picked the caster (above); the fast one is Claude's suggestion, and so is every detail of both, the looks included. Looks follow Jeanne's brief (`docs/design/2026-11-09-jeanne-paladin-and-generated-skins.md`): somewhat historical, a subtle anime style. Each is a silhouette the eye tells from hers (plate, spear and shield) at game size.
+Ben picked both (above). Every detail below is Claude's suggestion, the looks included: he has judged none of it. Looks follow Jeanne's brief (`docs/design/2026-11-09-jeanne-paladin-and-generated-skins.md`): somewhat historical, a subtle anime style. Each is a silhouette the eye tells from hers (plate, spear and shield) at game size.
 
 - **Caster: Hauviette, who draws her magic from the Fairy Tree.** The tree and its spring are real and were used against Jeanne at her trial. It would give the heal a source (the spring), give the caster elements beside Jeanne's light and fire (storm, frost, thorn), set French fairies against English elves, and echo the witch Jeanne of a bad ending. Look: a long cloak of green and undyed wool, a staff of living wood, a wide and slow outline.
-- **Fast one: Jean de Metz.** The soldier who swore to bring her to the king. Look: no plate, a padded jack in ochre or deep blue, a sword and a dagger, a low and lean stance. Not red, which is the colour of an enemy's tell.
+- **Fast one: Jean de Metz.** The soldier who swore to bring her to the king. He has no magic, only steel: the trio is then two village girls with powers and one trained soldier who chose to follow them, and his speed and frenzy are skill and fury. The life drain Ben mentioned for higher levels would need a reason of its own. Look: no plate, a padded jack in ochre or deep blue, a sword and a dagger, a low and lean stance. Not red, which is the colour of an enemy's tell.
 
 The other pair Claude offered was Maître Jean and La Hire: better known and more steampunk, but neither is from her home and La Hire is no nimble one.
 

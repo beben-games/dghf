@@ -19,7 +19,7 @@ How to use them: write them into the prompt (as what to draw, not as a list of "
 8. **A spear is a spear.** A blade at one end of a plain shaft. Not a sword blade on a long handle, and nothing at the other end but a butt cap.
 9. **Nothing that hangs or flaps.** No flag, pennon, tassel or ribbon on a weapon: it hides the weapon, and the animation models leave it frozen or mangle it.
 10. **Worth looking at.** A plain steel point is bland. The blade's shape or metal carries the character (the fleur-de-lys blade, the radiant blade and the arming sword "look good").
-11. **Held the way it is used.** One hand behind the balance point, the point toward the enemy, never reversed. This holds through every frame of an animation.
+11. **Held the way it is used.** One hand behind the balance point, the point toward the enemy, never reversed. This holds through every frame of an animation. One exception, Ben's pick on 2027-01-01: the blast's cast, where she turns the spear point-down and pushes it into the ground.
 
 ## Animations
 

@@ -444,18 +444,18 @@
         },
         "blast_light": {
             "from": {
-                "anim": "_blast_d",
-                "use": "3:"
+                "anim": "_blast_h",
+                "use": "2:"
             },
             "loop": false
         },
         "blast_heavy": {
             "from": {
-                "anim": "_blast_d",
+                "anim": "_blast_h",
                 "use": "0:"
             },
             "loop": false,
-            "hit_frame": 3
+            "hit_frame": 2
         },
         "missiles_light": {
             "from": {

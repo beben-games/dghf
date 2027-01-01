@@ -208,6 +208,19 @@ func _test_the_prompt_shows_the_spell_that_can_be_paid() -> void:
 	player.mana = 10
 	stage._physics_process(1.0 / 60.0)
 	_check(not prompt.visible, "spent, it goes")
+	# Nothing to cast with: a player who is down, or a fight that is over.
+	player.mana = 100
+	stage._physics_process(1.0 / 60.0)
+	_check(prompt.visible, "with mana again, it is back")
+	stage._arenas.done = true
+	stage._physics_process(1.0 / 60.0)
+	_check(not prompt.visible, "a cleared level shows none")
+	stage._arenas.done = false
+	stage._physics_process(1.0 / 60.0)
+	_check(prompt.visible, "(back in the fight, it shows)")
+	player.health = 0
+	stage._physics_process(1.0 / 60.0)
+	_check(not prompt.visible, "and neither does a player who is down")
 	stage.free()
 
 

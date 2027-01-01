@@ -1466,7 +1466,11 @@ func _update_combo() -> void:
 			mana_bars[i].color = MANA_SHORT_COLOR
 		else:
 			mana_bars[i].color = MANA_FULL_COLOR if players[i].mana >= players[i].max_mana else MANA_COLOR
-		mana_prompts[i].show_for(players[i])
+		# No prompt for a player who is down, or once the fight is over: there is nothing to cast at.
+		if players[i].health <= 0 or fight_over():
+			mana_prompts[i].visible = false
+		else:
+			mana_prompts[i].show_for(players[i])
 		guard_bars[i].size.x = _bar_length(players[i].guard, players[i].max_guard, BAR_WIDTH)
 		guard_bars[i].color = GUARD_COLOR if players[i].can_guard() else GUARD_LOW_COLOR
 		var combo: int = _combat.combo_of(players[i])

@@ -13,6 +13,7 @@ Under a player's bars, right-aligned with their frame, one line:
 - **From a heavy spell's price (30):** "Spell", the fireball's motion as three arrows (down, down-forward, forward), then "+ I or (LT)", Special by its key and its pad button.
 - **With a full bar:** "Super", the same three arrows and "x2", then the button.
 - **Below a heavy spell's price:** nothing.
+- **For a player who is down, and once the fight is over:** nothing.
 
 The arrows follow the way she faces: a motion is written facing right and mirrored when she faces left.
 

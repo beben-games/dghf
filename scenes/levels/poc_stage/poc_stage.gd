@@ -43,6 +43,10 @@ const SPAWN_GAP: float = 100.0
 ## How many times its enemies a level's wave holds with one, two and three players in the
 ## fight, each kind rounded to the nearest whole (issue #241). Starting values.
 const WAVE_FACTORS: Array[float] = [1.0, 1.5, 2.0]
+## How much health a level's enemy has for one, two and three players in the fight, of its
+## kind's own (issue #249). With the waves' sizes, each player has about a lone player's share
+## of health to get through: 1, 0.94 and 1 times. Starting values.
+const HEALTH_FACTORS: Array[float] = [1.0, 1.25, 1.5]
 const MENU: String = "res://scenes/main/main.tscn"
 ## The kinds of small fry (issue #61) and how a wave mixes them: every sixth from the second is
 ## fast, every sixth from the fourth shielded, every eighth from the seventh a thrower.
@@ -950,7 +954,7 @@ func _apply_mode() -> void:
 		# every run, with or without the dialogue shown (issue #176).
 		for i in mini(MELEE_LEVEL.greeters.size(), MELEE_LEVEL.greeters_at.size()):
 			var spot: Vector2 = MELEE_LEVEL.greeters_at[i]
-			crowd.spawn(int(spot.y), spot.x, -1, MELEE_LEVEL.greeters[i].stands_as)
+			crowd.spawn(int(spot.y), spot.x, -1, MELEE_LEVEL.greeters[i].stands_as, health_factor())
 	queue_redraw()
 
 
@@ -1720,15 +1724,23 @@ func wave_factor() -> float:
 	return WAVE_FACTORS[clampi(players.size(), 1, WAVE_FACTORS.size()) - 1]
 
 
+## How much health a level's enemy has for the players in the fight (issue #249): counted as
+## it appears, so one already up keeps what it has when a player joins. A player who is down
+## still counts.
+func health_factor() -> float:
+	return HEALTH_FACTORS[clampi(players.size(), 1, HEALTH_FACTORS.size()) - 1]
+
+
 ## What the arenas send: a level's wave, grown for the players in the fight before it is logged
-## and sent (issue #241), or a plain count of small fry, as it is.
+## and sent (issue #241), its enemies with their health for that many (issue #249), or a plain
+## count of small fry, as it is.
 func _spawn_level_wave(what: Variant) -> void:
 	if what is WaveData:
 		what = (what as WaveData).grown(wave_factor())
 	if run_log != null:
 		_log_wave(what)
 	if what is WaveData:
-		spawn_wave((what as WaveData).total(), what)
+		spawn_wave((what as WaveData).total(), what, health_factor())
 	else:
 		spawn_wave(int(what))
 
@@ -1737,8 +1749,9 @@ func _spawn_level_wave(what: Variant) -> void:
 ## lanes, facing in. A side at the stage's end sends its share from the other
 ## side; with no room on either side (a one-screen stage) they stand at the edges.
 ## `wave` says which kinds; without it, the sandbox's mix. Never more than the crowd's pool
-## has free (issue #241): the rest of a wave too big for it is not sent.
-func spawn_wave(how_many: int, wave: WaveData = null) -> void:
+## has free (issue #241): the rest of a wave too big for it is not sent. `health` times each
+## kind's health, which only a level's wave says (issue #249).
+func spawn_wave(how_many: int, wave: WaveData = null, health: float = 1.0) -> void:
 	how_many = mini(how_many, crowd.free_count())
 	var open_left: bool = camera.left() - SPAWN_GAP > 0.0
 	var open_right: bool = camera.right() + SPAWN_GAP < _arenas.stage_width
@@ -1753,7 +1766,7 @@ func spawn_wave(how_many: int, wave: WaveData = null) -> void:
 			at_x = camera.left() - SPAWN_GAP - step if open_left else camera.left() + MARGIN + step
 		else:
 			at_x = camera.right() + SPAWN_GAP + step if open_right else camera.right() - MARGIN - step
-		crowd.spawn(i % 3, at_x, 1 if from_left else -1, wave.kind_at(i) if wave != null else wave_kind(i))
+		crowd.spawn(i % 3, at_x, 1 if from_left else -1, wave.kind_at(i) if wave != null else wave_kind(i), health)
 
 
 ## The results of the level so far (issue #62): ticks on the clock, hits taken per player, the best combo.

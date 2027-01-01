@@ -44,3 +44,11 @@ enum Look { PLAIN, FAST, SHIELD, THROWER }
 ## The kind a body of this kind becomes when its shield breaks (issue #167): its moves, speed,
 ## reach and art from then on. The body keeps its health and its place. Null: it stays this kind.
 @export var broken: CrowdKind
+
+
+## Its health against more players (issue #249): `factor` times what is written, rounded to the
+## nearest whole, a half rounding up. A factor of 1 is what is written.
+func health_for(factor: float) -> int:
+	if is_equal_approx(factor, 1.0):
+		return max_health
+	return int(floor(max_health * factor + 0.5))

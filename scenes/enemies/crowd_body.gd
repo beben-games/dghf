@@ -21,6 +21,9 @@ var kind: CrowdKind
 ## The kind it arrived as: a man whose shield broke is of another kind, and still counts as this
 ## one in a run's log (issue #172). Nothing in the fight reads it.
 var arrived_as: CrowdKind
+## How much its kind's health is grown for the players in the fight, said as it is brought from
+## the pool (issue #249). It is kept through a change of kind, so a broken shield keeps its top.
+var health_factor: float = 1.0
 ## The shield left: blocks hits from the front while it is more than their damage.
 var shield: int = 0
 ## Where a thrower's rocks go. Set by the director.
@@ -67,7 +70,7 @@ func apply_kind(new_kind: CrowdKind) -> void:
 	kind = new_kind
 	if kind == null:
 		return
-	max_health = kind.max_health
+	max_health = kind.health_for(health_factor)
 	walk_speed = kind.walk_speed
 	body_color = kind.body_color
 	attack = kind.attack
@@ -99,8 +102,10 @@ func throwing() -> bool:
 	return throws() and (state == State.ATTACK or (has_token and wants_attack))
 
 
-## Brings a pooled body back to life on a lane, as `new_kind` (null for the plain small fry).
-func revive(lanes: PackedFloat32Array, scales: PackedFloat32Array, start_lane: int, start_x: float, face: int, new_kind: CrowdKind = null) -> void:
+## Brings a pooled body back to life on a lane, as `new_kind` (null for the plain small fry),
+## with `health` times its kind's health: 1 unless said, whatever it had before.
+func revive(lanes: PackedFloat32Array, scales: PackedFloat32Array, start_lane: int, start_x: float, face: int, new_kind: CrowdKind = null, health: float = 1.0) -> void:
+	health_factor = health
 	apply_kind(new_kind)
 	arrived_as = kind
 	state = State.IDLE

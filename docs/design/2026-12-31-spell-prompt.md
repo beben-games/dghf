@@ -17,6 +17,19 @@ Under a player's bars, right-aligned with their frame, one line:
 
 The arrows follow the way she faces: a motion is written facing right and mirrored when she faces left.
 
+## Over her head, until she has done it once (2026-12-31, evening, proposed)
+
+Ben played the level with the line under the bars: "I did not see the prompt". A player's eyes are on their character, not on the corner.
+
+So the same line is also drawn in the world over the player's head, half as big again (arrows 32 pixels, text 26) on a dark plate, bobbing a little:
+
+- It shows whenever the line under the bars shows, **until that player has cast a spell of that word once in this level**: a heavy spell for "Spell", the super for "Super". Then it never comes back for that word, and the line under the bars is what is left.
+- A light spell does not count: it is free, so it teaches nothing about mana.
+- It starts again with the level. Each player has their own.
+- It stays on the screen at the screen's edge, and sits above the tag when players wear one.
+
+The rule is `PocStage._update_head_prompt`; the sizes are `MotionPrompt.over_head()`.
+
 ## How it picks
 
 `MotionPrompt.pick` (`scenes/hud/motion_prompt.gd`) reads the player's own move list: of the moves with a mana price and a motion that the player can pay for, the dearest, and at one price the first in the list. So it is data: another character's spells, or a change of price, show without a change here. Today the three heavy spells cost the same and the fireball is first in the list, so it is the one shown. A fighter with no mana bar has no prompt.
@@ -27,13 +40,15 @@ A motion that is one half done twice is drawn once with "x2", which keeps the su
 
 - It does not say which device the player holds: both the key and the pad button are named, as the menus do.
 - It does not show the missiles' or the blast's motion, or the free spells on Special alone.
-- It does not flash or make a sound when it appears.
+- It makes no sound when it appears.
 - It is not the spell menu of #183.
 
 ## Tested
 
-`tests/hud_test.gd`: nothing at 0 and at 29, the fireball at 30, the super at 100 drawn as the fireball's motion twice, the arrows' facing, its place under the frame beside the wave line and over the test readout, and `pick` on a made-up list.
+`tests/hud_test.gd`, for the line under the bars: nothing at 0 and at 29, the fireball at 30, the super at 100 drawn as the fireball's motion twice, the arrows' facing, its place under the frame beside the wave line and over the test readout, and `pick` on a made-up list.
+
+And for the one over her head: shown at 30 mana with what the line under the bars shows, bigger, in the world over every body and effect, centred just over her head and on the screen at its edge; a free spell leaves it, a heavy spell removes it for good, a full bar brings it back for the super until that is cast, and a player who is down has none.
 
 ## For Ben to judge in play
 
-Whether it is seen at all during a fight, its size (arrows 22 pixels, text 18), whether "Spell" should name the spell, and whether showing only the fireball is enough.
+Whether the one over her head is seen, and whether it is in the way: it covers whoever stands behind her head in the lane above. Whether "until cast once" is the right moment to stop, or a few seconds would do. Whether "Spell" should name the spell, and whether showing only the fireball is enough.

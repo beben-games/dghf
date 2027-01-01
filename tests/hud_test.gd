@@ -23,6 +23,7 @@ func _stage_tests() -> void:
 	_test_two_players_have_a_frame_each()
 	_test_a_maximum_of_zero_is_an_empty_bar()
 	_test_the_prompt_shows_the_spell_that_can_be_paid()
+	_test_the_prompt_is_over_her_head_until_the_spell_is_cast()
 	_test_the_prompt_picks_the_dearest_spell()
 	PocStage.mode = PocStage.Mode.SANDBOX
 	print("%d failed" % _failures if _failures else "all passed")
@@ -221,6 +222,67 @@ func _test_the_prompt_shows_the_spell_that_can_be_paid() -> void:
 	player.health = 0
 	stage._physics_process(1.0 / 60.0)
 	_check(not prompt.visible, "and neither does a player who is down")
+	stage.free()
+
+
+## The prompt over her head (Ben, 2026-12-31: "I did not see the prompt"): the same line,
+## bigger, in the world over the player, until they have cast that kind of spell once.
+func _test_the_prompt_is_over_her_head_until_the_spell_is_cast() -> void:
+	var stage: PocStage = _stage(PocStage.Mode.MELEE)
+	var player: Fighter = stage.players[0]
+	_check(stage.head_prompts.size() == 1, "one prompt over the one player's head")
+	if stage.head_prompts.is_empty():
+		stage.free()
+		return
+	var head: MotionPrompt = stage.head_prompts[0]
+	var under: MotionPrompt = stage.mana_prompts[0]
+	_check(not head.visible, "none with no mana")
+	player.mana = 30
+	stage._physics_process(1.0 / 60.0)
+	_check(head.visible and head.word == "Spell" and head.motion == under.motion, "at a heavy spell's price it shows what the one under the bars shows (%s, %s)" % [head.word, head.motion])
+	_check(head.arrow > under.arrow * 1.3 and head.font_size > under.font_size, "bigger (arrows of %d against %d)" % [int(head.arrow), int(under.arrow)])
+	_check(head.get_parent() == stage and head.z_index > player.z_index + 3, "drawn in the world, over every body and effect")
+	var box: Rect2 = Rect2(head.position, head.size)
+	var head_top: float = player.position.y - 230.0 * player.depth_scale
+	_check(absf(box.get_center().x - player.position.x) < 1.0 and box.end.y < head_top and box.end.y > head_top - 60.0, "centred on her, just over her head (%s, she is at %s)" % [box, player.position])
+	# At the screen's edge it stays on the screen.
+	var was: float = player.x
+	player.x = stage.camera.left() + 10.0
+	stage._physics_process(1.0 / 60.0)
+	_check(head.position.x >= stage.camera.left(), "at the screen's edge it stays on the screen (%d against %d)" % [int(head.position.x), int(stage.camera.left())])
+	player.x = was
+	# A light spell is free, so it teaches nothing about mana; a heavy one does.
+	_check(player.start_move(load("res://data/moves/poc/fireball.tres")), "(she casts the light fireball)")
+	stage._physics_process(1.0 / 60.0)
+	_check(head.visible, "a free spell leaves it there")
+	player.move = null
+	player.state = Fighter.State.IDLE
+	player.mana = 60
+	_check(player.start_move(load("res://data/moves/poc/fireball_heavy.tres")), "(she casts the heavy fireball)")
+	stage._physics_process(1.0 / 60.0)
+	_check(not head.visible and under.visible, "once she has cast a heavy spell it goes, and the one under the bars stays (%d mana)" % player.mana)
+	player.move = null
+	player.state = Fighter.State.IDLE
+	player.mana = 40
+	stage._physics_process(1.0 / 60.0)
+	_check(not head.visible, "and it does not come back for the next heavy spell")
+	player.mana = 100
+	stage._physics_process(1.0 / 60.0)
+	_check(head.visible and head.word == "Super", "a full bar brings it back for the super, which she has not cast (%s)" % head.word)
+	_check(player.start_move(load("res://data/moves/poc/super_fireball.tres")), "(she casts the super)")
+	stage._physics_process(1.0 / 60.0)
+	player.move = null
+	player.state = Fighter.State.IDLE
+	player.mana = 100
+	stage._physics_process(1.0 / 60.0)
+	_check(not head.visible and under.visible and under.word == "Super", "and once cast, the super's goes too")
+	# It never outlives the one under the bars.
+	stage._spells_cast[0].clear()
+	stage._physics_process(1.0 / 60.0)
+	_check(head.visible, "(forgotten, it shows again)")
+	player.health = 0
+	stage._physics_process(1.0 / 60.0)
+	_check(not head.visible, "a player who is down has none")
 	stage.free()
 
 

@@ -188,6 +188,16 @@ Each is his Claude's call, made on 2027-01-01 from a test, a measure or the revi
 - **The run lesson** is learnt with any attack from a run and not shown to a character with none.
 - **A wave's counts are rounded per kind**, so the level's six waves at 1.5 are 15, 19, 20, 23, 21 and 31.
 
+## Solo and Co-op on the menu
+
+Added on 2027-01-01, at night, after the two characters had sheets (issue #261). Ben: "Let's create a different menu for coop. I don't want solo testers to play something other than Jeanne, the other characters need more polishing." Proposed, like the rest.
+
+- The menu opens on Solo and Co-op, and the one picked lists what it can start. Co-op lists the level and the sandbox: the boss fight seats one.
+- **Solo** is one player as Jeanne. The select still shows, because it is where the player sits on the device they play with, with one seat and only Jeanne lit. Nobody joins the fight. A pad that is lost and comes back is still taken back.
+- **Co-op** is everything under Joining above, unchanged.
+- *Asked: should a co-op game need two seated players to start?* Ben: "One can start it". So a tester alone can still reach the caster and the fast one through Co-op, where the menu says they are prototypes; the split steers, it does not lock. It is also how Ben plays the two alone.
+- His Claude's calls: Solo is the line selected when the game opens; back from a game the menu is on the party last played; a replay plays the joins it recorded whatever the menu last asked for; a stage started without the menu lets devices join as before.
+
 ## Left to the builder
 
 - Names of fields and files, and whether a character's numbers sit on `CharacterData` or on a resource of their own.
@@ -210,4 +220,5 @@ Each is his Claude's call, made on 2027-01-01 from a test, a measure or the revi
 
 - The trio's roles as played (#33, #98). This note proposes, and the prototypes are for reacting to.
 - Co-op rules the team has not discussed: a raise by held guard, waves that grow, the same character twice.
+- Solo and Co-op as two entries of the menu, a player alone as Jeanne only, and when the caster and the fast one are polished enough to be lit in Solo.
 - The bible's Milestone 3 (three characters and co-op) is being started before the meeting has settled the characters.

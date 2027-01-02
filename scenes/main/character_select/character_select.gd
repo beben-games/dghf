@@ -11,6 +11,10 @@ extends Node2D
 ## starts the fight before the others have sat. Two players may pick the same fighter. The
 ## fight starts when everyone seated has confirmed, with each player on their device as their
 ## fighter. Keys read directly on purpose, as in the menu.
+##
+## In a solo game (issue #261) one player sits and only Jeanne is lit: the other fighters of
+## the roster are black busts with no name, like the cells nobody fills yet, until they are
+## polished enough for someone testing alone (Ben, 2027-01-01).
 
 const STAGE: String = "res://scenes/levels/poc_stage/poc_stage.tscn"
 const MENU: String = "res://scenes/main/main.tscn"
@@ -80,9 +84,9 @@ func _physics_process(_delta: float) -> void:
 			queue_redraw()
 
 
-## How many players can sit: one in the boss fight, which stays one player.
+## How many players can sit: one in the boss fight, which stays one player, and in a solo game.
 func max_seats() -> int:
-	return 1 if PocStage.mode == PocStage.Mode.BOSS_FIGHT else PocStage.MAX_PLAYERS
+	return 1 if PocStage.mode == PocStage.Mode.BOSS_FIGHT or PocStage.solo else PocStage.MAX_PLAYERS
 
 
 ## The fighter in a cell, or null for a cell nobody can pick yet.
@@ -92,7 +96,9 @@ func character_at(slot: int) -> CharacterData:
 
 func is_lit(slot: int) -> bool:
 	var character: CharacterData = character_at(slot)
-	return character != null and character.playable
+	if character == null or not character.playable:
+		return false
+	return character == Roster.JEANNE or not PocStage.solo
 
 
 ## The name under the grid: the fighter's under the cursor that moved last, or no name at all.

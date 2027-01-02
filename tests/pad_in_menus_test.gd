@@ -155,6 +155,9 @@ func _test_the_stick_of_each_pad_is_its_own() -> void:
 func _test_the_menu_takes_a_pad() -> void:
 	var menu: Node = (load(MENU) as PackedScene).instantiate()
 	root.add_child(menu)
+	# Solo first (issue #261): its list has the three lines.
+	menu._unhandled_input(_button(JOY_BUTTON_A))
+	_check(menu._choice == 0 and menu._labels[2].visible, "A on Solo opens its list of three, on the first")
 	menu._unhandled_input(_button(JOY_BUTTON_DPAD_DOWN))
 	_check(menu._choice == 1, "the d-pad's down moves the menu to its second choice (%d)" % menu._choice)
 	menu._unhandled_input(_stick(JOY_AXIS_LEFT_Y, 1.0))
@@ -163,6 +166,8 @@ func _test_the_menu_takes_a_pad() -> void:
 	_check(menu._choice == 2, "and held there it stays on it (%d)" % menu._choice)
 	menu._unhandled_input(_button(JOY_BUTTON_DPAD_UP, 1))
 	_check(menu._choice == 1, "a second pad's up moves it back (%d)" % menu._choice)
+	menu._unhandled_input(_button(JOY_BUTTON_B))
+	_check(menu._labels[0].text == "> Solo <" and not menu._labels[2].visible, "B goes back to Solo and Co-op (%s)" % menu._labels[0].text)
 	menu.free()
 
 
@@ -171,9 +176,12 @@ func _test_the_menu_starts_from_a_pad() -> void:
 	root.add_child(menu)
 	current_scene = menu
 	menu._unhandled_input(_button(JOY_BUTTON_A))
+	_check(current_scene == menu, "A on Solo opens its list, and starts nothing")
+	menu._unhandled_input(_button(JOY_BUTTON_A))
 	var after: String = await _scene_after()
-	_check(after == SELECT, "A on the menu opens the character select (%s)" % after)
+	_check(after == SELECT, "A on the level opens the character select (%s)" % after)
 	PocStage.log_runs = false
+	PocStage.solo = false
 
 
 func _test_the_select_takes_a_pad() -> void:

@@ -31,6 +31,9 @@ static var profile_path: String = Profile.PATH
 ## A level entered from the character select has its story (issue #176): its intro before the
 ## first tick, its victory line at the clear. A stage made any other way says nothing.
 static var story: bool = false
+## A game started from the menu's Solo (issue #261): one player, and nobody joins the fight.
+## A stage made any other way, and a co-op game, lets a device join as before (issue #236).
+static var solo: bool = false
 
 const SCREEN := Vector2(1920.0, 1080.0)
 ## The melee and the sandbox are this wide; the boss fight stays one screen
@@ -142,8 +145,9 @@ P: freeze the fight, or let it go      N: play one tick, with what you hold     
 Barrels break in two hits and drop a bowl of gruel that heals 25: walk over it. The level's arenas have a few.
 Small fry: the fast one is weak and quick. The shielded one blocks from the front until the shield breaks (two heavies),
 and winds up a shield bash with a red mark over its head that breaks your guard: dodge it. Without his shield he blocks nothing,
-and his overhead chop has no mark: guard it. The thrower keeps back and throws rocks.
-Co-op (the level and the sandbox): any button on a second or third pad joins. The screen's edges hold the players together."""
+and his overhead chop has no mark: guard it. The thrower keeps back and throws rocks."""
+## The pause menu's last line, left out of a solo game (issue #261), where nobody joins.
+const COOP_PAUSE_HELP: String = "\nCo-op (the level and the sandbox): any button on a second or third pad joins. The screen's edges hold the players together."
 
 ## The players in the fight, player 1 first, and a view each. Everyone is team 1.
 var players: Array[Fighter] = []
@@ -551,7 +555,7 @@ func _ready() -> void:
 	_pause_label.add_theme_font_size_override("font_size", 22)
 	_pause_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_pause_label.add_theme_constant_override("outline_size", 8)
-	_pause_label.text = PAUSE_HELP
+	_pause_label.text = PAUSE_HELP + ("" if solo else COOP_PAUSE_HELP)
 	_pause_label.visible = false
 	layer.add_child(_pause_label)
 	_pause_back.size = Vector2(SCREEN.x - 160.0, _pause_label.get_minimum_size().y + 40.0)
@@ -772,9 +776,16 @@ func _device_source(device: int) -> InputSource:
 	return _watched[device]
 
 
+## Whether a device nobody holds may join this fight: not in a solo game (issue #261). A
+## replay plays the joins it recorded, whatever the menu last asked for.
+func _joining() -> bool:
+	return not solo or session.playing
+
+
 ## Once a tick, before the lobby: a device nobody holds that presses a button, after having
 ## been seen at rest, sits on the lowest free player (issue #236). Lowest device first, so two
-## that press on one tick each get their own seat.
+## that press on one tick each get their own seat. In a solo game it sits only on a player
+## whose device is gone, never on a new one.
 func _seat_devices() -> void:
 	var present: Array[int] = _devices()
 	_drop_lost_devices(present)
@@ -795,6 +806,8 @@ func _seat_devices() -> void:
 			_places[player].sit(device, _device_source(device), mask)
 			if run_log != null:
 				run_log.used(player, Devices.label(device))
+		elif not _joining():
+			continue
 		else:
 			player = lobby.seat(device, _device_source(device), mask)
 		if player == 0:
@@ -1153,7 +1166,7 @@ func tick() -> void:
 		var open: bool = not fight_over()
 		if open and not session.playing:
 			_seat_devices()
-		for input in lobby.tick(open):
+		for input in lobby.tick(open and _joining()):
 			if players.size() < MAX_PLAYERS:
 				join(input)
 	for player in players:
@@ -2187,7 +2200,7 @@ func _update_readout() -> void:
 		where += "   arena %d of %d" % [_arenas.index + 1, _arenas.arenas.size()]
 	elif _arenas.between():
 		where += "   walk on"
-	var help: String = HELP + (JOIN_HELP if mode != Mode.BOSS_FIGHT and players.size() < MAX_PLAYERS else "")
+	var help: String = HELP + (JOIN_HELP if mode != Mode.BOSS_FIGHT and _joining() and players.size() < MAX_PLAYERS else "")
 	if session.notice(_tick) != "":
 		help = session.notice(_tick)
 	if frozen:

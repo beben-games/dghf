@@ -11,6 +11,10 @@ extends Node2D
 ## starts the fight before the others have sat. Two players may pick the same fighter. The
 ## fight starts when everyone seated has confirmed, with each player on their device as their
 ## fighter. Keys read directly on purpose, as in the menu.
+##
+## In a solo game (issue #261) one player sits and only Jeanne is lit: the other fighters of
+## the roster are black busts with no name, like the cells nobody fills yet, until they are
+## polished enough for someone testing alone (Ben, 2027-01-01).
 
 const STAGE: String = "res://scenes/levels/poc_stage/poc_stage.tscn"
 const MENU: String = "res://scenes/main/main.tscn"
@@ -37,8 +41,12 @@ const PANEL := Color(0.07, 0.08, 0.11)
 const LIT_PANEL := Color(0.2, 0.24, 0.36)
 const FRAME_COLOR := Color(0.32, 0.34, 0.42)
 const CURSOR_COLOR := Color(1.0, 0.85, 0.3)
-const HELP: String = "Any button on a gamepad or the keyboard joins.    Arrows, d-pad or stick: move.    Enter, Space, J or (A): pick.    Esc or (B): back."
+const HELP: String = "Arrows, d-pad or stick: move.    Enter, Space, J or (A): pick.    Esc or (B): back."
+const JOIN_HELP: String = "Any button on a gamepad or the keyboard joins.    "
+## In a solo game (issue #261) nobody joins: the one player sits on the device they play with.
+const SOLO_HELP: String = "Any button on the gamepad or the keyboard you play with sits you down.    "
 const JOIN: String = "Press any button to join"
+const SOLO_JOIN: String = "Press any button to start"
 
 ## One player at the select: the device that holds the seat (Devices.NONE for a seat made by
 ## code, a tool's or a test's), where its cursor is, and whether it has confirmed.
@@ -60,6 +68,7 @@ var cursor: int:
 var _named: int = 0  # the seat whose fighter's name is shown: the last that moved
 var _name: Label
 var _ready_line: Label
+var _help: Label
 ## Reads the keyboard and any pad as keys (issue #181).
 var _input_read: MenuInput = MenuInput.new()
 
@@ -69,7 +78,7 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", Color.WHITE)
 	_name = _text(Vector2(0.0, cell_rect(SLOTS - 1).end.y + 36.0), 64, "")
 	_ready_line = _text(Vector2(0.0, cell_rect(SLOTS - 1).end.y + 120.0), 30, "")
-	_text(Vector2(0.0, 990.0), 28, HELP)
+	_help = _text(Vector2(0.0, 990.0), 28, (SOLO_HELP if PocStage.solo else JOIN_HELP) + HELP)
 	_show_cursor()
 
 
@@ -80,9 +89,9 @@ func _physics_process(_delta: float) -> void:
 			queue_redraw()
 
 
-## How many players can sit: one in the boss fight, which stays one player.
+## How many players can sit: one in the boss fight, which stays one player, and in a solo game.
 func max_seats() -> int:
-	return 1 if PocStage.mode == PocStage.Mode.BOSS_FIGHT else PocStage.MAX_PLAYERS
+	return 1 if PocStage.mode == PocStage.Mode.BOSS_FIGHT or PocStage.solo else PocStage.MAX_PLAYERS
 
 
 ## The fighter in a cell, or null for a cell nobody can pick yet.
@@ -92,7 +101,9 @@ func character_at(slot: int) -> CharacterData:
 
 func is_lit(slot: int) -> bool:
 	var character: CharacterData = character_at(slot)
-	return character != null and character.playable
+	if character == null or not character.playable:
+		return false
+	return character == Roster.JEANNE or not PocStage.solo
 
 
 ## The name under the grid: the fighter's under the cursor that moved last, or no name at all.
@@ -302,7 +313,7 @@ func seat_color(seat: int) -> Color:
 
 func _show_cursor() -> void:
 	if seats.is_empty():
-		_name.text = JOIN
+		_name.text = SOLO_JOIN if PocStage.solo else JOIN
 		_name.add_theme_color_override("font_color", Color.WHITE)
 		_ready_line.text = ""
 		queue_redraw()

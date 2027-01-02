@@ -30,6 +30,7 @@ func _tests() -> void:
 	PocStage.log_runs = false
 	PocStage.skin_choice = ""
 	PocStage.story = false
+	PocStage.solo = false
 	print("%d failed" % _failures if _failures else "all passed")
 	quit(1 if _failures else 0)
 
@@ -144,6 +145,7 @@ func _test_esc_goes_back_to_the_menu() -> void:
 func _test_the_menu_leads_to_the_grid() -> void:
 	var menu: Node = (load(MENU) as PackedScene).instantiate()
 	root.add_child(menu)
+	menu.call("_pick")  # the list of Solo (issue #261)
 	menu.call("_start")
 	menu.free()
 	_check((await _scene_after()) == SELECT, "the menu's start goes to the grid")

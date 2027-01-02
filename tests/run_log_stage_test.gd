@@ -508,6 +508,7 @@ func _test_the_menu_asks_for_a_log() -> void:
 	var menu: Node = (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
 	root.add_child(menu)
 	_check(not PocStage.log_runs, "showing the menu asks for nothing")
+	menu.call("_pick")  # the list of Solo (issue #261)
 	menu.call("_start")
 	_check(PocStage.log_runs, "a run started from the menu is logged")
 	menu.free()

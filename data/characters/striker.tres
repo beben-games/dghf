@@ -27,6 +27,7 @@ script = ExtResource("1_data")
 id = &"striker"
 display_name = "Striker"
 playable = true
+skin = "res://assets/sprites/jean_de_metz/blue_cape"
 moves = Array[ExtResource("m_script")]([ExtResource("m_frenzy"), ExtResource("m_pierce"), ExtResource("m_light_4"), ExtResource("m_light_3"), ExtResource("m_light_2"), ExtResource("m_light_1"), ExtResource("m_heavy"), ExtResource("m_air_light"), ExtResource("m_dash_light")])
 max_health = 85
 max_guard = 80

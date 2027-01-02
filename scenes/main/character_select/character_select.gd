@@ -175,8 +175,9 @@ func _start() -> void:
 	# stage gives its player the keyboard and the first pad, as it does without a select.
 	PocStage.seat_devices = devices if devices != PackedInt32Array([Devices.NONE]) else PackedInt32Array()
 	PocStage.seat_characters = picks
-	# The skin a fighter who has one wears is the game's own, whatever a tool left chosen.
-	PocStage.skin_choice = picks[0].skin if picks[0].skin != "" else ""
+	# Each fighter wears its own character's skin (issue #255), and Jeanne the game's own,
+	# whatever a tool left chosen.
+	PocStage.skin_choice = PocStage.DEFAULT_SKIN
 	PocStage.story = true
 	get_tree().change_scene_to_file(STAGE)
 

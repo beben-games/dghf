@@ -15,6 +15,7 @@ script = ExtResource("1_data")
 id = &"caster"
 display_name = "Caster"
 playable = true
+skin = "res://assets/sprites/hauviette/village_green"
 moves = Array[ExtResource("m_script")]([ExtResource("m_tempest"), ExtResource("m_blast"), ExtResource("m_storm"), ExtResource("m_heal"), ExtResource("m_repel"), ExtResource("m_bolt")])
 max_health = 70
 mana_regen_every = 5

@@ -46,7 +46,7 @@ its projectile leaves (`projectile_frame`): the frame at full reach is the relea
 the used frame that goes on that tick, for a pose whose moment is not its furthest reach (a spear
 raised to cast).
 
-An animation named like a move's file, or like the move's id when that differs, is that move's own: the game shows it for that move in place
+An animation named like a move's id is that move's own: the game shows it for that move in place
 of the animation the move names, and it is timed against that move. That is how two moves that
 share an animation today (the running light plays `light`) get one each, and how a skin without it
 keeps working.
@@ -121,12 +121,13 @@ def text_for(value, weapon: str, version: str = "") -> str:
     return value.replace("{weapon}", weapon)
 
 
-def own_names(path: Path, text: str) -> list[str]:
-    """The names an animation can have to be one move's own: the move's file name, and its id when
-    that differs (`striker_light_2` in data/moves/striker/light_2.tres). The game asks a skin for
-    the id (FighterView.move_animation); Jeanne's moves have the same id as their file."""
+def own_name(path: Path, text: str) -> str:
+    """The name an animation has to be one move's own: the move's id, which is what the game asks a
+    skin for (FighterView.move_animation), or the file's name for a move with no id. The two are the
+    same for Jeanne's moves and differ for the two prototypes' (`striker_light_2` in
+    data/moves/striker/light_2.tres)."""
     ident = re.search(r'^id = &"([^"]+)"', text, re.M)
-    return [path.stem] + ([ident.group(1)] if ident and ident.group(1) != path.stem else [])
+    return ident.group(1) if ident else path.stem
 
 
 def frames_of(call_dir: Path) -> list[Path]:
@@ -698,19 +699,21 @@ class Skin:
                 text = path.read_text()
                 anim = re.search(r'^animation = &"([^"]+)"', text, re.M)
                 total = re.search(r"^total_frames = (\d+)", text, re.M)
-                if anim:
+                name = own_name(path, text)
+                if name in self.animations:
+                    # an animation named like the move's id is that move's own: the move plays it,
+                    # not the one it names
+                    found.setdefault(name, []).append((path.stem, int(total.group(1)) if total else 0))
+                elif anim:
                     found.setdefault(anim.group(1), []).append((path.stem, int(total.group(1)) if total else 0))
-                for name in own_names(path, text):
-                    if name in self.animations and not (anim and anim.group(1) == name):
-                        # an animation named like the move's file, or like its id, is that move's own
-                        found.setdefault(name, []).append((path.stem, int(total.group(1)) if total else 0))
         return found
 
     def move_timing(self) -> dict[str, tuple[int, int]]:
         """animation name -> its move's length and the first tick a hit box is out (for a move with no
         box that throws something, the tick the projectile leaves). When several moves play one
-        animation, the move named like the animation counts; an animation named like a move's file
-        is timed against that move, whatever animation the move names."""
+        animation, the move named like the animation counts, else the first in the folder's order; an
+        animation named like a move's id is timed against that move, whatever animation the move
+        names, and that move no longer counts for the animation it names, which it does not play."""
         found: dict[str, tuple[int, int]] = {}
         own: dict[str, tuple[int, int]] = {}
         for folder in self.recipe.get("moves", []):
@@ -725,11 +728,12 @@ class Skin:
                 throw = re.search(r"^projectile_frame = (\d+)", text, re.M)
                 if not boxes and throw:
                     boxes = [int(throw.group(1))]
-                if anim and total and boxes and (anim.group(1) not in found or path.stem == anim.group(1)):
-                    found[anim.group(1)] = (int(total.group(1)), min(boxes))
-                if total and boxes:
-                    for name in own_names(path, text):
+                name = own_name(path, text)
+                if name in self.animations:
+                    if total and boxes:
                         own[name] = (int(total.group(1)), min(boxes))
+                elif anim and total and boxes and (anim.group(1) not in found or path.stem == anim.group(1)):
+                    found[anim.group(1)] = (int(total.group(1)), min(boxes))
         return {**found, **own}
 
 

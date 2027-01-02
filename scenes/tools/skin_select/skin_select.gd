@@ -6,8 +6,9 @@ extends Node2D
 ## line. Not the game's character select, which is scenes/main/character_select/
 ## (issue #175): since then the menu no longer leads here, and this is run by hand,
 ## `scripts/run.sh res://scenes/tools/skin_select/skin_select.tscn`, and starts the
-## level in the skin it shows. One skin for every player, and keys read directly on
-## purpose, as in the menu.
+## level with Jeanne in the skin it shows. The other characters wear their own (issue
+## #255), and the plain figure is for everyone. Keys are read directly on purpose, as
+## in the menu.
 
 const STAGE: String = "res://scenes/levels/poc_stage/poc_stage.tscn"
 const MENU: String = "res://scenes/main/main.tscn"
@@ -87,7 +88,7 @@ func _ready() -> void:
 	_caption = _text(Vector2(760.0, 930.0), 36, "")
 	_caption.size.x = 960.0
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_text(Vector2(120.0, 990.0), 26, "Up and down: the skin.    Left and right: the animation shown.    Enter or Space: fight.    Escape: back.\nEvery player wears the same skin. Attacks play at the sheet's own speed here; in the fight they follow the move's length.")
+	_text(Vector2(120.0, 990.0), 26, "Up and down: the skin.    Left and right: the animation shown.    Enter or Space: fight.    Escape: back.\nJeanne wears the skin; the other characters keep their own. Attacks play at the sheet's own speed here; in the fight they follow the move's length.")
 	_show_choice()
 
 

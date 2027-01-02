@@ -1,0 +1,156 @@
+{
+ "concept": "hauviette_concepts",
+ "note": "Issue #252: first concept stills for the caster Ben proposes for the trio (2027-01-01, 'Yes, Hauviette'): Hauviette, a childhood friend of Jeanne's from Domremy, with magic from the village's Fairy Tree (docs/design/2027-01-01-character-candidates.md). Six stills with the Pro image model, Jeanne's still lending its rendering and height. Fixed: about eighteen, a village girl, bare head, a long full cloak over a wool dress, a tall staff of living wood, facing right, upright and still (a wide, slow outline beside Jeanne's plate, spear and shield). Varied: how fey she looks (a and b plain, c and d flowers and leaves, e and f visibly fairy-marked, never pointed ears, which are the English elves'), her hair (never Jeanne's auburn), the cloak (green, teal, cream). The green cloaks are near the axe man's green padded jack: for Ben to judge. Every detail of the briefs is Claude's.",
+ "calls": [
+  {
+   "id": "still_a_plain_blonde_green",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "A young French village woman of 1429, about eighteen years old, a peasant girl from Lorraine who casts fairy magic, slender, bare head with her face clearly visible, a calm watchful face, her blonde hair in two long braids over her shoulders, blue eyes, wearing a long full moss-green wool cloak with the hood down, reaching her ankles, over a plain undyed cream wool dress with a leather belt and a small pouch, plain leather shoes, holding a tall gnarled staff of grey beech wood with a few fresh green leaves sprouting at its top. Nothing about her is magical except the living staff. Side view facing right, standing upright and still with her feet together under the long cloak, the staff held upright in her front hand with its foot on the ground and its top above her head, her other hand raised open at chest height as if about to cast. Subtle anime style like a 1990s 2D fighting game sprite: expressive face, slender realistic proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1501,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "still_b_plain_black_teal",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "A young French village woman of 1429, about eighteen years old, a peasant girl from Lorraine who casts fairy magic, slender, bare head with her face clearly visible, a calm watchful face, her long black hair in one thick braid over her front shoulder, grey eyes, wearing a long full deep teal wool cloak with the hood down, reaching her ankles, over a plain grey-brown wool dress with a leather belt, plain leather shoes, holding a tall straight staff of dark hawthorn wood with a sprig of white blossom at its top. Nothing about her is magical except the living staff. Side view facing right, standing upright and still with her feet together under the long cloak, the staff held upright in her front hand with its foot on the ground and its top above her head, her other hand raised open at chest height as if about to cast. Subtle anime style like a 1990s 2D fighting game sprite: expressive face, slender realistic proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1502,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "still_c_flowers_ash_green",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "A young French village woman of 1429, about eighteen years old, a peasant girl from Lorraine who casts fairy magic, slender, bare head with her face clearly visible, a calm watchful face, her ash-brown hair in a loose braid with a crown of small white and yellow wildflowers and green leaves woven into it, hazel eyes, wearing a long full green wool cloak with the hood down, pinned at the shoulder with a carved wooden brooch, reaching her ankles, over an undyed cream wool dress with a woven belt, plain leather shoes, holding a tall staff of living beech wood with green leaves along its top and a small garland of flowers hanging from it. Side view facing right, standing upright and still with her feet together under the long cloak, the staff held upright in her front hand with its foot on the ground and its top above her head, her other hand raised open at chest height as if about to cast. Subtle anime style like a 1990s 2D fighting game sprite: expressive face, slender realistic proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1503,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "still_d_flowers_blonde_cream",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "A young French village woman of 1429, about eighteen years old, a peasant girl from Lorraine who casts fairy magic, slender, bare head with her face clearly visible, a calm watchful face, her long loose pale blonde hair falling to her waist with a wreath of green leaves on her head, green eyes, wearing a long full undyed cream wool cloak lined with green, the hood down, reaching her ankles, over a soft green wool dress with a leather belt, plain leather shoes, holding a tall staff of pale living wood whose top is a knot of twigs in leaf cradling a small pale green glowing light. Side view facing right, standing upright and still with her feet together under the long cloak, the staff held upright in her front hand with its foot on the ground and its top above her head, her other hand raised open at chest height as if about to cast. Subtle anime style like a 1990s 2D fighting game sprite: expressive face, slender realistic proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1504,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "still_e_marked_black_green",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "A young French village woman of 1429, about eighteen years old, a peasant girl from Lorraine who casts fairy magic, slender, bare head with her face clearly visible, a calm watchful face, her long loose black hair with small green leaves growing in it, her eyes glowing pale green, faint glowing green vine markings on her cheek and on the backs of her hands, wearing a long full dark green cloak with the hood down whose hem frays into leaves, reaching her ankles, over a dark grey wool dress with a belt of braided vines, plain leather shoes, holding a tall staff of twisted living roots with a glowing green bud at its top. She is visibly touched by the fairies, with ordinary human ears. Side view facing right, standing upright and still with her feet together under the long cloak, the staff held upright in her front hand with its foot on the ground and its top above her head, her other hand raised open at chest height as if about to cast. Subtle anime style like a 1990s 2D fighting game sprite: expressive face, slender realistic proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1505,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "still_f_marked_silver_teal",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "A young French village woman of 1429, about eighteen years old, a peasant girl from Lorraine who casts fairy magic, slender, bare head with her face clearly visible, a calm watchful face, her long silver-ash hair loose with a crown of small bare twigs like antlers growing from it, her eyes glowing pale gold, wearing a long full deep teal cloak with the hood down, patterned at the hem like a moth's wing, reaching her ankles, over an undyed cream wool dress with a leather belt, plain leather shoes, holding a tall staff of white birch wood with a cluster of glowing pale gold leaves at its top. She is visibly touched by the fairies, with ordinary human ears. Side view facing right, standing upright and still with her feet together under the long cloak, the staff held upright in her front hand with its foot on the ground and its top above her head, her other hand raised open at chest height as if about to cast. Subtle anime style like a 1990s 2D fighting game sprite: expressive face, slender realistic proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1506,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  }
+ ]
+}

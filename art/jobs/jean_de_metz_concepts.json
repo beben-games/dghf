@@ -1,0 +1,156 @@
+{
+ "concept": "jean_de_metz_concepts",
+ "note": "Issue #252: first concept stills for the fast one Ben proposes for the trio (2027-01-01, 'Jean de Metz'): the squire of Vaucouleurs who led Jeanne's escort to Chinon, with no magic (docs/design/2027-01-01-character-candidates.md). Six stills with the Pro image model, Jeanne's still lending its rendering and height. Fixed: about thirty, lean, bare head, no plate, a hip-length padded jack, a low ready stance facing right. Varied: the weapons (a and b sword and dagger, c one sword, d a longsword in both hands, e and f two short blades), the colour (deep blue, black, cream with blue trim), the face (clean-shaven or a short beard, dark or fair hair), a half-cape on two. No ochre, green, rust-brown or blue-grey, which the camp's enemies wear, and no red, the colour of an enemy's tell. Every detail of the briefs is Claude's.",
+ "calls": [
+  {
+   "id": "still_a_sword_dagger_blue_cape",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "A French squire and man-at-arms of 1429, a lean athletic man of about thirty, a trained swordsman with no magic, bare head with his face clearly visible, a keen confident face, short dark brown hair, clean-shaven, wearing a hip-length quilted padded jack of deep royal blue belted at the waist, a short blue half-cape over his left shoulder, dark grey hose and tall leather boots, leather gloves, an arming sword in his right hand pointed forward and a long dagger in his left hand held back in a reverse grip. No plate armour on his body or legs. Side view facing right, in a low ready fighting stance on bent knees with his feet apart, his weight on the balls of his feet and his chest leaning forward, his head up. Subtle anime style like a 1990s 2D fighting game sprite: expressive face, slender realistic proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1511,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "still_b_sword_dagger_black",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "A French squire and man-at-arms of 1429, a lean athletic man of about thirty, a trained swordsman with no magic, bare head with his face clearly visible, a keen confident face, black hair tied back at the nape, a short trimmed beard, wearing a hip-length quilted padded jack of black with a collar of steel mail at the neck and shoulders, belted at the waist with a silver buckle, black hose and tall leather boots, an arming sword in his right hand pointed forward and a parrying dagger in his left hand held low in front of him. No plate armour on his body or legs. Side view facing right, in a low ready fighting stance on bent knees with his feet apart, his weight on the balls of his feet and his chest leaning forward, his head up. Subtle anime style like a 1990s 2D fighting game sprite: expressive face, slender realistic proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1512,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "still_c_sword_cream",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "A French squire and man-at-arms of 1429, a lean athletic man of about thirty, a trained swordsman with no magic, bare head with his face clearly visible, a keen confident face, short fair hair, clean-shaven, wearing a hip-length quilted padded jack of off-white cream with deep blue trim at the collar and hem, belted at the waist, deep blue hose and leather ankle boots, leather gloves, a single arming sword in his right hand held low and forward with its point toward the enemy, his left hand empty and open in front of his chest, a scabbard at his hip. No plate armour on his body or legs. Side view facing right, in a low ready fighting stance on bent knees with his feet apart, his weight on the balls of his feet and his chest leaning forward, his head up. Subtle anime style like a 1990s 2D fighting game sprite: expressive face, slender realistic proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1513,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "still_d_longsword_blue_beard",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "A French squire and man-at-arms of 1429, a lean athletic man of about thirty, a trained swordsman with no magic, bare head with his face clearly visible, a keen confident face, dark brown hair to the jaw, a short trimmed beard, wearing a hip-length quilted padded jack of deep royal blue with a collar of steel mail, belted at the waist, dark hose and tall leather boots, steel knee guards, a long hand-and-a-half sword held in both hands in a low guard at his hip with its point forward. No plate armour on his body or legs. Side view facing right, in a low ready fighting stance on bent knees with his feet apart, his weight on the balls of his feet and his chest leaning forward, his head up. Subtle anime style like a 1990s 2D fighting game sprite: expressive face, slender realistic proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1514,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "still_e_twin_blades_black_cape",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "A French squire and man-at-arms of 1429, a lean athletic man of about thirty, a trained swordsman with no magic, bare head with his face clearly visible, a keen confident face, short fair hair, clean-shaven, wearing a hip-length quilted padded jack of black, belted at the waist, a short deep blue half-cape over his left shoulder, black hose and tall leather boots, leather gloves, a short straight sword in each hand, the front one pointed forward and the rear one drawn back by his hip. No plate armour on his body or legs. Side view facing right, in a low ready fighting stance on bent knees with his feet apart, his weight on the balls of his feet and his chest leaning forward, his head up. Subtle anime style like a 1990s 2D fighting game sprite: expressive face, slender realistic proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1515,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "id": "still_f_twin_blades_cream_beard",
+   "endpoint": "/generate-image-v2",
+   "estimate": 10,
+   "body": {
+    "description": "A French squire and man-at-arms of 1429, a lean athletic man of about thirty, a trained swordsman with no magic, bare head with his face clearly visible, a keen confident face, short dark hair, a short trimmed beard, wearing a hip-length quilted padded jack of off-white cream with deep blue trim, a collar of steel mail, belted at the waist, deep blue hose and leather ankle boots, a short straight sword in each hand, the front one pointed forward and the rear one drawn back by his hip. No plate armour on his body or legs. Side view facing right, in a low ready fighting stance on bent knees with his feet apart, his weight on the balls of his feet and his chest leaning forward, his head up. Subtle anime style like a 1990s 2D fighting game sprite: expressive face, slender realistic proportions, clean cel shading. Detailed pixel art, dark selective outline, light from the top left, full body, no background",
+    "image_size": {
+     "width": 256,
+     "height": 256
+    },
+    "seed": 1516,
+    "no_background": true,
+    "style_image": {
+     "ref": "jeanne_black_lys",
+     "as": "reference",
+     "usage": "the pixel size, outline, detail and shading to match, and the figure's height on the canvas; not the character, her armour, her spear or her emblems"
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  }
+ ]
+}

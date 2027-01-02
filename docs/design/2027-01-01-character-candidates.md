@@ -64,6 +64,13 @@ Ben picked both (above). Every detail below is Claude's suggestion, the looks in
 - **Caster: Hauviette, who draws her magic from the Fairy Tree.** The tree and its spring are real and were used against Jeanne at her trial. It would give the heal a source (the spring), give the caster elements beside Jeanne's light and fire (storm, frost, thorn), set French fairies against English elves, and echo the witch Jeanne of a bad ending. Look: a long cloak of green and undyed wool, a staff of living wood, a wide and slow outline.
 - **Fast one: Jean de Metz.** The soldier who swore to bring her to the king. He has no magic, only steel: the trio is then two village girls with powers and one trained soldier who chose to follow them, and his speed and frenzy are skill and fury. The life drain Ben mentioned for higher levels would need a reason of its own. Look: no plate, a padded jack in ochre or deep blue, a sword and a dagger, a low and lean stance. Not red, which is the colour of an enemy's tell.
 
+**The first stills (issue #252).** Six concept stills of each were generated on 2027-01-01 from these briefs (`art/jobs/hauviette_concepts.json`, `art/jobs/jean_de_metz_concepts.json` on the branch `art/252-companion-concepts`; 120 generations), with Jeanne's still lending its rendering and height. Jean's colours became deep blue, black and cream: the ochre and the dark green first suggested are worn by the knife man and the axe man. Ben's pick: "JA and HA look best, let's go with that for now".
+
+- **H-A:** a plain village girl with blonde braids, a moss-green cloak over an undyed dress, and a bare gnarled staff with a few leaves. Nothing on her is magical but the staff. The green is near the axe man's padded jack, which nobody has judged in a crowd.
+- **J-A:** short dark hair, clean-shaven, a deep blue padded jack with a blue cape over both shoulders, an arming sword forward and a dagger held back in a reverse grip.
+
+"For now" is his word: these are the looks to build on until he or the team says otherwise, not decided ones.
+
 The other pair Claude offered was Maître Jean and La Hire: better known and more steampunk, but neither is from her home and La Hire is no nimble one.
 
 ## For the meeting

@@ -1,0 +1,193 @@
+{
+    "name": "hauviette",
+    "note": "The caster's skin (issue #253; data/characters/caster.tres, data/moves/caster). Ben on 2027-01-01, of six concept stills (issue #252, art/jobs/hauviette_concepts.json): 'JA and HA look best, let's go with that for now'. H-A is a village girl with blonde braids, a moss-green cloak over an undyed dress and a bare gnarled staff. Who the three characters are is Open in the game bible (#33): this is the look to build on until Ben or the team says otherwise. First pass, for his approval before the rest (docs/art.md): idle, walk and a cast. Every caster move plays `fireball` today, so one cast serves them all for now; two casts are tried as hidden takes, a push of the open hand (for what she sends away from her: the bolt, the blast, the storm) and a tap of the staff's foot on the ground (for what bursts around her: the heal, the repel), and `fireball` takes the push. Which take is Claude's call until Ben names one. Her back shoe was drawn five rows below Jeanne's feet line, which `shift` lifts; the staff's top is then two rows under the canvas's top, so no motion raises the staff. The feet point's x is the middle of her two shoes. No word for speed, force or magic is in a motion (docs/art-rules.md, rule 17). Second pass (Ben, 2027-01-01, of the first three: 'Approved, do the rest'): the states every fighter has, and each caster move its own animation, named by the move's id as the game asks (FighterView.move_animation): the bolt, the blast, the storm and the tempest take the push, with its first frame at full reach on the tick the spell leaves; the heal and the repel take the staff set down. The jump keeps her head and the staff at one height, since the staff's top has no canvas above it. Rerolled after a look at every frame: the sidestep, where she turned her back and the staff was gone for three frames, is now a step back with her face to the right; the crouch, whose cloak pooled ten rows under the feet line, names the ground line.",
+    "moves": [
+        "data/moves/caster"
+    ],
+    "canvas": 256,
+    "feet": [
+        129,
+        245
+    ],
+    "faces": "right",
+    "direction": "east",
+    "view": "side",
+    "out": "art/work/skins/hauviette",
+    "stance": "standing upright facing right with her feet together under her long cloak, a tall wooden staff held upright in her forward hand with its foot on the ground, her other hand raised open at chest height",
+    "versions": {
+        "village_green": {
+            "still": "art/raw/hauviette_concepts/still_a_plain_blonde_green/00.png",
+            "shift": [
+                0,
+                -5
+            ],
+            "weapon": "staff",
+            "subject": "a young village woman with two long blonde braids, in a long moss-green hooded cloak over a cream wool dress, holding a tall gnarled wooden staff upright in one hand",
+            "out": "assets/sprites/hauviette",
+            "note": "Ben's pick of the concept stills, 2027-01-01, and his approval of the first three animations ('Approved, do the rest'): baked into the game's assets."
+        }
+    },
+    "animations": {
+        "idle": {
+            "frames": 8,
+            "use": "1:",
+            "loop": true,
+            "ticks": 7,
+            "end": "still",
+            "drift_threshold": 0,
+            "motion": "standing in her stance: slow breathing, her shoulders rising and settling slightly, the hem of her cloak stirring slightly, the {weapon} steady and upright, her feet planted"
+        },
+        "walk": {
+            "frames": 8,
+            "use": "1:",
+            "loop": true,
+            "ticks": 6,
+            "motion": "walking forward in place with unhurried steps, a two-step walk cycle, her shoes showing under the hem of her dress at each step, the hem of her dress and her cloak swaying with her steps, the {weapon} carried upright in her forward hand and moving with her, her other hand held at chest height, her head and shoulders steady"
+        },
+        "_cast_push": {
+            "frames": 12,
+            "end": "still",
+            "motion": "she draws her open hand back to her shoulder, then pushes it straight forward at chest height with the palm open and the fingers spread, her arm straightening fully and her chest leaning slightly forward; she holds that pose for a moment; then she lowers her hand and returns to her stance; the {weapon} stays upright in her other hand with its foot on the ground in every frame; only her body, her braids and her cloak move; every frame drawn crisp and sharp"
+        },
+        "_cast_plant": {
+            "frames": 12,
+            "end": "still",
+            "motion": "she takes the {weapon} in both hands and lifts it straight up a hand's width off the ground, then brings its foot straight down onto the ground in front of her feet and bows her head over it, her knees bending slightly; she holds that pose for a moment with both hands on the {weapon}; then she straightens and returns to her stance; the {weapon} stays upright in every frame; only her body, her braids and her cloak move; every frame drawn crisp and sharp"
+        },
+        "fireball": {
+            "from": {
+                "anim": "_cast_push",
+                "use": "0:"
+            },
+            "loop": false
+        },
+        "crouch": {
+            "frames": 8,
+            "use": "-1:",
+            "loop": true,
+            "ticks": 8,
+            "motion": "she sinks straight down onto one knee and bows her head, her knee and the hem of her cloak resting on the same ground line her feet stand on, the {weapon} upright in her forward hand with its foot on that ground line, and holds still"
+        },
+        "block": {
+            "frames": 8,
+            "use": "-1:",
+            "loop": false,
+            "ticks": 8,
+            "motion": "she takes the {weapon} in both hands and holds it upright close in front of her body, her head lowered behind it and her shoulder turned toward the front, her knees slightly bent, and holds still"
+        },
+        "jump": {
+            "frames": 8,
+            "use": "1:",
+            "loop": false,
+            "ticks": 5,
+            "align": "air",
+            "motion": "jumps straight up in place: she bends her knees, springs off the ground, tucks her legs up under her dress at the top with the hem of her dress and her cloak lifting, then stretches her legs down again; her head and the {weapon} stay at the same height in the picture, the {weapon} upright in her forward hand"
+        },
+        "land": {
+            "frames": 4,
+            "use": "1:",
+            "loop": false,
+            "ticks": 4,
+            "end": "still",
+            "motion": "lands from a jump: her knees bend to absorb the landing, the hem of her dress settling, then she straightens back into her stance"
+        },
+        "dodge": {
+            "frames": 8,
+            "use": "1:",
+            "loop": false,
+            "ticks": 3,
+            "end": "still",
+            "motion": "a step back in place: she pulls her front foot back and leans her upper body backward, her knees bending and her cloak swinging forward around her legs, then she steps forward again into her stance; her face is toward the right and the {weapon} is upright in her forward hand in every frame; every frame drawn crisp and sharp"
+        },
+        "hurt": {
+            "frames": 8,
+            "use": "1:",
+            "loop": false,
+            "ticks": 3,
+            "end": "still",
+            "motion": "she is pushed back: her head tips back and her torso leans backward, her weight shifting onto her back foot, then she steadies and returns to her stance; only her body, her braids and her cloak move"
+        },
+        "_knock": {
+            "frames": 16,
+            "motion": "she is thrown backward off her feet: her body leaves the ground and flies backward on her back with her legs trailing and her cloak under her, the {weapon} still in her hand, then she lands flat on her back on the ground and lies still with the {weapon} lying on the ground beside her; only her body, her cloak and the {weapon} move"
+        },
+        "launched": {
+            "from": {
+                "anim": "_knock",
+                "use": "air"
+            },
+            "loop": false,
+            "ticks": 4
+        },
+        "knockdown": {
+            "from": {
+                "anim": "_knock",
+                "use": "down"
+            },
+            "loop": false,
+            "ticks": 8
+        },
+        "getup": {
+            "frames": 12,
+            "use": "1:",
+            "loop": false,
+            "ticks": 4,
+            "end": "still",
+            "start": {
+                "anim": "_knock",
+                "frame": -1
+            },
+            "pose": "lying flat on her back on the ground with her {weapon} beside her",
+            "motion": "gets up from lying on her back: she rolls onto one knee, plants the foot of the {weapon} on the ground and pushes herself up on it, and rises into her stance"
+        },
+        "caster_bolt": {
+            "from": {
+                "anim": "_cast_push",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit_frame": 4
+        },
+        "caster_blast": {
+            "from": {
+                "anim": "_cast_push",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit_frame": 4
+        },
+        "caster_storm": {
+            "from": {
+                "anim": "_cast_push",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit_frame": 4
+        },
+        "caster_tempest": {
+            "from": {
+                "anim": "_cast_push",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit_frame": 4
+        },
+        "caster_heal": {
+            "from": {
+                "anim": "_cast_plant",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit_frame": 5
+        },
+        "caster_repel": {
+            "from": {
+                "anim": "_cast_plant",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit_frame": 5
+        }
+    },
+    "columns": 12
+}

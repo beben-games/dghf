@@ -213,7 +213,19 @@ func _stage(mode: PocStage.Mode, devices: Dictionary[int, InputSource] = {}) -> 
 
 func _test_the_file() -> void:
 	_check(STRIKER.id == &"striker" and STRIKER.display_name == "Striker" and STRIKER.playable, "the fast one's file: its id, its working label, and it can be picked")
-	_check(STRIKER.skin == "" and STRIKER.portrait == null, "with no skin and no portrait: the plain figure")
+	_check(STRIKER.skin == "res://assets/sprites/jean_de_metz/blue_cape" and STRIKER.portrait == null, "with a skin of its own (issue #255) and no portrait yet (%s)" % STRIKER.skin)
+	var skin: FighterSkin = FighterSkin.shared(STRIKER.skin)
+	_check(skin != null, "the skin loads")
+	if skin != null:
+		var lacking := PackedStringArray()
+		for state: StringName in [&"idle", &"walk", &"crouch", &"jump", &"land", &"block", &"dodge", &"hurt", &"launched", &"knockdown", &"getup"]:
+			if not skin.has(state):
+				lacking.append(state)
+		for move: Move in STRIKER.moves:
+			if not skin.has(move.id) and not skin.has(move.animation):
+				lacking.append(move.id)
+		_check(lacking.is_empty(), "with every state and an animation for each move (lacking: %s)" % [lacking])
+		_check(skin.has(&"striker_light_2") and skin.has(&"striker_pierce") and skin.has(&"striker_dash_light"), "the second light, the pierce and the running strike have one of their own")
 	_check(STRIKER.max_health == 85 and STRIKER.max_guard == 80 and not STRIKER.taunts, "health 85, guard bar 80, no taunt")
 	_check(STRIKER.walk_speed == 9.0 and STRIKER.run_speed == 15.0 and STRIKER.jump_speed == 34.0 and STRIKER.lane_change_ticks == 4, "walk 9, run 15, jump 34, a lane change of 4 ticks")
 	_check(STRIKER.dodge_ticks == 12 and STRIKER.dodge_invincible_to < STRIKER.dodge_ticks, "a dash of 12 ticks (invincible to %d)" % STRIKER.dodge_invincible_to)
@@ -621,7 +633,7 @@ func _test_two_strikers_keep_their_own() -> void:
 	var one: Fighter = stage.players[0]
 	var two: Fighter = stage.players[1]
 	_check(one.dash_hit != null and two.dash_hit != null and one.walk_speed == 9.0 and two.max_health == 85, "each built from its file")
-	_check(stage.views[0].skin == null and stage.views[0].body_color == STRIKER.figure_color and stage.views[1].body_color != STRIKER.figure_color, "as the plain figure in its colour, the second leaning to its player's")
+	_check(stage.views[0].skin == FighterSkin.shared(STRIKER.skin) and stage.views[0].skin != null and stage.views[0].body_color == STRIKER.figure_color and stage.views[1].body_color != STRIKER.figure_color, "in the fast one's own skin, its colour kept for the plain figure, the second leaning to its player's")
 	for i in frenzy.size() + 1:
 		stage.tick()
 	_check(one.buff_left > 0 and one.mana == 0, "the first starts the frenzy (%d ticks left)" % one.buff_left)

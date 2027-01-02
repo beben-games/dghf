@@ -158,7 +158,18 @@ func _name_of(fighter: Fighter) -> StringName:
 func _test_the_file() -> void:
 	var caster: CharacterData = Roster.CASTER
 	_check(caster.id == &"caster" and caster.display_name == "Caster" and caster.playable, "the caster can be picked, under its working label")
-	_check(caster.skin == "" and caster.portrait == null, "with no skin and no portrait: the plain figure")
+	_check(caster.skin == "res://assets/sprites/hauviette/village_green" and caster.portrait == null, "with a skin of its own (issue #255) and no portrait yet (%s)" % caster.skin)
+	var skin: FighterSkin = FighterSkin.shared(caster.skin)
+	_check(skin != null, "the skin loads")
+	if skin != null:
+		var lacking := PackedStringArray()
+		for state: StringName in [&"idle", &"walk", &"crouch", &"jump", &"land", &"block", &"dodge", &"hurt", &"launched", &"knockdown", &"getup"]:
+			if not skin.has(state):
+				lacking.append(state)
+		for move: Move in caster.moves:
+			if not skin.has(move.id):
+				lacking.append(move.id)
+		_check(lacking.is_empty(), "with every state and an animation of its own for each move (lacking: %s)" % [lacking])
 	var tint: Color = caster.figure_color
 	_check(tint.a == 1.0 and tint.b > tint.r and tint.r > tint.g, "in violet (%s)" % tint)
 	_check(not PocStage.PLAYER_COLORS.has(tint), "which is no player's colour")
@@ -556,7 +567,7 @@ func _test_the_stage_seats_two_casters() -> void:
 	_check(stage.character_of(1) == Roster.CASTER and stage.character_of(2) == Roster.CASTER, "two players may both be the caster")
 	_check(one.mana == 100 and two.mana == 100, "a caster starts the level with a full bar, where Jeanne starts at none (%d, %d)" % [one.mana, two.mana])
 	_check(one.max_health == 70 and one.health == 70 and one.max_guard == 60 and not one.taunts and one.walk_speed == 5.5, "with the caster's numbers")
-	_check(stage.views[0].skin == null and stage.views[0].body_color == Roster.CASTER.figure_color, "as the plain figure in violet")
+	_check(stage.views[0].skin == FighterSkin.shared(Roster.CASTER.skin) and stage.views[0].skin != null and stage.views[0].body_color == Roster.CASTER.figure_color, "in the caster's own skin, its violet kept for the plain figure")
 	_check(stage.views[1].body_color != Roster.CASTER.figure_color and stage.views[1].tag_color == PocStage.PLAYER_COLORS[1], "the second leaning to its player's colour")
 	for i in 50:
 		stage.tick()

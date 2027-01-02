@@ -600,8 +600,7 @@ func _add_player(input: PlayerInput, fighter: Fighter, index: int, start_x: floa
 	fighter.mana = _starting_mana(fighter, character)
 	fighter.set_lanes(lanes(), scales())
 	var view := FighterView.new()
-	# A character with no skin folder is the plain figure, whatever skin the game was given.
-	view.skin = _skin if character.skin != "" else null
+	view.skin = _skin_of(character)
 	view.effects = _effects
 	if fighter.taunts:
 		view.taunt_effect = Vfx.sheet(TAUNT_EFFECT)
@@ -872,7 +871,25 @@ func _anyone_alive() -> bool:
 	return false
 
 
-## The player's skin, or null for the plain figure: the default one (issue #104)
+## The skin a character wears (issue #255): its own folder's. The skin the game was given
+## (`_find_skin`: the debug select's pick, `--skin=`, a folder beside a built game) stands in
+## for the default one only, which is Jeanne's, the character it is there to try looks on.
+## A character with no folder is the plain figure, whatever skin the game was given, and so
+## is everyone when the plain figure was picked.
+func _skin_of(character: CharacterData) -> FighterSkin:
+	if character.skin == "" or _skin == null:
+		return null
+	return _skin if character.skin == DEFAULT_SKIN else FighterSkin.shared(character.skin)
+
+
+## The folder's name of the skin a character wears, for the run's log; "" for the plain figure.
+func _skin_name_of(character: CharacterData) -> String:
+	if _skin_of(character) == null:
+		return ""
+	return (_skin_folder if character.skin == DEFAULT_SKIN else character.skin).get_file()
+
+
+## Jeanne's skin, or null for the plain figure: the default one (issue #104)
 ## unless another is asked for. Run from the project, that is the debug select
 ## screen's pick, then the folder named on the command line:
 ## `scripts/run.sh -- --skin=art/work/skins/jeanne/black_lys` tries a baked skin,
@@ -1541,7 +1558,7 @@ func _log_player(fighter: Fighter) -> void:
 	var device: int = device_of(number)
 	var held: String = Devices.label(device) if device != Devices.NONE else ("keyboard or pad 1" if number == 1 else "pad")
 	var who: CharacterData = character_of(number)
-	run_log.player(_tick, number, held, _skin_folder.get_file() if who.skin != "" else "", String(who.id))
+	run_log.player(_tick, number, held, _skin_name_of(who), String(who.id))
 
 
 ## A player in a move that is not the one seen a tick ago, or the same one from an earlier

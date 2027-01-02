@@ -28,6 +28,7 @@ func _tests() -> void:
 	_test_the_roster()
 	_test_the_stage_builds_each_fighter_from_its_character()
 	_test_a_late_joiner_is_the_first_free_character()
+	_test_each_character_wears_its_own_skin()
 	_test_a_replay_keeps_who_was_who()
 	_test_a_replay_seats_its_players()
 	_test_two_pads_pick_and_start()
@@ -158,6 +159,38 @@ func _test_a_late_joiner_is_the_first_free_character() -> void:
 	_check(stage.players.size() == 2 and stage.character_of(2) == Roster.JEANNE, "a device that joins mid-fight is the first character nobody plays: Jeanne")
 	_check(stage.players[1].taunts and stage.views[1].skin != null, "with her taunt and her skin")
 	stage.free()
+
+
+## Issue #255: the stage had one skin, the player's, for every character that names a folder.
+func _test_each_character_wears_its_own_skin() -> void:
+	var trio: Array[CharacterData] = [Roster.CASTER, Roster.JEANNE, Roster.STRIKER]
+	PocStage.seat_devices = PackedInt32Array([7, 8, 9])
+	PocStage.seat_characters = trio
+	PocStage.skin_choice = ""
+	var stage := _stage(PocStage.Mode.MELEE, {7: _scripted([]), 8: _scripted([]), 9: _scripted([])})
+	var worn: Array[FighterSkin] = [stage.views[0].skin, stage.views[1].skin, stage.views[2].skin]
+	_check(worn[0] != null and worn[0] == FighterSkin.shared(Roster.CASTER.skin), "the caster as player 1 wears the caster's skin")
+	_check(worn[1] != null and worn[1] == FighterSkin.shared(PocStage.DEFAULT_SKIN), "Jeanne beside them wears hers, not the first player's")
+	_check(worn[2] != null and worn[2] == FighterSkin.shared(Roster.STRIKER.skin), "and the fast one wears the fast one's")
+	_check(worn[0] != worn[1] and worn[1] != worn[2] and worn[0] != worn[2], "three skins for three characters")
+	stage.free()
+	# A skin the game is given stands in for Jeanne's alone.
+	var other: String = "res://assets/sprites/footsoldier/axe"
+	PocStage.seat_devices = PackedInt32Array([7, 8, 9])
+	PocStage.seat_characters = trio
+	PocStage.skin_choice = other
+	stage = _stage(PocStage.Mode.MELEE, {7: _scripted([]), 8: _scripted([]), 9: _scripted([])})
+	_check(stage.views[1].skin != null and stage.views[1].skin != FighterSkin.shared(PocStage.DEFAULT_SKIN), "a skin picked on the debug screen replaces Jeanne's")
+	_check(stage.views[0].skin == FighterSkin.shared(Roster.CASTER.skin) and stage.views[2].skin == FighterSkin.shared(Roster.STRIKER.skin), "and leaves the other two in their own")
+	stage.free()
+	# The plain figure is for everyone.
+	PocStage.seat_devices = PackedInt32Array([7, 8, 9])
+	PocStage.seat_characters = trio
+	PocStage.skin_choice = PocStage.NO_SKIN
+	stage = _stage(PocStage.Mode.MELEE, {7: _scripted([]), 8: _scripted([]), 9: _scripted([])})
+	_check(stage.views[0].skin == null and stage.views[1].skin == null and stage.views[2].skin == null, "the plain figure, picked, is drawn for all three")
+	stage.free()
+	PocStage.skin_choice = ""
 
 
 func _test_a_replay_keeps_who_was_who() -> void:

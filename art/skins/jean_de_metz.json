@@ -1,0 +1,241 @@
+{
+    "name": "jean_de_metz",
+    "note": "The fast one's skin (issue #254; data/characters/striker.tres, data/moves/striker). Ben on 2027-01-01, of six concept stills (issue #252, art/jobs/jean_de_metz_concepts.json): 'JA and HA look best, let's go with that for now'. J-A has short dark hair, a deep blue padded jack and cape, an arming sword held forward and a dagger held back in a reverse grip. Who the three characters are is Open in the game bible (#33): this is the look to build on until Ben or the team says otherwise. First pass, for his approval before the rest (docs/art.md): idle, walk and the light his string plays (light_1 to light_3 and the running strike all play `light` today). His stance is Jeanne's, feet on the same pixels, so he shares her feet point. The sword's tip is at x 249 in the still and the light's box reaches 180 pixels in front of his feet: the light asks for `room`, 36 pixels, the most that keeps the dagger behind him on the canvas (docs/art-rules.md, rule 13). Two lights are tried as hidden takes, a cut and a thrust, and `light` takes the cut. Which take is Claude's call until Ben names one. No word for speed or force is in a motion (rule 17). First pass: the cut's frame 3 came back with a slash crescent drawn over the blade (rule 17), so `light` leaves that frame out; the thrust came back clean. A trail, if the cut is kept, is built from the blade's marked path as Jeanne's are, not drawn. Second pass (Ben, 2027-01-01, of the first three: 'Approved, do the rest'): the states every fighter has and his moves. His string is a cut, a thrust, a cut and a rising cut: `light` is the cut (light_1 and light_3), the second light and the running strike take the thrust under the moves' ids, as the game asks (FighterView.move_animation), and `light_3`, which the fourth light names, is the rising cut. `heavy` is a downward cut with a step, the pierce a lunge of its own, the air strike a cut down from the top of a jump, and `fireball`, which only the frenzy plays, is both arms thrown wide. After a look at every frame: the rising cut leaves out frame 1 (stray white pixels at the point) and frame 3 (the blade drawn as a thick white bar); the air cut leaves out frame 1, a crescent drawn under the blade; the crouch, which barely lowered him, is rerolled onto one knee.",
+    "moves": [
+        "data/moves/striker"
+    ],
+    "canvas": 256,
+    "feet": [
+        124,
+        245
+    ],
+    "faces": "right",
+    "direction": "east",
+    "view": "side",
+    "out": "art/work/skins/jean_de_metz",
+    "stance": "a low ready fighting stance facing right on bent knees with his feet wide apart, his chest leaning forward, an arming sword held forward in his right hand with its point up toward the enemy, a dagger held back behind him in his left hand",
+    "versions": {
+        "blue_cape": {
+            "still": "art/raw/jean_de_metz_concepts/still_a_sword_dagger_blue_cape/00.png",
+            "weapon": "sword",
+            "subject": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+            "out": "assets/sprites/jean_de_metz",
+            "note": "Ben's pick of the concept stills, 2027-01-01, and his approval of the first three animations ('Approved, do the rest'): baked into the game's assets."
+        }
+    },
+    "animations": {
+        "idle": {
+            "frames": 8,
+            "use": "1:",
+            "loop": true,
+            "ticks": 7,
+            "end": "still",
+            "drift_threshold": 0,
+            "motion": "holding his low fighting stance: slow breathing, his shoulders rising and settling slightly, the {weapon} and the dagger steady, his feet planted"
+        },
+        "walk": {
+            "frames": 8,
+            "use": "1:",
+            "loop": true,
+            "ticks": 4,
+            "motion": "walking forward in place with light steps, a two-step walk cycle, staying low on bent knees with his chest leaning forward, the {weapon} held forward and the dagger held back behind him, each boot coming back down onto the same ground line, his head and shoulders steady"
+        },
+        "_light_cut": {
+            "frames": 8,
+            "end": "still",
+            "room": 36,
+            "motion": "a short cut: he draws the {weapon} back beside his shoulder, then cuts it forward and down to chest height with his arm straightening fully, the blade ending level and pointing forward far in front of him; he holds it there, then brings it back to his stance; the dagger stays held back in his left hand and his back foot stays planted; every frame drawn crisp and sharp"
+        },
+        "_light_thrust": {
+            "frames": 8,
+            "end": "still",
+            "room": 36,
+            "motion": "a thrust: he lowers the {weapon} until its blade is level at chest height, then pushes it straight forward until his arm is fully extended, the point far in front of him and his chest leaning over his front knee; he holds it there, then pulls it straight back to his stance; the dagger stays held back in his left hand and his back foot stays planted; every frame drawn crisp and sharp"
+        },
+        "light": {
+            "from": {
+                "anim": "_light_cut",
+                "use": "0,1,2,4,5,6,7,8"
+            },
+            "loop": false,
+            "hit": "reach"
+        },
+        "crouch": {
+            "frames": 8,
+            "use": "-1:",
+            "loop": true,
+            "ticks": 8,
+            "motion": "he sinks down until his back knee touches the ground, his body low and folded over his front knee, his head at the height his chest was, the {weapon} held forward and the dagger held back, and holds still"
+        },
+        "block": {
+            "frames": 8,
+            "use": "-1:",
+            "loop": false,
+            "ticks": 8,
+            "motion": "he crosses the {weapon} and the dagger in front of his chest, the two blades forming an X, his knees bent and his head lowered behind them, and holds still"
+        },
+        "jump": {
+            "frames": 8,
+            "use": "1:",
+            "loop": false,
+            "ticks": 5,
+            "align": "air",
+            "motion": "jumps straight up in place: bends his knees, springs off the ground, tucks his legs under him at the top, then stretches his legs down again, keeping the {weapon} forward and the dagger back"
+        },
+        "land": {
+            "frames": 4,
+            "use": "1:",
+            "loop": false,
+            "ticks": 4,
+            "end": "still",
+            "motion": "lands from a jump: his knees bend deep to absorb the landing, then he straightens back into his fighting stance"
+        },
+        "dodge": {
+            "frames": 8,
+            "use": "1:",
+            "loop": false,
+            "ticks": 2,
+            "end": "still",
+            "motion": "a long low stride in place: he drops low and leans far forward over his front knee, his back leg stretched out straight behind him, the {weapon} held back along his side with its point behind him and his cape lifting behind his shoulders, then he straightens into his fighting stance; every frame drawn crisp and sharp"
+        },
+        "hurt": {
+            "frames": 8,
+            "use": "1:",
+            "loop": false,
+            "ticks": 3,
+            "end": "still",
+            "motion": "he is pushed back: his head tips back and his torso leans backward, his weight shifting onto his back foot, then he steadies and returns to his fighting stance; only his body moves"
+        },
+        "_knock": {
+            "frames": 16,
+            "motion": "he is thrown backward off his feet: his body leaves the ground and flies backward on his back with his legs trailing, then he lands flat on his back on the ground and lies still, still holding his {weapon}; only his body moves"
+        },
+        "launched": {
+            "from": {
+                "anim": "_knock",
+                "use": "air"
+            },
+            "loop": false,
+            "ticks": 4
+        },
+        "knockdown": {
+            "from": {
+                "anim": "_knock",
+                "use": "down"
+            },
+            "loop": false,
+            "ticks": 8
+        },
+        "getup": {
+            "frames": 12,
+            "use": "1:",
+            "loop": false,
+            "ticks": 4,
+            "end": "still",
+            "start": {
+                "anim": "_knock",
+                "frame": -1
+            },
+            "pose": "lying flat on his back on the ground",
+            "motion": "gets up from lying on his back: rolls onto one knee, pushes up on his dagger hand, and rises into his fighting stance"
+        },
+        "striker_light_2": {
+            "from": {
+                "anim": "_light_thrust",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit": "reach"
+        },
+        "striker_dash_light": {
+            "from": {
+                "anim": "_light_thrust",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit": "reach"
+        },
+        "_light_rise": {
+            "frames": 8,
+            "end": "still",
+            "room": 36,
+            "motion": "a rising cut: he drops the {weapon} low beside his front knee with its point toward the ground, then cuts it upward and forward in front of him, his arm straightening fully, the blade ending high in front of him with its point up and forward; he holds it there, then brings it back to his stance; his feet stay planted and the dagger stays held back in his left hand; every frame drawn crisp and sharp"
+        },
+        "light_3": {
+            "from": {
+                "anim": "_light_rise",
+                "use": "0,2,4,5,6,7,8"
+            },
+            "loop": false,
+            "hit": "reach"
+        },
+        "_heavy_down": {
+            "frames": 12,
+            "end": "still",
+            "room": 36,
+            "motion": "a downward cut with a step: he draws the {weapon} back over his shoulder with its point behind him, then steps his front foot forward and cuts the {weapon} down in front of him to waist height, his arm straightening fully and his chest leaning over his front knee, the blade ending level and pointing forward far in front of him; he holds it there, then brings it back to his stance; the dagger stays held back in his left hand; every frame drawn crisp and sharp"
+        },
+        "heavy": {
+            "from": {
+                "anim": "_heavy_down",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit": "reach"
+        },
+        "_pierce": {
+            "frames": 12,
+            "end": "still",
+            "room": 36,
+            "motion": "a lunge: he draws the {weapon} back beside his hip with its blade level and its point forward, then takes one long stride forward onto his front foot and pushes the {weapon} straight forward at chest height until his arm is fully extended, his body leaning far forward over his front knee and his back leg straight behind him, the point far in front of him; he holds that pose for a moment; then he pulls the {weapon} back and returns to his stance; the dagger stays held back in his left hand; every frame drawn crisp and sharp"
+        },
+        "striker_pierce": {
+            "from": {
+                "anim": "_pierce",
+                "use": "0:"
+            },
+            "loop": false,
+            "hit": "reach"
+        },
+        "_jump_room": {
+            "frames": 8,
+            "room": 36,
+            "align": "air",
+            "motion": "jumps straight up in place: bends his knees, springs off the ground, tucks his legs under him at the top, then stretches his legs down again, keeping the {weapon} forward and the dagger back"
+        },
+        "_air_cut": {
+            "frames": 8,
+            "use": "1:",
+            "loop": false,
+            "align": "air",
+            "start": {
+                "anim": "_jump_room",
+                "frame": 4
+            },
+            "pose": "in mid-air at the top of a jump, legs tucked, the {weapon} forward and the dagger back",
+            "motion": "in mid-air: he cuts the {weapon} diagonally down and forward with his arm fully extended, the point ending far in front of him and below his feet, his front leg stretched forward and his back leg bent up behind him; he holds the cut for a moment, then brings the {weapon} back up in front of him; his body stays in the same place in the air; every frame drawn crisp and sharp"
+        },
+        "air_light": {
+            "from": {
+                "anim": "_air_cut",
+                "use": "2:"
+            },
+            "loop": false,
+            "align": "air",
+            "hit": "reach"
+        },
+        "_frenzy": {
+            "frames": 8,
+            "end": "still",
+            "motion": "he crosses the {weapon} and the dagger in front of his chest and lowers his head, then sweeps both arms wide apart, the {weapon} out in front of him and the dagger out behind him, his chest lifted and his head raised; he holds that pose for a moment, then returns to his stance; every frame drawn crisp and sharp"
+        },
+        "fireball": {
+            "from": {
+                "anim": "_frenzy",
+                "use": "0:"
+            },
+            "loop": false
+        }
+    },
+    "columns": 12
+}

@@ -1,0 +1,393 @@
+{
+    "concept": "skin_jean_de_metz",
+    "note": "Written by tools/art/skin.py from art/skins/jean_de_metz.json: one call per animation and version; an id carries the hash of its inputs.",
+    "calls": [
+        {
+            "id": "blue_cape__idle_133fdc",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/idle_first.png",
+                    "kind": "subject"
+                },
+                "description": "holding his low fighting stance: slow breathing, his shoulders rising and settling slightly, the sword and the dagger steady, his feet planted",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "a low ready fighting stance facing right on bent knees with his feet wide apart, his chest leaning forward, an arming sword held forward in his right hand with its point up toward the enemy, a dagger held back behind him in his left hand",
+                "last_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/idle_last.png",
+                    "kind": "subject"
+                },
+                "drift_threshold": 0
+            }
+        },
+        {
+            "id": "blue_cape__walk_ed4bd8",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/walk_first.png",
+                    "kind": "subject"
+                },
+                "description": "walking forward in place with light steps, a two-step walk cycle, staying low on bent knees with his chest leaning forward, the sword held forward and the dagger held back behind him, each boot coming back down onto the same ground line, his head and shoulders steady",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "a low ready fighting stance facing right on bent knees with his feet wide apart, his chest leaning forward, an arming sword held forward in his right hand with its point up toward the enemy, a dagger held back behind him in his left hand"
+            }
+        },
+        {
+            "id": "blue_cape___light_cut_647d4b",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/_light_cut_first.png",
+                    "kind": "subject"
+                },
+                "description": "a short cut: he draws the sword back beside his shoulder, then cuts it forward and down to chest height with his arm straightening fully, the blade ending level and pointing forward far in front of him; he holds it there, then brings it back to his stance; the dagger stays held back in his left hand and his back foot stays planted; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "a low ready fighting stance facing right on bent knees with his feet wide apart, his chest leaning forward, an arming sword held forward in his right hand with its point up toward the enemy, a dagger held back behind him in his left hand",
+                "last_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/_light_cut_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "blue_cape___light_thrust_09ff62",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/_light_thrust_first.png",
+                    "kind": "subject"
+                },
+                "description": "a thrust: he lowers the sword until its blade is level at chest height, then pushes it straight forward until his arm is fully extended, the point far in front of him and his chest leaning over his front knee; he holds it there, then pulls it straight back to his stance; the dagger stays held back in his left hand and his back foot stays planted; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "a low ready fighting stance facing right on bent knees with his feet wide apart, his chest leaning forward, an arming sword held forward in his right hand with its point up toward the enemy, a dagger held back behind him in his left hand",
+                "last_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/_light_thrust_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "blue_cape__crouch_7de6a2",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/crouch_first.png",
+                    "kind": "subject"
+                },
+                "description": "drops into a low crouch, his knees bent deep, the sword held forward and the dagger held back, and holds still",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "a low ready fighting stance facing right on bent knees with his feet wide apart, his chest leaning forward, an arming sword held forward in his right hand with its point up toward the enemy, a dagger held back behind him in his left hand"
+            }
+        },
+        {
+            "id": "blue_cape__block_4586ca",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/block_first.png",
+                    "kind": "subject"
+                },
+                "description": "he crosses the sword and the dagger in front of his chest, the two blades forming an X, his knees bent and his head lowered behind them, and holds still",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "a low ready fighting stance facing right on bent knees with his feet wide apart, his chest leaning forward, an arming sword held forward in his right hand with its point up toward the enemy, a dagger held back behind him in his left hand"
+            }
+        },
+        {
+            "id": "blue_cape__jump_cd0909",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/jump_first.png",
+                    "kind": "subject"
+                },
+                "description": "jumps straight up in place: bends his knees, springs off the ground, tucks his legs under him at the top, then stretches his legs down again, keeping the sword forward and the dagger back",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "a low ready fighting stance facing right on bent knees with his feet wide apart, his chest leaning forward, an arming sword held forward in his right hand with its point up toward the enemy, a dagger held back behind him in his left hand"
+            }
+        },
+        {
+            "id": "blue_cape__land_f16416",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/land_first.png",
+                    "kind": "subject"
+                },
+                "description": "lands from a jump: his knees bend deep to absorb the landing, then he straightens back into his fighting stance",
+                "frame_count": 4,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "a low ready fighting stance facing right on bent knees with his feet wide apart, his chest leaning forward, an arming sword held forward in his right hand with its point up toward the enemy, a dagger held back behind him in his left hand",
+                "last_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/land_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "blue_cape__dodge_1742eb",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/dodge_first.png",
+                    "kind": "subject"
+                },
+                "description": "a long low stride in place: he drops low and leans far forward over his front knee, his back leg stretched out straight behind him, the sword held back along his side with its point behind him and his cape lifting behind his shoulders, then he straightens into his fighting stance; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "a low ready fighting stance facing right on bent knees with his feet wide apart, his chest leaning forward, an arming sword held forward in his right hand with its point up toward the enemy, a dagger held back behind him in his left hand",
+                "last_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/dodge_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "blue_cape__hurt_a2dbe1",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/hurt_first.png",
+                    "kind": "subject"
+                },
+                "description": "he is pushed back: his head tips back and his torso leans backward, his weight shifting onto his back foot, then he steadies and returns to his fighting stance; only his body moves",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "a low ready fighting stance facing right on bent knees with his feet wide apart, his chest leaning forward, an arming sword held forward in his right hand with its point up toward the enemy, a dagger held back behind him in his left hand",
+                "last_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/hurt_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "blue_cape___knock_4f3026",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/_knock_first.png",
+                    "kind": "subject"
+                },
+                "description": "he is thrown backward off his feet: his body leaves the ground and flies backward on his back with his legs trailing, then he lands flat on his back on the ground and lies still, still holding his sword; only his body moves",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "a low ready fighting stance facing right on bent knees with his feet wide apart, his chest leaning forward, an arming sword held forward in his right hand with its point up toward the enemy, a dagger held back behind him in his left hand"
+            }
+        },
+        {
+            "id": "blue_cape___light_rise_38499b",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/_light_rise_first.png",
+                    "kind": "subject"
+                },
+                "description": "a rising cut: he drops the sword low beside his front knee with its point toward the ground, then cuts it upward and forward in front of him, his arm straightening fully, the blade ending high in front of him with its point up and forward; he holds it there, then brings it back to his stance; his feet stay planted and the dagger stays held back in his left hand; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "a low ready fighting stance facing right on bent knees with his feet wide apart, his chest leaning forward, an arming sword held forward in his right hand with its point up toward the enemy, a dagger held back behind him in his left hand",
+                "last_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/_light_rise_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "blue_cape___heavy_down_67baa3",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/_heavy_down_first.png",
+                    "kind": "subject"
+                },
+                "description": "a downward cut with a step: he draws the sword back over his shoulder with its point behind him, then steps his front foot forward and cuts the sword down in front of him to waist height, his arm straightening fully and his chest leaning over his front knee, the blade ending level and pointing forward far in front of him; he holds it there, then brings it back to his stance; the dagger stays held back in his left hand; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "a low ready fighting stance facing right on bent knees with his feet wide apart, his chest leaning forward, an arming sword held forward in his right hand with its point up toward the enemy, a dagger held back behind him in his left hand",
+                "last_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/_heavy_down_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "blue_cape___pierce_8d7f9c",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/_pierce_first.png",
+                    "kind": "subject"
+                },
+                "description": "a lunge: he draws the sword back beside his hip with its blade level and its point forward, then takes one long stride forward onto his front foot and pushes the sword straight forward at chest height until his arm is fully extended, his body leaning far forward over his front knee and his back leg straight behind him, the point far in front of him; he holds that pose for a moment; then he pulls the sword back and returns to his stance; the dagger stays held back in his left hand; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "a low ready fighting stance facing right on bent knees with his feet wide apart, his chest leaning forward, an arming sword held forward in his right hand with its point up toward the enemy, a dagger held back behind him in his left hand",
+                "last_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/_pierce_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "blue_cape___jump_room_cc93bf",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/_jump_room_first.png",
+                    "kind": "subject"
+                },
+                "description": "jumps straight up in place: bends his knees, springs off the ground, tucks his legs under him at the top, then stretches his legs down again, keeping the sword forward and the dagger back",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "a low ready fighting stance facing right on bent knees with his feet wide apart, his chest leaning forward, an arming sword held forward in his right hand with its point up toward the enemy, a dagger held back behind him in his left hand"
+            }
+        },
+        {
+            "id": "blue_cape___frenzy_af7456",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/_frenzy_first.png",
+                    "kind": "subject"
+                },
+                "description": "he crosses the sword and the dagger in front of his chest and lowers his head, then sweeps both arms wide apart, the sword out in front of him and the dagger out behind him, his chest lifted and his head raised; he holds that pose for a moment, then returns to his stance; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "a low ready fighting stance facing right on bent knees with his feet wide apart, his chest leaning forward, an arming sword held forward in his right hand with its point up toward the enemy, a dagger held back behind him in his left hand",
+                "last_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/_frenzy_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "blue_cape__getup_5a465d",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/getup_first.png",
+                    "kind": "subject"
+                },
+                "description": "gets up from lying on his back: rolls onto one knee, pushes up on his dagger hand, and rises into his fighting stance",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "lying flat on his back on the ground",
+                "last_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/getup_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "blue_cape___air_cut_53350d",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/_air_cut_first.png",
+                    "kind": "subject"
+                },
+                "description": "in mid-air: he cuts the sword diagonally down and forward with his arm fully extended, the point ending far in front of him and below his feet, his front leg stretched forward and his back leg bent up behind him; he holds the cut for a moment, then brings the sword back up in front of him; his body stays in the same place in the air; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "in mid-air at the top of a jump, legs tucked, the sword forward and the dagger back"
+            }
+        },
+        {
+            "id": "blue_cape__crouch_7c3a19",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_jean_de_metz/blue_cape/crouch_first.png",
+                    "kind": "subject"
+                },
+                "description": "he sinks down until his back knee touches the ground, his body low and folded over his front knee, his head at the height his chest was, the sword held forward and the dagger held back, and holds still",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a lean man with short dark brown hair, in a deep blue quilted jack with a short blue cape over his shoulders, grey hose, brown leather gloves and boots, an arming sword in his right hand and a dagger in his left hand",
+                "initial_pose": "a low ready fighting stance facing right on bent knees with his feet wide apart, his chest leaning forward, an arming sword held forward in his right hand with its point up toward the enemy, a dagger held back behind him in his left hand"
+            }
+        }
+    ]
+}

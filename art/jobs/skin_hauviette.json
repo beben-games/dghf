@@ -1,0 +1,91 @@
+{
+    "concept": "skin_hauviette",
+    "note": "Written by tools/art/skin.py from art/skins/hauviette.json: one call per animation and version; an id carries the hash of its inputs.",
+    "calls": [
+        {
+            "id": "village_green__idle_c10fd0",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_hauviette/village_green/idle_first.png",
+                    "kind": "subject"
+                },
+                "description": "standing in her stance: slow breathing, her shoulders rising and settling slightly, the hem of her cloak stirring slightly, the staff steady and upright, her feet planted",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young village woman with two long blonde braids, in a long moss-green hooded cloak over a cream wool dress, holding a tall gnarled wooden staff upright in one hand",
+                "initial_pose": "standing upright facing right with her feet together under her long cloak, a tall wooden staff held upright in her forward hand with its foot on the ground, her other hand raised open at chest height",
+                "last_frame": {
+                    "file": "art/work/skin_hauviette/village_green/idle_last.png",
+                    "kind": "subject"
+                },
+                "drift_threshold": 0
+            }
+        },
+        {
+            "id": "village_green__walk_c23af6",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_hauviette/village_green/walk_first.png",
+                    "kind": "subject"
+                },
+                "description": "walking forward in place with unhurried steps, a two-step walk cycle, her shoes showing under the hem of her dress at each step, the hem of her dress and her cloak swaying with her steps, the staff carried upright in her forward hand and moving with her, her other hand held at chest height, her head and shoulders steady",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young village woman with two long blonde braids, in a long moss-green hooded cloak over a cream wool dress, holding a tall gnarled wooden staff upright in one hand",
+                "initial_pose": "standing upright facing right with her feet together under her long cloak, a tall wooden staff held upright in her forward hand with its foot on the ground, her other hand raised open at chest height"
+            }
+        },
+        {
+            "id": "village_green___cast_push_58b232",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_hauviette/village_green/_cast_push_first.png",
+                    "kind": "subject"
+                },
+                "description": "she draws her open hand back to her shoulder, then pushes it straight forward at chest height with the palm open and the fingers spread, her arm straightening fully and her chest leaning slightly forward; she holds that pose for a moment; then she lowers her hand and returns to her stance; the staff stays upright in her other hand with its foot on the ground in every frame; only her body, her braids and her cloak move; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young village woman with two long blonde braids, in a long moss-green hooded cloak over a cream wool dress, holding a tall gnarled wooden staff upright in one hand",
+                "initial_pose": "standing upright facing right with her feet together under her long cloak, a tall wooden staff held upright in her forward hand with its foot on the ground, her other hand raised open at chest height",
+                "last_frame": {
+                    "file": "art/work/skin_hauviette/village_green/_cast_push_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "village_green___cast_plant_897124",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_hauviette/village_green/_cast_plant_first.png",
+                    "kind": "subject"
+                },
+                "description": "she takes the staff in both hands and lifts it straight up a hand's width off the ground, then brings its foot straight down onto the ground in front of her feet and bows her head over it, her knees bending slightly; she holds that pose for a moment with both hands on the staff; then she straightens and returns to her stance; the staff stays upright in every frame; only her body, her braids and her cloak move; every frame drawn crisp and sharp",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young village woman with two long blonde braids, in a long moss-green hooded cloak over a cream wool dress, holding a tall gnarled wooden staff upright in one hand",
+                "initial_pose": "standing upright facing right with her feet together under her long cloak, a tall wooden staff held upright in her forward hand with its foot on the ground, her other hand raised open at chest height",
+                "last_frame": {
+                    "file": "art/work/skin_hauviette/village_green/_cast_plant_last.png",
+                    "kind": "subject"
+                }
+            }
+        }
+    ]
+}

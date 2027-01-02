@@ -23,7 +23,7 @@ func _tests() -> void:
 	await process_frame
 	PocStage.log_runs = false
 	PocStage.story = false
-	_test_the_menu_opens_on_the_two_parties()
+	await _test_the_menu_opens_on_the_two_parties()
 	await _test_solo_lists_three_and_starts_a_solo_game()
 	await _test_coop_lists_two_and_starts_a_coop_game()
 	_test_back_returns_to_the_parties()
@@ -140,13 +140,17 @@ func _test_the_menu_opens_on_the_two_parties() -> void:
 			menu._unhandled_input(_key(KEY_ESCAPE))
 			menu._unhandled_input(_key(KEY_DOWN))
 			menu._unhandled_input(_key(KEY_ENTER))
+		# A label takes the height of its wrapped text a frame after the text is set.
+		await process_frame
+		await process_frame
 		for child in menu.get_children():
 			var label := child as Label
 			if label == null or not label.visible:
 				continue
 			var box := Rect2(label.position, label.size)
 			_check(box.position.x >= 0.0 and box.end.x <= 1920.0 and box.end.y <= 1080.0, "on %s, a line of text stays on the screen (%s: %s)" % [lists[i], box, label.text.left(40)])
-	_check(menu._what.get_rect().position.y >= menu._help.get_rect().end.y, "and the two blocks of text do not overlap")
+		_check(menu._help.size.y > 40.0 and menu._what.size.y > 40.0, "(each block of text has the height of its two lines or more: %.0f, %.0f)" % [menu._help.size.y, menu._what.size.y])
+		_check(menu._what.get_rect().position.y >= menu._help.get_rect().end.y, "on %s, the two blocks of text do not overlap (%s, %s)" % [lists[i], menu._help.get_rect(), menu._what.get_rect()])
 	menu.free()
 
 
@@ -218,12 +222,10 @@ func _test_the_menu_opens_on_the_party_played_last() -> void:
 	var menu: Node = _menu()
 	menu._unhandled_input(_key(KEY_DOWN))
 	menu._unhandled_input(_key(KEY_ENTER))
-	menu.call("_start")
 	menu.free()
-	PocStage.log_runs = false
 	var again: Node = (load(MENU) as PackedScene).instantiate()
 	root.add_child(again)
-	_check(_offered(again) == (["Solo", "Co-op"] as Array[String]) and again._labels[1].text == "> Co-op <", "back from a co-op game, the menu is on Co-op (%s)" % again._labels[1].text)
+	_check(_offered(again) == (["Solo", "Co-op"] as Array[String]) and again._labels[1].text == "> Co-op <", "opened again after Co-op was picked, as back from a co-op game, the menu is on Co-op (%s)" % again._labels[1].text)
 	again.free()
 	_menu().free()
 
@@ -231,6 +233,7 @@ func _test_the_menu_opens_on_the_party_played_last() -> void:
 func _test_a_player_alone_has_jeanne_only() -> void:
 	var select: CharacterSelect = _select(true)
 	_check(select.max_seats() == 1, "one seat in a solo game (%d)" % select.max_seats())
+	_check(select.seats.is_empty() and not select._name.text.contains("join") and select._name.text != "", "before the player sits, the screen asks for a button without speaking of joining (%s)" % select._name.text)
 	select._unhandled_input(_key(KEY_K))
 	_check(select.seats.size() == 1, "(the keyboard sits)")
 	_check(select.is_lit(0) and select.character_at(0) == Roster.JEANNE, "Jeanne is lit")
@@ -242,10 +245,12 @@ func _test_a_player_alone_has_jeanne_only() -> void:
 	_check(select.shaking() and current_scene == select and PocStage.seat_characters.is_empty(), "and picking one only shakes the cell")
 	select._unhandled_input(_button(1, JOY_BUTTON_A))
 	_check(select.seats.size() == 1, "a second device does not sit down")
+	_check(not select._help.text.contains("joins"), "and the line under the grid does not say a device joins (%s)" % select._help.text)
 	select.free()
 	# The three are lit in a co-op game, with its three seats.
 	select = _select(false)
 	_check(select.max_seats() == PocStage.MAX_PLAYERS and select.is_lit(0) and select.is_lit(1) and select.is_lit(2), "in co-op the three are lit, for three seats")
+	_check(select._help.text.contains("joins"), "and the line under the grid says any button joins")
 	select.free()
 	select = _select(false, PocStage.Mode.BOSS_FIGHT)
 	_check(select.max_seats() == 1, "(the boss fight still seats one)")
@@ -270,6 +275,7 @@ func _test_nobody_joins_a_solo_fight() -> void:
 	_check(stage.device_of(2) == Devices.NONE and stage.lobby.waiting().size() == PocStage.MAX_PLAYERS - 1, "and holds no seat")
 	stage._update_readout()
 	_check(not stage._label.text.contains("joins"), "the line under the fight does not say a device can join (%s)" % stage._label.text)
+	_check(not stage._pause_label.text.contains("joins") and stage._pause_label.text.contains("F12"), "nor does the pause menu, which keeps its keys")
 	stage.free()
 	# The same presses in a co-op game one player started alone.
 	stage = _stage(false, [7], {7: _scripted([]), 3: _scripted([0, A, 0, 0, A, 0])})
@@ -278,11 +284,13 @@ func _test_nobody_joins_a_solo_fight() -> void:
 	_check(stage.players.size() == 2 and stage.device_of(2) == 3, "in a co-op fight the same press joins (%d players)" % stage.players.size())
 	stage._update_readout()
 	_check(stage._label.text.contains("joins"), "and the line says so while a seat is free")
+	_check(stage._pause_label.text.contains("joins"), "as the pause menu does")
 	stage.free()
 
 
 func _test_a_lost_pad_comes_back_in_a_solo_fight() -> void:
-	var stage: PocStage = _stage(true, [3], {3: _scripted([0, 0, R, R])})
+	# A second device at rest stays throughout: with none, the stage would read the machine's own.
+	var stage: PocStage = _stage(true, [3], {3: _scripted([0, 0, R, R]), 12: _scripted([])})
 	for i in 5:
 		stage.tick()
 	_check(stage.players.size() == 1 and stage.device_of(1) == 3, "(one player on a pad)")

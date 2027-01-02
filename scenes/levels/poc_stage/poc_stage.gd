@@ -145,8 +145,9 @@ P: freeze the fight, or let it go      N: play one tick, with what you hold     
 Barrels break in two hits and drop a bowl of gruel that heals 25: walk over it. The level's arenas have a few.
 Small fry: the fast one is weak and quick. The shielded one blocks from the front until the shield breaks (two heavies),
 and winds up a shield bash with a red mark over its head that breaks your guard: dodge it. Without his shield he blocks nothing,
-and his overhead chop has no mark: guard it. The thrower keeps back and throws rocks.
-Co-op (the level and the sandbox): any button on a second or third pad joins. The screen's edges hold the players together."""
+and his overhead chop has no mark: guard it. The thrower keeps back and throws rocks."""
+## The pause menu's last line, left out of a solo game (issue #261), where nobody joins.
+const COOP_PAUSE_HELP: String = "\nCo-op (the level and the sandbox): any button on a second or third pad joins. The screen's edges hold the players together."
 
 ## The players in the fight, player 1 first, and a view each. Everyone is team 1.
 var players: Array[Fighter] = []
@@ -554,7 +555,7 @@ func _ready() -> void:
 	_pause_label.add_theme_font_size_override("font_size", 22)
 	_pause_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_pause_label.add_theme_constant_override("outline_size", 8)
-	_pause_label.text = PAUSE_HELP
+	_pause_label.text = PAUSE_HELP + ("" if solo else COOP_PAUSE_HELP)
 	_pause_label.visible = false
 	layer.add_child(_pause_label)
 	_pause_back.size = Vector2(SCREEN.x - 160.0, _pause_label.get_minimum_size().y + 40.0)

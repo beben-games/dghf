@@ -46,7 +46,7 @@ its projectile leaves (`projectile_frame`): the frame at full reach is the relea
 the used frame that goes on that tick, for a pose whose moment is not its furthest reach (a spear
 raised to cast).
 
-An animation named like a move's file is that move's own: the game shows it for that move in place
+An animation named like a move's file, or like the move's id when that differs, is that move's own: the game shows it for that move in place
 of the animation the move names, and it is timed against that move. That is how two moves that
 share an animation today (the running light plays `light`) get one each, and how a skin without it
 keeps working.
@@ -119,6 +119,14 @@ def text_for(value, weapon: str, version: str = "") -> str:
     if isinstance(value, dict):
         value = value[version] if version in value else value[weapon]
     return value.replace("{weapon}", weapon)
+
+
+def own_names(path: Path, text: str) -> list[str]:
+    """The names an animation can have to be one move's own: the move's file name, and its id when
+    that differs (`striker_light_2` in data/moves/striker/light_2.tres). The game asks a skin for
+    the id (FighterView.move_animation); Jeanne's moves have the same id as their file."""
+    ident = re.search(r'^id = &"([^"]+)"', text, re.M)
+    return [path.stem] + ([ident.group(1)] if ident and ident.group(1) != path.stem else [])
 
 
 def frames_of(call_dir: Path) -> list[Path]:
@@ -692,9 +700,10 @@ class Skin:
                 total = re.search(r"^total_frames = (\d+)", text, re.M)
                 if anim:
                     found.setdefault(anim.group(1), []).append((path.stem, int(total.group(1)) if total else 0))
-                if path.stem in self.animations and not (anim and anim.group(1) == path.stem):
-                    # an animation named like the move's file is that move's own
-                    found.setdefault(path.stem, []).append((path.stem, int(total.group(1)) if total else 0))
+                for name in own_names(path, text):
+                    if name in self.animations and not (anim and anim.group(1) == name):
+                        # an animation named like the move's file, or like its id, is that move's own
+                        found.setdefault(name, []).append((path.stem, int(total.group(1)) if total else 0))
         return found
 
     def move_timing(self) -> dict[str, tuple[int, int]]:
@@ -719,7 +728,8 @@ class Skin:
                 if anim and total and boxes and (anim.group(1) not in found or path.stem == anim.group(1)):
                     found[anim.group(1)] = (int(total.group(1)), min(boxes))
                 if total and boxes:
-                    own[path.stem] = (int(total.group(1)), min(boxes))
+                    for name in own_names(path, text):
+                        own[name] = (int(total.group(1)), min(boxes))
         return {**found, **own}
 
 

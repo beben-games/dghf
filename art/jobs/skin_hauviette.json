@@ -86,6 +86,206 @@
                     "kind": "subject"
                 }
             }
+        },
+        {
+            "id": "village_green__crouch_7c5e44",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_hauviette/village_green/crouch_first.png",
+                    "kind": "subject"
+                },
+                "description": "she sinks down onto one knee and bows her head, the staff upright in her forward hand with its foot on the ground, her cloak settling around her, and holds still",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young village woman with two long blonde braids, in a long moss-green hooded cloak over a cream wool dress, holding a tall gnarled wooden staff upright in one hand",
+                "initial_pose": "standing upright facing right with her feet together under her long cloak, a tall wooden staff held upright in her forward hand with its foot on the ground, her other hand raised open at chest height"
+            }
+        },
+        {
+            "id": "village_green__block_71b754",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_hauviette/village_green/block_first.png",
+                    "kind": "subject"
+                },
+                "description": "she takes the staff in both hands and holds it upright close in front of her body, her head lowered behind it and her shoulder turned toward the front, her knees slightly bent, and holds still",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young village woman with two long blonde braids, in a long moss-green hooded cloak over a cream wool dress, holding a tall gnarled wooden staff upright in one hand",
+                "initial_pose": "standing upright facing right with her feet together under her long cloak, a tall wooden staff held upright in her forward hand with its foot on the ground, her other hand raised open at chest height"
+            }
+        },
+        {
+            "id": "village_green__jump_0ff728",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_hauviette/village_green/jump_first.png",
+                    "kind": "subject"
+                },
+                "description": "jumps straight up in place: she bends her knees, springs off the ground, tucks her legs up under her dress at the top with the hem of her dress and her cloak lifting, then stretches her legs down again; her head and the staff stay at the same height in the picture, the staff upright in her forward hand",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young village woman with two long blonde braids, in a long moss-green hooded cloak over a cream wool dress, holding a tall gnarled wooden staff upright in one hand",
+                "initial_pose": "standing upright facing right with her feet together under her long cloak, a tall wooden staff held upright in her forward hand with its foot on the ground, her other hand raised open at chest height"
+            }
+        },
+        {
+            "id": "village_green__land_a36c86",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_hauviette/village_green/land_first.png",
+                    "kind": "subject"
+                },
+                "description": "lands from a jump: her knees bend to absorb the landing, the hem of her dress settling, then she straightens back into her stance",
+                "frame_count": 4,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young village woman with two long blonde braids, in a long moss-green hooded cloak over a cream wool dress, holding a tall gnarled wooden staff upright in one hand",
+                "initial_pose": "standing upright facing right with her feet together under her long cloak, a tall wooden staff held upright in her forward hand with its foot on the ground, her other hand raised open at chest height",
+                "last_frame": {
+                    "file": "art/work/skin_hauviette/village_green/land_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "village_green__dodge_d0ef72",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_hauviette/village_green/dodge_first.png",
+                    "kind": "subject"
+                },
+                "description": "a sidestep in place: she pulls her front foot back and turns her shoulder away, sinking slightly, her cloak swinging around her and the staff kept upright close to her body, then steps back out into her stance; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young village woman with two long blonde braids, in a long moss-green hooded cloak over a cream wool dress, holding a tall gnarled wooden staff upright in one hand",
+                "initial_pose": "standing upright facing right with her feet together under her long cloak, a tall wooden staff held upright in her forward hand with its foot on the ground, her other hand raised open at chest height",
+                "last_frame": {
+                    "file": "art/work/skin_hauviette/village_green/dodge_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "village_green__hurt_a9cfd8",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_hauviette/village_green/hurt_first.png",
+                    "kind": "subject"
+                },
+                "description": "she is pushed back: her head tips back and her torso leans backward, her weight shifting onto her back foot, then she steadies and returns to her stance; only her body, her braids and her cloak move",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young village woman with two long blonde braids, in a long moss-green hooded cloak over a cream wool dress, holding a tall gnarled wooden staff upright in one hand",
+                "initial_pose": "standing upright facing right with her feet together under her long cloak, a tall wooden staff held upright in her forward hand with its foot on the ground, her other hand raised open at chest height",
+                "last_frame": {
+                    "file": "art/work/skin_hauviette/village_green/hurt_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "village_green___knock_0ca6bb",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_hauviette/village_green/_knock_first.png",
+                    "kind": "subject"
+                },
+                "description": "she is thrown backward off her feet: her body leaves the ground and flies backward on her back with her legs trailing and her cloak under her, the staff still in her hand, then she lands flat on her back on the ground and lies still with the staff lying on the ground beside her; only her body, her cloak and the staff move",
+                "frame_count": 16,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young village woman with two long blonde braids, in a long moss-green hooded cloak over a cream wool dress, holding a tall gnarled wooden staff upright in one hand",
+                "initial_pose": "standing upright facing right with her feet together under her long cloak, a tall wooden staff held upright in her forward hand with its foot on the ground, her other hand raised open at chest height"
+            }
+        },
+        {
+            "id": "village_green__getup_80afc9",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 2,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_hauviette/village_green/getup_first.png",
+                    "kind": "subject"
+                },
+                "description": "gets up from lying on her back: she rolls onto one knee, plants the foot of the staff on the ground and pushes herself up on it, and rises into her stance",
+                "frame_count": 12,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young village woman with two long blonde braids, in a long moss-green hooded cloak over a cream wool dress, holding a tall gnarled wooden staff upright in one hand",
+                "initial_pose": "lying flat on her back on the ground with her staff beside her",
+                "last_frame": {
+                    "file": "art/work/skin_hauviette/village_green/getup_last.png",
+                    "kind": "subject"
+                }
+            }
+        },
+        {
+            "id": "village_green__crouch_9aa902",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_hauviette/village_green/crouch_first.png",
+                    "kind": "subject"
+                },
+                "description": "she sinks straight down onto one knee and bows her head, her knee and the hem of her cloak resting on the same ground line her feet stand on, the staff upright in her forward hand with its foot on that ground line, and holds still",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young village woman with two long blonde braids, in a long moss-green hooded cloak over a cream wool dress, holding a tall gnarled wooden staff upright in one hand",
+                "initial_pose": "standing upright facing right with her feet together under her long cloak, a tall wooden staff held upright in her forward hand with its foot on the ground, her other hand raised open at chest height"
+            }
+        },
+        {
+            "id": "village_green__dodge_537a86",
+            "endpoint": "/animate-pixminimax",
+            "estimate": 1,
+            "body": {
+                "first_frame": {
+                    "file": "art/work/skin_hauviette/village_green/dodge_first.png",
+                    "kind": "subject"
+                },
+                "description": "a step back in place: she pulls her front foot back and leans her upper body backward, her knees bending and her cloak swinging forward around her legs, then she steps forward again into her stance; her face is toward the right and the staff is upright in her forward hand in every frame; every frame drawn crisp and sharp",
+                "frame_count": 8,
+                "no_background": true,
+                "direction": "east",
+                "view": "side",
+                "subject_description": "a young village woman with two long blonde braids, in a long moss-green hooded cloak over a cream wool dress, holding a tall gnarled wooden staff upright in one hand",
+                "initial_pose": "standing upright facing right with her feet together under her long cloak, a tall wooden staff held upright in her forward hand with its foot on the ground, her other hand raised open at chest height",
+                "last_frame": {
+                    "file": "art/work/skin_hauviette/village_green/dodge_last.png",
+                    "kind": "subject"
+                }
+            }
         }
     ]
 }
